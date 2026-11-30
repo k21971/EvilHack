@@ -832,8 +832,8 @@ gpiousu()
 STATIC_OVL void
 gcrownu()
 {
-    struct obj *obj;
-    boolean already_exists, in_hand;
+    struct obj *obj, *in_hand;
+    boolean already_exists;
     short class_gift;
     xchar maxint, maxwis;
 #define ok_wep(o) ((o) && ((o)->oclass == WEAPON_CLASS || is_weptool(o)))
@@ -869,15 +869,17 @@ gcrownu()
     /* 3.3.[01] had this in the A_NEUTRAL case,
        preventing chaotic wizards from receiving a spellbook */
     if (Role_if(PM_WIZARD)
-        && (!uwep || (uwep->oartifact != ART_VORPAL_BLADE
-                      && uwep->oartifact != ART_STORMBRINGER))
+        && !wielding_artifact(ART_VORPAL_BLADE)
+        && !wielding_artifact(ART_STORMBRINGER)
         && !carrying(SPE_POWER_WORD_KILL)) {
         class_gift = SPE_POWER_WORD_KILL;
     } else if (Role_if(PM_DRUID)
-               && (!uwep || (uwep->oartifact != ART_VORPAL_BLADE))
+               && !wielding_artifact(ART_VORPAL_BLADE)
                && !carrying(SPE_FINGER_OF_DEATH)) {
         class_gift = SPE_FINGER_OF_DEATH;
-    } else if (Role_if(PM_MONK) && (!uwep || !uwep->oartifact)
+    } else if (Role_if(PM_MONK)
+               && (!uwep || !uwep->oartifact)
+               && !(u.twoweap && uswapwep && uswapwep->oartifact)
                && !carrying(SPE_RESTORE_ABILITY)) {
         /* monks rarely wield a weapon */
         if (!Race_if(PM_DRAUGR))
@@ -887,7 +889,8 @@ gcrownu()
     }
 
     obj = ok_wep(uwep) ? uwep : 0;
-    already_exists = in_hand = FALSE; /* lint suppression */
+    already_exists = FALSE; /* lint suppression */
+    in_hand = (struct obj *) 0;
     switch (u.ualign.type) {
     case A_LAWFUL:
         u.uevent.uhand_of_elbereth = 1;
@@ -908,21 +911,21 @@ gcrownu()
         u.uevent.uhand_of_elbereth = 2;
         /* priests aren't supposed to use edged weapons */
         if (Role_if(PM_PRIEST)) {
-            in_hand = wielding_artifact(ART_MJOLLNIR);
+            in_hand = wielded_artifact(ART_MJOLLNIR);
             already_exists =
                 exist_artifact(HEAVY_WAR_HAMMER, artiname(ART_MJOLLNIR));
         } else if (Role_if(PM_CAVEMAN)) {
             if (Race_if(PM_GIANT)) {
-                in_hand = wielding_artifact(ART_KEOLEWA);
+                in_hand = wielded_artifact(ART_KEOLEWA);
                 already_exists =
                     exist_artifact(CLUB, artiname(ART_KEOLEWA));
             } else {
-                in_hand = wielding_artifact(ART_GIANTSLAYER);
+                in_hand = wielded_artifact(ART_GIANTSLAYER);
                 already_exists =
                     exist_artifact(SPEAR, artiname(ART_GIANTSLAYER));
             }
         } else {
-            in_hand = wielding_artifact(ART_VORPAL_BLADE);
+            in_hand = wielded_artifact(ART_VORPAL_BLADE);
             already_exists =
                 exist_artifact(LONG_SWORD, artiname(ART_VORPAL_BLADE));
         }
@@ -941,11 +944,11 @@ gcrownu()
         u.uevent.uhand_of_elbereth = 3;
         /* priests aren't supposed to use edged weapons */
         if (Role_if(PM_PRIEST)) {
-            in_hand = wielding_artifact(ART_MJOLLNIR);
+            in_hand = wielded_artifact(ART_MJOLLNIR);
             already_exists =
                 exist_artifact(HEAVY_WAR_HAMMER, artiname(ART_MJOLLNIR));
         } else {
-            in_hand = wielding_artifact(ART_STORMBRINGER);
+            in_hand = wielded_artifact(ART_STORMBRINGER);
             already_exists =
                 exist_artifact(RUNESWORD, artiname(ART_STORMBRINGER));
         }
@@ -987,7 +990,7 @@ gcrownu()
                 P_ADVANCE(P_RIDING) = 0;
             }
             if (Race_if(PM_DRAUGR)) {
-                in_hand = wielding_artifact(ART_ANGELSLAYER);
+                in_hand = wielded_artifact(ART_ANGELSLAYER);
                 already_exists =
                     exist_artifact(TRIDENT, artiname(ART_ANGELSLAYER));
                 incr_resistance(&HShock_resistance, 100);
@@ -1112,7 +1115,8 @@ gcrownu()
     case A_NEUTRAL:
         if (class_gift != STRANGE_OBJECT) {
             ; /* already got bonus above */
-        } else if (obj && in_hand) {
+        } else if (in_hand) {
+            obj = in_hand;
             if (!(Role_if(PM_PRIEST) || Role_if(PM_CAVEMAN)))
                 Your("%s goes snicker-snack!", xname(obj));
             obj->dknown = TRUE;
@@ -1163,7 +1167,8 @@ gcrownu()
         Sprintf(swordbuf, "%s sword", hcolor(NH_BLACK));
         if (class_gift != STRANGE_OBJECT) {
             ; /* already got bonus above */
-        } else if (obj && in_hand) {
+        } else if (in_hand) {
+            obj = in_hand;
             if (!Role_if(PM_PRIEST))
                 Your("%s hums ominously!", swordbuf);
             obj->dknown = TRUE;
@@ -1196,7 +1201,8 @@ gcrownu()
         if (Race_if(PM_DRAUGR)) {
             if (class_gift != STRANGE_OBJECT) {
                 ; /* already got bonus above */
-            } else if (obj && in_hand) {
+            } else if (in_hand) {
+                obj = in_hand;
                 if (!Blind)
                     Your("%s briefly flares with an eldritch glow.",
                          xname(obj));

@@ -118,6 +118,7 @@ E void FDECL(retouch_equipment, (int));
 E void NDECL(mkot_trap_warn);
 E boolean FDECL(is_roguish_key, (struct monst *, struct obj *));
 E struct obj *FDECL(has_roguish_key, (struct monst *));
+E struct obj *FDECL(wielded_artifact, (int));
 E boolean FDECL(wielding_artifact, (int));
 E boolean FDECL(mon_wielding_artifact, (struct monst *, int));
 E boolean NDECL(awaiting_guaranteed_gift);

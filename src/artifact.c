@@ -4935,15 +4935,25 @@ struct monst *mon; /* if null, hero assumed */
     return (struct obj *) 0;
 }
 
+struct obj *
+wielded_artifact(art)
+int art;
+{
+    if (!art)
+        return (struct obj *) 0;
+
+    if (uwep && uwep->oartifact == art)
+        return uwep;
+    if (u.twoweap && uswapwep && uswapwep->oartifact == art)
+        return uswapwep;
+    return (struct obj *) 0;
+}
+
 boolean
 wielding_artifact(art)
 int art;
 {
-    if (!art)
-        return FALSE;
-
-    return ((uwep && uwep->oartifact == art)
-            || (u.twoweap && uswapwep && uswapwep->oartifact == art));
+    return (wielded_artifact(art) != (struct obj *) 0);
 }
 
 /* monster equivalent of wielding_artifact() - checks both primary and offhand */
