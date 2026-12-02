@@ -17,7 +17,21 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-11-28, session 362: the stuck long
+- Phase 2 status (refreshed 2026-12-02, session 363: a hero knocked
+  through the air flies over a pool, a moat or lava and lands where
+  the flight ends, as 0.9.3 (BUG-3489..3492, one commit, pending):
+  the trap under the last square fires, lava and open air are met at
+  once, and a hero who lands in water is still helpless and drowns
+  with no crawl - 0.9.3's rule, by ruling, confirmed in play on a
+  0.9.3 build; the 5.0-only slip on ice keeps its crawl. 0.9.3's
+  double trap hit on the last square and its landing after a knock
+  that went nowhere are NOT carried over (ruled; BUG-3493..3495
+  archive them as 0.9.3's own defects). The grappling hook lands
+  once and no longer sets off the trap under a hero it could not
+  move (vanilla 5.0's bug too). One MED row closed, one residue row
+  minted. Upstream HELD at ce63d5726 with no question (head
+  b8d256ce0, 40 ahead; nothing new that the branch lacks) - after
+  session 362, on 2026-11-28: the stuck long
   worm is fixed (BUG-3466; tame worms too, by ruling) and the
   STATEMENT CENSUS is finished - its last 302 functions were read
   by ten readers, the frame of 482 is done and its Phase 5 row is
@@ -485,13 +499,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
-  prefix; 75 = 0 HIGH + 3 MED + 0 SWEEP + 1 untagged + 71 LOW;
-  recounted 2026-11-28, session 362: one Phase 2 row closed, the
-  stuck long worm, and three minted - the hero knocked over water
-  (MED), the dark doorways (MED) and the residue row; the Phase 5
-  statement-census row closed the same day is not part of this
-  count):
-  851 rows closed, 75 open
+  prefix; 75 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 72 LOW;
+  recounted 2026-12-02, session 363: one Phase 2 row closed, the
+  hero knocked over water, and one minted, its residue row):
+  852 rows closed, 75 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -501,12 +512,12 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
     leaves the scroll of consecration, the Sword, the Armor or a
     Rider corpse where it was - at the carrier's feet for a carried
     one - and the bag of devouring refuses a bag holding one).
-  - 3 MED: door-material colors (an unported master feature; it
-    stays with Phase 4); the hero knocked through the air who drops
-    into the first water square (minted 2026-11-28, session 362;
-    ruled: restore 0.9.3's flight and landing, own slice next); and
-    doorless doorways that never draw dark (minted the same day,
-    the old doorway thread). The long worm that never shrank when
+  - 2 MED: door-material colors (an unported master feature; it
+    stays with Phase 4) and doorless doorways that never draw dark
+    (minted 2026-11-28, session 362, the old doorway thread). The
+    hero knocked through the air who dropped into the first water
+    square (minted the same day) was closed by session 363
+    (BUG-3489..3492). The long worm that never shrank when
     stuck (session 361's MED) was closed by session 362
     (BUG-3466). The Sokoban prize-door routes (minted
     2026-11-26, session 358) were closed by session 359.
@@ -39032,7 +39043,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       move, free on the move after the last; stunned and (tailless)
       confused worms lose nothing; a scared cornered worm bites and
       shrinks; a free worm grew 3 -> 8. Upstream row added.
-- [ ] MED: a hero knocked through the air drops into the first water
+- [x] MED: a hero knocked through the air drops into the first water
       square (minted 2026-11-28, session 362, the statement census
       S1-26; RULED the same day: restore as 0.9.3, own slice next
       session). 0.9.3 91b60ee10 ("Hurtling monsters/players tweaks and
@@ -39056,6 +39067,58 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       than at 0.9.3's `cc` (walk_path() rewinds cc to the square
       before a refused step, so 0.9.3 pulls a hero who was moved by a
       portal or drowned-and-crawled back one square).
+      CLOSED 2026-12-02, session 363 (BUG-3489..3492; commit
+      pending). hurtle_step() drowns only in a wall of water;
+      hurtle() lands the hero, where the hero is, through the new
+      spoteffects_after_flight() when the flight left its starting
+      square. RULED that day (AskUserQuestion x1, three questions,
+      all as recommended; Decisions log): the water landing as 0.9.3
+      plays (still helpless, no crawl; the 5.0-only slip on ice keeps
+      its crawl through hurtle_slip()); 0.9.3's doubles not carried
+      over (a trap the last step set off is not met again, a flight
+      that goes nowhere lands nothing, the grappling hook lost its
+      own spoteffects()). Plan stress test (one Plan agent, twelve
+      findings folded: after the throw recoil a stale `mon`, a
+      cleared gt.thrownobj and a shopkeeper who had caught the pick
+      and died; gb.bhitpos; u.ux0 and a doubled shop warning; no
+      autopickup at a landing on either tree). Reviewer PASS, five
+      LOW, four folded. Battery: four testers and six delta legs on
+      the final binary, every leg PASS - T1 water, lava, open air,
+      the slip and a rider; T2 traps, the shop warning, the hook and
+      the jump; T3 real blows, a wand of striking, throw and kick
+      recoil and the shopkeeper's catch; the 0.9.3 leg confirmed the
+      no-crawl drowning (`multi` -6 at drown()), the double fire trap
+      and the in-place landing. The archive entries have the lines.
+- [ ] LOW, record: session 363 residue (minted 2026-12-02, the hero
+      knocked over water: what was seen and NOT changed). (a) The
+      last square of a flight reads twice, as on 0.9.3: "You pass
+      right over a bear trap." and then it closes; "You move over a
+      pool." and then the fall. (b) A wall of lava is flown through
+      unharmed: is_lava() covers LAVAWALL and hurtle_step() has no
+      arm for it (vanilla). (c) A water walker knocked onto lava is
+      burned at the landing and again by moveloop's
+      pooleffects(FALSE), as after any monster-caused teleport. (d)
+      The Ogresmasher's knock direction comes from a stale gb.bhitpos
+      when the hit has no attacker (a thrown or returning one). (e)
+      A hero who declines to die over open air (wizard mode; life
+      saving by reading) is left standing over the chasm:
+      spoteffects()' open-air arm has no rescue, on foot as well
+      (battery T1 W9). (f) A jump stopped by a step that sent the
+      hero elsewhere (a roused shopkeeper) is still pulled back by
+      jump()'s own teleds(cc), and spoteffects_core()'s own
+      check_special_room() has no moved-hero test. (g)
+      mhitm_knockback() and its siblings test DEADMONSTER() where
+      mon_lost_in_rloc() would also cover an attacker sent into
+      limbo. (h) By reading, not run: a fumbling tiny hero who slips
+      into a puddle drowns without a crawl, as before this slice
+      (moveloop met the puddle then, the landing does now). (i)
+      Battery levers: a bare gdb `typ` or doormask write trips the
+      vision sanity check unless block_point() / unblock_point()
+      follows; the wizard wish "magic beam trap" gives the trap kit,
+      so use maketrap(x, y, 26); a levitating hero needs a wall or a
+      door behind to kick; a hurtle() called from gdb at the command
+      prompt leaves "You survived that attempt on your life." unsaid
+      on both trees.
 - [ ] MED: doorless and broken doorways never draw dark (minted
       2026-11-28, session 362; the "doorway thread" of sessions 354
       and 361, found again by two statement-census readers, never had
@@ -45335,6 +45398,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-11-27 | readobjnam_parse_charges() (src/objnam.c) does `d->spe = abs(d->spe)` on a wished number that overflowed to INT_MIN ("+2147483648 long sword"): the value stays INT_MIN, slips past the SPE_LIM clamp and is negated a second time before it is stored. Undefined behavior; in play the item comes out cursed +0. Read in vanilla at ce63d5726. Shown on the branch: "cursed +0 long sword" on the old build, "cursed -99 long sword" on the new (wizard mode). BUG-3444 | fixed on the branch (2d81a98cc); not sent; minor; triage pending |
 | 2026-11-28 | pleased()'s "fix all troubles" loop (src/pray.c, prayer action 4 / 5) never ends when the hero wears the Eyes of the Overworld over a running blindness timer: in_trouble() returns TROUBLE_BLIND from `BlindedTimeout > 1L`, fix_worst_trouble()'s arm tests `Blinded` (`HBlinded && !BBlinded`, false while the Eyes block it) and does nothing, and the do-while has no bound. A timer under the Eyes is ordinary (a camera flash, a yellow light, a potion). Needs an own-aligned altar and Luck for the roll. HANG, no game time passes. Official_nh50 ce63d5726 pray.c in_trouble(), fix_worst_trouble(), pleased(); read in vanilla, the branch's PRE battery leg stopped at 100 passes by its tracer. Branch fix: the arm tests the timer; the loop is capped at 30 (0.9.3 c1d2eac07). BUG-3469 | fixed on the branch (8f01303f8); not sent; crash class |
 | 2026-11-28 | m_move() (src/monmove.c) returns MMOVE_NOMOVES for a monster with no legal square (82f0b1e8e, 2022) before the `else` arm that calls worm_nomove(), so a long worm boxed in by walls, boulders or its own tail never loses a segment and never gets free, against worm.c's own header ("non-moving worms ... shrink"). Seen on the branch: 6 segments held over 104 turns; with the call restored, one segment per failed move and the worm backs out on the next. Official_nh50 ce63d5726 monmove.c m_move(). Branch fix: worm_nomove() ahead of that return. BUG-3466 | fixed on the branch (2738392d0); not sent; gameplay |
+| 2026-12-02 | use_grapple() (src/apply.c) calls spoteffects(TRUE) right after hurtle(), whatever hurtle() did. hurtle() returns without moving a hero who is chained to a ball on the floor, in a trap or a web, phasing, or whose first step is blocked, so the trap under a hero the yank could not move fires again: a hero held in a bear trap who applies the hook and is "yanked toward the floor" is caught afresh. Official_nh50 ce63d5726 apply.c use_grapple(), dothrow.c hurtle(); read in vanilla, not run there. Branch fix: hurtle() lands a hero it moved and the caller's call is gone - vanilla's hurtle() has no landing, so a patch there would test whether the hero moved instead. BUG-3491 | fixed on the branch (commit pending); not sent; minor |
+| 2026-12-02 | Lesser candidates from the same slice, neither worth a patch alone: hurtle_step() (src/dothrow.c) goes on with the rest of the step, and the walk with the next one, after check_special_room() or a fire trap set off in passing has sent the hero somewhere else (the shopkeeper's extra move in u_entered_shop(); ice melted under the hero), and u_on_newpos() then drags the hero back onto the path; and hurtle() leaves gb.bhitpos wherever such a nested ray put it, though a wand of striking's beam (mbhit()) or throwit()'s missile further up the stack is still using it. Official_nh50 ce63d5726 dothrow.c hurtle_step(), hurtle(); read, not run. BUG-3492 | fixed on the branch (commit pending); not sent; minor, no send on its own |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -46076,6 +46141,7 @@ trees, different content - Phase 0 rename).
 | 2026-11-27 | Review-fix sweep, the 2026 weak tier, its fix slice and the row's closure (Phase 5 / session 360, AskUserQuestion x4 with six questions: four as recommended, one free text, one against). (0) UPSTREAM: held with no question - NetHack-5.0 still at 968eedd06, 20 commits past the base ce63d5726. (1) SLICE, asked at the start because none was ruled: the 2026 weak tier (offered beside it: the NON_PM hardening, the doorway rule with the burning saddle, a callee-set census). (2) EARLY ALTARS - free text, "option 1 plus remove the themed temple": 0.9.3's `depth(&u.uz) > 2` test is restored for the random altar AND 5.0's themed room "Temple of the gods" is removed at every depth (offered: hold the room to level 3; the random altar only; remove the room; leave the branch as it is). (3) THE QUEST LEADER ANGERED THROUGH #CHAT - NOT as recommended: keep 5.0's setmangry() reaction (guilt, alignment, the abuse record, "gets angry!", hostile guardians) while walking up to him stays quiet; 0.9.3 flips him quietly on both paths. (4) THE PARKED GUARD, asked after the code review found the producer: fix at the source - parkguard() takes a live guard off every gas cloud's list; the mdrop_obj(), xkilled() and setmangry() guards stay as backstops. (5) THE BATTERY after the review folds: launch now (three testers). (6) THE SWEEP ROW: CLOSED - every tier of the 2026 commits is read; before 2026, P5 (117 units) and the weak tier (1,202) are not read, as P4 (sampled) was ruled out on 2026-11-26. Decided without a question, by standing rules: readlibdir() panics on a corrupt header (the reviewer's fold; structural corruption of a data file panics), hmonas() gets hitum()'s map-edge test (sibling sweep), 0.9.3's setworn() weapon-slot block is not ported (a report-and-reset in a check, and no caller reaches it), the Draugr and acid blob item is dropped as not a bug (the stress test), the curses popup getlin under the fuzzer is a rider on the fuzzer row. Code 520b5ce45, 89783c60d, c8fd3ebe2, 2d81a98cc (BUG-3437..3449). |
 | 2026-11-28 | Statement census: its sizing, two reads and two fix slices (Phase 5 / session 361, 2026-11-27 and -28, AskUserQuestion x9 with eighteen questions: fifteen as recommended, three against). (0) UPSTREAM: held with no question - NetHack-5.0 at 508f2d18b, 24 commits past the base ce63d5726, the four new ones `--dumpenums` maintenance. (1) SLICE, asked at the start because none was ruled: the feature-rule census (offered beside it: the NON_PM hardening, the doorway rule with the burning saddle, a callee-set census). (2) READ SCOPE after the sizing: a pilot of 60 functions first (offered: all 482 vanilla functions, all 637, stop at the sizing). (3) RUN AND BOULDER: as 0.9.3, no run mode pushes; then, after the stress test, KEEP 5.0'S STEP-OVER IN TRAVEL - against my "exactly 0.9.3" pick. (4) RISEN UNDEAD PRAYER: as 0.9.3, the hero is destroyed. (5) IRON BALL: as 0.9.3, a weapon for the hit code. (6) VLAD'S TOWER CLAUSE: LEFT OUT - against my pick (0.9.3's leftover `!In_V_tower()` in random_teleport_level()). (7) #TIP STONING: as 0.9.3; then REACH FIRST, LIKE #LOOT (offered: 0.9.3's literal order). (8) STALKER STUN: as 0.9.3, the form's stun is cleared too (offered: no line and no cure; leave). (9) REST OF THE READ after the pilot: the next 120, then re-rule (offered: all 418; stop). (10) SECOND TRANCHE, all eight offered rules restored as 0.9.3: a missed throw breaks, the woodchuck minion, the fell beast's shriek, hungerless armor regeneration, the long worm tail guard, the black light against resistance, unseen holy water, the two latent level guards. (11) WISH COUNT: KEEP VANILLA'S ONE - against my pick (0.9.3's `cnt > 1` kept a singular wish's rolled stack). (12) ENTERED GEHENNOM: as 0.9.3, at the Valley's gate, and once for a hero who gets below the Valley another way. (13) SHRIEKER'S WORM: always the adult - 5.0's baby purple worm on a shriek removed (offered: keep it). (14) REMAINING 298 FUNCTIONS: read all, next session (offered: all now; another 120; stop). (15) STUCK LONG WORM, asked with the battery's evidence: fix as 0.9.3, next session (offered: now; keep 5.0's). Each plan's approval covered its battery launch. | maintainer |
 | 2026-11-28 | The stuck long worm and the statement census's last slice (Phase 2 and 5 / session 362, AskUserQuestion x4 with eight questions: every answer as recommended; one item, the hezrou, was offered without a recommendation and restored). (0) UPSTREAM: held with no question - NetHack-5.0 at b3d5afb34, 28 commits past the base ce63d5726; the four new ones are TNNT's in_town() fix (the branch has it, BUG-2302) and a wish refactor (`hands_obj` becomes `pseudoobj[]`, a failed-wishes counter in `u.uconduct.reserved4` - a slot EvilHack already uses; trial merge 29 conflicted files, 50 blocks). (1) PET WORMS: the 0.9.3 rule includes tame long worms - one queued behind the hero withers until the hero steps aside (rejected: exempt pets). (2) RIDDEN STEED'S ENGULF: as 0.9.3, the hero is carried (rejected: a ridden steed never engulfs); implemented as a carry after a kill only - 0.9.3's lunge-and-return shape is unsafe on this base (plan, approved). (3) KNOCKBACK: distance, the stacking hero stun and the monster-victim damage gate all back to 0.9.3's (offered: keep all three). (4) MONSTER RULES, all four restored: the genetic engineer without its pause, the hezrou's cloud every move (no recommendation given; told with the plan that a cloud blocks sight on this base), trap watchers, Amulet seekers. (5) HERO GEAR: the amulet over armor, the magic lamp underwater and proofing wielded armor restored; gloves when eating a hated-material item NOT - the branch's "mouth contact" stands (as suggested). (6) LOST RULES, all four restored: the hero knocked over water (its own slice, row minted), the harassment wave at the level's own up stairs, the bones Oracle reset, sleeping vampires. (7) SMALL RULES: dragon-armor polymorph and the gender word in probing lines restored (5.0's size word for monsters stays); graffiti on sand and grass and partly eaten sacrifice bonuses NOT (as recommended: both were offered as thin). (8) BATTERY: asked once more after the reviewer's folds - launch now (offered: wait; skip). Each plan's approval covered its other launches. | maintainer |
+| 2026-12-02 | The hero knocked through the air over water (Phase 2 session 363, AskUserQuestion x1 with three questions, all as recommended). (0) UPSTREAM: held with no question - NetHack-5.0 at b8d256ce0, 40 commits past the base ce63d5726; the twelve new ones are Windows early-print work, tile and enum groundwork and two follow-ups to the wish refactor the branch does not carry; Maybe_Adjust_Phys()'s second argument is still unused; trial merge 31 conflicted files, 52 blocks (new: sys/unix/hints/linux.501 and macOS.501, where upstream fixed the same `.git` test the branch had fixed its own way - take upstream's at the merge). (1) WATER LANDING: as 0.9.3 plays - a hero whose flight ends on water is still helpless from it and gets no crawl: "You drown." unless they swim, breathe water, teleport out or are life-saved; the 5.0-only fumbling slip on ice keeps the crawl it has today (rejected: the 0.9.3 rule for the slip too; vanilla's crawl for every flight). The 0.9.3 behavior was read from nomul(), teleds() and drown() before the question and confirmed on a scratch 0.9.3 build after it (`multi` -6 at drown(), no crawl line). (2) 0.9.3'S DOUBLES: both fixed - a trap the flight's last step set off is not met again on landing and the grappling hook lands once; a knock that never leaves its square lands nothing (rejected: fix the doubles only; keep all as 0.9.3). My question said autopickup runs at a landing; it does not on either tree (pickup(1) only looks while the hero is helpless), corrected in the plan before approval. (3) BATTERY: yes, with a 0.9.3 leg on a scratch build (offered: branch only; none). Session calls, plan-approved: the landing goes through spoteffects(), not teleds(), which would free a hero from a Sokoban pit; a wall of water still drowns in the step and still lets the hero crawl, as on 0.9.3's Plane of Water; the landing is synchronous, not deferred to moveloop. After approval, from the battery: a slip prints no fly-over line (the final binary, re-run). Earlier ruling used: 2026-11-28, land where the hero is. One commit pending; BUG-3489..3495. | maintainer |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 

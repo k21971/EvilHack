@@ -834,6 +834,14 @@ tracker; sNNN = port session.
 - [x] Vanilla's refusal to proof a wielded piece of armor with a
   confused scroll of enchant weapon -> proofed and repaired (ruled
   s362, BUG-3484, 29f4d1ba0).
+- [x] A hero knocked through the air dropping into the first water
+  square, with a crawl out of it, and nothing happening where the
+  flight ends -> a pool, a moat or lava is flown over, and the square
+  the flight ends on is met at once (water, lava, open air, any trap)
+  by a hero still helpless from the flight: no crawl out of water, as
+  0.9.3 plays (ruled s363; the fumbling slip on ice keeps its crawl).
+  The grappling hook's own landing after its yank went with it (s363,
+  BUG-3489 / 3490 / 3491, commit pending).
 
 ### 2.4 Text and logs
 
