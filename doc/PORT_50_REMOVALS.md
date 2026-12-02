@@ -841,7 +841,7 @@ tracker; sNNN = port session.
   by a hero still helpless from the flight: no crawl out of water, as
   0.9.3 plays (ruled s363; the fumbling slip on ice keeps its crawl).
   The grappling hook's own landing after its yank went with it (s363,
-  BUG-3489 / 3490 / 3491, commit pending).
+  BUG-3489 / 3490 / 3491, ac2160f10).
 
 ### 2.4 Text and logs
 
