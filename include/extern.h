@@ -203,6 +203,7 @@ extern const char *glow_verb(int, boolean);
 extern int has_glow_warning(struct obj *);
 extern void glow_warning_effects(struct obj *);
 extern void blind_glow_warnings(void);
+extern struct obj *wielded_artifact(int);
 extern boolean wielding_artifact(int);
 extern boolean mon_wielding_artifact(struct monst *, int);
 extern boolean awaiting_guaranteed_gift(void);

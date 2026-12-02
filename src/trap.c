@@ -6990,11 +6990,13 @@ disarm_holdingtrap(struct trap *ttmp)
         struct obj *wep = (uwep && is_blade(uwep)) ? uwep
                           : (uswapwep && u.twoweap && is_blade(uswapwep))
                             ? uswapwep : NULL;
+        /* Sting may be the off-hand blade; name it, not the primary */
+        struct obj *sting = wielded_artifact(ART_STING);
 
-        if (wep && wep->oartifact
-            && (wielding_artifact(ART_STING) || attacks(AD_FIRE, wep)))
-            pline("%s %s through %s web!", bare_artifactname(wep),
-                  wielding_artifact(ART_STING) ? "cuts" : "burns", which);
+        if (sting || (wep && wep->oartifact && attacks(AD_FIRE, wep)))
+            pline("%s %s through %s web!",
+                  bare_artifactname(sting ? sting : wep),
+                  sting ? "cuts" : "burns", which);
         else if (wep)
             You("cut through %s web.", which);
         else

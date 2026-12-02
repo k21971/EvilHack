@@ -5289,16 +5289,27 @@ glow_verb(int count, /* 0 means blind rather than no applicable creatures */
     return resbuf;
 }
 
+/* the hero's wielded copy of the given artifact: the primary weapon, or
+   the off-hand weapon while two-weaponing; null if neither */
+struct obj *
+wielded_artifact(int art)
+{
+    if (!art)
+        return (struct obj *) 0;
+
+    if (is_art(uwep, art))
+        return uwep;
+    if (u.twoweap && is_art(uswapwep, art))
+        return uswapwep;
+    return (struct obj *) 0;
+}
+
 /* TRUE if the hero is wielding the given artifact, either as the
    primary weapon or as the off-hand weapon while two-weaponing */
 boolean
 wielding_artifact(int art)
 {
-    if (!art)
-        return FALSE;
-
-    return (is_art(uwep, art)
-            || (u.twoweap && uswapwep && is_art(uswapwep, art)));
+    return (wielded_artifact(art) != (struct obj *) 0);
 }
 
 /* monster equivalent of wielding_artifact() - checks both the primary
