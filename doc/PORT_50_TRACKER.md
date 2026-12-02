@@ -17,7 +17,20 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-02, session 364: a crowning with
+- Phase 2 status (refreshed 2026-12-02, session 365: PLATFORM PARITY
+  slice (a), a Phase 4 slice with no source change - the X11 and Qt6
+  packages, the DJGPP MS-DOS cross-compiler and the Amiga
+  cross-compiler are on the host, and each port was built once as it
+  stands. X11 and Qt6 build, link, start and quit cleanly, with the
+  wrong tile pictures and no MC, TH or clock in their status.
+  MS-DOS and Amiga stop on ONE defect, the dumplog code that
+  compiles only with DUMPLOG and DUMPHTML both defined - a new
+  Phase 4 MED row and the first fix slice; the Amiga recipe also
+  needs -std=gnu17 (vanilla's, item (12) of the row). No Phase 2
+  row closed or minted. Upstream HELD at ce63d5726 BY RULING (head
+  7e3286d1f, 44 ahead; a platform push is one of the cadence rule's
+  triggers, so it was asked) - after session 364, the same day:
+  a crowning with
   the crowning artifact in the OFF hand acts on that artifact and not
   on the primary weapon (BUG-3496, 266d1e5a4) - 0.9.3's
   defect too, reported there as GitHub PR #199; the lawful arm and
@@ -514,8 +527,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
   prefix; 76 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 73 LOW;
-  recounted 2026-12-02, session 364: no Phase 2 row closed and one
-  minted, the session's residue row; session 363 the same day
+  recounted 2026-12-02, session 365: no Phase 2 row closed or
+  minted (its one new row, a MED, is a Phase 4 row); session 364
+  the same day closed no Phase 2 row and minted one,
+  its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
   852 rows closed, 76 open
   (the two [~]
@@ -43335,6 +43350,68 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       lists, (c) CI jobs + item (6)'s project files + items (7)
       and (8),
       (d) TILE-ART DRIFT (MS-DOS, X11 and Windows tiles depend on it).
+      SLICE (a) DONE 2026-12-02 (session 365; no source changed).
+      TOOLCHAINS on this host: by apt, the X11 set of item (4), Qt6
+      (qt6-base-dev, qt6-base-dev-tools, qt6-multimedia-dev; Qt
+      6.10.2), zip (both `package` targets need it), and for start-up
+      checks xvfb, xdotool, xfonts-base and x11-xserver-utils - 171
+      packages in all. DJGPP GCC 12.2.0 (andrewwutw/build-djgpp v3.4)
+      with PDCurses, PDCursesMod and the Terminus fonts, fetched by
+      sys/msdos/fetch-cross-compiler.sh into the tree's ignored lib/.
+      The Amiga compiler in /opt/amiga: the PREBUILT release
+      m68k-amigaos-gcc 16.2-rc27 (GCC 16.2.1b; the tarball is kept in
+      /opt/toolchain-dist, its SHA-256 checked against the one GitHub
+      publishes) - by ruling, not the source build the
+      Cross-compiling file describes.
+      BASELINE of d74770ee0 with hints/linux-debug, one scratch
+      worktree per leg (a port build in the main tree would leave
+      objects compiled with other flags behind for the next normal
+      build):
+      X11 (WANT_WIN_X11=1, beside tty and curses): builds and links,
+      no compiler warning.
+      Qt6 (WANT_WIN_QT=1 WANT_WIN_QT6=1): builds and links, no
+      compiler warning.
+      Both print 2269 tile-name warnings from tile2x11: the TILE-ART
+      DRIFT row, which has the numbers.
+      MS-DOS (CROSS_TO_MSDOS=1, tty and curses): every file compiles
+      and the link fails on ONE symbol, dump_footers - the DUMPHTML
+      guard row below. No package was made.
+      Amiga (CROSS_TO_AMIGA=1): 132 errors as the recipe stands, 130
+      of them savefile.h's _Generic dispatch - item (12). With
+      -std=gnu17 given on the make line every file compiles but
+      end.c and windows.c (the guard row again), and with those two
+      errors turned back into warnings the link fails on the same
+      one symbol. No package was made.
+      START-UP (game-tester, the scratch X11 and Qt6 installs on an
+      Xvfb display, one wizard-mode game each, quit at turn 1): both
+      start in about two seconds, print nothing to stderr, draw
+      every window, take keys and quit cleanly with exit status 0;
+      no paniclog. On the screenshots: X11's fancy status and Qt's
+      status row show no MC, no TH and no realtime clock (items (1)
+      and (2)); both draw the map with the wrong pictures, Qt the
+      paperdoll and the inventory icons as well (the TILE-ART DRIFT
+      row); the welcome line says NetHack (the re-brand row). X11
+      shows its player-selection dialog although the rc file set
+      role, race, gender and alignment (they come preselected), and
+      a word typed into its extended-command list jumps by first
+      letter: both are vanilla's code (win/X11 differs from vanilla
+      only in winstat.c) and were not looked into. The MS-DOS and
+      Amiga builds cannot be started here.
+      The cross builds take their flags from cross-pre2.501, not from
+      the hints' NHCFLAGS, so DUMPLOG, DUMPHTML, DGAMELAUNCH and the
+      other server defines are all off there.
+      (12) (added 2026-12-02, session 365) the Amiga recipe in
+      cross-pre2.501 has no -std=gnu17. A GCC 15 or later compiler
+      defaults to C23, savefile.h then takes its _Generic path (NH_C
+      >= 202300L), and on m68k int32_t is long, so `int *` and
+      `unsigned int *` match no association: 130 errors in 16 files.
+      The mac68k, macppc and Atari recipes in the same file already
+      carry the flag, with a comment that says exactly this; the
+      Amiga one was written for an older compiler. Vanilla's. Until
+      it is fixed: make CROSS_TO_AMIGA=1 TOOLARCH='-m68000
+      -std=gnu17'. The hints include is kept as vanilla ships it, so
+      this goes upstream (a row in the Upstream-reportable table)
+      and is carried locally with the Amiga slice.
       RIDER (2026-11-27, session 360, the review-fix sweep): 0.9.3's
       twelve Windows-only 2026 fix commits are paired by no census
       pass (sys/winnt and win/win32 became sys/windows on this base).
@@ -43348,6 +43425,36 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       on output overflow), a30827e58 (use_darkgray off for CLR_BLACK),
       c270be6e9 (IBMgraphics on a CP437 console - with the unicode.c
       row).
+- [ ] MED: a build without DUMPHTML does not compile or link (minted
+      2026-12-02, session 365, by the platform baseline). The
+      Hardfought dumplog code in src/windows.c and include/extern.h
+      is guarded unevenly, and both of the branch's hints files
+      (linux-debug, hardfought) define DUMPLOG and DUMPHTML, so no
+      other combination had been built.
+      NEITHER defined (the MS-DOS and Amiga recipes; the other ports'
+      recipes were not checked): dump_close_log() calls
+      dump_footers(), which exists only under DUMPHTML - the one
+      link error of both cross builds; and extern.h declares
+      livelog_dump_url() under `#ifdef DUMPLOG` though really_done()
+      (src/end.c) calls it and windows.c defines it whatever is set -
+      an error from GCC 14 on (the Amiga compiler), a warning before
+      (DJGPP 12.2).
+      DUMPLOG ALONE (what vanilla's hints/linux.501 sets): windows.c
+      fails in three places - dump_headers(), dump_footers() and
+      dump_status_update (one file compiled natively with -DDUMPLOG,
+      GCC 15.2; a whole linux.501 build was not run).
+      TNNT already has the dump_footers() call under `#ifdef
+      DUMPHTML` and the livelog_dump_url() prototype outside the
+      guard; the Hardfought fork has the branch's shape.
+      Riding along, warnings only: ten unused statics and two
+      functions with no prototype in windows.c, and
+      cnf_line_DUMPLOGURL() / cnf_line_DUMPHTMLFILE()
+      (src/cfgfiles.c) with no nhUse(bufp).
+      FIX: make all four combinations compile and link (neither,
+      DUMPLOG, DUMPHTML, both), TNNT's two guards first; verify with
+      the MS-DOS and Amiga legs and a hints/linux.501 build. It is
+      the first fix slice of PLATFORM PARITY: nothing else stops
+      either cross port from linking (`make package` is untried).
 - [ ] LOW: the status condition mask is full (minted 2026-11-07,
       session 303, by the Phasing slice ruling). All 32 bits of the
       condition mask are in use (bl_bareh .. bl_wither, Phasing in the
@@ -43533,6 +43640,9 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       2026 fixes come with this row - 73a530eef (the hero's highlight
       was hidden while riding) and fe90af7aa (pet and peaceful
       highlighting gaps; its dat/NHdump.css lines too).
+      POINTER (2026-12-02, session 365): this code compiles only with
+      DUMPLOG and DUMPHTML both defined - the MED row "a build
+      without DUMPHTML does not compile or link", above.
 - [ ] TILE-ART DRIFT: win/share/other.txt is behind the branch's
       cmap enum and every tile from the first branch-only symbol
       onward resolves to the WRONG ART. Own item (minted
@@ -43598,6 +43708,24 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       but its only use, the !MAIL_STRUCTURES "stamped / mail"
       alias, evaluates to SCR_BLANK_PAPER - 1 either way: no
       change needed there.)
+      MEASURED 2026-12-02 (session 365, the platform baseline: the
+      first builds that run tile2x11). The X11 and Qt6 builds each
+      print 2269 "found X while expecting Y" warnings and still
+      finish: monsters.txt 787 of its 789 tiles (counted twice, the
+      colour pass and the grayscale pass; the first mismatch is tile
+      2, "killer bee" where "giant mosquito" is expected), objects.txt
+      460 of 483, other.txt 235 of 261. The text files supply 2325
+      tiles (monsters twice, plus the 3 decals) against tile.c's
+      total_tiles_used of 3164. So monsters.txt has the same drift
+      and this row owns it as well. The warnings make a ready
+      checklist: build either port and read them.
+      SEEN the same day (the start-up check of both builds): the map
+      is wrong from the first square on - unexplored squares, walls,
+      floor and doors all show some other tile - and Qt's paperdoll
+      and inventory icons too. X11 also draws each tile 16 pixels
+      wide and 11 high. 16 * 2325 / 3164 is 11.76, so the tile
+      height looks to be worked out from the file's size and the
+      expected count; win/X11 was not read to confirm it.
 - [ ] menuitemcolor / status branch-labels / UI extras sweep
       (master menuitemcolor renders BRACKET-SCOPED: item color
       applies only to text inside [] - win/curses cursdial.c
@@ -45449,6 +45577,9 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-02 | Lesser candidates from the same slice, neither worth a patch alone: hurtle_step() (src/dothrow.c) goes on with the rest of the step, and the walk with the next one, after check_special_room() or a fire trap set off in passing has sent the hero somewhere else (the shopkeeper's extra move in u_entered_shop(); ice melted under the hero), and u_on_newpos() then drags the hero back onto the path; and hurtle() leaves gb.bhitpos wherever such a nested ray put it, though a wand of striking's beam (mbhit()) or throwit()'s missile further up the stack is still using it. Official_nh50 ce63d5726 dothrow.c hurtle_step(), hurtle(); read, not run. BUG-3492 | fixed on the branch (ac2160f10); not sent; minor, no send on its own |
 | 2026-12-02 | Five message lines hard-code the hero's hand or arm although 5.0 has handedness (u.uhandedness, about one hero in ten left-handed; objnam.c names the weapon hand and the off hand by it): drop_uswapwep()'s "left <hand>" in all three of its lines, can_twoweapon()'s "Your left hand is empty." / "Your right hand is empty.", chwepon()'s "Your right hand tingles." (blind, a welded cursed tin opener) and "Your right hand itches!" / "flinches!" (Magicbane), all src/wield.c, and trapeffect_rust_trap()'s "A gush of water hits your left arm!" (the shield side) / "right arm" (the weapon side) for the hero, src/trap.c. A left-handed hero reads the wrong side: "Your left hand spasms and drops your dagger!" for a dagger the inventory shows "(wielded in right hand)". Official_nh50 ce63d5726 wield.c, trap.c; read in vanilla, not run there. Shown on the branch for both hands, old build against new. Branch fix: each line takes the side from URIGHTY; the monsters' rust-trap lines are left alone. BUG-3500 | fixed on the branch (d337385ec); not sent; minor (text); triage pending |
 | 2026-12-02 | drop_uswapwep() (src/wield.c) calls dropx() with the weapon still in the alternate-weapon slot, and dropx() runs doaltarobj() before dropz() clears the slot, so an off-hand weapon that is cursed while the hero two-weapons on an altar lands with "There is a black flash as a cursed +0 dagger (wielded in left hand) hits the altar." - or "(alternate weapon; not wielded)" when #twoweapon is refused for a cursed alternate weapon. drop(), glibr() and drop_weapon() clear the slot before dropx(). Official_nh50 ce63d5726 wield.c drop_uswapwep(), do.c dropx(); read in vanilla, not run there. Shown on the branch, old build against new. Branch fix: setuswapwep((struct obj *) 0) after the message and before dropx(). BUG-3501 | fixed on the branch (d337385ec); not sent; minor (text); triage pending |
+| 2026-12-02 | The Amiga recipe in sys/unix/hints/include/cross-pre2.501 has no `-std=gnu17`, so a current m68k-amigaos-gcc (the project's default is GCC 16.2, which defaults to C23) takes savefile.h's `_Generic` save dispatch, where `int *` and `unsigned int *` match no association because int32_t is long on m68k: 130 errors in 16 files, the port does not compile. The mac68k, macppc and Atari recipes in the same file carry the flag with a comment naming this very failure. Seen on the branch with the prebuilt 16.2-rc27 compiler; the include is byte-identical to vanilla's at ce63d5726 in that section and upstream head 7e3286d1f has not changed it, but vanilla itself was not built. Workaround: `make CROSS_TO_AMIGA=1 TOOLARCH='-m68000 -std=gnu17'`, after which sys/amiga and the core compile. Tracker PLATFORM PARITY item (12) | not fixed on the branch (the hints include is kept vanilla); not sent; build recipe; triage pending |
+| 2026-12-02 | `Cross-compiling` section B5 (Amiga) is out of date at upstream head 7e3286d1f: it says no prebuilt cross-compiler exists and that `make update` installs into /opt/amiga by default. AmigaPorts/m68k-amigaos-gcc now publishes x86_64 Linux, macOS and Windows binaries with SHA-256 digests on its releases page, defaults to GCC 16.2 (the GCC 6.5 branch is marked no longer supported), and its build needs `make all PREFIX=<path>` on the first run; its own Ubuntu prerequisite list is also shorter than the one quoted. Documentation only | nothing to fix on the branch; not sent; documentation; pairs with the row above |
+| 2026-12-02 | Lesser candidates from the Amiga baseline, both in vanilla's sys/amiga (byte-identical on the branch) and both reported by GCC 16.2 as warnings; read, not run: amii_create_nhwindow() (winfuncs.c) does `memcpy(wd->wintags, wintags, sizeof(wd->wintags))`, 40 bytes (MAXWINTAGS 5) out of the three-entry global wintags[], 24 bytes - a 16-byte read past the array each time a map, status, text or menu window is made (the copy ends in TAG_END before the stray bytes, so nothing reads them); and saveDiskPrompt() (amidos.c) does `strncpy(gs.SAVEF, bp, PATHLEN)`, 130 bytes into the 80-byte SAVEF, but nothing in the tree calls saveDiskPrompt() | not fixed on the branch; not sent; minor, do not join the send queue on their own |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -46192,6 +46323,7 @@ trees, different content - Phase 0 rename).
 | 2026-11-28 | The stuck long worm and the statement census's last slice (Phase 2 and 5 / session 362, AskUserQuestion x4 with eight questions: every answer as recommended; one item, the hezrou, was offered without a recommendation and restored). (0) UPSTREAM: held with no question - NetHack-5.0 at b3d5afb34, 28 commits past the base ce63d5726; the four new ones are TNNT's in_town() fix (the branch has it, BUG-2302) and a wish refactor (`hands_obj` becomes `pseudoobj[]`, a failed-wishes counter in `u.uconduct.reserved4` - a slot EvilHack already uses; trial merge 29 conflicted files, 50 blocks). (1) PET WORMS: the 0.9.3 rule includes tame long worms - one queued behind the hero withers until the hero steps aside (rejected: exempt pets). (2) RIDDEN STEED'S ENGULF: as 0.9.3, the hero is carried (rejected: a ridden steed never engulfs); implemented as a carry after a kill only - 0.9.3's lunge-and-return shape is unsafe on this base (plan, approved). (3) KNOCKBACK: distance, the stacking hero stun and the monster-victim damage gate all back to 0.9.3's (offered: keep all three). (4) MONSTER RULES, all four restored: the genetic engineer without its pause, the hezrou's cloud every move (no recommendation given; told with the plan that a cloud blocks sight on this base), trap watchers, Amulet seekers. (5) HERO GEAR: the amulet over armor, the magic lamp underwater and proofing wielded armor restored; gloves when eating a hated-material item NOT - the branch's "mouth contact" stands (as suggested). (6) LOST RULES, all four restored: the hero knocked over water (its own slice, row minted), the harassment wave at the level's own up stairs, the bones Oracle reset, sleeping vampires. (7) SMALL RULES: dragon-armor polymorph and the gender word in probing lines restored (5.0's size word for monsters stays); graffiti on sand and grass and partly eaten sacrifice bonuses NOT (as recommended: both were offered as thin). (8) BATTERY: asked once more after the reviewer's folds - launch now (offered: wait; skip). Each plan's approval covered its other launches. | maintainer |
 | 2026-12-02 | The hero knocked through the air over water (Phase 2 session 363, AskUserQuestion x1 with three questions, all as recommended). (0) UPSTREAM: held with no question - NetHack-5.0 at b8d256ce0, 40 commits past the base ce63d5726; the twelve new ones are Windows early-print work, tile and enum groundwork and two follow-ups to the wish refactor the branch does not carry; Maybe_Adjust_Phys()'s second argument is still unused; trial merge 31 conflicted files, 52 blocks (new: sys/unix/hints/linux.501 and macOS.501, where upstream fixed the same `.git` test the branch had fixed its own way - take upstream's at the merge). (1) WATER LANDING: as 0.9.3 plays - a hero whose flight ends on water is still helpless from it and gets no crawl: "You drown." unless they swim, breathe water, teleport out or are life-saved; the 5.0-only fumbling slip on ice keeps the crawl it has today (rejected: the 0.9.3 rule for the slip too; vanilla's crawl for every flight). The 0.9.3 behavior was read from nomul(), teleds() and drown() before the question and confirmed on a scratch 0.9.3 build after it (`multi` -6 at drown(), no crawl line). (2) 0.9.3'S DOUBLES: both fixed - a trap the flight's last step set off is not met again on landing and the grappling hook lands once; a knock that never leaves its square lands nothing (rejected: fix the doubles only; keep all as 0.9.3). My question said autopickup runs at a landing; it does not on either tree (pickup(1) only looks while the hero is helpless), corrected in the plan before approval. (3) BATTERY: yes, with a 0.9.3 leg on a scratch build (offered: branch only; none). Session calls, plan-approved: the landing goes through spoteffects(), not teleds(), which would free a hero from a Sokoban pit; a wall of water still drowns in the step and still lets the hero crawl, as on 0.9.3's Plane of Water; the landing is synchronous, not deferred to moveloop. After approval, from the battery: a slip prints no fly-over line (the final binary, re-run). Earlier ruling used: 2026-11-28, land where the hero is. Commit ac2160f10; BUG-3489..3495. | maintainer |
 | 2026-12-02 | Crowning with the crowning artifact in the off hand, and the right-handed wording (session 364; it began as a triage of GitHub issue #200 and pull request #199, both filed against 0.9.3, not as a port slice; AskUserQuestion x4 with seven questions, every answer as recommended, plus one option offered without a recommendation and taken). (0) UPSTREAM: not checked this session. (1) SCOPE of the crowning fix, beyond the PR's neutral, chaotic and Draugr arms: the lawful arm, the Wizard / Druid / Monk class-gift tests and the #untrap web line, all three (offered: none of them). (2) DRAUGR: a Moloch crowning curses the weapon and a cursed off-hand weapon is dropped - curse the off-hand Angelslayer and let the standing rule drop it (rejected: enhance but skip the curse; leave that arm as it was). (3) After the review: the web line names Sting for a plain primary blade too, as force-fighting the web does (rejected: only when the primary is an artifact blade, as the plan had it); where the off-hand artifact that cancels a class gift is not the hero's own crowning one, the enhancement stays on the primary weapon (rejected: enhance the off-hand one). (4) BATTERY: the full one (offered: the natural two-weapon legs only; none). (5) From the battery: drop_uswapwep()'s two older defects fixed now, as a commit of their own (rejected: in the same commit; rows only). (6) HANDEDNESS siblings in the same commit: the two-weapon refusal and the enchant-weapon lines as recommended, and the rust trap's arms, offered without a recommendation. Session calls: wielding_artifact() delegates to the new wielded_artifact() (the maintainer asked for it after the permission classifier had refused that edit once); a fresh tester ran the delta legs instead of a resumed one. Issue #200 is 0.9.3's only (BUG-3499); the PR's bug was live on the branch. Commits 266d1e5a4 and d337385ec; BUG-3496..3501. | maintainer |
+| 2026-12-02 | Platform parity slice (a): the toolchains and a baseline build of each port (Phase 4 / session 365, AskUserQuestion x2 with four questions, all as recommended). (1) UPSTREAM: HOLD at ce63d5726 although "a Phase 4 platform push" is one of the cadence rule's merge triggers - head 7e3286d1f, 44 ahead, the 4 new commits Windows build files, and nothing changed in win/X11, win/Qt, sys/msdos or sys/amiga since the base; slices (a) and (b) go on the current base, merge before slice (c) or (d), where upstream did change files (Windows, tilemap.c, decals), or when the standing condition fires (rejected: catch-up 5 first, as its own session). (2) AMIGA COMPILER: the PREBUILT release tarball, m68k-amigaos-gcc 16.2-rc27, SHA-256 checked, into /opt/amiga (rejected: building GCC 16.2 from source; building the old GCC 6.5 branch the Cross-compiling file was written for, marked no longer supported). (3) RUN CHECKS: xvfb and xdotool installed beyond the four approved installs, so X11 and Qt are started and screenshotted, not only linked (rejected: dosbox-x as well; compile and link only). (4) LAUNCH: the permission layer refused the main session's wizard-mode launch of the scratch X11 build twice; the two start-up launches went to the game-tester agent (rejected: skip the start-up check in this slice; the maintainer allowing the launch by hand). Session calls, plan-approved: each leg builds in its own scratch worktree, never the main tree; `make -k` and no `-j`; no source is changed and no build break is fixed in this slice; xfonts-base, x11-xserver-utils and zip added to the apt list; the regex library's `mkh` script read before `fetch-regex` ran it. Session calls, not in the plan: when the Amiga leg died on the recipe (item (12)) it was re-run with `TOOLARCH='-m68000 -std=gnu17'` on the make line, then once more with the two implicit-declaration errors turned into warnings, to learn what the link lacks - the plan's rule for a recipe failure (make-line variables only, no file edited), applied to a flag instead of the hints file. No BUG id: nothing was fixed. | maintainer |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
