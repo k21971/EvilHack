@@ -17,7 +17,21 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-02, session 363: a hero knocked
+- Phase 2 status (refreshed 2026-12-02, session 364: a crowning with
+  the crowning artifact in the OFF hand acts on that artifact and not
+  on the primary weapon (BUG-3496, one commit, pending) - 0.9.3's
+  defect too, reported there as GitHub PR #199; the lawful arm and
+  the Wizard / Druid / Monk class-gift tests are covered by ruling,
+  and a Draugr Infidel's cursed off-hand Angelslayer is dropped by
+  the standing rule. #untrap on a web names Sting in either hand
+  (BUG-3498, same commit). Five vanilla 5.0 lines that assumed a
+  right-handed hero follow handedness, and a cursed off-hand weapon
+  dropped onto an altar is no longer described as wielded
+  (BUG-3500..3501, one commit, pending; vanilla 5.0's too). The
+  session began as a triage of GitHub issue #200, a 0.9.3-only
+  defect the branch does not have (BUG-3499). No row closed, one
+  residue row minted. Upstream not checked: no port slice was
+  opened - after session 363, the same day: a hero knocked
   through the air flies over a pool, a moat or lava and lands where
   the flight ends, as 0.9.3 (BUG-3489..3492, ac2160f10):
   the trap under the last square fires, lava and open air are met at
@@ -499,10 +513,11 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
-  prefix; 75 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 72 LOW;
-  recounted 2026-12-02, session 363: one Phase 2 row closed, the
-  hero knocked over water, and one minted, its residue row):
-  852 rows closed, 75 open
+  prefix; 76 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 73 LOW;
+  recounted 2026-12-02, session 364: no Phase 2 row closed and one
+  minted, the session's residue row; session 363 the same day
+  closed the hero knocked over water and minted its residue row):
+  852 rows closed, 76 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -39119,6 +39134,38 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       door behind to kick; a hurtle() called from gdb at the command
       prompt leaves "You survived that attempt on your life." unsaid
       on both trees.
+- [ ] LOW, record: session 364 residue (minted 2026-12-02, the
+      off-hand crowning and the right-handed wording: what was seen
+      and NOT changed). (a) RULED leave: a Wizard, Druid or Monk
+      (polymorphed into a two-weapon form) whose off-hand artifact is
+      not their own crowning one loses the class gift to it, yet the
+      enhancement lands on the primary weapon; in the primary hand
+      that artifact would be the one enhanced. (b) By reading (the
+      reviewer), not run: with two-weapon combat on, setworn()'s
+      nested untwoweapon() runs the W_SWAPWEP revoke twice when the
+      off-hand slot is emptied, so an off-hand Grayswandir over a
+      suppressed timed hallucination would print "Oh wow!" twice.
+      The count was the same before this session. (c) By reading:
+      untrap_prob() and disarm_holdingtrap() test `attacks(AD_FIRE,
+      wep)` on the primary blade only, so an off-hand Fire Brand
+      behind a plain primary blade neither makes the cut certain nor
+      is named. (d) By reading: a lawful hero's plain long sword
+      still "shines brightly for a moment" with nothing happening
+      when Excalibur exists anywhere but in a hand (oname() refuses;
+      vanilla). (e) Battery T3 D4: a weapon dropped over a hole made
+      by maketrap(HOLE) whose `dst` read two levels down arrived one
+      level down; not looked into. (f) 5.0 identifies a cursed or
+      confused scroll of teleportation on level_tele()'s failure
+      exits ("You feel very disoriented for a moment.", the demon
+      lord block), where 0.9.3 leaves it unknown; vanilla 5.0's rule,
+      noted with issue #200 (BUG-3499). (g) Battery levers:
+      `#wizcrown` calls gcrownu() directly and can be repeated;
+      maybe_erodeproof() never sets `oerodeproof` on steel or another
+      supermaterial, so a steel artifact never reads rustproof;
+      `#levelchange` leaves flags.beginner set and strange_feeling()
+      then prints its generic line; the trap enum is RUST_TRAP_SET; a
+      gdb-called curse() needs `call (int) fflush(0)` to show its
+      lines; `set var u.uhandedness = 1` makes the hero left-handed.
 - [ ] MED: doorless and broken doorways never draw dark (minted
       2026-11-28, session 362; the "doorway thread" of sessions 354
       and 361, found again by two statement-census readers, never had
@@ -45400,6 +45447,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-11-28 | m_move() (src/monmove.c) returns MMOVE_NOMOVES for a monster with no legal square (82f0b1e8e, 2022) before the `else` arm that calls worm_nomove(), so a long worm boxed in by walls, boulders or its own tail never loses a segment and never gets free, against worm.c's own header ("non-moving worms ... shrink"). Seen on the branch: 6 segments held over 104 turns; with the call restored, one segment per failed move and the worm backs out on the next. Official_nh50 ce63d5726 monmove.c m_move(). Branch fix: worm_nomove() ahead of that return. BUG-3466 | fixed on the branch (2738392d0); not sent; gameplay |
 | 2026-12-02 | use_grapple() (src/apply.c) calls spoteffects(TRUE) right after hurtle(), whatever hurtle() did. hurtle() returns without moving a hero who is chained to a ball on the floor, in a trap or a web, phasing, or whose first step is blocked, so the trap under a hero the yank could not move fires again: a hero held in a bear trap who applies the hook and is "yanked toward the floor" is caught afresh. Official_nh50 ce63d5726 apply.c use_grapple(), dothrow.c hurtle(); read in vanilla, not run there. Branch fix: hurtle() lands a hero it moved and the caller's call is gone - vanilla's hurtle() has no landing, so a patch there would test whether the hero moved instead. BUG-3491 | fixed on the branch (ac2160f10); not sent; minor |
 | 2026-12-02 | Lesser candidates from the same slice, neither worth a patch alone: hurtle_step() (src/dothrow.c) goes on with the rest of the step, and the walk with the next one, after check_special_room() or a fire trap set off in passing has sent the hero somewhere else (the shopkeeper's extra move in u_entered_shop(); ice melted under the hero), and u_on_newpos() then drags the hero back onto the path; and hurtle() leaves gb.bhitpos wherever such a nested ray put it, though a wand of striking's beam (mbhit()) or throwit()'s missile further up the stack is still using it. Official_nh50 ce63d5726 dothrow.c hurtle_step(), hurtle(); read, not run. BUG-3492 | fixed on the branch (ac2160f10); not sent; minor, no send on its own |
+| 2026-12-02 | Five message lines hard-code the hero's hand or arm although 5.0 has handedness (u.uhandedness, about one hero in ten left-handed; objnam.c names the weapon hand and the off hand by it): drop_uswapwep()'s "left <hand>" in all three of its lines, can_twoweapon()'s "Your left hand is empty." / "Your right hand is empty.", chwepon()'s "Your right hand tingles." (blind, a welded cursed tin opener) and "Your right hand itches!" / "flinches!" (Magicbane), all src/wield.c, and trapeffect_rust_trap()'s "A gush of water hits your left arm!" (the shield side) / "right arm" (the weapon side) for the hero, src/trap.c. A left-handed hero reads the wrong side: "Your left hand spasms and drops your dagger!" for a dagger the inventory shows "(wielded in right hand)". Official_nh50 ce63d5726 wield.c, trap.c; read in vanilla, not run there. Shown on the branch for both hands, old build against new. Branch fix: each line takes the side from URIGHTY; the monsters' rust-trap lines are left alone. BUG-3500 | fixed on the branch (commit pending); not sent; minor (text); triage pending |
+| 2026-12-02 | drop_uswapwep() (src/wield.c) calls dropx() with the weapon still in the alternate-weapon slot, and dropx() runs doaltarobj() before dropz() clears the slot, so an off-hand weapon that is cursed while the hero two-weapons on an altar lands with "There is a black flash as a cursed +0 dagger (wielded in left hand) hits the altar." - or "(alternate weapon; not wielded)" when #twoweapon is refused for a cursed alternate weapon. drop(), glibr() and drop_weapon() clear the slot before dropx(). Official_nh50 ce63d5726 wield.c drop_uswapwep(), do.c dropx(); read in vanilla, not run there. Shown on the branch, old build against new. Branch fix: setuswapwep((struct obj *) 0) after the message and before dropx(). BUG-3501 | fixed on the branch (commit pending); not sent; minor (text); triage pending |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -46142,6 +46191,7 @@ trees, different content - Phase 0 rename).
 | 2026-11-28 | Statement census: its sizing, two reads and two fix slices (Phase 5 / session 361, 2026-11-27 and -28, AskUserQuestion x9 with eighteen questions: fifteen as recommended, three against). (0) UPSTREAM: held with no question - NetHack-5.0 at 508f2d18b, 24 commits past the base ce63d5726, the four new ones `--dumpenums` maintenance. (1) SLICE, asked at the start because none was ruled: the feature-rule census (offered beside it: the NON_PM hardening, the doorway rule with the burning saddle, a callee-set census). (2) READ SCOPE after the sizing: a pilot of 60 functions first (offered: all 482 vanilla functions, all 637, stop at the sizing). (3) RUN AND BOULDER: as 0.9.3, no run mode pushes; then, after the stress test, KEEP 5.0'S STEP-OVER IN TRAVEL - against my "exactly 0.9.3" pick. (4) RISEN UNDEAD PRAYER: as 0.9.3, the hero is destroyed. (5) IRON BALL: as 0.9.3, a weapon for the hit code. (6) VLAD'S TOWER CLAUSE: LEFT OUT - against my pick (0.9.3's leftover `!In_V_tower()` in random_teleport_level()). (7) #TIP STONING: as 0.9.3; then REACH FIRST, LIKE #LOOT (offered: 0.9.3's literal order). (8) STALKER STUN: as 0.9.3, the form's stun is cleared too (offered: no line and no cure; leave). (9) REST OF THE READ after the pilot: the next 120, then re-rule (offered: all 418; stop). (10) SECOND TRANCHE, all eight offered rules restored as 0.9.3: a missed throw breaks, the woodchuck minion, the fell beast's shriek, hungerless armor regeneration, the long worm tail guard, the black light against resistance, unseen holy water, the two latent level guards. (11) WISH COUNT: KEEP VANILLA'S ONE - against my pick (0.9.3's `cnt > 1` kept a singular wish's rolled stack). (12) ENTERED GEHENNOM: as 0.9.3, at the Valley's gate, and once for a hero who gets below the Valley another way. (13) SHRIEKER'S WORM: always the adult - 5.0's baby purple worm on a shriek removed (offered: keep it). (14) REMAINING 298 FUNCTIONS: read all, next session (offered: all now; another 120; stop). (15) STUCK LONG WORM, asked with the battery's evidence: fix as 0.9.3, next session (offered: now; keep 5.0's). Each plan's approval covered its battery launch. | maintainer |
 | 2026-11-28 | The stuck long worm and the statement census's last slice (Phase 2 and 5 / session 362, AskUserQuestion x4 with eight questions: every answer as recommended; one item, the hezrou, was offered without a recommendation and restored). (0) UPSTREAM: held with no question - NetHack-5.0 at b3d5afb34, 28 commits past the base ce63d5726; the four new ones are TNNT's in_town() fix (the branch has it, BUG-2302) and a wish refactor (`hands_obj` becomes `pseudoobj[]`, a failed-wishes counter in `u.uconduct.reserved4` - a slot EvilHack already uses; trial merge 29 conflicted files, 50 blocks). (1) PET WORMS: the 0.9.3 rule includes tame long worms - one queued behind the hero withers until the hero steps aside (rejected: exempt pets). (2) RIDDEN STEED'S ENGULF: as 0.9.3, the hero is carried (rejected: a ridden steed never engulfs); implemented as a carry after a kill only - 0.9.3's lunge-and-return shape is unsafe on this base (plan, approved). (3) KNOCKBACK: distance, the stacking hero stun and the monster-victim damage gate all back to 0.9.3's (offered: keep all three). (4) MONSTER RULES, all four restored: the genetic engineer without its pause, the hezrou's cloud every move (no recommendation given; told with the plan that a cloud blocks sight on this base), trap watchers, Amulet seekers. (5) HERO GEAR: the amulet over armor, the magic lamp underwater and proofing wielded armor restored; gloves when eating a hated-material item NOT - the branch's "mouth contact" stands (as suggested). (6) LOST RULES, all four restored: the hero knocked over water (its own slice, row minted), the harassment wave at the level's own up stairs, the bones Oracle reset, sleeping vampires. (7) SMALL RULES: dragon-armor polymorph and the gender word in probing lines restored (5.0's size word for monsters stays); graffiti on sand and grass and partly eaten sacrifice bonuses NOT (as recommended: both were offered as thin). (8) BATTERY: asked once more after the reviewer's folds - launch now (offered: wait; skip). Each plan's approval covered its other launches. | maintainer |
 | 2026-12-02 | The hero knocked through the air over water (Phase 2 session 363, AskUserQuestion x1 with three questions, all as recommended). (0) UPSTREAM: held with no question - NetHack-5.0 at b8d256ce0, 40 commits past the base ce63d5726; the twelve new ones are Windows early-print work, tile and enum groundwork and two follow-ups to the wish refactor the branch does not carry; Maybe_Adjust_Phys()'s second argument is still unused; trial merge 31 conflicted files, 52 blocks (new: sys/unix/hints/linux.501 and macOS.501, where upstream fixed the same `.git` test the branch had fixed its own way - take upstream's at the merge). (1) WATER LANDING: as 0.9.3 plays - a hero whose flight ends on water is still helpless from it and gets no crawl: "You drown." unless they swim, breathe water, teleport out or are life-saved; the 5.0-only fumbling slip on ice keeps the crawl it has today (rejected: the 0.9.3 rule for the slip too; vanilla's crawl for every flight). The 0.9.3 behavior was read from nomul(), teleds() and drown() before the question and confirmed on a scratch 0.9.3 build after it (`multi` -6 at drown(), no crawl line). (2) 0.9.3'S DOUBLES: both fixed - a trap the flight's last step set off is not met again on landing and the grappling hook lands once; a knock that never leaves its square lands nothing (rejected: fix the doubles only; keep all as 0.9.3). My question said autopickup runs at a landing; it does not on either tree (pickup(1) only looks while the hero is helpless), corrected in the plan before approval. (3) BATTERY: yes, with a 0.9.3 leg on a scratch build (offered: branch only; none). Session calls, plan-approved: the landing goes through spoteffects(), not teleds(), which would free a hero from a Sokoban pit; a wall of water still drowns in the step and still lets the hero crawl, as on 0.9.3's Plane of Water; the landing is synchronous, not deferred to moveloop. After approval, from the battery: a slip prints no fly-over line (the final binary, re-run). Earlier ruling used: 2026-11-28, land where the hero is. Commit ac2160f10; BUG-3489..3495. | maintainer |
+| 2026-12-02 | Crowning with the crowning artifact in the off hand, and the right-handed wording (session 364; it began as a triage of GitHub issue #200 and pull request #199, both filed against 0.9.3, not as a port slice; AskUserQuestion x4 with seven questions, every answer as recommended, plus one option offered without a recommendation and taken). (0) UPSTREAM: not checked this session. (1) SCOPE of the crowning fix, beyond the PR's neutral, chaotic and Draugr arms: the lawful arm, the Wizard / Druid / Monk class-gift tests and the #untrap web line, all three (offered: none of them). (2) DRAUGR: a Moloch crowning curses the weapon and a cursed off-hand weapon is dropped - curse the off-hand Angelslayer and let the standing rule drop it (rejected: enhance but skip the curse; leave that arm as it was). (3) After the review: the web line names Sting for a plain primary blade too, as force-fighting the web does (rejected: only when the primary is an artifact blade, as the plan had it); where the off-hand artifact that cancels a class gift is not the hero's own crowning one, the enhancement stays on the primary weapon (rejected: enhance the off-hand one). (4) BATTERY: the full one (offered: the natural two-weapon legs only; none). (5) From the battery: drop_uswapwep()'s two older defects fixed now, as a commit of their own (rejected: in the same commit; rows only). (6) HANDEDNESS siblings in the same commit: the two-weapon refusal and the enchant-weapon lines as recommended, and the rust trap's arms, offered without a recommendation. Session calls: wielding_artifact() delegates to the new wielded_artifact() (the maintainer asked for it after the permission classifier had refused that edit once); a fresh tester ran the delta legs instead of a resumed one. Issue #200 is 0.9.3's only (BUG-3499); the PR's bug was live on the branch. Commits pending; BUG-3496..3501. | maintainer |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
