@@ -932,8 +932,12 @@ can_twoweapon(void)
 
         if (!uwep && !uswapwep)
             hand_s = makeplural(hand_s);
-        /* "your hands are empty" or "your {left|right} hand is empty" */
-        Your("%s%s %s empty.", uwep ? "left " : uswapwep ? "right " : "",
+        /* "your hands are empty" or "your {left|right} hand is empty";
+           the off hand when only the primary weapon is readied, the
+           weapon hand when only the alternate one is */
+        Your("%s%s %s empty.",
+             uwep ? (URIGHTY ? "left " : "right ")
+             : uswapwep ? (URIGHTY ? "right " : "left ") : "",
              hand_s, vtense(hand_s, "are"));
     } else if (!TWOWEAPOK(uwep) || !TWOWEAPOK(uswapwep)) {
         otmp = !TWOWEAPOK(uwep) ? uwep : uswapwep;
@@ -983,25 +987,28 @@ can_twoweapon(void)
 void
 drop_uswapwep(void)
 {
-    char left_hand[QBUFSZ];
+    char off_hand[QBUFSZ];
     struct obj *obj = uswapwep;
 
     /* this used to use makeplural(body_part(HAND)) but in order to be
        dual-wielded, or to get this far attempting to achieve that,
        uswapwep must be one-handed; since it's secondary, the hand must
-       be the left one */
-    Sprintf(left_hand, "left %s", body_part(HAND));
+       be the off one: the left for a right-handed hero */
+    Sprintf(off_hand, "%s %s", URIGHTY ? "left" : "right", body_part(HAND));
     if (!obj->cursed)
         /* attempting to two-weapon while Glib */
-        pline("%s from your %s!", Yobjnam2(obj, "slip"), left_hand);
+        pline("%s from your %s!", Yobjnam2(obj, "slip"), off_hand);
     else if (!u.twoweap)
         /* attempting to two-weapon when uswapwep is cursed */
         pline("%s your grasp and %s from your %s!",
-              Yobjnam2(obj, "evade"), otense(obj, "drop"), left_hand);
+              Yobjnam2(obj, "evade"), otense(obj, "drop"), off_hand);
     else
         /* already two-weaponing but can't anymore because uswapwep has
            become cursed */
-        Your("%s spasms and drops %s!", left_hand, yobjnam(obj, (char *) 0));
+        Your("%s spasms and drops %s!", off_hand, yobjnam(obj, (char *) 0));
+    /* empty the slot before the drop, as the drop command does, so an
+       altar's landing message doesn't describe it as still wielded */
+    setuswapwep((struct obj *) 0);
     dropx(obj);
 }
 
@@ -1190,8 +1197,9 @@ chwepon(struct obj *otmp, int amount)
                          Yobjnam2(uwep, "glow"), an(hcolor(NH_AMBER)));
                 uwep->bknown = !Hallucination; /* ok to bypass set_bknown() */
             } else {
-                /* cursed tin opener is wielded in right hand */
-                Sprintf(buf, "Your right %s tingles.", body_part(HAND));
+                /* cursed tin opener is wielded in the weapon hand */
+                Sprintf(buf, "Your %s %s tingles.",
+                        URIGHTY ? "right" : "left", body_part(HAND));
             }
             uncurse(uwep);
             update_inventory();
@@ -1314,7 +1322,7 @@ chwepon(struct obj *otmp, int amount)
      * spe dependent.  Give an obscure clue here.
      */
     if (is_art(uwep, ART_MAGICBANE) && uwep->spe >= 0) {
-        Your("right %s %sches!", body_part(HAND),
+        Your("%s %s %sches!", URIGHTY ? "right" : "left", body_part(HAND),
              (((amount > 1) && (uwep->spe > 1)) ? "flin" : "it"));
     }
 

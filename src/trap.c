@@ -1987,7 +1987,9 @@ trapeffect_rust_trap(
             (void) water_damage(uarmh, helm_simple_name(uarmh), TRUE);
             break;
         case 1:
-            pline("%s your left %s!", A_gush_of_water_hits, body_part(ARM));
+            /* the shield arm: the left for a right-handed hero */
+            pline("%s your %s %s!", A_gush_of_water_hits,
+                  URIGHTY ? "left" : "right", body_part(ARM));
             if (water_damage(uarms,
                              (uarms && is_bracer(uarms)) ? "bracers"
                                                          : "shield",
@@ -1999,7 +2001,9 @@ trapeffect_rust_trap(
             (void) water_damage(uarmg, gloves_simple_name(uarmg), TRUE);
             break;
         case 2:
-            pline("%s your right %s!", A_gush_of_water_hits, body_part(ARM));
+            /* the weapon arm */
+            pline("%s your %s %s!", A_gush_of_water_hits,
+                  URIGHTY ? "right" : "left", body_part(ARM));
             (void) water_damage(uwep, 0, TRUE);
             goto uglovecheck;
         default:
