@@ -1547,7 +1547,7 @@ slip_or_trip(void)
             /* Only hurtle if the random direction won't move hero back
                to same spot where this move started. */
             if (u.ux + u.dx != u.ux0 || u.uy + u.dy != u.uy0)
-                hurtle(u.dx, u.dy, 1, FALSE);
+                hurtle_slip(u.dx, u.dy);
         }
     } else {
         if (on_foot) {

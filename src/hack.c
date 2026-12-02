@@ -30,7 +30,14 @@ staticfn void chain_set_down(coordxy, coordxy, boolean);
 staticfn boolean chain_catches_hero(boolean);
 staticfn boolean chain_pulls_rider_off(boolean);
 staticfn schar u_simple_floortyp(coordxy, coordxy);
-staticfn void spoteffects_core(boolean, boolean);
+/* how the hero comes to be at the spot spoteffects_core() looks at */
+enum spot_arrival {
+    SPOT_ARRIVE     = 0, /* moved, or was moved, onto it */
+    SPOT_IN_PLACE   = 1, /* came down, or went up, where they were */
+    SPOT_FLIGHT_END = 2  /* a flight through the air ended on it */
+};
+
+staticfn void spoteffects_core(boolean, enum spot_arrival);
 staticfn boolean swim_declined(coordxy, coordxy);
 staticfn boolean swim_move_danger(coordxy, coordxy, boolean);
 staticfn boolean domove_bump_mon(struct monst *, int, boolean) NONNULLARG1;
@@ -4234,10 +4241,11 @@ pooleffects(
 }
 
 /* the hero arrives at, or is otherwise newly at, the current spot; with
-   in_place, the hero comes down (or goes up) where they already were
-   (spoteffects_in_place()) */
+   SPOT_IN_PLACE, the hero comes down (or goes up) where they already were
+   (spoteffects_in_place()); with SPOT_FLIGHT_END, a flight through the air
+   has just ended here (spoteffects_after_flight()) */
 staticfn void
-spoteffects_core(boolean pick, boolean in_place)
+spoteffects_core(boolean pick, enum spot_arrival how)
 {
     static int inspoteffects = 0;
     static coord spotloc;
@@ -4306,7 +4314,8 @@ spoteffects_core(boolean pick, boolean in_place)
             if (rn2(2) || u.uinvulnerable) { /* defer timeout */
                 incr_itimeout(&HLevitation, 1L);
             } else { /* timeout early */
-                if (float_down_core(I_SPECIAL | TIMEOUT, 0L, in_place)) {
+                if (float_down_core(I_SPECIAL | TIMEOUT, 0L,
+                                    how == SPOT_IN_PLACE)) {
                     /* levitation has ended; we've already triggered
                        any trap and [usually] performed autopickup */
                     trap = 0;
@@ -4330,9 +4339,12 @@ spoteffects_core(boolean pick, boolean in_place)
              * We track spottraptyp because some traps morph (landmine
              * to pit) and any new trap type should get triggered.
              */
-            if (in_place && u_at(spot_x, spot_y)
+            if (how == SPOT_IN_PLACE && u_at(spot_x, spot_y)
                 && !landing_trigger(trap->ttyp) && u_met_trap_here()) {
                 ; /* the hero met it on arrival, up in the air */
+            } else if (how == SPOT_FLIGHT_END && u_at(spot_x, spot_y)
+                       && u_met_trap_here()) {
+                ; /* the flight's last step set it off (hurtle_step()) */
             } else if (!spottrap || spottraptyp != trap->ttyp) {
                 spottrap = trap;
                 spottraptyp = trap->ttyp;
@@ -4498,7 +4510,7 @@ spoteffects_core(boolean pick, boolean in_place)
 void
 spoteffects(boolean pick)
 {
-    spoteffects_core(pick, FALSE);
+    spoteffects_core(pick, SPOT_ARRIVE);
 }
 
 /* spoteffects() for a hero who comes down, or goes up, where they
@@ -4507,7 +4519,16 @@ spoteffects(boolean pick)
 void
 spoteffects_in_place(boolean pick)
 {
-    spoteffects_core(pick, TRUE);
+    spoteffects_core(pick, SPOT_IN_PLACE);
+}
+
+/* spoteffects() for a hero whose flight through the air has ended
+   (hurtle()): a trap here that the flight's last step already set off
+   (a fire or ice trap, a pit in Sokoban) isn't met a second time */
+void
+spoteffects_after_flight(boolean pick)
+{
+    spoteffects_core(pick, SPOT_FLIGHT_END);
 }
 
 /* returns first matching monster */

@@ -24,6 +24,7 @@ staticfn void thrown_caitiff(struct monst *, int) NONNULLARG1;
 staticfn int throw_gold(struct obj *);
 staticfn void check_shop_obj(struct obj *, coordxy, coordxy, boolean);
 staticfn void breakmsg(struct obj *, boolean);
+staticfn void hurtle_core(int, int, int, boolean, boolean);
 staticfn boolean mhurtle_step(genericptr_t, coordxy, coordxy);
 staticfn boolean steed_held_in_place(struct monst *) NONNULLARG1;
 staticfn void slip_hits_leg(struct obj *) NONNULLARG1;
@@ -45,6 +46,20 @@ staticfn void slip_hits_leg(struct obj *) NONNULLARG1;
    identified when one item from the stack hits can be learned for
    the rest of the stack */
 static struct obj *ammo_stack = 0;
+
+/* how the hero's flight through the air ended, from hurtle_step() to
+   hurtle(): the hero never left the square it began on, came to rest
+   on another one, or was already landed by the step that ended it */
+enum flight_ends {
+    FLIGHT_NOWHERE = 0,
+    FLIGHT_MOVED   = 1,
+    FLIGHT_LANDED  = 2
+};
+static int flight_end = FLIGHT_NOWHERE;
+
+/* the flight under way is a slip (hurtle_slip()): a slide along the
+   ground, so hurtle_step() says nothing of flying over what it ends in */
+static boolean flight_slip = FALSE;
 
 int
 multishot_class_bonus(
@@ -1018,6 +1033,7 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
     ox = u.ux;
     oy = u.uy;
     u_on_newpos(x, y); /* set u.<ux,uy>, u.usteed-><mx,my>; cliparound(); */
+    flight_end = FLIGHT_MOVED; /* off the square the flight began on */
     newsym(ox, oy);    /* update old position */
     vision_recalc(1);  /* update for new position */
     flush_screen(1);
@@ -1030,20 +1046,32 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
     /* might be entering a special room (treasure zoo, thrown room, &c) that
        has a first-time entry message, or leaving shop with unpaid goods */
     check_special_room(FALSE);
+    /* a shopkeeper roused by the arrival gets a move, which can send the
+       hero somewhere else, as it can the steed in mhurtle_step(); whatever
+       did that set the hero down too. A jump is left as it was: jump()
+       makes its own landing at the end of the path */
+    if (!via_jumping && !u_at(x, y)) {
+        flight_end = FLIGHT_LANDED;
+        return FALSE;
+    }
 
     if (is_pool(x, y) && !u.uinwater) {
-        if (is_waterwall(x, y) || !(Levitation || Flying || Wwalking)) {
+        /* a pool or a moat is flown over, to be met only if the flight
+           ends there (hurtle()); a wall of water is flown into */
+        if (is_waterwall(x, y)) {
             /* couldn't move while hurtling; allow movement now so that
                drown() will give a chance to crawl out of pool and survive */
             gm.multi = 0;
             (void) drown();
+            flight_end = FLIGHT_LANDED;
             return FALSE;
-        } else if (!Is_waterlevel(&u.uz) && !stopping_short) {
+        } else if (!Is_waterlevel(&u.uz) && !stopping_short
+                   && !flight_slip) {
             Norep("You move over %s.", an(is_moat(x, y) ? "moat" : "pool"));
         }
-    } else if (is_lava(x, y) && !stopping_short) {
+    } else if (is_lava(x, y) && !stopping_short && !flight_slip) {
         Norep("You move over some lava.");
-    } else if (is_open_air(x, y) && !stopping_short) {
+    } else if (is_open_air(x, y) && !stopping_short && !flight_slip) {
         Norep("You pass over the chasm.");
     }
 
@@ -1059,6 +1087,7 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
             ; /* see the comment above hurtle_jump() */
         } else if (ttmp->ttyp == MAGIC_PORTAL) {
             dotrap(ttmp, NO_TRAP_FLAGS);
+            flight_end = FLIGHT_LANDED;
             return FALSE;
         } else if (ttmp->ttyp == VIBRATING_SQUARE) {
             pline("The ground vibrates as you pass it.");
@@ -1077,6 +1106,13 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
             if (ttmp->tseen)
                 You("pass right over %s.", an(trapname(ttmp->ttyp, FALSE)));
         }
+    }
+    /* a trap set off in passing can send the hero somewhere else too
+       (fire that melts the ice under a hero who is then life-saved out
+       of the water); the flight ends where that set them down */
+    if (!via_jumping && !u_at(x, y)) {
+        flight_end = FLIGHT_LANDED;
+        return FALSE;
     }
     if (--*range < 0) /* make sure our range never goes negative */
         *range = 0;
@@ -1254,7 +1290,28 @@ mhurtle_step(genericptr_t arg, coordxy x, coordxy y)
 void
 hurtle(int dx, int dy, int range, boolean verbose)
 {
-    coord uc, cc;
+    hurtle_core(dx, dy, range, verbose, FALSE);
+}
+
+/* hurtle() for a hero who slips on ice (slip_or_trip()): one square, and
+   a slide that ends in water leaves the hero able to crawl out, where a
+   blow or a pull lands them helpless */
+void
+hurtle_slip(int dx, int dy)
+{
+    hurtle_core(dx, dy, 1, FALSE, TRUE);
+}
+
+/* the body of hurtle() and hurtle_slip() */
+staticfn void
+hurtle_core(
+    int dx, int dy, int range,
+    boolean verbose,
+    boolean slipped) /* a slip, not a flight (hurtle_slip()) */
+{
+    coord uc, cc, save_bhitpos;
+    int ended, save_flight_end;
+    boolean save_flight_slip;
 
     /* a praying hero's shimmering light holds the hero in place; the
        prayer's helplessness, protection and closing message stay */
@@ -1318,7 +1375,44 @@ hurtle(int dx, int dy, int range, boolean verbose)
     /* this setting of cc is only correct if dx and dy are [-1,0,1] only */
     cc.x = u.ux + (dx * range);
     cc.y = u.uy + (dy * range);
+    /* a beam or a missile further up the call stack may be using this,
+       and a ray from a shopkeeper roused in passing, or a boulder or a
+       land mine's fragments set off by the landing, would move it */
+    save_bhitpos = gb.bhitpos;
+    save_flight_end = flight_end;
+    save_flight_slip = flight_slip;
+    flight_end = FLIGHT_NOWHERE;
+    flight_slip = slipped;
     (void) walk_path(&uc, &cc, hurtle_step, (genericptr_t) &range);
+    ended = flight_end;
+    /* a flight can start inside a flight (a shopkeeper roused in passing
+       zaps a wand of striking); the outer one gets its own record back */
+    flight_end = save_flight_end;
+    flight_slip = save_flight_slip;
+
+    /* the flight is over: the hero meets the terrain and any trap where
+       they are now, unless they never left the square it began on, the
+       step that ended it met those already (drowning in a wall of water,
+       a magic portal) or they are on their way off the level (a hole in
+       Sokoban) */
+    if (ended == FLIGHT_MOVED && !u.utotype) {
+        coordxy lx = u.ux, ly = u.uy;
+
+        /* a hero who slipped can move, so drown() gives the chance to
+           crawl out; one sent flying is still helpless and gets none */
+        if (slipped && is_pool(u.ux, u.uy) && !u.uinwater
+            && !(Levitation || Flying || Wwalking))
+            gm.multi = 0;
+        /* the flight has no square before this one: a landing that
+           looked back at the square the hero last walked from would
+           repeat a shopkeeper's warning at his door */
+        u.ux0 = u.ux, u.uy0 = u.uy;
+        spoteffects_after_flight(TRUE);
+        /* teleds() has seen to this for a hero the landing sent on */
+        if (u_at(lx, ly))
+            invocation_message();
+    }
+    gb.bhitpos = save_bhitpos;
 }
 
 /* Move a monster through the air for a few squares. */
@@ -2067,8 +2161,12 @@ throwit(
         return;
 
     } else if (obj->otyp == BOOMERANG && !Underwater) {
-        if (Is_airlevel(&u.uz) || Levitation)
+        if (Is_airlevel(&u.uz) || Levitation) {
             hurtle(-u.dx, -u.dy, 1, TRUE);
+            /* a land mine set off by the landing borrows this for its
+               fragments and leaves it cleared (scatter()) */
+            gt.thrownobj = obj;
+        }
         mon = boomhit(obj, u.dx, u.dy);
         iflags.returning_missile = 0; /* has returned or isn't going to */
         if (mon == &gy.youmonst) { /* the thing was caught */
@@ -2106,8 +2204,24 @@ throwit(
         gt.thrownobj = obj; /* obj may be null now */
 
         /* have to do this after bhit() so u.ux & u.uy are correct */
-        if (Is_airlevel(&u.uz) || Levitation)
+        if (Is_airlevel(&u.uz) || Levitation) {
             hurtle(-u.dx, -u.dy, urange, TRUE);
+            /* a land mine set off by the landing borrows this for its
+               fragments and leaves it cleared (scatter()) */
+            if (obj && obj->where == OBJ_FREE)
+                gt.thrownobj = obj;
+            /* and a trap there can kill the monster the missile reached
+               (a magic beam trap's ray): the missile then drops where it
+               got to. A shopkeeper who had caught a pick-axe has dropped
+               it with the rest of his pack, and it isn't in flight */
+            if (mon && mon_lost_in_rloc(mon)) {
+                mon = (struct monst *) 0;
+                if (obj && obj->where != OBJ_FREE) {
+                    throwit_return(TRUE);
+                    return;
+                }
+            }
+        }
 
         if (!obj) {
             /* bhit display cleanup was left with this caller

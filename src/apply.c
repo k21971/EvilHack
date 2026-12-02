@@ -5068,8 +5068,8 @@ use_grapple(struct obj *obj)
             pline_The("hook slices through the %s.", surface(cc.x, cc.y));
         else {
             You("are yanked toward the %s!", surface(cc.x, cc.y));
+            /* hurtle() sets the hero down where the yank ends */
             hurtle(sgn(cc.x - u.ux), sgn(cc.y - u.uy), 1, FALSE);
-            spoteffects(TRUE);
         }
         return ECMD_TIME;
     default: /* Yourself (oops!) */

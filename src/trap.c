@@ -1418,8 +1418,10 @@ landing_trigger(int ttyp)
 }
 
 /* has the hero met the trap on this spot since arriving here? One who
-   hurtled onto it passed over it instead, and one wished up under the
-   hero was never met */
+   flew over it in the middle of a hurtle passed over it instead (the
+   square the flight ends on is met there, hurtle()), a steed's hurtle
+   carries the rider onto one unmet, and one wished up under the hero
+   was never met */
 boolean
 u_met_trap_here(void)
 {
