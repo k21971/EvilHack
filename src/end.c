@@ -30,8 +30,6 @@ staticfn boolean should_query_disclose_option(int, char *);
 #if defined(DUMPLOG) || defined(DUMPHTML)
 staticfn boolean is_hp_tracking_msg(const char *);
 staticfn void dump_plines(void);
-extern void dump_start_screendump(void); /* defined in windows.c */
-extern void dump_end_screendump(void);
 #endif
 staticfn void dump_everything(int, time_t);
 staticfn void fixup_death(int);
@@ -858,18 +856,22 @@ dump_everything(
                                              : gu.urole.name.m);
     putstr(0, ATR_SUBHEAD, pbuf);
     putstr(NHW_DUMPTXT, 0, "");
+#ifdef DUMPHTML
     dump_start_screendump();
+#endif
 
     /* info about current game state */
     dump_map();
     /* NHW_MAP -> ASCII dump only */
     putstr(NHW_DUMPTXT, 0, do_statusline1());
     putstr(NHW_DUMPTXT, 0, do_statusline2());
+#ifdef DUMPHTML
     /* the next two lines are for the HTML status */
     status_initialize(TRUE);
     bot();
 
     dump_end_screendump();
+#endif
     putstr(NHW_DUMPTXT, 0, "");
 
     putstr(0, ATR_HEADING, "Time information:");

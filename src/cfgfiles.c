@@ -941,6 +941,8 @@ cnf_line_DUMPLOGURL(char *bufp)
     if (sysopt.dumplogurl)
         free((genericptr_t) sysopt.dumplogurl);
     sysopt.dumplogurl = dupstr(bufp);
+#else
+    nhUse(bufp);
 #endif /*DUMPLOG*/
     return TRUE;
 }
@@ -952,6 +954,8 @@ cnf_line_DUMPHTMLFILE(char *bufp)
     if (sysopt.dumphtmlfile)
         free((genericptr_t) sysopt.dumphtmlfile);
     sysopt.dumphtmlfile = dupstr(bufp);
+#else
+    nhUse(bufp);
 #endif /*DUMPHTML*/
     return TRUE;
 }
