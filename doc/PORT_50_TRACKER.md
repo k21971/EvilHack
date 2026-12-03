@@ -26,7 +26,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   MS-DOS and Amiga stopped on ONE defect, the dumplog code that
   compiled only with DUMPLOG and DUMPHTML both defined - minted as
   a Phase 4 MED row and CLOSED the same day by the session's second
-  slice (BUG-3502..3504, commits pending): every combination of the
+  slice (BUG-3502..3504, 5bbd8a153 and 7abbb897a): every
+  combination of the
   two defines builds, a text-only dump keeps its text tombstone on
   a graphical port, and a sysconf missing one of the two dump file
   lines no longer hands dump_fmtstr() a NULL. The production build
@@ -43480,7 +43481,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       the first fix slice of PLATFORM PARITY: nothing else stops
       either cross port from linking (`make package` is untried).
       CLOSED 2026-12-02 (session 365, its second slice; BUG-3502 and
-      BUG-3504, commit pending; BUG-3503, commit pending).
+      BUG-3504, 5bbd8a153; BUG-3503, 7abbb897a).
       The whole picture first, by a syntax check of all 149 game
       sources under each combination: only "both" was clean. NEITHER
       with CRASHREPORT (the Linux default) failed in 140 files -
@@ -43551,6 +43552,20 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       REVIEW: evilhack-code-reviewer, CONDITIONAL PASS on the first
       form - one HIGH (BUG-3504) and five LOWs; the HIGH and LOW 1
       were folded by ruling, the rest are in the residue row below.
+      PATCH FILES 2026-12-03 (asked for by the maintainer; neither
+      tree edited, `git am` not run here): TNNT, at c087d9c4e, has
+      the two gaps BUG-3504 closed - two files in its root,
+      dumplog-0001 (the text tombstone) and dumplog-0002 (the HTML
+      status calls). The Hardfought fork, at c1a37fb6c, has none of
+      it - four files, dumplog-0001 (TNNT 88e5b8bf4 on the fork's
+      own config.h names, with the DUMPHTMLFILE handler's nhUse()),
+      dumplog-0002 (TNNT 511b9fbe6 as is), 0003 and 0004 as TNNT's
+      two. Each series applies in order to a pristine clone and
+      leaves a tree that compiles clean after every patch (96 real
+      compiles and seven full-source checks per state); the fork's
+      also applies before or after its older pending patch (the HTML
+      escaping one). Both production builds are the same code except
+      the fork's two new NULL tests.
 - [ ] MED: a build without DGAMELAUNCH has no #chronicle (minted
       2026-12-02, session 365, by the same battery). config.h defines
       CHRONICLE - and with it LIVELOG and WISH_TRACKER - inside
