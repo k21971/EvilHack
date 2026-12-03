@@ -23,11 +23,20 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   cross-compiler are on the host, and each port was built once as it
   stands. X11 and Qt6 build, link, start and quit cleanly, with the
   wrong tile pictures and no MC, TH or clock in their status.
-  MS-DOS and Amiga stop on ONE defect, the dumplog code that
-  compiles only with DUMPLOG and DUMPHTML both defined - a new
-  Phase 4 MED row and the first fix slice; the Amiga recipe also
-  needs -std=gnu17 (vanilla's, item (12) of the row). No Phase 2
-  row closed or minted. Upstream HELD at ce63d5726 BY RULING (head
+  MS-DOS and Amiga stopped on ONE defect, the dumplog code that
+  compiled only with DUMPLOG and DUMPHTML both defined - minted as
+  a Phase 4 MED row and CLOSED the same day by the session's second
+  slice (BUG-3502..3504, commits pending): every combination of the
+  two defines builds, a text-only dump keeps its text tombstone on
+  a graphical port, and a sysconf missing one of the two dump file
+  lines no longer hands dump_fmtstr() a NULL. The production build
+  is the same code as before, shown by its preprocessed sources.
+  MS-DOS and Amiga now link and package; the Amiga recipe still
+  needs -std=gnu17 on the make line (vanilla's, item (12) of the
+  row). Two more Phase 4 rows minted: a MED, a build without
+  DGAMELAUNCH has no #chronicle, and the slice's LOW residue. No
+  Phase 2 row closed or minted. Upstream HELD at ce63d5726 BY
+  RULING (head
   7e3286d1f, 44 ahead; a platform push is one of the cadence rule's
   triggers, so it was asked) - after session 364, the same day:
   a crowning with
@@ -528,7 +537,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   rows and their tag prefixes - the door-material MED row carries no
   prefix; 76 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 73 LOW;
   recounted 2026-12-02, session 365: no Phase 2 row closed or
-  minted (its one new row, a MED, is a Phase 4 row); session 364
+  minted (its rows are Phase 4's: one MED minted and closed, one
+  MED and one LOW minted); session 364
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
@@ -43397,6 +43407,20 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       letter: both are vanilla's code (win/X11 differs from vanilla
       only in winstat.c) and were not looked into. The MS-DOS and
       Amiga builds cannot be started here.
+      AFTER THE GUARD FIX (the same day; the closed MED row below,
+      BUG-3502): MS-DOS builds, links and packages -
+      targets/msdos/NH501DOS.ZIP, 20 files; Amiga, with item (12)'s
+      flag on the make line, builds, links and packages -
+      targets/amiga/NH501AMI.ZIP, 23 files. Neither can be run here.
+      Left in their logs: seven warnings in PDCursesMod (third
+      party), three in the core under DJGPP (the residue row), and in
+      vanilla's sys/amiga the two already in the upstream table plus
+      three format warnings in xpm2iff_host.c, a host tool. For item
+      (10): both packages still carry NetHack names (NETHACK.EXE,
+      NETHACK.CNF and NH501DOS.ZIP; nethack, nethack.cnf and
+      NH501AMI.ZIP), and the Amiga one ships nethack.txt.info as the
+      icon of a file that is now evilhack.txt. Both cross builds
+      lack #chronicle (the DGAMELAUNCH row below).
       The cross builds take their flags from cross-pre2.501, not from
       the hints' NHCFLAGS, so DUMPLOG, DUMPHTML, DGAMELAUNCH and the
       other server defines are all off there.
@@ -43425,7 +43449,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       on output overflow), a30827e58 (use_darkgray off for CLR_BLACK),
       c270be6e9 (IBMgraphics on a CP437 console - with the unicode.c
       row).
-- [ ] MED: a build without DUMPHTML does not compile or link (minted
+- [x] MED: a build without DUMPHTML does not compile or link (minted
       2026-12-02, session 365, by the platform baseline). The
       Hardfought dumplog code in src/windows.c and include/extern.h
       is guarded unevenly, and both of the branch's hints files
@@ -43455,6 +43479,110 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       the MS-DOS and Amiga legs and a hints/linux.501 build. It is
       the first fix slice of PLATFORM PARITY: nothing else stops
       either cross port from linking (`make package` is untried).
+      CLOSED 2026-12-02 (session 365, its second slice; BUG-3502 and
+      BUG-3504, commit pending; BUG-3503, commit pending).
+      The whole picture first, by a syntax check of all 149 game
+      sources under each combination: only "both" was clean. NEITHER
+      with CRASHREPORT (the Linux default) failed in 140 files -
+      DUMPLOG_MSG_COUNT sat inside config.h's dump wrapper though
+      CRASHREPORT defines DUMPLOG_CORE too; DUMPHTML with
+      NOCRASHREPORT lacked saved_plines, since only DUMPLOG defined
+      DUMPLOG_CORE; and end.c hid a link error for the two screendump
+      routines behind local externs.
+      BUG-3502, a port of TNNT 88e5b8bf4 (the maintainer's, 2026-10-22):
+      config.h's dump blocks are flat, DUMPHTML defines DUMPLOG_CORE
+      and DUMPLOG_MSG_COUNT hangs off DUMPLOG_CORE alone (the branch's
+      100 and its /tmp/evilhack.* names kept); livelog_dump_url() is
+      declared unconditionally; in windows.c the HTML-only calls
+      (dump_headers(), dump_footers(), the win_status_update
+      redirect), the status tables and dump_set_color_attr() sit under
+      DUMPHTML; end.c's screendump calls are under DUMPHTML and its
+      local externs are gone; nhUse() where a parameter is HTML-only.
+      wintype.h needed nothing: NHW_PERMINVENT was already outside the
+      guard here.
+      RULED, folded into the same commit after the reviewer's pass
+      (two questions, both as recommended): (1) BUG-3504 - in a
+      DUMPLOG-only build dump_redirect() left win_outrip alone, so the
+      dump's tombstone call (really_done(), outrip(0, ...)) went to
+      the window port's own routine with window 0: X11_outrip()
+      panics "ripout on non-text window", Qt dereferences NULL (both
+      read, not run; tty and curses carry genl_outrip() and were
+      safe). dump_redirect() now sets genl_outrip there, as vanilla
+      calls it. TNNT and the Hardfought fork still have the gap.
+      (2) dump_everything()'s `status_initialize(TRUE); bot();` moved
+      under DUMPHTML with dump_end_screendump(): its own comment says
+      they serve the HTML status, and without the redirect they
+      redrew the live tty status line a second time at game end (seen
+      in the first battery) and would have put the status lines in
+      the text dump twice on a port without status flags (read).
+      BUG-3503, a port of TNNT 511b9fbe6, its own commit:
+      dump_open_log() passed sysopt.dumplogfile / dumphtmlfile to
+      dump_fmtstr(), declared nonnull, though both stay NULL when the
+      sysconf line is missing. Each dump is now tested on its own.
+      Vanilla returns early there; the HTML dumplog merge lost it.
+      VERIFIED: 96 real compiles of the three changed sources (four
+      dump combinations x CRASHREPORT / NOCRASHREPORT x DGAMELAUNCH on
+      / off x NOSTATICFN / NONOSTATICFN) with no diagnostic, and the
+      149-file syntax check clean in seven combinations. PRODUCTION
+      UNCHANGED: `cc -E -P` with the production flags, before against
+      after, is identical for 147 of 149 sources; date.c differs by
+      its build time, end.c by the two removed externs and shifted
+      __LINE__ arguments, and windows.c only gains BUG-3503's two
+      tests. Scratch worktree builds, all clean: neither, DUMPLOG
+      only (vanilla hints/linux.501), DUMPHTML only, and UBSan builds
+      before and after BUG-3503.
+      BATTERY (game-tester, tty, eight games quit past turn 100, all
+      PASS): neither - no dump, exit 0; DUMPLOG only - one text dump
+      with an 82-line message history, no HTML; DUMPHTML only - one
+      HTML dump with its message history, map and status block, no
+      text; UBSan BEFORE with DUMPHTMLFILE commented out -
+      "windows.c:2122:13: runtime error: null pointer passed as
+      argument 1, which is declared to never be null", and with
+      DUMPLOGFILE commented out the same at 2117; UBSan AFTER - no
+      runtime error in three games, and the one dump whose key is
+      present (both with both keys). No paniclog anywhere.
+      DELTA LEGS after the two folds (a fresh tester, the rebuilt
+      DUMPLOG-only build, both PASS): a quit past turn 100 - the
+      status lines were rewritten twice after #quit before and once
+      now, the one rewrite every build has, so the extra one is
+      gone; a death by a wand of death - the text tombstone is in
+      the dump and on the terminal, the dump has one status pair,
+      exit 0, nothing on stderr.
+      REVIEW: evilhack-code-reviewer, CONDITIONAL PASS on the first
+      form - one HIGH (BUG-3504) and five LOWs; the HIGH and LOW 1
+      were folded by ruling, the rest are in the residue row below.
+- [ ] MED: a build without DGAMELAUNCH has no #chronicle (minted
+      2026-12-02, session 365, by the same battery). config.h defines
+      CHRONICLE - and with it LIVELOG and WISH_TRACKER - inside
+      `#ifdef DGAMELAUNCH`, so every build that is not a dgamelaunch
+      server build (vanilla hints/linux.501, MS-DOS, Amiga, a desktop
+      X11 or Qt build) loses the #chronicle command and the "Major
+      events" section of the dump; show_gamelog() compiles to
+      nothing. Seen: the DUMPLOG-only text dump has no "Major events"
+      heading where every linux-debug dump has one, and that binary
+      has no "%s events:" string. Vanilla defines CHRONICLE
+      unconditionally (it has no DGAMELAUNCH) and TNNT has the block
+      outside the DGAMELAUNCH one; the Hardfought fork has the
+      branch's shape. Not caused by the guard fix. FIX: TNNT's layout
+      for the CHRONICLE block; decide WISH_TRACKER separately (it
+      writes a server log). A PLATFORM PARITY rider: do it before a
+      desktop port is called complete.
+- [ ] LOW: residue of the dumplog guard slice (minted 2026-12-02,
+      session 365). (a) Warnings in a build without SYSCF (Amiga,
+      Atari, mac68k only: config.h defines SYSCF everywhere else),
+      none on a line the slice touched: livelog_dump_url()'s unused
+      `buf` with DUMPLOG and no DUMPLOG_URL (src/windows.c), and
+      reveal_paths()'s unused `code` and set-but-unused `fqn`
+      (src/files.c). (b) A DUMPHTML-only build is thinner by design
+      (TNNT's too): no dump URL is livelogged, --showpaths and the
+      build-options list do not mention the HTML dump, and the
+      nh.dump_fmtstr Lua binding is absent. (c) DJGPP 12.2 warns on
+      two branch-only lines, both false alarms by reading:
+      crawl-spot `i` "may be used uninitialized" in src/hack.c and a
+      format-overflow on the genocide prompt's `mnam` in src/read.c.
+      (d) The text dump has no blank line between "Voluntary
+      challenges" and "Achievements:" (every build). (e) The dump's
+      version line says "Unix NetHack Version" (the re-brand row).
 - [ ] LOW: the status condition mask is full (minted 2026-11-07,
       session 303, by the Phasing slice ruling). All 32 bits of the
       condition mask are in use (bl_bareh .. bl_wither, Phasing in the
@@ -43640,9 +43768,12 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       2026 fixes come with this row - 73a530eef (the hero's highlight
       was hidden while riding) and fe90af7aa (pet and peaceful
       highlighting gaps; its dat/NHdump.css lines too).
-      POINTER (2026-12-02, session 365): this code compiles only with
-      DUMPLOG and DUMPHTML both defined - the MED row "a build
-      without DUMPHTML does not compile or link", above.
+      POINTER (2026-12-02, session 365): this code compiled only with
+      DUMPLOG and DUMPHTML both defined until that day - the closed
+      MED row "a build without DUMPHTML does not compile or link",
+      above (BUG-3502..3504). A new HTML-only routine goes under
+      `#ifdef DUMPHTML` with its callers; check with a DUMPLOG-only
+      compile of windows.c and end.c.
 - [ ] TILE-ART DRIFT: win/share/other.txt is behind the branch's
       cmap enum and every tile from the first branch-only symbol
       onward resolves to the WRONG ART. Own item (minted
@@ -46324,6 +46455,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-02 | The hero knocked through the air over water (Phase 2 session 363, AskUserQuestion x1 with three questions, all as recommended). (0) UPSTREAM: held with no question - NetHack-5.0 at b8d256ce0, 40 commits past the base ce63d5726; the twelve new ones are Windows early-print work, tile and enum groundwork and two follow-ups to the wish refactor the branch does not carry; Maybe_Adjust_Phys()'s second argument is still unused; trial merge 31 conflicted files, 52 blocks (new: sys/unix/hints/linux.501 and macOS.501, where upstream fixed the same `.git` test the branch had fixed its own way - take upstream's at the merge). (1) WATER LANDING: as 0.9.3 plays - a hero whose flight ends on water is still helpless from it and gets no crawl: "You drown." unless they swim, breathe water, teleport out or are life-saved; the 5.0-only fumbling slip on ice keeps the crawl it has today (rejected: the 0.9.3 rule for the slip too; vanilla's crawl for every flight). The 0.9.3 behavior was read from nomul(), teleds() and drown() before the question and confirmed on a scratch 0.9.3 build after it (`multi` -6 at drown(), no crawl line). (2) 0.9.3'S DOUBLES: both fixed - a trap the flight's last step set off is not met again on landing and the grappling hook lands once; a knock that never leaves its square lands nothing (rejected: fix the doubles only; keep all as 0.9.3). My question said autopickup runs at a landing; it does not on either tree (pickup(1) only looks while the hero is helpless), corrected in the plan before approval. (3) BATTERY: yes, with a 0.9.3 leg on a scratch build (offered: branch only; none). Session calls, plan-approved: the landing goes through spoteffects(), not teleds(), which would free a hero from a Sokoban pit; a wall of water still drowns in the step and still lets the hero crawl, as on 0.9.3's Plane of Water; the landing is synchronous, not deferred to moveloop. After approval, from the battery: a slip prints no fly-over line (the final binary, re-run). Earlier ruling used: 2026-11-28, land where the hero is. Commit ac2160f10; BUG-3489..3495. | maintainer |
 | 2026-12-02 | Crowning with the crowning artifact in the off hand, and the right-handed wording (session 364; it began as a triage of GitHub issue #200 and pull request #199, both filed against 0.9.3, not as a port slice; AskUserQuestion x4 with seven questions, every answer as recommended, plus one option offered without a recommendation and taken). (0) UPSTREAM: not checked this session. (1) SCOPE of the crowning fix, beyond the PR's neutral, chaotic and Draugr arms: the lawful arm, the Wizard / Druid / Monk class-gift tests and the #untrap web line, all three (offered: none of them). (2) DRAUGR: a Moloch crowning curses the weapon and a cursed off-hand weapon is dropped - curse the off-hand Angelslayer and let the standing rule drop it (rejected: enhance but skip the curse; leave that arm as it was). (3) After the review: the web line names Sting for a plain primary blade too, as force-fighting the web does (rejected: only when the primary is an artifact blade, as the plan had it); where the off-hand artifact that cancels a class gift is not the hero's own crowning one, the enhancement stays on the primary weapon (rejected: enhance the off-hand one). (4) BATTERY: the full one (offered: the natural two-weapon legs only; none). (5) From the battery: drop_uswapwep()'s two older defects fixed now, as a commit of their own (rejected: in the same commit; rows only). (6) HANDEDNESS siblings in the same commit: the two-weapon refusal and the enchant-weapon lines as recommended, and the rust trap's arms, offered without a recommendation. Session calls: wielding_artifact() delegates to the new wielded_artifact() (the maintainer asked for it after the permission classifier had refused that edit once); a fresh tester ran the delta legs instead of a resumed one. Issue #200 is 0.9.3's only (BUG-3499); the PR's bug was live on the branch. Commits 266d1e5a4 and d337385ec; BUG-3496..3501. | maintainer |
 | 2026-12-02 | Platform parity slice (a): the toolchains and a baseline build of each port (Phase 4 / session 365, AskUserQuestion x2 with four questions, all as recommended). (1) UPSTREAM: HOLD at ce63d5726 although "a Phase 4 platform push" is one of the cadence rule's merge triggers - head 7e3286d1f, 44 ahead, the 4 new commits Windows build files, and nothing changed in win/X11, win/Qt, sys/msdos or sys/amiga since the base; slices (a) and (b) go on the current base, merge before slice (c) or (d), where upstream did change files (Windows, tilemap.c, decals), or when the standing condition fires (rejected: catch-up 5 first, as its own session). (2) AMIGA COMPILER: the PREBUILT release tarball, m68k-amigaos-gcc 16.2-rc27, SHA-256 checked, into /opt/amiga (rejected: building GCC 16.2 from source; building the old GCC 6.5 branch the Cross-compiling file was written for, marked no longer supported). (3) RUN CHECKS: xvfb and xdotool installed beyond the four approved installs, so X11 and Qt are started and screenshotted, not only linked (rejected: dosbox-x as well; compile and link only). (4) LAUNCH: the permission layer refused the main session's wizard-mode launch of the scratch X11 build twice; the two start-up launches went to the game-tester agent (rejected: skip the start-up check in this slice; the maintainer allowing the launch by hand). Session calls, plan-approved: each leg builds in its own scratch worktree, never the main tree; `make -k` and no `-j`; no source is changed and no build break is fixed in this slice; xfonts-base, x11-xserver-utils and zip added to the apt list; the regex library's `mkh` script read before `fetch-regex` ran it. Session calls, not in the plan: when the Amiga leg died on the recipe (item (12)) it was re-run with `TOOLARCH='-m68000 -std=gnu17'` on the make line, then once more with the two implicit-declaration errors turned into warnings, to learn what the link lacks - the plan's rule for a recipe failure (make-line variables only, no file edited), applied to a flag instead of the hints file. No BUG id: nothing was fixed. | maintainer |
+| 2026-12-02 | The dumplog guard fix (Phase 4 / session 365's second slice; the maintainer asked for its plan once slice (a) had landed; AskUserQuestion x1 with two questions, both as recommended). PLAN, approved as written: port TNNT 88e5b8bf4 hunk by hunk with the branch's own values kept (DUMPLOG_MSG_COUNT 100, the /tmp/evilhack.* names), and with it - an addition beyond the row, offered for striking and not struck - TNNT 511b9fbe6, the NULL sysconf name in dump_open_log(), as its own commit (BUG-3503). After the reviewer's pass: (1) TOMBSTONE FOLDED: dump_redirect() sets win_outrip to genl_outrip in a build without DUMPHTML, as vanilla calls it, so a DUMPLOG-only build on a graphical port no longer sends the dump's tombstone to the port's own routine with window 0 (BUG-3504; rejected: the same plus two X11 builds and a death on each to show the panic; keeping TNNT's shape and minting a row). (2) STATUS CALLS MOVED: dump_everything()'s `status_initialize(TRUE); bot();` go under DUMPHTML (rejected: TNNT's shape, the two calls outside the guard). Both differ from TNNT, which still has the two gaps, as does the Hardfought fork. Session calls, plan-approved: the production build is shown unchanged by its preprocessed sources, not by a battery; the other combinations are built in scratch worktrees and each is started and ended once by the game-tester; UBSan builds before and after for BUG-3503. Session calls, not in the plan: the reviewer compiled objects into the scratchpad as well as running syntax checks (to see unused statics and symbol tables) and said so; the DUMPLOG-only build was rebuilt after the two folds and its two delta legs went to a fresh tester. Not fixed, rows minted: CHRONICLE inside DGAMELAUNCH (MED) and the slice's residue (LOW). Offered, not taken up: TNNT's two commits as patch files for the Hardfought fork, and the two folded gaps as a patch file for TNNT. | maintainer |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
