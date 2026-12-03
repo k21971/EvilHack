@@ -309,6 +309,9 @@ extern void check_gold_symbol(void);
 extern char *do_statusline2(void);
 extern void bot(void);
 extern void timebot(void);
+#ifdef REALTIME_ON_BOTL
+extern const char *botl_realtime(void);
+#endif
 extern int xlev_to_rank(int);
 extern int rank_to_xlev(int);
 extern const char *rank_of(int, short, boolean);

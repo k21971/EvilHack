@@ -19,7 +19,6 @@ staticfn void bot_via_windowport(void);
 staticfn void stat_update_time(void);
 #ifdef REALTIME_ON_BOTL
 staticfn char *format_duration_with_units(long);
-staticfn const char *botl_realtime(void);
 /* 'realtime' option value '\0' means disabled */
 #define realtime_shown() \
     (iflags.show_realtime == 'p' || iflags.show_realtime == 'w')
@@ -533,8 +532,9 @@ format_duration_with_units(long seconds)
 }
 
 /* value of the realtime status field: play time or wallclock time
-   since the game began, in the 'realtime_format' style */
-staticfn const char *
+   since the game began, in the 'realtime_format' style; also called by
+   the window ports that fill in their own status fields */
+const char *
 botl_realtime(void)
 {
     static char buf[BUFSZ];
