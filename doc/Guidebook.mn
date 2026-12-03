@@ -62,7 +62,7 @@
 .ds f0 \*(vr
 .ds f1 \" empty
 .\"DO NOT REMOVE NH_DATESUB .ds f2 Date(%B %-d, %Y)
-.ds f2 November 13, 2026
+.ds f2 December 3, 2026
 .
 .\" A note on some special characters:
 .\" \(lq = left double quote
@@ -481,6 +481,12 @@ creatures.
 The lower this number is, the more effective the armor; it
 is quite possible to have negative armor class.
 See the \fIArmor\fP subsection of \fIObjects\fP for more information.
+.lp "MC      "
+Magic cancellation, from 0 to 3: how well your armor blocks the special
+effects of monsters' attacks, such as poison or level drain.
+.lp "TH      "
+Your base chance to hit: the part of your to-hit roll that does not
+depend on what you are attacking.
 .lp Experience
 Your current experience level.
 If the
@@ -498,6 +504,11 @@ off to avoid using up the limited status line space.)
 .lp "Time    "
 The number of turns elapsed so far, displayed if you have the
 .op time
+option set.
+.lp "Realtime"
+A clock showing how long you have been playing or how long ago the game
+began, displayed if you have the
+.op realtime
 option set.
 .lp "Status  "
 Hunger:
@@ -518,14 +529,16 @@ Fatal conditions:
 \fBSlime\fP (turning into green slime),
 \fBStrngl\fP (being strangled),
 \fBFoodPois\fP (suffering from acute food poisoning),
-\fBTermIll\fP (suffering from a terminal illness).
+\fBTermIll\fP (suffering from a terminal illness),
+\fBWither\fP (withering away, steadily losing hit points).
 .lp ""
 Non-fatal conditions:
 \fBBlind\fP (can't see), \fBDeaf\fP (can't hear),
 \fBStun\fP (stunned), \fBConf\fP (confused), \fBHallu\fP (hallucinating).
 .lp ""
 Movement modifiers:
-\fBLev\fP (levitating), \fBFly\fP (flying), \fBRide\fP (riding).
+\fBLev\fP (levitating), \fBFly\fP (flying), \fBRide\fP (riding),
+\fBSlow\fP (slowed), \fBPhasing\fP (able to pass through walls).
 .lp ""
 Other conditions and modifiers exist, but there isn't enough room to
 display them with the other status fields.
@@ -6019,11 +6032,11 @@ base chance to hit (TH).
 conditionally displayed depending upon your other option settings.
 .lp ""
 Instead of a behavior, \(lqcondition\(rq takes the following condition flags:
-stone, slime, strngl, foodpois, termill, blind, deaf, stun, conf, hallu,
-lev, fly, and ride.
+stone, slime, strngl, foodpois, termill, wither, blind, deaf, stun, conf,
+hallu, lev, fly, ride, slow, and phasing.
 You can use \(lqmajor_troubles\(rq as an alias
-for stone through termill, \(lqminor_troubles\(rq for blind through hallu,
-\(lqmovement\(rq for lev, fly, and ride, and \(lqall\(rq for every condition.
+for stone through wither, \(lqminor_troubles\(rq for blind through hallu,
+\(lqmovement\(rq for lev through phasing, and \(lqall\(rq for every condition.
 .lp ""
 Allowed behaviors are \(lqalways\(rq, \(lqup\(rq, \(lqdown\(rq,
 \(lqchanged\(rq, a percentage or absolute number threshold, or

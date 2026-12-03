@@ -27,7 +27,7 @@
 \author{Original version - Eric S. Raymond\\
 (Edited and expanded for EvilHack by Keith Simpson and others)}
 %DO NOT REMOVE NH_DATESUB \date{Date(%B %-d, %Y)}
-\date{November 13, 2026}
+\date{December 3, 2026}
 
 \maketitle
 
@@ -511,6 +511,14 @@ creatures.  The lower this number is, the more effective the armor; it
 is quite possible to have negative armor class.
 See the \textit{Armor} subsection of \textit{Objects} for more information.
 %.lp
+\item[MC]
+Magic cancellation, from 0 to 3: how well your armor blocks the special
+effects of monsters' attacks, such as poison or level drain.
+%.lp
+\item[TH]
+Your base chance to hit: the part of your to-hit roll that does not
+depend on what you are attacking.
+%.lp
 \item[Experience]
 Your current experience level.
 If the \textit{showexp}
@@ -527,6 +535,11 @@ off to avoid using up the limited status line space.)
 \item[Time]
 The number of turns elapsed so far, displayed if you have the
 \textit{time} option set.
+%.lp
+\item[Realtime]
+A clock showing how long you have been playing or how long ago the game
+began, displayed if you have the
+\textit{realtime} option set.
 %.lp
 \item[Status]
 Hunger:
@@ -549,7 +562,8 @@ Fatal~conditions:
 \textit{Slime} (turning into green slime),
 \textit{Strngl} (being strangled),
 \textit{FoodPois} (suffering from acute food poisoning),
-\textit{TermIll} (suffering from a terminal illness).
+\textit{TermIll} (suffering from a terminal illness),
+\textit{Wither} (withering away, steadily losing hit points).
 
 %.lp ""
 Non-fatal~conditions:
@@ -558,7 +572,8 @@ Non-fatal~conditions:
 
 %.lp ""
 Movement~modifiers:
-\textit{Lev} (levitating), \textit{Fly} (flying), \textit{Ride} (riding).
+\textit{Lev} (levitating), \textit{Fly} (flying), \textit{Ride} (riding),
+\textit{Slow} (slowed), \textit{Phasing} (able to pass through walls).
 
 %.lp ""
 Other conditions and modifiers exist, but there isn't enough room to
@@ -6657,11 +6672,11 @@ displayed depending upon your other option settings.
 %.lp ""
 Instead of a behavior, `condition' takes the following condition flags:
 \textit{stone}, \textit{slime}, \textit{strngl}, \textit{foodpois}, \textit{termill},
-\textit{blind}, \textit{deaf}, \textit{stun}, \textit{conf}, \textit{hallu},
-\textit{lev}, \textit{fly}, and \textit{ride}.
+\textit{wither}, \textit{blind}, \textit{deaf}, \textit{stun}, \textit{conf}, \textit{hallu},
+\textit{lev}, \textit{fly}, \textit{ride}, \textit{slow}, and \textit{phasing}.
 You can use `major\textunderscore troubles' as an alias
-for stone through termill, `minor\textunderscore troubles' for blind through hallu,
-`movement' for lev, fly, and ride, and `all' for every condition.
+for stone through wither, `minor\textunderscore troubles' for blind through hallu,
+`movement' for lev through phasing, and `all' for every condition.
 
 %.lp ""
 Allowed behaviors are ``always'', ``up'', ``down'', ``changed'', a
