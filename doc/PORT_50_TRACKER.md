@@ -17,7 +17,25 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-02, session 365: PLATFORM PARITY
+- Phase 2 status (refreshed 2026-12-03, session 366: three fixes
+  outside any row, from the session's upstream check. NetHack-5.0 is
+  at 8ce073970, 50 commits past the base ce63d5726, and two of its
+  six new commits were fixes the branch lacked; HELD BY RULING with
+  both hand-ported in upstream's own text. Unbinding a key in the
+  options menu no longer reads the freed binding, and a rebind
+  reports the old command (BUG-3505, upstream 6406df649). Entering
+  an untended shop takes only that shop off the hero's shop list,
+  so a tended shop beside it sees the hero leave through a gap in
+  their shared wall and walking out on its bill is robbery again
+  (BUG-3506, upstream 2651e0485). The reviewer found one case that
+  fix exposed, folded in by ruling: an unpaid potion broken on such
+  a square is charged to the shopkeeper who billed it (BUG-3507;
+  vanilla's line too). Commits pending. No row closed; two LOW rows
+  minted, the session's residue and a freed binding parameter in
+  toggle_bool_option() (vanilla's). Ruled for the rest of the
+  session: all four open platform items, with WISH_TRACKER staying
+  server-only when the #chronicle row is taken - after session 365,
+  on 2026-12-02: PLATFORM PARITY
   slice (a), a Phase 4 slice with no source change - the X11 and Qt6
   packages, the DJGPP MS-DOS cross-compiler and the Amiga
   cross-compiler are on the host, and each port was built once as it
@@ -536,14 +554,16 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
-  prefix; 76 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 73 LOW;
-  recounted 2026-12-02, session 365: no Phase 2 row closed or
-  minted (its rows are Phase 4's: one MED minted and closed, one
+  prefix; 78 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 75 LOW;
+  recounted 2026-12-03, session 366: no Phase 2 row closed, two LOW
+  rows minted (its residue row and toggle_bool_option()); session
+  365 on 2026-12-02 closed or minted no Phase 2 row
+  (its rows are Phase 4's: one MED minted and closed, one
   MED and one LOW minted); session 364
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  852 rows closed, 76 open
+  852 rows closed, 78 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -39130,6 +39150,55 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       recoil and the shopkeeper's catch; the 0.9.3 leg confirmed the
       no-crawl drowning (`multi` -6 at drown()), the double fire trap
       and the in-place landing. The archive entries have the lines.
+- [ ] LOW, record: session 366 residue (minted 2026-12-03, the two
+      hand-ported upstream fixes and the potion fold: what was seen
+      and NOT changed; all of it upstream's shape since 2651e0485).
+      (a) By reading (the reviewer), not run: u_entered_shop() only
+      looks at the first letter of u.ushops_entered. Once an untended
+      first shop is taken off the list on a shared square, the other
+      shop's letter stays listed, so the step into that shop enters
+      nothing: a tended second shop gives no greeting, no visit
+      count, no ACH_SHOP and no Invis line (billing is unaffected:
+      billable() and costly_spot() go by inhishop()), and an untended
+      second shop whose keeper then comes home is not re-entered by
+      after_shk_move(), which finds its letter present. Seen in play
+      only as a missing "Welcome again" line on the step back into
+      the food shop (tester C). Both-tended squares skipped the
+      second shop before the change too. A fix would run the entry
+      for every letter of u.ushops_entered. (b) By reading, not run:
+      after_shk_move()'s forced check_special_room() can now start
+      from a non-empty list - the hero on the gap with a bill open at
+      shop A, shop B's keeper walks home: A's keeper repeats "Please
+      pay before leaving."; if A's keeper has gone mute or helpless
+      since, vanilla's boundary rule robs on the spot. (c) Seen in
+      play (tester A, leg S6): with BOTH shops untended the second
+      letter stays in u.ushops on the gap and inside that shop;
+      drop, pickup, throw, #pay, kick, #force, #loot and zaps there
+      did nothing odd. By reading: a Knight digging down there gets
+      shopdig()'s thief line when that keeper is alive and away;
+      dying there while he is angry or owed, he takes everything
+      (inherits()'s uinshop); goods of a third tended shop destroyed
+      from there go through addtobill() and are not charged.
+      (d) Battery: a watchman who sees a wand of digging zapped at a
+      shop wall arrests the hero whatever is paid ("Halt, vandal!
+      You're under arrest!"); vanilla's rule, not looked into.
+      (e) Battery: a melee hit on a peaceful shopkeeper angers the
+      whole watch whoever can see it (hmon()'s anger_guards), where
+      a wand of striking angers only watchmen who see the hero; not
+      looked into on 0.9.3.
+- [ ] LOW: toggle_bool_option() (options.c) reads the binding's
+      parameter after it is freed (minted 2026-12-03, session 366,
+      the reviewer; read against the bodies, not run; vanilla 5.0's).
+      With the space key bound to `toggle(rest_on_space)`, pressing
+      it runs dotoggleoption() -> toggle_bool_option(p) with p the
+      binding's own param string; parseoptions() -> optfn_boolean()'s
+      opt_rest_on_space -> update_rest_on_space() -> cmdbind_add(),
+      whose in-place arm frees `bind->param` (cmdbind_remove() frees
+      the whole binding when the old command is null); the loop in
+      toggle_bool_option() has no break and goes on calling strlen(p)
+      and strncmpi() on it for the rest of the option table. FIX:
+      copy p into a local buffer first, or break after the match.
+      Same family as BUG-3505. Upstream row 2026-12-03.
 - [ ] LOW, record: session 363 residue (minted 2026-12-02, the hero
       knocked over water: what was seen and NOT changed). (a) The
       last square of a flight reads twice, as on 0.9.3: "You pass
@@ -43336,6 +43405,11 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       vmsbuild, Amiga AMIGA_VERSION_STRING, mac68k Info.plist,
       cross-pre2.501, multiw-1.501 NHV, macOS.501) - set them to
       EvilHack 1.0.0 with each port's slice.
+      Note 2026-12-03 (session 366): upstream 368505663 fixes a
+      start-up crash of the classic Mac port (util/tile2pict.c wrote
+      its pad after the PICT end opcode; the sheets pack to an odd
+      length since the recent tiles). Not hand-ported - no Retro68
+      here to check it; it arrives with the next catch-up merge.
       (11) (added 2026-11-07, session 303, the Phasing condition,
       BUG-2892) Phasing took the slot of 5.0's never-set elf_iron
       condition. X11: F_IRON is now F_PHASING (same index 52), so the
@@ -45726,6 +45800,10 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-02 | The Amiga recipe in sys/unix/hints/include/cross-pre2.501 has no `-std=gnu17`, so a current m68k-amigaos-gcc (the project's default is GCC 16.2, which defaults to C23) takes savefile.h's `_Generic` save dispatch, where `int *` and `unsigned int *` match no association because int32_t is long on m68k: 130 errors in 16 files, the port does not compile. The mac68k, macppc and Atari recipes in the same file carry the flag with a comment naming this very failure. Seen on the branch with the prebuilt 16.2-rc27 compiler; the include is byte-identical to vanilla's at ce63d5726 in that section and upstream head 7e3286d1f has not changed it, but vanilla itself was not built. Workaround: `make CROSS_TO_AMIGA=1 TOOLARCH='-m68000 -std=gnu17'`, after which sys/amiga and the core compile. Tracker PLATFORM PARITY item (12) | not fixed on the branch (the hints include is kept vanilla); not sent; build recipe; triage pending |
 | 2026-12-02 | `Cross-compiling` section B5 (Amiga) is out of date at upstream head 7e3286d1f: it says no prebuilt cross-compiler exists and that `make update` installs into /opt/amiga by default. AmigaPorts/m68k-amigaos-gcc now publishes x86_64 Linux, macOS and Windows binaries with SHA-256 digests on its releases page, defaults to GCC 16.2 (the GCC 6.5 branch is marked no longer supported), and its build needs `make all PREFIX=<path>` on the first run; its own Ubuntu prerequisite list is also shorter than the one quoted. Documentation only | nothing to fix on the branch; not sent; documentation; pairs with the row above |
 | 2026-12-02 | Lesser candidates from the Amiga baseline, both in vanilla's sys/amiga (byte-identical on the branch) and both reported by GCC 16.2 as warnings; read, not run: amii_create_nhwindow() (winfuncs.c) does `memcpy(wd->wintags, wintags, sizeof(wd->wintags))`, 40 bytes (MAXWINTAGS 5) out of the three-entry global wintags[], 24 bytes - a 16-byte read past the array each time a map, status, text or menu window is made (the copy ends in TAG_END before the stray bytes, so nothing reads them); and saveDiskPrompt() (amidos.c) does `strncpy(gs.SAVEF, bp, PATHLEN)`, 130 bytes into the 80-byte SAVEF, but nothing in the tree calls saveDiskPrompt() | not fixed on the branch; not sent; minor, do not join the send queue on their own |
+| 2026-12-03 | NOTE, nothing to send: upstream 6406df649 (handler_rebind_keys_add() read a freed binding when a key was unbound and never reported a rebind) and 2651e0485 (u_entered_shop() emptied the whole shop list for an untended shop, so a tended shop on the same shared square never saw the hero leave) were HAND-PORTED with upstream's text unchanged (BUG-3505, BUG-3506; session 366, held merge, upstream head 8ce073970). At the catch-up merge both should merge clean; keep the branch's reworded comment in u_entered_shop(). Their doc/fixes5-0-1.txt lines were NOT taken and arrive with the merge. Also not taken: 368505663 (util/tile2pict.c, the classic Mac port crashed at startup on an odd-length PICT), 9ab711543 (wintty.c, Windows Terminal test), 8ce073970 (depend.awk) | on the branch (commits pending); audit at the next catch-up |
+| 2026-12-03 | potionhit() (src/potion.c) takes the shopkeeper for a broken unpaid potion from `shop_keeper(*in_rooms(u.ux, u.uy, SHOPBASE))`, the first shop of the hero's square, then clears `obj->unpaid` when he is null or passes HIS mpeaceful to stolen_value(). On a square two shops share (a gap dug in their wall) that can be the other shop. Since upstream's own 2651e0485 leaves the tended shop in u.ushops there, the block now runs: with the first shop's keeper dead, "onbill: paid obj on bill?" from obfree(); with him alive, hostile and out of his shop, the potion's own peaceful keeper is treated as robbed ("you are a thief!", hot_pursuit(), angry_guards()). Seen in play on the branch with the shop-list fix alone (Minetown minetn-2, the food shop's potion thrown at a newt from the gap, in a column where in_rooms() lists the tool shop first); vanilla has the same line but was not run. Fix on the branch: `find_objowner(obj, u.ux, u.uy)` (BUG-3507) | fixed on the branch (commit pending); not sent; needs upstream head (2651e0485 or later) to reach; triage pending |
+| 2026-12-03 | toggle_bool_option() (src/options.c) keeps using its argument after it is freed: with the space key bound to `toggle(rest_on_space)`, dotoggleoption() passes the binding's own param string, parseoptions() reaches update_rest_on_space() -> cmdbind_add(), which frees that param (or the whole binding), and the loop, which has no break, goes on calling strlen() and strncmpi() on it. Read against the bodies on the branch and in vanilla at ce63d5726, not run | not fixed on the branch (LOW row, session 366); not sent; memory safety, niche configuration; triage pending |
+| 2026-12-03 | Lesser candidates left by upstream 2651e0485's shape, read and not run (the session 366 residue row has them): u_entered_shop() handles only the first letter of u.ushops_entered, so once an untended first shop is removed on a shared square the second shop is never entered (no greeting, no ACH_SHOP; a keeper who comes home is not re-entered by after_shk_move()); and after_shk_move()'s forced check_special_room() can start from a non-empty list and repeat the door warning | not fixed on the branch; not sent; minor, do not join the send queue on their own |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -46471,6 +46549,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-02 | Crowning with the crowning artifact in the off hand, and the right-handed wording (session 364; it began as a triage of GitHub issue #200 and pull request #199, both filed against 0.9.3, not as a port slice; AskUserQuestion x4 with seven questions, every answer as recommended, plus one option offered without a recommendation and taken). (0) UPSTREAM: not checked this session. (1) SCOPE of the crowning fix, beyond the PR's neutral, chaotic and Draugr arms: the lawful arm, the Wizard / Druid / Monk class-gift tests and the #untrap web line, all three (offered: none of them). (2) DRAUGR: a Moloch crowning curses the weapon and a cursed off-hand weapon is dropped - curse the off-hand Angelslayer and let the standing rule drop it (rejected: enhance but skip the curse; leave that arm as it was). (3) After the review: the web line names Sting for a plain primary blade too, as force-fighting the web does (rejected: only when the primary is an artifact blade, as the plan had it); where the off-hand artifact that cancels a class gift is not the hero's own crowning one, the enhancement stays on the primary weapon (rejected: enhance the off-hand one). (4) BATTERY: the full one (offered: the natural two-weapon legs only; none). (5) From the battery: drop_uswapwep()'s two older defects fixed now, as a commit of their own (rejected: in the same commit; rows only). (6) HANDEDNESS siblings in the same commit: the two-weapon refusal and the enchant-weapon lines as recommended, and the rust trap's arms, offered without a recommendation. Session calls: wielding_artifact() delegates to the new wielded_artifact() (the maintainer asked for it after the permission classifier had refused that edit once); a fresh tester ran the delta legs instead of a resumed one. Issue #200 is 0.9.3's only (BUG-3499); the PR's bug was live on the branch. Commits 266d1e5a4 and d337385ec; BUG-3496..3501. | maintainer |
 | 2026-12-02 | Platform parity slice (a): the toolchains and a baseline build of each port (Phase 4 / session 365, AskUserQuestion x2 with four questions, all as recommended). (1) UPSTREAM: HOLD at ce63d5726 although "a Phase 4 platform push" is one of the cadence rule's merge triggers - head 7e3286d1f, 44 ahead, the 4 new commits Windows build files, and nothing changed in win/X11, win/Qt, sys/msdos or sys/amiga since the base; slices (a) and (b) go on the current base, merge before slice (c) or (d), where upstream did change files (Windows, tilemap.c, decals), or when the standing condition fires (rejected: catch-up 5 first, as its own session). (2) AMIGA COMPILER: the PREBUILT release tarball, m68k-amigaos-gcc 16.2-rc27, SHA-256 checked, into /opt/amiga (rejected: building GCC 16.2 from source; building the old GCC 6.5 branch the Cross-compiling file was written for, marked no longer supported). (3) RUN CHECKS: xvfb and xdotool installed beyond the four approved installs, so X11 and Qt are started and screenshotted, not only linked (rejected: dosbox-x as well; compile and link only). (4) LAUNCH: the permission layer refused the main session's wizard-mode launch of the scratch X11 build twice; the two start-up launches went to the game-tester agent (rejected: skip the start-up check in this slice; the maintainer allowing the launch by hand). Session calls, plan-approved: each leg builds in its own scratch worktree, never the main tree; `make -k` and no `-j`; no source is changed and no build break is fixed in this slice; xfonts-base, x11-xserver-utils and zip added to the apt list; the regex library's `mkh` script read before `fetch-regex` ran it. Session calls, not in the plan: when the Amiga leg died on the recipe (item (12)) it was re-run with `TOOLARCH='-m68000 -std=gnu17'` on the make line, then once more with the two implicit-declaration errors turned into warnings, to learn what the link lacks - the plan's rule for a recipe failure (make-line variables only, no file edited), applied to a flag instead of the hints file. No BUG id: nothing was fixed. | maintainer |
 | 2026-12-02 | The dumplog guard fix (Phase 4 / session 365's second slice; the maintainer asked for its plan once slice (a) had landed; AskUserQuestion x1 with two questions, both as recommended). PLAN, approved as written: port TNNT 88e5b8bf4 hunk by hunk with the branch's own values kept (DUMPLOG_MSG_COUNT 100, the /tmp/evilhack.* names), and with it - an addition beyond the row, offered for striking and not struck - TNNT 511b9fbe6, the NULL sysconf name in dump_open_log(), as its own commit (BUG-3503). After the reviewer's pass: (1) TOMBSTONE FOLDED: dump_redirect() sets win_outrip to genl_outrip in a build without DUMPHTML, as vanilla calls it, so a DUMPLOG-only build on a graphical port no longer sends the dump's tombstone to the port's own routine with window 0 (BUG-3504; rejected: the same plus two X11 builds and a death on each to show the panic; keeping TNNT's shape and minting a row). (2) STATUS CALLS MOVED: dump_everything()'s `status_initialize(TRUE); bot();` go under DUMPHTML (rejected: TNNT's shape, the two calls outside the guard). Both differ from TNNT, which still has the two gaps, as does the Hardfought fork. Session calls, plan-approved: the production build is shown unchanged by its preprocessed sources, not by a battery; the other combinations are built in scratch worktrees and each is started and ended once by the game-tester; UBSan builds before and after for BUG-3503. Session calls, not in the plan: the reviewer compiled objects into the scratchpad as well as running syntax checks (to see unused statics and symbol tables) and said so; the DUMPLOG-only build was rebuilt after the two folds and its two delta legs went to a fresh tester. Not fixed, rows minted: CHRONICLE inside DGAMELAUNCH (MED) and the slice's residue (LOW). Offered, not taken up: TNNT's two commits as patch files for the Hardfought fork, and the two folded gaps as a patch file for TNNT. | maintainer |
+| 2026-12-03 | Two upstream fixes hand-ported, and the potion fold (session 366, "resume phase 2"; AskUserQuestion x3 with four questions, all as recommended). (1) UPSTREAM: NetHack-5.0 at 8ce073970, 50 commits past the base ce63d5726; two of the six new commits are fixes the branch lacked (6406df649, the freed key binding; 2651e0485, the shop list emptied by an untended shop), which fires the standing merge condition - HOLD AND HAND-PORT BOTH with upstream's own text, as in session 357 (rejected: catch-up 5 now, 31 conflicted files in the trial and Maybe_Adjust_Phys()'s second argument still unused; hold and port neither). The merge stays due before platform slice (c) or (d). (2) PLATFORM ORDER: all four open items taken for the session - the #chronicle MED row, item (12) the Amiga -std=gnu17 flag, the dumplog LOW residue, slice (b) the X11 and Qt status fields (slices (c) and (d) wait for the merge). (3) WISH_TRACKER, for the #chronicle row: SERVER BUILDS ONLY, 0.9.3's shape - it stays inside DGAMELAUNCH when the CHRONICLE block moves out (rejected: every build, a wish log nobody reads on a desktop, MS-DOS or Amiga game). (4) After the review: FOLD IN potionhit()'s shopkeeper lookup (BUG-3507), which the shop-list fix made reachable - its own commit and battery leg (rejected: a LOW row only). Session calls, plan-approved: upstream's doc/fixes5-0-1.txt lines and its tile2pict, wintty.c and depend.awk commits arrive with the merge; the reviewer's toggle_bool_option() finding and the leftovers of upstream's shape got rows, not fixes. | maintainer |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
