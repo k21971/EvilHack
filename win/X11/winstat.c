@@ -109,7 +109,13 @@
 #define F_SLIPPERY 53
 #define F_SUBMERGED 54
 #define F_WOUNDEDL 55
-#define NUM_STATS  56
+/* EvilHack's own conditions and fields; F_PHASING took F_IRON's slot */
+#define F_SLOW     56
+#define F_WITHER   57
+#define F_MC       58 /* magic cancellation */
+#define F_TOHIT    59
+#define F_REALTIME 60 /* optionally displayed, a string rather than a number */
+#define NUM_STATS  61
 
 static int condcolor(long, unsigned long *);
 static int condattr(long, unsigned long *);
@@ -117,6 +123,7 @@ static Widget create_tty_status(Widget, Widget);
 static void stat_resized(Widget, XtPointer, XtPointer);
 static void update_fancy_status_field(int, const char *, int, int);
 static void update_fancy_status(boolean);
+static boolean x11_realtime_shown(void);
 static Widget create_fancy_status(Widget, Widget);
 static void destroy_fancy_status(struct xwindow *);
 static void create_status_window_fancy(struct xwindow *, boolean, Widget);
@@ -141,22 +148,24 @@ static int X11_status_colors[MAXBLSTATS],
            old_cond_colors[32];
 static int hpbar_percent, hpbar_color;
 
-static enum statusfields X11_fieldorder_2[][18] = {
+static enum statusfields X11_fieldorder_2[][21] = {
     { BL_TITLE, BL_STR, BL_DX, BL_CO, BL_IN, BL_WI, BL_CH, BL_ALIGN,
       BL_SCORE, BL_FLUSH, BL_FLUSH, BL_FLUSH, BL_FLUSH, BL_FLUSH,
-      BL_FLUSH, BL_FLUSH, BL_FLUSH, BL_FLUSH },
+      BL_FLUSH, BL_FLUSH, BL_FLUSH, BL_FLUSH, BL_FLUSH, BL_FLUSH,
+      BL_FLUSH },
     { BL_LEVELDESC, BL_GOLD, BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX,
-      BL_AC, BL_XP, BL_EXP, BL_HD, BL_TIME, BL_HUNGER, BL_CAP,
+      BL_AC, BL_MC, BL_TOHIT, BL_XP, BL_EXP, BL_HD, BL_TIME, BL_REALTIME,
+      BL_HUNGER, BL_CAP,
       BL_CONDITION, BL_WEAPON, BL_ARMOR, BL_TERRAIN, BL_VERS }
 };
 
-static enum statusfields X11_fieldorder_3[][13] = {
+static enum statusfields X11_fieldorder_3[][15] = {
     { BL_TITLE, BL_STR, BL_DX, BL_CO, BL_IN, BL_WI, BL_CH, BL_SCORE, BL_FLUSH },
     { BL_ALIGN, BL_GOLD, BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX,
-      BL_AC, BL_XP, BL_EXP, BL_HD, BL_HUNGER, BL_CAP,
+      BL_AC, BL_MC, BL_TOHIT, BL_XP, BL_EXP, BL_HD, BL_HUNGER, BL_CAP,
       BL_FLUSH },
-    { BL_LEVELDESC, BL_TIME, BL_CONDITION, BL_WEAPON, BL_ARMOR, BL_TERRAIN,
-      BL_VERS, BL_FLUSH }
+    { BL_LEVELDESC, BL_TIME, BL_REALTIME, BL_CONDITION, BL_WEAPON, BL_ARMOR,
+      BL_TERRAIN, BL_VERS, BL_FLUSH }
 };
 
 /* condition list for tty-style display, roughly in order of importance */
@@ -170,6 +179,7 @@ static struct tt_condinfo {
     { BL_MASK_STRNGL, "Strngl" },
     { BL_MASK_FOODPOIS, "FoodPois" },
     { BL_MASK_TERMILL, "TermIll" },
+    { BL_MASK_WITHER, "Wither" },
     { BL_MASK_INLAVA, "InLava" },
     { BL_MASK_HELD, "Held" },
     { BL_MASK_HOLDING, "Holding" },
@@ -183,6 +193,8 @@ static struct tt_condinfo {
     { BL_MASK_LEV, "Lev" },
     { BL_MASK_FLY, "Fly" },
     { BL_MASK_RIDE, "Ride" },
+    { BL_MASK_SLOW, "Slow" },
+    { BL_MASK_PHASING, "Phasing" },
 };
 
 static const char *const fancy_status_hilite_colors[] = {
@@ -423,7 +435,10 @@ X11_status_update_fancy(
         { BL_ENEMAX, F_MAXPOWER },
         { BL_XP, F_XP_LEVL }, /* shares with BL_HD, depending upon Upolyd */
         { BL_AC, F_AC },
+        { BL_MC, F_MC },
+        { BL_TOHIT, F_TOHIT },
         { BL_TIME, F_TIME },
+        { BL_REALTIME, F_REALTIME },
         { BL_HUNGER, F_HUNGER },
         { BL_HP, F_HP },
         { BL_HPMAX, F_MAXHP },
@@ -467,6 +482,8 @@ X11_status_update_fancy(
         { BL_MASK_SLIPPERY, F_SLIPPERY },
         { BL_MASK_SUBMERGED, F_SUBMERGED },
         { BL_MASK_WOUNDEDL, F_WOUNDEDL },
+        { BL_MASK_SLOW, F_SLOW },
+        { BL_MASK_WITHER, F_WITHER },
         { BL_MASK_RIDE, F_RIDE }
     };
     int i;
@@ -712,8 +729,11 @@ tty_render_field(Widget w, int x, int y, int spacing, enum statusfields fld)
         [BL_ENEMAX] = { "(", ")" },
         [BL_XP] = { "Xp:", NULL },
         [BL_AC] = { "AC:", NULL },
+        [BL_MC] = { "MC:", NULL },
+        [BL_TOHIT] = { "TH:", NULL },
         [BL_HD] = { "HD:", NULL },
         [BL_TIME] = { "T:", NULL },
+        [BL_REALTIME] = { NULL, NULL },
         [BL_HUNGER] = { NULL, NULL },
         [BL_HP] = { "HP:", NULL },
         [BL_HPMAX] = { "(", ")" },
@@ -1451,6 +1471,14 @@ static struct X_status_value shown_stats[NUM_STATS] = {
     { "Slippery",     SV_NAME,  W0,   0L, 0, FALSE, TRUE,  FALSE, P0, 0, 0 },
     { "Submerged",    SV_NAME,  W0,   0L, 0, FALSE, TRUE,  FALSE, P0, 0, 0 },
     { "HurtLegs",     SV_NAME,  W0,   0L, 0, FALSE, TRUE,  FALSE, P0, 0, 0 },
+    /* F_SLOW: 56 */
+    { "Slow",         SV_NAME,  W0,   0L, 0, FALSE, TRUE,  FALSE, P0, 0, 0 },
+    { "Wither",       SV_NAME,  W0,   0L, 0, FALSE, TRUE,  FALSE, P0, 0, 0 },
+    /* F_MC: 58; To Hit can be negative, as Armor Class can */
+    { "Magic Cancel", SV_VALUE, W0,  -1L, 0, FALSE, FALSE, FALSE, P0, 0, 0 },
+    { "To Hit",       SV_VALUE, W0, 256L, 0, FALSE, FALSE, FALSE, P0, 0, 0 },
+    /* F_REALTIME: 60, optionally displayed */
+    { "Realtime",     SV_VALUE, W0,  -1L, 0, FALSE, FALSE, FALSE, P0, 0, 0 },
 };
 #undef W0
 #undef P0
@@ -1556,7 +1584,7 @@ static void
 update_val(struct X_status_value *attr_rec, long new_value, const char *new_valuestr)
 {
     static boolean Exp_shown = TRUE, time_shown = TRUE, score_shown = TRUE,
-                   Xp_was_HD = FALSE;
+                   Xp_was_HD = FALSE, realtime_shown = TRUE;
     char buf[BUFSZ];
     Arg args[4];
 
@@ -1654,6 +1682,21 @@ update_val(struct X_status_value *attr_rec, long new_value, const char *new_valu
             if (!time_shown)
                 return;
 
+        /* special case: the realtime clock can be enabled & disabled;
+           its caller passes the text only while it is to be shown */
+        } else if (attr_rec == &shown_stats[F_REALTIME]) {
+            if (new_valuestr && !realtime_shown) {
+                set_name(attr_rec->w, shown_stats[F_REALTIME].name);
+                force_update = TRUE;
+                realtime_shown = TRUE;
+            } else if (!new_valuestr && realtime_shown) {
+                set_name(attr_rec->w, "");
+                set_value(attr_rec->w, "");
+                realtime_shown = FALSE;
+            }
+            if (!realtime_shown)
+                return;
+
         /* special case: experience points can be enabled & disabled */
         } else if (attr_rec == &shown_stats[F_EXP_PTS]) {
             boolean showexp = flags.showexp && !Upolyd;
@@ -1737,6 +1780,8 @@ update_val(struct X_status_value *attr_rec, long new_value, const char *new_valu
         } else if (attr_rec == &shown_stats[F_ALIGN]) {
             Strcpy(buf, (new_value == A_CHAOTIC) ? "Chaotic"
                         : (new_value == A_NEUTRAL) ? "Neutral" : "Lawful");
+        } else if (attr_rec == &shown_stats[F_REALTIME]) {
+            Strcpy(buf, new_valuestr); /* not Null when it is shown */
         } else {
             Sprintf(buf, "%ld", new_value);
         }
@@ -1761,6 +1806,7 @@ update_val(struct X_status_value *attr_rec, long new_value, const char *new_valu
         /* toggle if not highlighted and being set to nonblank or if
            already highlighted and being set to blank */
         if (attr_rec != &shown_stats[F_TIME]
+            && attr_rec != &shown_stats[F_REALTIME]
             && attr_rec != &shown_stats[F_VERS]
             && attr_rec != &shown_stats[F_TERRAIN]
             && !attr_rec->set ^ !*buf) {
@@ -2014,6 +2060,12 @@ update_fancy_status_field(int i, const char *valstr, int color, int attributes)
         case F_WOUNDEDL:
             condmask = BL_MASK_WOUNDEDL;
             break;
+        case F_SLOW:
+            condmask = BL_MASK_SLOW;
+            break;
+        case F_WITHER:
+            condmask = BL_MASK_WITHER;
+            break;
 
         /* pseudo-condition */
         case F_VERS:
@@ -2046,6 +2098,12 @@ update_fancy_status_field(int i, const char *valstr, int color, int attributes)
         case F_AC:
             val = (long) u.uac;
             break;
+        case F_MC:
+            val = (long) magic_negation(&gy.youmonst);
+            break;
+        case F_TOHIT:
+            val = (long) botl_hitbonus();
+            break;
         case F_XP_LEVL:
             val = (long) (Upolyd ? mons[u.umonnum].mlevel : u.ulevel);
             break;
@@ -2057,6 +2115,16 @@ update_fancy_status_field(int i, const char *valstr, int color, int attributes)
             break;
         case F_TIME:
             val = flags.time ? (long) svm.moves : 0L;
+            break;
+        case F_REALTIME:
+            /* the value is text; the number only has to change with it */
+            valstr = (const char *) 0;
+#ifdef REALTIME_ON_BOTL
+            if (x11_realtime_shown()) {
+                valstr = botl_realtime();
+                val = (long) getnow();
+            }
+#endif
             break;
         case F_SCORE:
 #ifdef SCORE_ON_BOTL
@@ -2114,7 +2182,8 @@ update_fancy_status_field(int i, const char *valstr, int color, int attributes)
 static void
 update_fancy_status(boolean force_update)
 {
-    static boolean old_showtime, old_showexp, old_showscore, old_showvers;
+    static boolean old_showtime, old_showexp, old_showscore, old_showvers,
+                   old_showrealtime;
     static int old_upolyd = -1; /* -1: force first time update */
     int i;
 
@@ -2123,7 +2192,8 @@ update_fancy_status(boolean force_update)
         || flags.time != old_showtime
         || flags.showexp != old_showexp
         || flags.showscore != old_showscore
-        || flags.showvers != old_showvers) {
+        || flags.showvers != old_showvers
+        || x11_realtime_shown() != old_showrealtime) {
         /* update everything; usually only need this on the very first
            time, then later if the window gets resized or if poly/unpoly
            triggers Xp <-> HD switch or if an optional field gets
@@ -2139,7 +2209,21 @@ update_fancy_status(boolean force_update)
         old_showexp = flags.showexp;
         old_showscore = flags.showscore;
         old_showvers = flags.showvers;
+        old_showrealtime = x11_realtime_shown();
     }
+}
+
+/* is the realtime clock to be shown?  the option that asks for it only
+   exists when the game was built with REALTIME_ON_BOTL */
+static boolean
+x11_realtime_shown(void)
+{
+#ifdef REALTIME_ON_BOTL
+    return (boolean) (iflags.show_realtime == 'p'
+                      || iflags.show_realtime == 'w');
+#else
+    return FALSE;
+#endif
 }
 
 /*
@@ -2223,6 +2307,8 @@ width_string(int sv_index)
     case F_SLIPPERY:
     case F_SUBMERGED:
     case F_WOUNDEDL:
+    case F_SLOW:
+    case F_WITHER:
     case F_ICY:
         return shown_stats[sv_index].name;
 
@@ -2238,6 +2324,10 @@ width_string(int sv_index)
         return "9999";
     case F_AC:
         return "-127";
+    case F_MC:
+        return "3";
+    case F_TOHIT:
+        return "-99";
     case F_XP_LEVL:
         return "99";
     case F_GOLD:
@@ -2245,6 +2335,7 @@ width_string(int sv_index)
         return "999999"; /* same limit as tty */
     case F_EXP_PTS:
     case F_TIME:
+    case F_REALTIME:
     case F_SCORE:
         return "123456789"; /* a tenth digit will still fit legibly */
     case F_ALIGN:
@@ -2382,7 +2473,7 @@ init_column(
     Widget parent, Widget top, Widget left,
     int *col_indices, int xtrawidth)
 {
-    Widget form;
+    Widget form, above = (Widget) 0;
     Arg args[4];
     Cardinal num_args;
     int max_width1, width1, max_width2, width2;
@@ -2407,10 +2498,13 @@ init_column(
         create_widget(form, sv, *ip); /* will set init width */
         if (ip != col_indices) {      /* not first */
             num_args = 0;
-            XtSetArg(args[num_args], nhStr(XtNfromVert),
-                     shown_stats[*(ip - 1)].w); num_args++;
+            /* the widget of the row above is kept here: blank rows all
+               share shown_stats[F_DUMMY], so two of them in a row would
+               otherwise name themselves */
+            XtSetArg(args[num_args], nhStr(XtNfromVert), above); num_args++;
             XtSetValues(sv->w, args, num_args);
         }
+        above = sv->w;
         get_widths(sv, &width1, &width2);
         if (width1 > max_width1)
             max_width1 = width1;
@@ -2449,12 +2543,17 @@ init_column(
  Hit-points    Max-HP       Strength      Hunger       Grabbed     Held
  Power-points  Max-Power    Dexterity     Encumbrance  Petrifying  Blind
  Armor-class   Alignment    Constitution  Trapped      Slimed      Deaf
- Xp-level     [Exp-points]  Intelligence  Levitation   Strangled   Stunned
- Gold         [Score]       Wisdom        Flying       Food-Pois   Confused
-  <>          [Time]        Charisma      Riding       Term-Ill    Hallucinat
- BareHands     <>            <>           HurtLegs     Sinking     GlowHands
- Weapon       Armor         Terrain       Phasing      Busy        Icy
+ Magic-cancel  To-hit       Intelligence  Levitation   Strangled   Stunned
+ Xp-level     [Exp-points]  Wisdom        Flying       Food-Pois   Confused
+ Gold         [Score]       Charisma      Riding       Term-Ill    Hallucinat
+  <>          [Time]         <>           Slow         Withering   GlowHands
+ BareHands    [Realtime]     <>           HurtLegs     Sinking     Icy
+ Weapon       Armor         Terrain       Phasing      Busy         <>
   <>           <>            <>           Slippery     Submerged       Version
+ *
+ * EvilHack:  a tenth row, for Magic-cancel and To-hit under Armor-class,
+ * the optional Realtime clock under Time, and the Slow and Withering
+ * conditions.
  *
  * A seventh column is going to be needed to fit in more conditions.
  */
@@ -2464,33 +2563,35 @@ init_column(
    we lose track of the Widget pointer for F_DUMMY, each use clobbering the
    one before, leaving the one from leftover_indices[]; since they're never
    updated, that shouldn't matter */
-static int status_indices[][13] = {
+static int status_indices[][14] = {
     { F_DUMMY, F_HUNGER, F_ENCUMBER, F_TRAPPED,
-      F_LEV, F_FLY, F_RIDE, F_WOUNDEDL, F_PHASING, F_SLIPPERY,
+      F_LEV, F_FLY, F_RIDE, F_SLOW, F_WOUNDEDL, F_PHASING, F_SLIPPERY,
       -1, 0, 0 },
     { F_DUMMY, F_GRABBED, F_STONE, F_SLIME, F_STRNGL,
-      F_FOODPOIS, F_TERMILL, F_IN_LAVA, F_BUSY, F_SUBMERGED,
+      F_FOODPOIS, F_TERMILL, F_WITHER, F_IN_LAVA, F_BUSY, F_SUBMERGED,
       -1, 0, 0 },
     { F_DUMMY, F_HELD, F_BLIND, F_DEAF, F_STUN,
-      F_CONF, F_HALLU, F_GLOWHANDS, F_ICY, F_VERS,
+      F_CONF, F_HALLU, F_GLOWHANDS, F_ICY, F_DUMMY, F_VERS,
       -1, 0, 0 },
 };
 /* used to fill up the empty space to right of last status condition column */
 static int leftover_indices[] = { F_DUMMY, -1, 0, 0 };
-/* -2: top two rows of these columns are reserved for title and location */
-static int col1_indices[13 - 2] = {
-    F_HP,    F_POWER,    F_AC,    F_XP_LEVL, F_GOLD,  F_DUMMY,
+/* the top two rows of these columns are reserved for title and location;
+   each array holds its ten rows, the -1 end marker and the two widths
+   that init_column() stores behind the marker */
+static int col1_indices[10 + 3] = {
+    F_HP,    F_POWER,    F_AC,    F_MC,    F_XP_LEVL, F_GOLD,  F_DUMMY,
     F_BAREH, F_WEAPON, F_DUMMY,
     -1
 };
-static int col2_indices[13 - 2] = {
-    F_MAXHP, F_MAXPOWER, F_ALIGN, F_EXP_PTS, F_SCORE, F_TIME,
-    F_DUMMY, F_ARMOR, F_DUMMY,
+static int col2_indices[10 + 3] = {
+    F_MAXHP, F_MAXPOWER, F_ALIGN, F_TOHIT, F_EXP_PTS, F_SCORE, F_TIME,
+    F_REALTIME, F_ARMOR, F_DUMMY,
     -1
 };
-static int characteristics_indices[13 - 2] = {
+static int characteristics_indices[10 + 3] = {
     F_STR, F_DEX, F_CON, F_INT, F_WIS, F_CHA,
-    F_DUMMY, F_TERRAIN, F_DUMMY,
+    F_DUMMY, F_DUMMY, F_TERRAIN, F_DUMMY,
     -1
 };
 
