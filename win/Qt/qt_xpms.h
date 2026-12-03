@@ -1171,6 +1171,55 @@ static const char *ovr_enc_xpm[] = {
 "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
 };
 /* XPM */
+static const char *phasing_xpm[] = { // placeholder for Phasing condition
+/* width height ncolors chars_per_pixel */
+"40 40 2 1",
+/* colors */
+"X c None",
+"o c #70c8c8",
+/* pixels */
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooXXXXooooooooooooooooooooooooooooX",
+"XooooooXoooXoooooooooooooooooooooooooooX",
+"XooooooXoooXoooooooooooooooooooooooooooX",
+"XooooooXXXXooooooooooooooooooooooooooooX",
+"XooooooXoooooooooooooooooooooooooooooooX",
+"XooooooXoooooooooooooooooooooooooooooooX",
+"XooooooXooooooXoooXooooooooooooooooooooX",
+"XoooooooooooooXoooXooooooooooooooooooooX",
+"XoooooooooooooXoooXooooooooooooooooooooX",
+"XoooooooooooooXXXXXooooooooooooooooooooX",
+"XoooooooooooooXoooXooooooooooooooooooooX",
+"XoooooooooooooXoooXooooooooooooooooooooX",
+"XoooooooooooooXoooXoooXXXooooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXXXXXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooXXXXooooooX",
+"XoooooooooooooooooooooooooooXooooooooooX",
+"XoooooooooooooooooooooooooooXooooooooooX",
+"XooooooooooooooooooooooooooooXXXoooooooX",
+"XoooooooooooooooooooooooooooooooXooooooX",
+"XoooooooooooooooooooooooooooooooXooooooX",
+"XoooooooooooooooooooooooooooXXXXoooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+};
+/* XPM */
 static const char *ride_xpm[] = { // placeholder for Riding condition
 /* width height ncolors chars_per_pixel */
 "40 40 2 1",
@@ -1477,6 +1526,55 @@ static const char *slime_xpm[] = { // placeholder for Slimed condition
 "XoooooooooooooooooooooooooooooooXooooooX",
 "XoooooooooooooooooooooooooooooooXXXXXooX",
 "XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+};
+/* XPM */
+static const char *slow_xpm[] = { // placeholder for Slow condition
+/* width height ncolors chars_per_pixel */
+"40 40 2 1",
+/* colors */
+"X c None",
+"o c #9090f0",
+/* pixels */
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XoooooooXXXXoooooooooooooooooooooooooooX",
+"XooooooXoooooooooooooooooooooooooooooooX",
+"XooooooXoooooooooooooooooooooooooooooooX",
+"XoooooooXXXooooooooooooooooooooooooooooX",
+"XooooooooooXoooooooooooooooooooooooooooX",
+"XooooooooooXoooooooooooooooooooooooooooX",
+"XooooooXXXXoooXooooooooooooooooooooooooX",
+"XoooooooooooooXooooooooooooooooooooooooX",
+"XoooooooooooooXooooooooooooooooooooooooX",
+"XoooooooooooooXooooooooooooooooooooooooX",
+"XoooooooooooooXooooooooooooooooooooooooX",
+"XoooooooooooooXooooooooooooooooooooooooX",
+"XoooooooooooooXXXXXoooXXXooooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XoooooooooooooooooooooXXXoooXoooXooooooX",
+"XoooooooooooooooooooooooooooXoooXooooooX",
+"XoooooooooooooooooooooooooooXoooXooooooX",
+"XoooooooooooooooooooooooooooXoXoXooooooX",
+"XoooooooooooooooooooooooooooXoXoXooooooX",
+"XoooooooooooooooooooooooooooXXoXXooooooX",
+"XoooooooooooooooooooooooooooXoooXooooooX",
 "XooooooooooooooooooooooooooooooooooooooX",
 "XooooooooooooooooooooooooooooooooooooooX",
 "XooooooooooooooooooooooooooooooooooooooX",
@@ -1825,6 +1923,55 @@ static const char *wis_xpm[] = {
 "oooooooooooooooooooooooooooooooooooooooo",
 "oooooooooooooooooooooooooooooooooooooooo",
 "oooooooooooooooooooooooooooooooooooooooo"
+};
+/* XPM */
+static const char *wither_xpm[] = { // placeholder for Wither condition
+/* width height ncolors chars_per_pixel */
+"40 40 2 1",
+/* colors */
+"X c None",
+"o c #c070c0",
+/* pixels */
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooXoooXoooooooooooooooooooooooooooX",
+"XooooooXoooXoooooooooooooooooooooooooooX",
+"XooooooXoooXoooooooooooooooooooooooooooX",
+"XooooooXoXoXoooooooooooooooooooooooooooX",
+"XooooooXoXoXoooooooooooooooooooooooooooX",
+"XooooooXXoXXoooooooooooooooooooooooooooX",
+"XooooooXoooXooXXXXXooooooooooooooooooooX",
+"XoooooooooooooooXooooooooooooooooooooooX",
+"XoooooooooooooooXooooooooooooooooooooooX",
+"XoooooooooooooooXooooooooooooooooooooooX",
+"XoooooooooooooooXooooooooooooooooooooooX",
+"XoooooooooooooooXooooooooooooooooooooooX",
+"XoooooooooooooooXooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXXXXXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXooXXXXoooooooX",
+"XoooooooooooooooooooooooooooXoooXooooooX",
+"XoooooooooooooooooooooooooooXoooXooooooX",
+"XoooooooooooooooooooooooooooXXXXoooooooX",
+"XoooooooooooooooooooooooooooXoXooooooooX",
+"XoooooooooooooooooooooooooooXooXoooooooX",
+"XoooooooooooooooooooooooooooXoooXooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
 };
 
 /* clang-format on */

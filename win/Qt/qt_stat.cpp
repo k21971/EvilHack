@@ -14,10 +14,11 @@
 //      six icons (special 40x40 tiles, paired with...)
 //      six characteristic texts ("Str:18/03", "Dex:15", &c)
 //      separator line
-//      five status fields without icons (some containing two values:
-//        HP/HPmax, Energy/Enmax, AC, XpLevel/ExpPoints or HD, [blank], Gold)
+//      seven status fields without icons (some containing two values:
+//        HP/HPmax, Energy/Enmax, AC, MC, TH, XpLevel/ExpPoints or HD, Gold)
 //      separator line
-//      line with two optional text fields (Time:1234, Score:89), maybe blank
+//      line with three optional text fields (Time:1234, the realtime
+//        clock, Score:89), maybe blank
 //      varying number of icons (one or more, each paired with...)
 //      corresponding text (Alignment plus zero or more status conditions
 //        including Hunger if not "normal" and encumbrance if not "normal")
@@ -27,11 +28,12 @@
 // Title and location are centered.
 // The icons and text for the six characteristics are evenly spaced;
 //   this pair of lines is sometimes referred to as "row 1" below.
-// The five main stats or slash-separated stat pairs are padded with an
-//   empty slot between Xp and Gold; adding the sixth makes that row
-//   line up with the characteristics; this line is sometimes referred
-//   to as "row 2".
-// Time and Score are spaced as if each were three fields wide; their
+// The main stats or slash-separated stat pairs used to be padded with
+//   an empty slot between Xp and Gold so that the row lined up with the
+//   characteristics; EvilHack's MC and TH follow AC and the slot is
+//   gone; this line is sometimes referred to as "row 2".
+// Time and Score share a line with the realtime clock, which sits
+//   between them and is hidden when off; their
 //   line is "row 3" relative to statuslines:2 vs statuslines:3.
 // Icons and texts for alignment and conditions are left justified.
 // The separator lines are thin and don't take up much vertical space.
@@ -47,8 +49,11 @@
 //   moved from the beginning of the Conditions pair (icon over text)
 //   of lines up to the end of row 1, the Characteristics pair of lines,
 //   with a separator between Cha:NN and it.  Time, when active, is
-//   placed after Gold.  Score, if enabled and active, is shown in the
-//   filler slot before Gold.  When there are no Conditions to display,
+//   placed after Gold.  Score, if
+//   enabled and active, is shown in the filler slot before Gold.
+//   EvilHack's MC, TH and realtime clock do not fit on that row and
+//   get a short row of their own beneath it.
+//   When there are no Conditions to display,
 //   there is an invisible fake one (blank icon over blank text)
 //   rendered in order to preserve the vertical space they need.
 //
@@ -120,12 +125,19 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     hp(this,"Hit Points"),
     power(this,"Power"),
     ac(this,"Armor Class"),
+    mc(this,"MC"),       // short on purpose: a field's first label
+    th(this,"TH"),       // fixes its share of the row for good
     level(this,"Level"), // Xp level, with "/"+Exp points optionally appended
     blank1(this, ""),    // used for padding to align columns (was once 'exp')
     gold(this,"Gold"),   // gold used to be this row's first column, now last
     /* seventh row:  two optionally displayed values (just text, no icons) */
     time(this,"Time"),   // if 'time' option On
+    realtime(this,"Realtime"), // if 'realtime' option set
     score(this,"Score"), // if SCORE_ON_BOTL defined and 'showscore' option On
+    pad1(this, ""),      // padding for the condensed layout's MC row
+    pad2(this, ""),
+    pad3(this, ""),
+    pad4(this, ""),
     /* last two rows:  alignment followed by conditions (icons over text) */
     align(this,"Alignment"),
     blank2(this, " "),   // used to prevent Conditions row from being empty
@@ -136,6 +148,7 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     strngld(this,"Strngl"),
     sick_fp(this,"FoodPois"),
     sick_il(this,"TermIll"),
+    wither(this,"Wither"),
     stunned(this,"Stun"),     // minor conditions
     confused(this,"Conf"),
     hallu(this,"Hallu"),
@@ -144,6 +157,8 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     lev(this,"Lev"),          // 'other' conditions
     fly(this,"Fly"),
     ride(this,"Ride"),
+    slow(this,"Slow"),
+    phasing(this,"Phasing"),
     vers(this,""),            // optional, right justified after 'conditions'
     hline1(this),             // separators
     hline2(this),
@@ -194,6 +209,7 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     p_strngld = QPixmap(strngl_xpm);
     p_sick_fp = QPixmap(sick_fp_xpm);
     p_sick_il = QPixmap(sick_il_xpm);
+    p_wither = QPixmap(wither_xpm);
     p_stunned = QPixmap(stunned_xpm);
     p_confused = QPixmap(confused_xpm);
     p_hallu = QPixmap(hallu_xpm);
@@ -202,6 +218,8 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     p_lev = QPixmap(lev_xpm);
     p_fly = QPixmap(fly_xpm);
     p_ride = QPixmap(ride_xpm);
+    p_slow = QPixmap(slow_xpm);
+    p_phasing = QPixmap(phasing_xpm);
 
     p_vers = QPixmap(blank_xpm); // same all-background pixmap as blank2
 
@@ -222,6 +240,7 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     strngld.setIcon(p_strngld, "being strangled");
     sick_fp.setIcon(p_sick_fp, "severe food poisoning");
     sick_il.setIcon(p_sick_il, "terminal illness");
+    wither.setIcon(p_wither, "withering away");
     stunned.setIcon(p_stunned, "stunned");
     confused.setIcon(p_confused, "confused");
     hallu.setIcon(p_hallu, "hallucinating");
@@ -230,6 +249,8 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     lev.setIcon(p_lev, "levitating");
     fly.setIcon(p_fly, "flying");
     ride.setIcon(p_ride, "riding");
+    slow.setIcon(p_slow, "slowed");
+    phasing.setIcon(p_phasing, "passing through walls");
 
     vers.setIcon(p_vers); // used to align text-only version with conditions
 
@@ -298,17 +319,31 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
         statbox->addWidget(&hp);
         statbox->addWidget(&power);
         statbox->addWidget(&ac);
-        statbox->addWidget(&level);
         if (spreadout) {
-            // when not condensed, put a blank field in front of Gold;
+            // when not condensed, MC and TH follow AC and Gold ends the
+            // row; the blank field that used to pad the row to six
+            // columns made way for them, and the separator that only
+            // the condensed layout uses is put away;
             // Time and Score will be shown on their own separate line
-            statbox->addWidget(&blank1); // empty column #5 of 6
+            statbox->addWidget(&mc);
+            statbox->addWidget(&th);
+            statbox->addWidget(&level);
+            blank1.hide();
+            vline1.hide();
+            pad1.hide(), pad2.hide(), pad3.hide(), pad4.hide();
+#ifndef REALTIME_ON_BOTL
+            realtime.hide(); // leave Time and Score their two halves
+#endif
             statbox->addWidget(&gold);
         } else {
-            // when condensed, display Time and Score on HP,...,Gold row
+            // when condensed, display Time and Score on HP,...,Gold row;
+            // that row has no room for more, so MC, TH and the realtime
+            // clock get a short row of their own beneath it
+            statbox->addWidget(&level);
 #ifndef SCORE_ON_BOTL
             statbox->addWidget(&blank1); // empty column #5 of 7
 #else
+            blank1.hide();               // not laid out here
             statbox->addWidget(&score);  // usually empty column #5
 #endif
             statbox->addWidget(&gold);   // columns 6 and maybe empty 7
@@ -316,6 +351,19 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
             statbox->addWidget(&time);
         }
     vbox->addLayout(statbox);
+    if (!spreadout) {
+        // seven fields like the row above, the last four of them blank,
+        // so that MC, TH and the clock sit under HP, Pow and AC
+        QHBoxLayout *xtrabox = new QHBoxLayout(); // MC, TH, realtime
+            xtrabox->addWidget(&mc);
+            xtrabox->addWidget(&th);
+            xtrabox->addWidget(&realtime);
+            xtrabox->addWidget(&pad1);
+            xtrabox->addWidget(&pad2);
+            xtrabox->addWidget(&pad3);
+            xtrabox->addWidget(&pad4);
+        vbox->addLayout(xtrabox);
+    }
     vbox->addWidget(&hline3); // separator before Time+Score or Conditions
     if (spreadout) {
         // when not condensed, put Time and Score on an extra row; since
@@ -324,6 +372,7 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
         // and if either gets toggled On, set height back to normal
         QHBoxLayout *timebox = new QHBoxLayout();
             timebox->addWidget(&time);
+            timebox->addWidget(&realtime);
             timebox->addWidget(&score);
         vbox->addLayout(timebox);
     }
@@ -346,6 +395,7 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
         condbox->addWidget(&strngld);
         condbox->addWidget(&sick_fp);
         condbox->addWidget(&sick_il);
+        condbox->addWidget(&wither);
         condbox->addWidget(&stunned);
         condbox->addWidget(&confused);
         condbox->addWidget(&hallu);
@@ -354,6 +404,8 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
         condbox->addWidget(&lev);
         condbox->addWidget(&fly);
         condbox->addWidget(&ride);
+        condbox->addWidget(&slow);
+        condbox->addWidget(&phasing);
         condbox->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
         // left justify conditions, whether 'vers' is present or absent
         int stretch = 0;
@@ -387,10 +439,18 @@ void NetHackQtStatusWindow::doUpdate()
     hp.setFont(normal);
     power.setFont(normal);
     ac.setFont(normal);
+    mc.setFont(normal);
+    th.setFont(normal);
     level.setFont(normal);
     blank1.setFont(normal); // padding
     gold.setFont(normal);
     time.setFont(normal);
+    realtime.setFont(normal);
+    pad1.setFont(normal), pad2.setFont(normal);
+    pad3.setFont(normal), pad4.setFont(normal);
+#ifndef REALTIME_ON_BOTL
+    realtime.setLabel(""); // there is no clock to show; stays blank
+#endif
     score.setFont(normal);
     align.setFont(normal);
     // blank2 is used as a dummy condition when Alignment has been moved
@@ -408,6 +468,7 @@ void NetHackQtStatusWindow::doUpdate()
     strngld.setFont(normal);
     sick_fp.setFont(normal);
     sick_il.setFont(normal);
+    wither.setFont(normal);
     stunned.setFont(normal);
     confused.setFont(normal);
     hallu.setFont(normal);
@@ -416,6 +477,8 @@ void NetHackQtStatusWindow::doUpdate()
     lev.setFont(normal);
     fly.setFont(normal);
     ride.setFont(normal);
+    slow.setFont(normal);
+    phasing.setFont(normal);
     vers.setFont(normal); // shouldn't need small font
 
     updateStats();
@@ -561,6 +624,8 @@ void NetHackQtStatusWindow::fadeHighlighting()
     hp.dissipateHighlight();
     power.dissipateHighlight();
     ac.dissipateHighlight();
+    mc.dissipateHighlight();
+    th.dissipateHighlight();
     level.dissipateHighlight();
     align.dissipateHighlight();
 
@@ -575,6 +640,7 @@ void NetHackQtStatusWindow::fadeHighlighting()
     strngld.dissipateHighlight();
     sick_fp.dissipateHighlight();
     sick_il.dissipateHighlight();
+    wither.dissipateHighlight();
     stunned.dissipateHighlight();
     confused.dissipateHighlight();
     hallu.dissipateHighlight();
@@ -583,6 +649,8 @@ void NetHackQtStatusWindow::fadeHighlighting()
     lev.dissipateHighlight();
     fly.dissipateHighlight();
     ride.dissipateHighlight();
+    slow.dissipateHighlight();
+    phasing.dissipateHighlight();
 }
 
 // hitpointbar: two panels: left==current health, right==missing max health
@@ -820,7 +888,7 @@ void NetHackQtStatusWindow::updateStats()
 	} else {
 	    sick_fp.hide();
 	}
-	if (u.usick_type & SICK_NONVOMITABLE) { /* terminally ill */
+	if (u.usick_type & (SICK_NONVOMITABLE | SICK_ZOMBIE)) { /* TermIll */
 	    ++k, sick_il.show();
 	} else {
 	    sick_il.hide();
@@ -829,6 +897,7 @@ void NetHackQtStatusWindow::updateStats()
 	sick_fp.hide();
 	sick_il.hide();
     }
+    if (Withering) ++k, wither.show(); else wither.hide();
     if (Stunned) ++k, stunned.show(); else stunned.hide();
     if (Confusion) ++k, confused.show(); else confused.hide();
     if (Hallucination) ++k, hallu.show(); else hallu.hide();
@@ -839,6 +908,8 @@ void NetHackQtStatusWindow::updateStats()
     if (Levitation) ++k, lev.show(); else lev.hide();
     if (Flying) ++k, fly.show(); else fly.hide();
     if (u.usteed) ++k, ride.show(); else ride.hide();
+    if (Slow) ++k, slow.show(); else slow.hide();
+    if (Passes_walls) ++k, phasing.show(); else phasing.hide();
 
     // version is optional; displayed to the right of conditions when present
     if (::flags.showvers) {
@@ -925,6 +996,8 @@ void NetHackQtStatusWindow::updateStats()
     buf = nh_qsprintf("/%d", u.uenmax);
     power.setLabel("Pow:", (long) u.uen, buf);
     ac.setLabel("AC:", (long) u.uac);
+    mc.setLabel("MC:", (long) magic_negation(&gy.youmonst));
+    th.setLabel("TH:", (long) botl_hitbonus());
     // gold prefix used to be "Au:", tty uses "$:"; never too wide to fit;
     // practical limit due to carrying capacity limit is less than 300K
     long goldamt = money_cnt(gi.invent);
@@ -971,6 +1044,17 @@ void NetHackQtStatusWindow::updateStats()
     } else {
         time.setLabel("");
     }
+
+    // the realtime clock isn't highlighted either; when off it is blanked
+    // rather than hidden, so that the fields beside it keep their places;
+    // a program built without it has blanked or hidden it for good
+#ifdef REALTIME_ON_BOTL
+    if (::iflags.show_realtime == 'p' || ::iflags.show_realtime == 'w') {
+        realtime.setLabel(QString(botl_realtime()));
+    } else {
+        realtime.setLabel("");
+    }
+#endif
 
 #ifdef SCORE_ON_BOTL
     int score_toggled = !had_score ^ !::flags.showscore;
@@ -1032,6 +1116,8 @@ void NetHackQtStatusWindow::updateStats()
 	power.highlightWhenChanging();
         ac.highlightWhenChanging();
             ac.setCompareMode(SmallerIsBetter);
+        mc.highlightWhenChanging();
+        th.highlightWhenChanging();
 	level.highlightWhenChanging();
 	gold.highlightWhenChanging();
 
@@ -1052,6 +1138,7 @@ void NetHackQtStatusWindow::updateStats()
 	strngld.highlightWhenChanging();
 	sick_fp.highlightWhenChanging();
 	sick_il.highlightWhenChanging();
+        wither.highlightWhenChanging();
 	stunned.highlightWhenChanging();
 	confused.highlightWhenChanging();
 	hallu.highlightWhenChanging();
@@ -1066,6 +1153,10 @@ void NetHackQtStatusWindow::updateStats()
             fly.setCompareMode(NeitherIsBetter);
 	ride.highlightWhenChanging();
             ride.setCompareMode(NeitherIsBetter);
+        slow.highlightWhenChanging();
+            slow.setCompareMode(NeitherIsBetter);
+        phasing.highlightWhenChanging();
+            phasing.setCompareMode(NeitherIsBetter);
         // not a true status condition; doesn't change (unless 'showvers'
         // gets toggled or 'versinfo' is modified) so doesn't get highlighted
         vers.setCompareMode(NoCompare);

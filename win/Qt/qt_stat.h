@@ -58,6 +58,7 @@ private:
 	QPixmap p_strngld;
 	QPixmap p_sick_fp;
 	QPixmap p_sick_il;
+        QPixmap p_wither;
 	QPixmap p_stunned;
 	QPixmap p_confused;
 	QPixmap p_hallu;
@@ -66,6 +67,8 @@ private:
 	QPixmap p_lev;
 	QPixmap p_fly;
 	QPixmap p_ride;
+        QPixmap p_slow;
+        QPixmap p_phasing;
         QPixmap p_vers; // version, when shown, is like a pseudo-condition
 
         /*
@@ -92,20 +95,35 @@ private:
            now displayed with 'level', with a blank field where it was so
            that there continue to be six columns which line up beneath the
            characteristics; gold used to be left-most but doesn't warrant
-           that position; Xp or Xp/Exp is replaced by HD when polymorphed */
+           that position; Xp or Xp/Exp is replaced by HD when polymorphed;
+           EvilHack's mc and th follow ac, in the place of that blank
+           field, so the row has seven columns; the condensed layout
+           has no room for that and gives mc, th and realtime a
+           short row of their own */
         NetHackQtLabelledIcon hp;     // current HP / maximum HP
         NetHackQtLabelledIcon power;  // current energy / maximum energy
         NetHackQtLabelledIcon ac;     // armor class
+        NetHackQtLabelledIcon mc;     // magic cancellation
+        NetHackQtLabelledIcon th;     // to-hit
         NetHackQtLabelledIcon level;  // Xp level / Exp points (if 'showexp')
-        NetHackQtLabelledIcon blank1; // pads the line to six columns
+        NetHackQtLabelledIcon blank1; // padding; hidden where MC and TH
+                                      // or Score took its column
         NetHackQtLabelledIcon gold;   // used to come before HP
 
         /* next row:  two more fields, possibly blank; when present, each
            is sized as if for three fields, so their centered values line
            up with 2nd and 5th columns of the rows above */
         NetHackQtLabelledIcon time;   // moves counter (if 'time' is set)
+        NetHackQtLabelledIcon realtime; // clock (if 'realtime' is set;
+                                      // needs REALTIME_ON_BOTL)
         NetHackQtLabelledIcon score;  // tentative score (if compiled with
                                       // SCORE_ON_BOTL and 'showscore' is set)
+        /* four blank fields: in the condensed layout they pad the row
+           of mc, th and realtime to the seven columns of the row above */
+        NetHackQtLabelledIcon pad1;
+        NetHackQtLabelledIcon pad2;
+        NetHackQtLabelledIcon pad3;
+        NetHackQtLabelledIcon pad4;
 
         /* last rows:  alignment and zero or more status conditions;
            like the characteristics, they are shown as if in two rows with
@@ -121,6 +139,7 @@ private:
 	NetHackQtLabelledIcon strngld;
 	NetHackQtLabelledIcon sick_fp;
 	NetHackQtLabelledIcon sick_il;
+        NetHackQtLabelledIcon wither;
 	NetHackQtLabelledIcon stunned;
 	NetHackQtLabelledIcon confused;
 	NetHackQtLabelledIcon hallu;
@@ -129,6 +148,8 @@ private:
 	NetHackQtLabelledIcon lev;
 	NetHackQtLabelledIcon fly;
 	NetHackQtLabelledIcon ride;
+        NetHackQtLabelledIcon slow;
+        NetHackQtLabelledIcon phasing;
         /* to right of conditions, right justified */
         NetHackQtLabelledIcon vers;   // version
 
