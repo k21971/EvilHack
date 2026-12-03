@@ -849,7 +849,7 @@ tracker; sNNN = port session.
   played on the branch) -> the resists line and nothing more, as
   0.9.3. The other half of that commit is kept: the #name item list
   offers such an artifact like any other item (ruled s367, the
-  catch-up 5 merge, commit pending).
+  catch-up 5 merge, be9f6e2cc).
 
 ### 2.4 Text and logs
 

@@ -19,8 +19,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   PASSED) except roles-side follow-ups logged in its section
 - Phase 2 status (refreshed 2026-12-03, session 367: UPSTREAM
   CATCH-UP 5 MERGED, official 5.0.1 work-in-progress fbe8484a1 (57
-  commits; the Phase 4 row has the detail; merge and three
-  follow-ups, commits pending). The hold of sessions 354 to 366 is
+  commits; the Phase 4 row has the detail; merge be9f6e2cc and three
+  follow-ups, 526e560ec, d7586721f and 95d718b5d). The hold of
+  sessions 354 to 366 is
   over and platform slices (c) and (d) are free; the next platform
   step is item (13), a desktop sysconf, now for the Windows package
   too. In play: a refused artifact wish is counted as a failed wish,
@@ -43394,7 +43395,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       MERGED 2026-12-03 (session 367; ruled at the session's start as
       the next platform step; plan
       /root/.claude/plans/maintenance-upstream-catchup-5-fbe8484a1.md).
-      Merge commit pending (parents 90f383ed2 + official fbe8484a1,
+      Merge be9f6e2cc (parents 90f383ed2 + official fbe8484a1,
       the 5.0.1 WIP head of 2026-12-02), merge base ce63d5726. Source:
       official upstream through the `vanilla` remote. Range 57
       commits / 96 files; six are our own PRs returning (#1719, #1729
@@ -43467,12 +43468,12 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       inside the conflict in the wrong function; sixteen
       Maybe_Half_Phys and eight hands_obj uses outside any conflict;
       the #name identify (ruling); `5.0` in the addons paths.
-      Follow-up commits, all pending: BUG-3515 (use_crystal_ball()
-      named `obj->otyp` after `obj = 0`; latent), BUG-3516 (the #name
-      question read "What do you want to name long sword named
-      Excalibur?" for a discovered, unidentified artifact - now
-      obj_is_pname() decides), and the hints (linux-debug and
-      hardfought find .git through $(NHSROOT), with no trailing
+      Follow-up commits: 526e560ec (BUG-3515, use_crystal_ball()
+      named `obj->otyp` after `obj = 0`; latent), d7586721f (BUG-3516,
+      the #name question read "What do you want to name long sword
+      named Excalibur?" for a discovered, unidentified artifact - now
+      obj_is_pname() decides), and 95d718b5d, the hints (linux-debug
+      and hardfought find .git through $(NHSROOT), with no trailing
       slash: in a linked worktree .git is a file, and upstream's own
       form gets no git hash there).
       Checks: scratch builds x5 and the real tree's `make clean &&
@@ -43523,8 +43524,8 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       note: one `pkill -INT -x gdb` reached every gdb on the host -
       briefs must say to stop a gdb by pid.
       Minted: five Upstream-reportable rows; no Phase 2 row.
-      Official_nh50 to fbe8484a1 and CLAUDE.md's repo table: with the
-      commits.
+      Official_nh50 at fbe8484a1; CLAUDE.md's repo table updated.
+      Tracker f4998c468; pushed the same day.
 - [ ] PLATFORM PARITY (maintainer directive 2026-09-03: when the
       latest 5.0 is pulled in, EvilHack must reach FULL support on
       every platform 5.0 supports - not just tty/curses on Linux).
@@ -46117,10 +46118,10 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-03 | Lesser candidates from the dumplog residue (session 366), vanilla text on the branch: show_achievements() (src/insight.c) skips its blank line in a dump, where every window is WIN_ERR, so the text dump runs "Achievements:" straight on from the last conduct line (fixed on the branch for the text dump, BUG-3510; seen in play); reveal_paths() (src/files.c) leaves `code` unused and `fqn` set but unused in a build without SYSCF (read, not built) | the first fixed on the branch (38f87bd0a), the second not; not sent; cosmetic, do not join the send queue on their own |
 | 2026-12-03 | Lesser candidates from platform slice (b) (session 366), all vanilla text: (1) win/X11/winstat.c declares col1_indices, col2_indices and characteristics_indices `[13 - 2]`, eleven ints, for nine rows and the -1 marker, and init_column() then stores two widths behind the marker, the second one past the end of the array (read and counted; harmless by alignment padding; fixed on the branch by the ten-row resize, BUG-3513); (2) win/Qt/qt_stat.cpp never hides vline1 when statuslines is 3, where it is in no layout, so a short grey line shows at the top left of the status pane (seen on the branch before the fix; BUG-3514); (3) in X11's fancy status the condition columns start one row above the value columns and have taller rows, so the grid in winstat.c's own layout comment is not what is drawn (seen on the branch, the condition part of the file being vanilla's; not fixed) | (1) and (2) fixed on the branch (799a542a5, ae5c107ee), (3) not; not sent; minor, do not join the send queue on their own |
 | 2026-12-03 | eatcorpse()'s new taste arm never fires (src/eat.c, upstream 89d0de8e7, issue #1749 "wraith corpse feedback"): it tests `noncorporeal(&mons[mnum])`, which is `mlet == S_GHOST` (include/mondata.h), while a wraith is S_WRAITH and both S_GHOST monsters (ghost, shade) are G_NOCORPSE, so a wraith corpse still gets the "stringy" / "gamey" / "fatty" / "tough" lines the commit set out to remove. Read at fbe8484a1, not run; arrived with catch-up 5 and taken as written (EvilHack's third S_GHOST monster, the spectre, is G_NOCORPSE too) | not fixed on the branch (the dead arm is kept); not sent; minor - a report rather than a patch |
-| 2026-12-03 | Maybe_Adjust_Phys()'s second argument (upstream 5d0bc1bf1 / 80e36a3fe) names an object that is already gone at three sites, harmless only while the macro ignores it: use_crystal_ball() (src/detect.c) passes `obj->otyp` two lines after `useup(obj); *optr = obj = 0;` - a NULL dereference on every exploding ball the day the argument is read; drop_boulder_on_player() (src/read.c) passes `otmp2->otyp` after flooreffects() may have used the boulder up or sent it down a hole, and after stackobj(); trapeffect_rocktrap() (src/trap.c) passes `otmp->otyp` after stackobj(otmp) - these two read an object marked OBJ_DELETED, not freed memory. goto_level() (src/do.c) still passes a bare `0` beside STRANGE_OBJECT everywhere else, and hurtle_step()'s material constants are in the 2026-11-22 NOTE row. Read at fbe8484a1; arrived with catch-up 5 | the crystal ball fixed on the branch (BUG-3515, commit pending); the others not; not sent; one small patch, before the follow-on that uses the argument |
+| 2026-12-03 | Maybe_Adjust_Phys()'s second argument (upstream 5d0bc1bf1 / 80e36a3fe) names an object that is already gone at three sites, harmless only while the macro ignores it: use_crystal_ball() (src/detect.c) passes `obj->otyp` two lines after `useup(obj); *optr = obj = 0;` - a NULL dereference on every exploding ball the day the argument is read; drop_boulder_on_player() (src/read.c) passes `otmp2->otyp` after flooreffects() may have used the boulder up or sent it down a hole, and after stackobj(); trapeffect_rocktrap() (src/trap.c) passes `otmp->otyp` after stackobj(otmp) - these two read an object marked OBJ_DELETED, not freed memory. goto_level() (src/do.c) still passes a bare `0` beside STRANGE_OBJECT everywhere else, and hurtle_step()'s material constants are in the 2026-11-22 NOTE row. Read at fbe8484a1; arrived with catch-up 5 | the crystal ball fixed on the branch (BUG-3515, 526e560ec); the others not; not sent; one small patch, before the follow-on that uses the argument |
 | 2026-12-03 | tally_wish() (src/zap.c, upstream 76b0cd003, "add more pseudo obj addresses for obj returns") lost makewish()'s third livelog arm: a first wish, an artifact wish and a failed wish are logged, so a second or later wish for an ordinary object writes no livelog event (before: `wished for "X", got "Y"`). The same commit sends a wizard-mode terrain or trap wish through tally_wish(), which counts it in u.uconduct.wishes and livelogs it under comments that still say "skip livelogging". Its commit message asks for the livelog bits to be checked. Read at fbe8484a1, not run. The branch keeps its own lines inside tally_wish() (BUG-2111's rulings), so it has neither | branch unaffected; not sent; a report or a three-line patch |
-| 2026-12-03 | do_oname()'s question lost "this" in the commonest artifact case (src/do_name.c, upstream f54edc2cc, "follow-up: prompt grammar naming discovered artifact"): "this " / "these " is dropped when `obj->oartifact && !undiscovered_artifact(obj->oartifact)`, but xname() prints the bare name only when obj_is_pname() - discovered AND fully identified. A discovered artifact whose enchantment or curse state is unknown (a sacrifice gift, a dipped Excalibur) prints as "long sword named Excalibur", and the question reads "What do you want to name long sword named Excalibur?". Read at fbe8484a1 and not run there; the branch's corrected form was shown in play (session 367 battery, three wordings) | fixed on the branch (BUG-3516, commit pending: obj_is_pname() decides); not sent; a one-line patch |
-| 2026-12-03 | Lesser candidates from catch-up 5, read at fbe8484a1 and not run: (1) the hints' git test `$(wildcard $(NHSROOT)/.git/)` (sys/unix/hints/linux.501 and macOS.501, upstream 300d86c2b) ends in a slash, so it matches a directory only; in a linked worktree or a submodule checkout .git is a file and the build gets no GIT_HASH or GIT_BRANCH (the branch's linux-debug and hardfought drop the slash, and a worktree build there carries the hash); (2) upstream fbe8484a1 builds the Windows sysconf.template from sys/unix/sysconf plus sysconf-addons.txt, which swaps the old template's `WIZARDS=*` and `HIDEUSAGE=1` for the Unix file's `WIZARDS=root games`, `MAXPLAYERS=10`, GENERICUSERS and the gdb / grep paths, and `Files` still lists sys/windows/sysconf.template | (1) fixed in the branch's own hints files (commit pending), vanilla's two as upstream; (2) as upstream; not sent; minor - upstream's packaging change is a day old |
+| 2026-12-03 | do_oname()'s question lost "this" in the commonest artifact case (src/do_name.c, upstream f54edc2cc, "follow-up: prompt grammar naming discovered artifact"): "this " / "these " is dropped when `obj->oartifact && !undiscovered_artifact(obj->oartifact)`, but xname() prints the bare name only when obj_is_pname() - discovered AND fully identified. A discovered artifact whose enchantment or curse state is unknown (a sacrifice gift, a dipped Excalibur) prints as "long sword named Excalibur", and the question reads "What do you want to name long sword named Excalibur?". Read at fbe8484a1 and not run there; the branch's corrected form was shown in play (session 367 battery, three wordings) | fixed on the branch (BUG-3516, d7586721f: obj_is_pname() decides); not sent; a one-line patch |
+| 2026-12-03 | Lesser candidates from catch-up 5, read at fbe8484a1 and not run: (1) the hints' git test `$(wildcard $(NHSROOT)/.git/)` (sys/unix/hints/linux.501 and macOS.501, upstream 300d86c2b) ends in a slash, so it matches a directory only; in a linked worktree or a submodule checkout .git is a file and the build gets no GIT_HASH or GIT_BRANCH (the branch's linux-debug and hardfought drop the slash, and a worktree build there carries the hash); (2) upstream fbe8484a1 builds the Windows sysconf.template from sys/unix/sysconf plus sysconf-addons.txt, which swaps the old template's `WIZARDS=*` and `HIDEUSAGE=1` for the Unix file's `WIZARDS=root games`, `MAXPLAYERS=10`, GENERICUSERS and the gdb / grep paths, and `Files` still lists sys/windows/sysconf.template | (1) fixed in the branch's own hints files (95d718b5d), vanilla's two as upstream; (2) as upstream; not sent; minor - upstream's packaging change is a day old |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
