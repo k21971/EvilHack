@@ -3841,10 +3841,10 @@ do_class_genocide(void)
                         if (i == PM_HIGH_PRIEST)
                             uniq = FALSE;
 
-                        Sprintf(mnam, "%s%s",
-                                (uniq && !named) ? "the " : "",
-                                (uniq || named) ? mons[i].pmnames[NEUTRAL]
-                                                : nam);
+                        Snprintf(mnam, sizeof mnam, "%s%s",
+                                 (uniq && !named) ? "the " : "",
+                                 (uniq || named) ? mons[i].pmnames[NEUTRAL]
+                                                 : nam);
                         geno_list_add(immune_buf, sizeof immune_buf, ", ",
                                       mnam);
                     }

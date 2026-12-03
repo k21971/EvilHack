@@ -2618,6 +2618,12 @@ show_achievements(
         putstr(awin, 0, "");
     } else {
         awin = create_nhwindow(NHW_MENU);
+#if defined(DUMPLOG) || defined(DUMPHTML)
+        /* every window of a dump is WIN_ERR, so its copy of the list
+           comes this way; give the text dump the blank line too */
+        if (iflags.in_dumplog)
+            putstr(NHW_DUMPTXT, 0, "");
+#endif
     }
     Sprintf(title, "Achievement%s:", plur(acnt));
     putstr(awin, ATR_HEADING, title);

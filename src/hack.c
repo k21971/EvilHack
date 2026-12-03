@@ -2040,7 +2040,7 @@ chain_landing(coord *spot)
 {
     coord cc, spots[8];
     coordxy x, y;
-    int i, n = 0, prefer = -1;
+    int i = 0, n = 0, prefer = -1;
     struct trap *t;
 
     cc.x = u.ux, cc.y = u.uy;

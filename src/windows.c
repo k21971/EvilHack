@@ -2410,7 +2410,7 @@ mk_dgl_extrainfo(void)
 void
 livelog_dump_url(unsigned int llflags)
 {
-#ifdef DUMPLOG
+#if defined(DUMPLOG) && (defined(SYSCF) || defined(DUMPLOG_URL))
     char buf[BUFSZ];
     char *dumpurl;
 
@@ -2419,16 +2419,12 @@ livelog_dump_url(unsigned int llflags)
         return;
     dumpurl = dump_fmtstr(sysopt.dumplogurl, buf, TRUE);
 #else
-#ifdef DUMPLOG_URL
     dumpurl = dump_fmtstr(DUMPLOG_URL, buf, TRUE);
-#else
-    return; /* no URL configured */
-#endif
 #endif
     livelog_printf(llflags, "%s", dumpurl);
 #else
-    nhUse(llflags);
-#endif /*?DUMPLOG*/
+    nhUse(llflags); /* no dump, or no URL configured */
+#endif
 }
 
 int
