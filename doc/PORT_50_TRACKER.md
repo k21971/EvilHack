@@ -41,7 +41,13 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   item (12); two upstream patch files cut, not sent); and the
   dumplog residue row is closed - the text dump's blank line before
   "Achievements:" and three warnings (BUG-3510). Commits pending.
-  Slice (b), the X11 and Qt status fields, is the item left - after
+  The third slice is platform slice (b): X11 and Qt show MC, TH,
+  the realtime clock and the Slow, Wither and Phasing conditions
+  (BUG-3511..3514; X11's fancy status has ten rows and Qt's default
+  layout a short row of its own for the three fields, both by
+  ruling), with the Guidebook's lists brought up to date. Commits
+  pending. All four platform items ruled for the session are done;
+  slices (c) and (d) wait for the upstream merge - after
   session 365,
   on 2026-12-02: PLATFORM PARITY
   slice (a), a Phase 4 slice with no source change - the X11 and Qt6
@@ -43546,6 +43552,28 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       and Windows have their own sysconf files without the line, and
       the Amiga package ships none. Decide a desktop sysconf before a
       desktop port is called complete.
+      SLICE (b) DONE 2026-12-03 (session 366; BUG-3511..3514, commits
+      pending). Items (1), (3) and (11)'s X11, Qt and Guidebook parts
+      are done, and item (2) but for its optional menu entries; the
+      X11 status row's session 248 rider is done. X11 tty-style
+      follows tty's order; the fancy status has TEN rows (RULED):
+      Magic Cancel and To Hit under Armor Class, Realtime under Time,
+      Slow after Ride, Wither after TermIll. Qt (RULED twice, the
+      second time on a corrected premise): statuslines:3 has MC and TH
+      after AC and the clock between Time and Score; the default,
+      statuslines:2, keeps its row as vanilla has it and gives MC, TH
+      and the clock a short row beneath, column for column under HP,
+      Pow and AC. Three placeholder icons for Wither, Slow and
+      Phasing. Folded: zombie sickness lights TermIll on Qt
+      (BUG-3512), the info column arrays' off-by-one (BUG-3513,
+      vanilla's), the stray separator in Qt's statuslines:3 layout
+      (BUG-3514, vanilla's). Guidebook: the condition lists, the
+      hilite flags and aliases, and status items for MC, TH and
+      Realtime. VERIFIED on screen by the game-tester on Xvfb (four
+      passes; values against gdb; no paniclog) and by the reviewer
+      (PASS). LEFT: GEM's hand list and the mac68k / Amiga field
+      orders (item (10)); Qt's optional menu entries; the slice's
+      residue row below.
       RIDER (2026-11-27, session 360, the review-fix sweep): 0.9.3's
       twelve Windows-only 2026 fix commits are paired by no census
       pass (sys/winnt and win/win32 became sys/windows on this base).
@@ -43736,6 +43764,29 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (d) The text dump has no blank line between "Voluntary
       challenges" and "Achievements:" (every build). (e) The dump's
       version line says "Unix NetHack Version" (the re-brand row).
+- [ ] LOW, record: residue of platform slice (b) (minted 2026-12-03,
+      session 366; what the X11 and Qt batteries showed and was NOT
+      changed). (a) RULED leave: in X11's fancy status the three
+      condition columns do not line up row for row with the value
+      columns - they start one row higher (Hungry is level with the
+      dungeon-level line) and their rows are about 2 px taller (19 px
+      against 21.3), so Slow and Wither sit 6 px above the Time row.
+      Vanilla's widget layout by reading (one leading blank row where
+      the value columns have two title rows; condition cells are
+      boxed labels); no before shot with a condition lit. A fix adds
+      a second blank row and matches the heights. (b) X11 fancy: the
+      title cell loses its white background after a level change and
+      gets it back later; not looked into. (c) Qt: the hitpoint bar
+      is solid black at full HP and blue below; not looked into.
+      (d) Qt: the label backgrounds of neighbouring condition icons
+      abut (TermIll / Wither; Slow / Phasing read as one blue strip).
+      (e) Qt ignores the cond_ options (vanilla's design), so
+      cond_slow and the like do not hide the new icons there. (f) The
+      Guidebook's two sample status lines still show vanilla's line
+      without MC and TH. (g) Both ports redraw the clock only when
+      the status is redrawn, as tty does. (h) Qt and X11 letter the O
+      menu differently (Qt has a statuslines entry), and X11 prints
+      "Unknown option: -xrm." for a resource it then honours.
 - [ ] LOW: the status condition mask is full (minted 2026-11-07,
       session 303, by the Phasing slice ruling). All 32 bits of the
       condition mask are in use (bl_bareh .. bl_wither, Phasing in the
@@ -43863,7 +43914,8 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       X11_fieldorder_2[][18] (row 2 is full and has no BL_FLUSH) /
       X11_fieldorder_3[][13], formats[] and bl_to_fancyfield[] (with
       new F_ fields for the fancy status), master order AC MC TH and
-      T realtime.
+      T realtime. DONE 2026-12-03 (session 366, BUG-3511; the
+      PLATFORM PARITY row's "SLICE (b) DONE" note has the layout).
 - [ ] HTML dumplog: NetHack50 DUMPHTML base + EvilHack enhancements
       (pet/peaceful highlighting, customcolor swatches, rider fix)
       RIDER (2026-10-21, session 248 archive sweep): master's other
@@ -45869,6 +45921,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-03 | toggle_bool_option() (src/options.c) keeps using its argument after it is freed: with the space key bound to `toggle(rest_on_space)`, dotoggleoption() passes the binding's own param string, parseoptions() reaches update_rest_on_space() -> cmdbind_add(), which frees that param (or the whole binding), and the loop, which has no break, goes on calling strlen() and strncmpi() on it. Read against the bodies on the branch and in vanilla at ce63d5726, not run | not fixed on the branch (LOW row, session 366); not sent; memory safety, niche configuration; triage pending |
 | 2026-12-03 | Lesser candidates left by upstream 2651e0485's shape, read and not run (the session 366 residue row has them): u_entered_shop() handles only the first letter of u.ushops_entered, so once an untended first shop is removed on a shared square the second shop is never entered (no greeting, no ACH_SHOP; a keeper who comes home is not re-entered by after_shk_move()); and after_shk_move()'s forced check_special_room() can start from a non-empty list and repeat the door warning | not fixed on the branch; not sent; minor, do not join the send queue on their own |
 | 2026-12-03 | Lesser candidates from the dumplog residue (session 366), vanilla text on the branch: show_achievements() (src/insight.c) skips its blank line in a dump, where every window is WIN_ERR, so the text dump runs "Achievements:" straight on from the last conduct line (fixed on the branch for the text dump, BUG-3510; seen in play); reveal_paths() (src/files.c) leaves `code` unused and `fqn` set but unused in a build without SYSCF (read, not built) | the first fixed on the branch (commit pending), the second not; not sent; cosmetic, do not join the send queue on their own |
+| 2026-12-03 | Lesser candidates from platform slice (b) (session 366), all vanilla text: (1) win/X11/winstat.c declares col1_indices, col2_indices and characteristics_indices `[13 - 2]`, eleven ints, for nine rows and the -1 marker, and init_column() then stores two widths behind the marker, the second one past the end of the array (read and counted; harmless by alignment padding; fixed on the branch by the ten-row resize, BUG-3513); (2) win/Qt/qt_stat.cpp never hides vline1 when statuslines is 3, where it is in no layout, so a short grey line shows at the top left of the status pane (seen on the branch before the fix; BUG-3514); (3) in X11's fancy status the condition columns start one row above the value columns and have taller rows, so the grid in winstat.c's own layout comment is not what is drawn (seen on the branch, the condition part of the file being vanilla's; not fixed) | (1) and (2) fixed on the branch (commits pending), (3) not; not sent; minor, do not join the send queue on their own |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -46616,6 +46669,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-02 | The dumplog guard fix (Phase 4 / session 365's second slice; the maintainer asked for its plan once slice (a) had landed; AskUserQuestion x1 with two questions, both as recommended). PLAN, approved as written: port TNNT 88e5b8bf4 hunk by hunk with the branch's own values kept (DUMPLOG_MSG_COUNT 100, the /tmp/evilhack.* names), and with it - an addition beyond the row, offered for striking and not struck - TNNT 511b9fbe6, the NULL sysconf name in dump_open_log(), as its own commit (BUG-3503). After the reviewer's pass: (1) TOMBSTONE FOLDED: dump_redirect() sets win_outrip to genl_outrip in a build without DUMPHTML, as vanilla calls it, so a DUMPLOG-only build on a graphical port no longer sends the dump's tombstone to the port's own routine with window 0 (BUG-3504; rejected: the same plus two X11 builds and a death on each to show the panic; keeping TNNT's shape and minting a row). (2) STATUS CALLS MOVED: dump_everything()'s `status_initialize(TRUE); bot();` go under DUMPHTML (rejected: TNNT's shape, the two calls outside the guard). Both differ from TNNT, which still has the two gaps, as does the Hardfought fork. Session calls, plan-approved: the production build is shown unchanged by its preprocessed sources, not by a battery; the other combinations are built in scratch worktrees and each is started and ended once by the game-tester; UBSan builds before and after for BUG-3503. Session calls, not in the plan: the reviewer compiled objects into the scratchpad as well as running syntax checks (to see unused statics and symbol tables) and said so; the DUMPLOG-only build was rebuilt after the two folds and its two delta legs went to a fresh tester. Not fixed, rows minted: CHRONICLE inside DGAMELAUNCH (MED) and the slice's residue (LOW). Offered, not taken up: TNNT's two commits as patch files for the Hardfought fork, and the two folded gaps as a patch file for TNNT. | maintainer |
 | 2026-12-03 | Two upstream fixes hand-ported, and the potion fold (session 366, "resume phase 2"; AskUserQuestion x3 with four questions, all as recommended). (1) UPSTREAM: NetHack-5.0 at 8ce073970, 50 commits past the base ce63d5726; two of the six new commits are fixes the branch lacked (6406df649, the freed key binding; 2651e0485, the shop list emptied by an untended shop), which fires the standing merge condition - HOLD AND HAND-PORT BOTH with upstream's own text, as in session 357 (rejected: catch-up 5 now, 31 conflicted files in the trial and Maybe_Adjust_Phys()'s second argument still unused; hold and port neither). The merge stays due before platform slice (c) or (d). (2) PLATFORM ORDER: all four open items taken for the session - the #chronicle MED row, item (12) the Amiga -std=gnu17 flag, the dumplog LOW residue, slice (b) the X11 and Qt status fields (slices (c) and (d) wait for the merge). (3) WISH_TRACKER, for the #chronicle row: SERVER BUILDS ONLY, 0.9.3's shape - it stays inside DGAMELAUNCH when the CHRONICLE block moves out (rejected: every build, a wish log nobody reads on a desktop, MS-DOS or Amiga game). (4) After the review: FOLD IN potionhit()'s shopkeeper lookup (BUG-3507), which the shop-list fix made reachable - its own commit and battery leg (rejected: a LOW row only). Session calls, plan-approved: upstream's doc/fixes5-0-1.txt lines and its tile2pict, wintty.c and depend.awk commits arrive with the merge; the reviewer's toggle_bool_option() finding and the leftovers of upstream's shape got rows, not fixes. | maintainer |
 | 2026-12-03 | Three small platform parity items in one plan (session 366, second slice; no new question - its two rulings, WISH_TRACKER server-only and the Amiga flag carried locally with an upstream patch, are in the row above). Session calls, plan-approved: one plan for the three items; the dump's blank line before "Achievements:" goes to the TEXT dump only, so the HTML dump production writes is unchanged; reveal_paths()'s warnings are vanilla's own text and stay; the Atari recipe is not touched (no compiler here), only the tracker's wrong claim that it carried the flag. After the review (PASS, three LOW): the Amiga flag is -std=gnu11, not the mac68k recipes' gnu17, because the old GCC 6.5 amiga-gcc does not know gnu17 - a session call, and the upstream patch says why; a stale #endif comment fixed; the reviewer's note that the branch's one sysconf is the server's, so a non-server build that installs it now writes var/livelog, became PLATFORM PARITY item (13). | session, plan-approved |
+| 2026-12-03 | Platform parity slice (b): MC, TH, the realtime clock, Slow, Wither and Phasing on X11 and Qt (session 366, third slice; AskUserQuestion x2 with four questions, all as recommended). (1) X11 FANCY STATUS: TEN ROWS - one more row in every column, Magic Cancel and To Hit under Armor Class, Realtime under Time, Slow after Ride, Wither after TermIll (rejected: nine rows with the three fields in cells that are blank today and a fourth condition column). (2) QT, first answer: MC and TH AFTER AC on the one row (rejected: a row of their own) - asked on my description of the statuslines:3 layout as if it were the default. (3) QT, re-asked after the battery with the premise corrected (the default is statuslines:2, whose row already holds seven fields; with three more the labels touched and were cut): OWN ROW in the default layout, the row above back to vanilla's, statuslines:3 as first ruled (rejected: one row, trimmed, with the clock moved to the condition row). (4) X11 ROW ALIGNMENT: LEAVE - the condition columns not lining up with the value columns is vanilla's layout; a LOW row and an upstream line record it (rejected: align them now). Session calls, plan-approved or folded after the review and the batteries: botl_realtime() exported; init_column() chains rows through a local; three placeholder icons; zombie sickness lights TermIll on Qt; the stray separator hidden in Qt's statuslines:3 layout; the clock blanked rather than hidden when off; the Guidebook's sample status lines left as they are. | maintainer (1-4); session, plan-approved (rest) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
