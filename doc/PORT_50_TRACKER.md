@@ -17,7 +17,30 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-03, session 366: three fixes
+- Phase 2 status (refreshed 2026-12-03, session 367: UPSTREAM
+  CATCH-UP 5 MERGED, official 5.0.1 work-in-progress fbe8484a1 (57
+  commits; the Phase 4 row has the detail; merge and three
+  follow-ups, commits pending). The hold of sessions 354 to 366 is
+  over and platform slices (c) and (d) are free; the next platform
+  step is item (13), a desktop sysconf, now for the Windows package
+  too. In play: a refused artifact wish is counted as a failed wish,
+  #conduct says "attempted N wishes ..., K failed wish(es)" and the
+  livelog `wish failed for "X"` (ruled; upstream's counter in
+  EvilHack's shape, one new conduct field, older saves refused);
+  #name offers an artifact the hero has not identified like any
+  other item and still only "resists the attempt" - upstream's free
+  identify left out (ruled); the tutorial explains #showspells.
+  Under the hood: Maybe_Half_Phys() is Maybe_Adjust_Phys(dmg, otyp)
+  at all 83 uses, hands_obj is one of five pseudoobj[] entries, the
+  starting kit picks a type before it makes an object, four frame
+  tiles join the decals (3168 tiles). Two upstream slips that came
+  with the merge are fixed in follow-ups: the exploding crystal
+  ball's damage call named the ball after using it up (BUG-3515,
+  latent) and the #name question read "What do you want to name
+  long sword named Excalibur?" (BUG-3516). Upstream itself is at
+  4d83b18f6, three commits on: a rewrite of the menu control keys,
+  left for catch-up 6. No Phase 2 row closed or minted; five
+  upstream rows - after session 366, the same day: three fixes
   outside any row, from the session's upstream check. NetHack-5.0 is
   at 8ce073970, 50 commits past the base ce63d5726, and two of its
   six new commits were fixes the branch lacked; HELD BY RULING with
@@ -572,8 +595,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
   prefix; 78 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 75 LOW;
-  recounted 2026-12-03, session 366: no Phase 2 row closed, two LOW
-  rows minted (its residue row and toggle_bool_option()); session
+  recounted 2026-12-03, session 367: no Phase 2 row closed or minted
+  (its row is Phase 4's, upstream catch-up 5); session 366 the same
+  day closed no Phase 2 row and minted two LOW
+  rows (its residue row and toggle_bool_option()); session
   365 on 2026-12-02 closed or minted no Phase 2 row
   (its rows are Phase 4's: one MED minted and closed, one
   MED and one LOW minted); session 364
@@ -28162,6 +28187,15 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       terrain-trap lever. RECORD ONLY: a plain #wizkill of the
       summoned owner credits the hero (murder, Luck -2); use the
       m-prefixed form in batteries.
+      2026-12-03 (session 367, upstream catch-up 5): the #conduct
+      text quoted above now reads "You have attempted N wishes ..."
+      (upstream's word); a refused wish also counts in
+      u.uconduct.failed_wishes and its livelog line is `wish failed
+      for "X"`; the early return tests pseudoobj[pseudo_terrain] and
+      pseudoobj[pseudo_failedterrain] instead of the wisharti bump;
+      the count, the livelog lines and the wishtracker call moved
+      into tally_wish(). The rulings above stand (the catch-up 5 row
+      in Phase 4 has the battery).
 - [ ] LOW: curses sets iflags.term_gone on a lone ESC-O and never
       clears it (upstream 5.0; minted 2026-09-30, session 161,
       Plan-agent find by code reading; needs a live curses repro).
@@ -43356,6 +43390,141 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       form; a dwarven Valkyrie is not a forced pick. Minted: one
       Phase 2 LOW residue row and five Upstream-reportable rows.
       Official_nh50 at ce63d5726; CLAUDE.md's repo table updated.
+- [x] UPSTREAM CATCH-UP 5 to official 5.0.1 work-in-progress -
+      MERGED 2026-12-03 (session 367; ruled at the session's start as
+      the next platform step; plan
+      /root/.claude/plans/maintenance-upstream-catchup-5-fbe8484a1.md).
+      Merge commit pending (parents 90f383ed2 + official fbe8484a1,
+      the 5.0.1 WIP head of 2026-12-02), merge base ce63d5726. Source:
+      official upstream through the `vanilla` remote. Range 57
+      commits / 96 files; six are our own PRs returning (#1719, #1729
+      to #1733) and four more had been hand-ported (BUG-3401, 3402,
+      3505, 3506). THE PIN DID NOT MOVE: upstream went on to
+      4d83b18f6 during the work - 881a9f291 "Decouple menu control
+      keys from the commands", db4edc4f3 its m68k menus and a
+      status-hilite menu follow-up, two days old, in every window
+      port's menu code; one more conflict (options.c), and a rebound
+      menu key now REPLACES the default key where it used to add an
+      alias. Read at the header level only and left for catch-up 6.
+      34 conflicted paths, 54 blocks: six each in trap.c and zap.c,
+      three each in dog.c, pickup.c and potion.c, two each in
+      artifact.c, do.c, dothrow.c, mthrowu.c and muse.c, one each in
+      artilist.h, monsters.h, objclass.h, you.h, bones.c, dokick.c,
+      eat.c, fountain.c, hack.c, makemon.c, mhitu.c, mkobj.c,
+      music.c, nhlua.c, objnam.c, pager.c, region.c, steed.c,
+      u_init.c, linux.501, macOS.501, afternethack.proj and
+      package.nmake, and sys/windows/sysconf.template modify /
+      delete. Resolved in a scratch worktree from a `git merge-tree
+      --write-tree` trial before the maintainer ran the merge; the
+      real merge matched the trial in all 92 files it changes (marker
+      labels aside) and the real tree was byte-equal to the scratch
+      tree before the build.
+      Rulings (decisions log 2026-12-03, all as recommended): MERGE
+      NOW; upstream's failed-wish counter ADDED in EvilHack's shape
+      (76b0cd003) - `long failed_wishes` after EvilHack's four
+      conducts (the struct grows, older saves are refused), counted in
+      readobjnam()'s refusal arm only, #conduct "attempted N wishes
+      (...), K failed wish(es)", a refused wish livelogged as `wish
+      failed for "X"` (after its conduct line when it broke one), an
+      owner-summoned artifact NOT failed, and everything ruled under
+      BUG-2111 kept; #name on an undiscovered artifact takes the MENU
+      FIX ONLY (7388ee0d2's name_ok()), without its full identify
+      after "resists the attempt" (REMOVALS 2.3).
+      Decided in the approved plan: every EvilHack Maybe_Half_Phys()
+      renamed to Maybe_Adjust_Phys(dmg, otyp) with upstream's
+      convention for the ignored argument (the object's type where
+      that object deals the damage, STRANGE_OBJECT elsewhere; BEARTRAP
+      and SPEAR_TRAP for the two trap kits), no alias macro; the
+      Windows sysconf follows upstream (item (13) below widened); the
+      wraith taste arm, the three "NetHack Git SHA" lines and
+      gt.tallied_wish left as upstream wrote them.
+      Taken with the merge besides: five pseudoobj[] entries for
+      hands_obj (hands, nothing, terrain, failed wish, failed
+      terrain); the starting kit picking a type before it makes an
+      object (mkobj_otyp_from_oclass(), gn.nocreate[5]); mksobj()'s
+      split with the branch's orecursive and init_obj_material()
+      lines in the new head; BURNING_OIL / MON_EXPLODE / TRAP_EXPLODE
+      as enum members with FORGE_EXPLODE the fourth; the tutorial's
+      #showspells line; four frame decal tiles (total_tiles_used 3164
+      -> 3168); the git hash in --showpaths, --dumpenums and the
+      glyph-id dump; print_queue() naming a rotting corpse's monster;
+      the hints' $(NHSROOT) test; mac68k's vers resources, MacHelp
+      and file removals; Windows console and package work.
+      Reconciles with our landed PRs: trap.c's land mine, pickup.c's
+      exploding bag (three blocks), dog.c mon_arrive(), bones.c,
+      dokick.c, nhlua.c and pager.c keep the branch's forms (each
+      covers more); artifact.c, bones.c, dog.c, makemon.c, nhlua.c
+      and pager.c end identical to the branch.
+      Clean hunks fixed in the merge commit: ini_inv_mkobj_filter()
+      no longer had the object four EvilHack material tests read (a
+      compile break; ini_inv_material_ok() asks valid_obj_material()
+      about a blank object of the chosen type); makewish()'s local
+      `nothing`, orphaned by a clean hunk, would have made every
+      forfeited wish count and handed a stack object to
+      hold_another_object(); wizterrainwish()'s new pseudo-objects
+      would have slipped past the branch's three hands_obj tests, so
+      a wizard terrain wish counted; mksobj()'s creation head sat
+      inside the conflict in the wrong function; sixteen
+      Maybe_Half_Phys and eight hands_obj uses outside any conflict;
+      the #name identify (ruling); `5.0` in the addons paths.
+      Follow-up commits, all pending: BUG-3515 (use_crystal_ball()
+      named `obj->otyp` after `obj = 0`; latent), BUG-3516 (the #name
+      question read "What do you want to name long sword named
+      Excalibur?" for a discovered, unidentified artifact - now
+      obj_is_pname() decides), and the hints (linux-debug and
+      hardfought find .git through $(NHSROOT), with no trailing
+      slash: in a linked worktree .git is a file, and upstream's own
+      form gets no git hash there).
+      Checks: scratch builds x5 and the real tree's `make clean &&
+      make all`, 0 diagnostics; `make sfctool` builds (one old
+      warning, files.c whereis_file) and sfdata.c carries
+      failed_wishes; 197 Lua files parse; no old name or marker left;
+      the 23 files only upstream changed equal fbe8484a1,
+      sysconf-addons.txt's paths aside; X11 and Qt6 link, MS-DOS and
+      Amiga link and package (NH501DOS.ZIP, NH501AMI.ZIP), the 2269
+      tile-name warnings unchanged. Plan stress test (one Plan agent:
+      the mksobj() head, `nothing`, the terrain tests, the filter's
+      lost object, two more stale macro arguments). Reviewer PASS, no
+      MEDIUM or higher, six LOW (two taken: SPEAR_TRAP as the spear
+      trap's argument, pseudo_hands in readobjnam()'s comment; four
+      recorded).
+      BATTERY (two evilhack-game-testers at once in pre-staged -d
+      copies of the scratch build, POST
+      a81d2ed837cb7709052991a5204c5ff5, 26 launches, every leg PASS,
+      paniclogs empty): T1, one Valkyrie game - "fountain", "squeaky
+      board", "nothing" and an escaped prompt add no count (the last
+      two only "declined to make a wish"); first wish lltype 33;
+      "Gjallar" with flags.debug 0 -> counters 2 / 1 / 1, `made her
+      first artifact wish - "Gjallar"` (97) then `wish failed for
+      "Gjallar"` (65), "You have attempted 2 wishes (1 for an
+      artifact), 1 failed wish."; refused again -> only the failed
+      line, "(2 for artifacts), 2 failed wishes."; "the Master Key of
+      Thievery" with the owner summoned -> counted, `wished for`, not
+      failed; `call makewish(1)` -> "... using the Magic 8-Ball";
+      save and restore keep 5 / 3 / 2; PRE says "used no wishes". T2
+      - #name lists an undiscovered Sting without `*` (PRE only after
+      `*`), "Sting resists the attempt." and nothing learned; the
+      three question wordings of BUG-3516; nudist Valkyrie, giant
+      Wizard and tortle Samurai with no armor and no amulet, PRE and
+      POST alike; twelve elf / drow / orc / vampire Wizard starts
+      with no random item of the hated material; mksobj(.., 0, 0)
+      material tallies alike on PRE and POST; the spear trap 9..12
+      plain and 4..7 with half physical damage (by a losehp()
+      breakpoint), twenty wall kicks at most 2; the tutorial loads
+      and shows "Use '+' to see what spells you know."; --showpaths
+      and --dumpenums (FORGE_EXPLODE = 22). Brief errors, mine:
+      "You haven't wished for any artifacts." is contracted; a wished
+      artifact is NOT discovered, so no gdb undo was needed; an elven
+      or drow Wizard's FIXED wand of magic missile can be iron (the
+      filter covers random picks only - 0.9.3's kit code is the same,
+      and nothing sears on zapping a wand; no row); `orecursive` is a
+      macro for olocked; the trap enum is SPEAR_TRAP_SET (corrected
+      by message, the tester had already used it). Tester process
+      note: one `pkill -INT -x gdb` reached every gdb on the host -
+      briefs must say to stop a gdb by pid.
+      Minted: five Upstream-reportable rows; no Phase 2 row.
+      Official_nh50 to fbe8484a1 and CLAUDE.md's repo table: with the
+      commits.
 - [ ] PLATFORM PARITY (maintainer directive 2026-09-03: when the
       latest 5.0 is pulled in, EvilHack must reach FULL support on
       every platform 5.0 supports - not just tty/curses on Linux).
@@ -43555,6 +43724,28 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       and Windows have their own sysconf files without the line, and
       the Amiga package ships none. Decide a desktop sysconf before a
       desktop port is called complete.
+      WIDENED 2026-12-03 (session 367, catch-up 5): upstream fbe8484a1
+      deleted sys/windows/sysconf.template and builds the Windows
+      template from sys/unix/sysconf plus the new
+      sys/windows/sysconf-addons.txt (taken with the merge; the
+      addons' paths read `\NetHack\1.0`). So the Windows package
+      carries the server's file as well: dump paths under /dgldir,
+      LIVELOG=0x0FFF, MAXPLAYERS=0, CHECK_PLNAME=1, the server's
+      OPTIONS / MSGTYPE lines and its SUPPORT text, and the old
+      template's HIDEUSAGE=1 and WIZARDS=* are gone (in vanilla too:
+      upstream table). Nothing in it stops a Windows game from
+      starting (the reviewer read cfgfiles.c and windmain.c; not
+      built - no Windows toolchain on the host). The item is now A
+      DESKTOP SYSCONF FOR THE UNIX AND WINDOWS PACKAGES, with the
+      server's file moved to a name only the server hints install,
+      and it is the next platform step.
+      (10), mac68k, the same day: upstream 757471090 derives the
+      'vers' resources from include/patchlevel.h, so EvilHack's read
+      "1.0.0" and "NetHack 1.0 for 68k Macintosh" - the family line
+      is this item's to rename.
+      UPSTREAM CATCH-UP 5 MERGED 2026-12-03 (its own row above):
+      slices (c), the CI jobs and project files, and (d), the tile
+      art, are no longer held.
       SLICE (b) DONE 2026-12-03 (session 366; BUG-3511..3514;
       4810049e4, 799a542a5, ae5c107ee, 96585eb13). Items (1), (3) and (11)'s X11, Qt and Guidebook parts
       are done, and item (2) but for its optional menu entries; the
@@ -45896,7 +46087,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-11-22 | save_engravings() moves every engraving's text pointers back to the start of their space before writing (`ep->engr_txt[actual_text] = engr_text_space(ep);` and the two after it, src/engrave.c). wipe_engr_at() skips worn-away leading characters by advancing that pointer and rest_engravings() re-skips them, but save_currentstate() writes the current level WITHOUT freeing it on every arrival and straight after a restore when `checkpoint` is on (the default), so each partly worn engraving reads with its leading spaces again until the next wipe or restore, and sengr_at()'s strict match fails on a text that matches only after the skip. Read in vanilla at ce63d5726; seen on the branch build before the fix (battery E: `" bc def"` after one trip down and up, `"bc def"` after the fix). Branch fix: write the three texts from local pointers. BUG-3311 | fixed on the branch (053b9dc49); not sent; a clean vanilla candidate (default options, two-line repro with a wand of fire and gdb, or a dust engraving scuffed until its first letter goes) |
 | 2026-11-22 | Lesser engrave.c candidates from the same commit, read in vanilla at ce63d5726: make_grave() leaves the square's `disturbed` bit (it is `horizontal`) as it was - set_levltyp() has the "TODO? ... clear them" comment - so a bones grave made over a disturbed grave, or on a maze square whose horizontal wall was dug out (dig.c clears flags, not horizontal), never raises its ghoul (BUG-3313; shown on the branch by calling make_grave() on a square with the bit set); rloc_engr() gives up silently after 200 tries while doengrave_sfx_item_WAN() has already said "vanishes!" and the old text is then written over (BUG-3314; not reachable on any level you can engrave on) | fixed on the branch (053b9dc49); not sent; triage pending |
 | 2026-11-22 | Lesser candidates from the review-fix sweep's P4 / P5 read (session 354), each read in vanilla at ce63d5726 and not run: dosit() in water still passes `uarm` for the boots - `if (!rn2(10) && uarmf && uarmf->otyp != WATER_WALKING_BOOTS) (void) water_damage(uarm, "armor", TRUE);` (src/sit.c), so body armor is wetted twice and the boots never (the branch has had `uarmf, "boots"` since f4d3a8ddc, master BUG-329); domouseaction() calls m_at() and reads levl[][] one square off the map when a button bound to "mouseaction" is clicked just past the edge beside a hero on the edge row or column (src/cmd.c; test_move() refuses the square but m_at() runs first and the door tests after); mv_bubble()'s CONS_TRAP arm writes tx / ty through a trap pointer two overlapping bubbles can both hold, without checking it is still on the trap chain (src/mkmaze.c; no reach found); is_ok_location() reads levl[x][y].typ before any isok() (src/sp_lev.c; callers stay in bounds) | all four fixed on the branch: the sit.c one earlier, domouseaction() as BUG-3343 (c55da7207), mv_bubble() as BUG-3349 and is_ok_location() as BUG-3361 (4c1df0d2a), session 355; not sent; triage pending |
-| 2026-11-22 | NOTE, not a bug yet: upstream 5d0bc1bf1 (2026-11-21, past the branch base) renames Maybe_Half_Phys(dmg) to Maybe_Adjust_Phys(dmg, otyp) as groundwork for material-aware physical damage ("things like objects[(otyp)].oc_material"). The macro ignores otyp today, but hurtle_step() already hands it MATERIAL constants (`otyp = IRON;` for iron bars, `otyp = MINERAL;` for a boulder) in a variable meant for an object type, which will index objects[] with a material number once the macro uses it. On the branch the rename meets 83 uses in 26 files (trial merge 2026-11-22: 12 conflicted files, 23 blocks, and EvilHack-only callers that merge clean and then do not compile), and objects[otyp].oc_material is the wrong source for EvilHack, where an object carries its own material | watch; raise with the devteam if the follow-on lands in that shape; decide the branch's form at the next catch-up merge |
+| 2026-11-22 | NOTE, not a bug yet: upstream 5d0bc1bf1 (2026-11-21, past the branch base) renames Maybe_Half_Phys(dmg) to Maybe_Adjust_Phys(dmg, otyp) as groundwork for material-aware physical damage ("things like objects[(otyp)].oc_material"). The macro ignores otyp today, but hurtle_step() already hands it MATERIAL constants (`otyp = IRON;` for iron bars, `otyp = MINERAL;` for a boulder) in a variable meant for an object type, which will index objects[] with a material number once the macro uses it. On the branch the rename meets 83 uses in 26 files (trial merge 2026-11-22: 12 conflicted files, 23 blocks, and EvilHack-only callers that merge clean and then do not compile), and objects[otyp].oc_material is the wrong source for EvilHack, where an object carries its own material. 2026-12-03 (session 367, catch-up 5): the rename is ON THE BRANCH now, all 83 uses, with upstream's convention for the still-ignored argument and no alias macro; the row of the same date below lists the sites where upstream's argument names an object that is already gone. WHEN THE FOLLOW-ON LANDS, check at that merge: those sites, hurtle_step()'s materials, and every EvilHack site, since the macro will want the object's own material here, not its type's | watch; raise with the devteam if the follow-on lands in that shape; the branch's form is decided (renamed, 2026-12-03) |
 | 2026-11-22 | Lesser candidates from the review-fix sweep's minor row (session 355), each old form found in vanilla at ce63d5726 by grep and none run there: get_level_extends() loops `xmin <= COLNO` / `ymin <= ROWNO`, one past the map on an all-stone level (src/mkmaze.c); lspo_mazewalk() writes and walks with no bounds test after its direction and parity steps (src/sp_lev.c; no vanilla level reaches it - EvilHack's Dis does); light_region() clamps only lit regions; savestateinlock() leaks the level-0 file on a pid mismatch (src/save.c); wc_set_window_colors() and get_feature_notice_ver() copy option text unbounded (it is capped at 128 before it reaches them); maybe_write_ls() and save_light_sources()'s release loop call obj_is_local() on a light whose object is on no chain - panic("obj_is_local") - ahead of write_ls()'s own "can't find obj" report, and write_ls() carries a TODO to skip such a light (src/light.c); count_wsegs() follows wtails[] untested and place_wsegs() warns "over another mon" and places anyway (src/worm.c); Ring_off_or_gone() and Amulet_off() dereference a null slot, which do_takeoff() can hand them after cursed() has complained (src/do_wear.c); schedule_goto() overwrites its saved strings without freeing them; max_passive_dmg() stops at the first passive attack; curses: curses_init_options() forces use_inverse on (its own FIXME), menu_get_selections() leaves selectors[] stale after the three all-pages operations, curses_create_main_windows() has no lower clamp on the map size, curses_add_nhwin() overwrites a slot without delwin(), curses_display_splash_window() clears the player's splash_screen option, curses_prev_mesg() does not test get_msg_line(); tty_nhgetch() bumps vt_tile_current_window with vt_tiledata off | fixed on the branch (BUG-3317..3381, 71981b848 to 78d17977c); not sent; triage pending - none is a crash a player can reach |
 | 2026-11-22 | wormhitu() walks wtails[] to wheads[] and calls mattacku() for every segment next to the hero (src/worm.c). mattacku()'s ceiling-hider arm moves the worm onto the hero's square (src/mhitu.c, `if (mtmp->wormno) worm_move(mtmp);`), and worm_move() -> shrink_worm() frees the tail segment the loop is standing on, so `seg = seg->nseg` reads freed memory; the dropping piercer can also kill the worm there while mattacku() still answers 0. dochug() calls wormhitu() even when the head's own attack was skipped (`inrange && !scared`), so a scared worm's first mattacku() of the turn can be a tail segment's: a hero in piercer form hiding on the ceiling over a scroll of scare monster, head and a tail segment adjacent. Read in vanilla at ce63d5726 (worm.c wormhitu(), the hider arm of mattacku(), dochug()'s attack phase); not run there. On the branch the old build crashed for EvilHack's own triggers of the same loop (a slime passive, gray dragon scales), and the ceiling path was shown on the fixed build with three forced steps. Branch fix: stop the loop when wormno is 0 or wtails[] / wheads[] changed, answering DEADMONSTER(worm). BUG-3383 | fixed on the branch (632f76fe0); not sent; crash class, needs a vanilla repro; triage pending |
 | 2026-11-22 | ini_inv()'s nudist arm skips an armor entry with `trop++; continue;` and leaves `quan` at the skipped entry's count of one, so the table entry after the armor is made once whatever its count (src/u_init.c): a nudist Archeologist starts with 1 food ration instead of 3 (FEDORA, then FOOD_RATION 3) and a Priest with 1 potion of holy water instead of 4 (SMALL_SHIELD, then POT_WATER 4). Read in vanilla at ce63d5726 (the loop and both tables); not run there. Shown on the branch (Knight, Priest, Archeologist, old build against new). Branch fix: `quan = trquan(trop);` after the skip. BUG-3389 | fixed on the branch (30003d884); FIXED UPSTREAM 2026-11-24 by dc3b08ece (PatR, issue #1761, reported by ars3nly) - nothing to send |
@@ -45925,6 +46116,11 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-03 | Lesser candidates left by upstream 2651e0485's shape, read and not run (the session 366 residue row has them): u_entered_shop() handles only the first letter of u.ushops_entered, so once an untended first shop is removed on a shared square the second shop is never entered (no greeting, no ACH_SHOP; a keeper who comes home is not re-entered by after_shk_move()); and after_shk_move()'s forced check_special_room() can start from a non-empty list and repeat the door warning | not fixed on the branch; not sent; minor, do not join the send queue on their own |
 | 2026-12-03 | Lesser candidates from the dumplog residue (session 366), vanilla text on the branch: show_achievements() (src/insight.c) skips its blank line in a dump, where every window is WIN_ERR, so the text dump runs "Achievements:" straight on from the last conduct line (fixed on the branch for the text dump, BUG-3510; seen in play); reveal_paths() (src/files.c) leaves `code` unused and `fqn` set but unused in a build without SYSCF (read, not built) | the first fixed on the branch (38f87bd0a), the second not; not sent; cosmetic, do not join the send queue on their own |
 | 2026-12-03 | Lesser candidates from platform slice (b) (session 366), all vanilla text: (1) win/X11/winstat.c declares col1_indices, col2_indices and characteristics_indices `[13 - 2]`, eleven ints, for nine rows and the -1 marker, and init_column() then stores two widths behind the marker, the second one past the end of the array (read and counted; harmless by alignment padding; fixed on the branch by the ten-row resize, BUG-3513); (2) win/Qt/qt_stat.cpp never hides vline1 when statuslines is 3, where it is in no layout, so a short grey line shows at the top left of the status pane (seen on the branch before the fix; BUG-3514); (3) in X11's fancy status the condition columns start one row above the value columns and have taller rows, so the grid in winstat.c's own layout comment is not what is drawn (seen on the branch, the condition part of the file being vanilla's; not fixed) | (1) and (2) fixed on the branch (799a542a5, ae5c107ee), (3) not; not sent; minor, do not join the send queue on their own |
+| 2026-12-03 | eatcorpse()'s new taste arm never fires (src/eat.c, upstream 89d0de8e7, issue #1749 "wraith corpse feedback"): it tests `noncorporeal(&mons[mnum])`, which is `mlet == S_GHOST` (include/mondata.h), while a wraith is S_WRAITH and both S_GHOST monsters (ghost, shade) are G_NOCORPSE, so a wraith corpse still gets the "stringy" / "gamey" / "fatty" / "tough" lines the commit set out to remove. Read at fbe8484a1, not run; arrived with catch-up 5 and taken as written (EvilHack's third S_GHOST monster, the spectre, is G_NOCORPSE too) | not fixed on the branch (the dead arm is kept); not sent; minor - a report rather than a patch |
+| 2026-12-03 | Maybe_Adjust_Phys()'s second argument (upstream 5d0bc1bf1 / 80e36a3fe) names an object that is already gone at three sites, harmless only while the macro ignores it: use_crystal_ball() (src/detect.c) passes `obj->otyp` two lines after `useup(obj); *optr = obj = 0;` - a NULL dereference on every exploding ball the day the argument is read; drop_boulder_on_player() (src/read.c) passes `otmp2->otyp` after flooreffects() may have used the boulder up or sent it down a hole, and after stackobj(); trapeffect_rocktrap() (src/trap.c) passes `otmp->otyp` after stackobj(otmp) - these two read an object marked OBJ_DELETED, not freed memory. goto_level() (src/do.c) still passes a bare `0` beside STRANGE_OBJECT everywhere else, and hurtle_step()'s material constants are in the 2026-11-22 NOTE row. Read at fbe8484a1; arrived with catch-up 5 | the crystal ball fixed on the branch (BUG-3515, commit pending); the others not; not sent; one small patch, before the follow-on that uses the argument |
+| 2026-12-03 | tally_wish() (src/zap.c, upstream 76b0cd003, "add more pseudo obj addresses for obj returns") lost makewish()'s third livelog arm: a first wish, an artifact wish and a failed wish are logged, so a second or later wish for an ordinary object writes no livelog event (before: `wished for "X", got "Y"`). The same commit sends a wizard-mode terrain or trap wish through tally_wish(), which counts it in u.uconduct.wishes and livelogs it under comments that still say "skip livelogging". Its commit message asks for the livelog bits to be checked. Read at fbe8484a1, not run. The branch keeps its own lines inside tally_wish() (BUG-2111's rulings), so it has neither | branch unaffected; not sent; a report or a three-line patch |
+| 2026-12-03 | do_oname()'s question lost "this" in the commonest artifact case (src/do_name.c, upstream f54edc2cc, "follow-up: prompt grammar naming discovered artifact"): "this " / "these " is dropped when `obj->oartifact && !undiscovered_artifact(obj->oartifact)`, but xname() prints the bare name only when obj_is_pname() - discovered AND fully identified. A discovered artifact whose enchantment or curse state is unknown (a sacrifice gift, a dipped Excalibur) prints as "long sword named Excalibur", and the question reads "What do you want to name long sword named Excalibur?". Read at fbe8484a1 and not run there; the branch's corrected form was shown in play (session 367 battery, three wordings) | fixed on the branch (BUG-3516, commit pending: obj_is_pname() decides); not sent; a one-line patch |
+| 2026-12-03 | Lesser candidates from catch-up 5, read at fbe8484a1 and not run: (1) the hints' git test `$(wildcard $(NHSROOT)/.git/)` (sys/unix/hints/linux.501 and macOS.501, upstream 300d86c2b) ends in a slash, so it matches a directory only; in a linked worktree or a submodule checkout .git is a file and the build gets no GIT_HASH or GIT_BRANCH (the branch's linux-debug and hardfought drop the slash, and a worktree build there carries the hash); (2) upstream fbe8484a1 builds the Windows sysconf.template from sys/unix/sysconf plus sysconf-addons.txt, which swaps the old template's `WIZARDS=*` and `HIDEUSAGE=1` for the Unix file's `WIZARDS=root games`, `MAXPLAYERS=10`, GENERICUSERS and the gdb / grep paths, and `Files` still lists sys/windows/sysconf.template | (1) fixed in the branch's own hints files (commit pending), vanilla's two as upstream; (2) as upstream; not sent; minor - upstream's packaging change is a day old |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -46673,6 +46869,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-03 | Two upstream fixes hand-ported, and the potion fold (session 366, "resume phase 2"; AskUserQuestion x3 with four questions, all as recommended). (1) UPSTREAM: NetHack-5.0 at 8ce073970, 50 commits past the base ce63d5726; two of the six new commits are fixes the branch lacked (6406df649, the freed key binding; 2651e0485, the shop list emptied by an untended shop), which fires the standing merge condition - HOLD AND HAND-PORT BOTH with upstream's own text, as in session 357 (rejected: catch-up 5 now, 31 conflicted files in the trial and Maybe_Adjust_Phys()'s second argument still unused; hold and port neither). The merge stays due before platform slice (c) or (d). (2) PLATFORM ORDER: all four open items taken for the session - the #chronicle MED row, item (12) the Amiga -std=gnu17 flag, the dumplog LOW residue, slice (b) the X11 and Qt status fields (slices (c) and (d) wait for the merge). (3) WISH_TRACKER, for the #chronicle row: SERVER BUILDS ONLY, 0.9.3's shape - it stays inside DGAMELAUNCH when the CHRONICLE block moves out (rejected: every build, a wish log nobody reads on a desktop, MS-DOS or Amiga game). (4) After the review: FOLD IN potionhit()'s shopkeeper lookup (BUG-3507), which the shop-list fix made reachable - its own commit and battery leg (rejected: a LOW row only). Session calls, plan-approved: upstream's doc/fixes5-0-1.txt lines and its tile2pict, wintty.c and depend.awk commits arrive with the merge; the reviewer's toggle_bool_option() finding and the leftovers of upstream's shape got rows, not fixes. | maintainer |
 | 2026-12-03 | Three small platform parity items in one plan (session 366, second slice; no new question - its two rulings, WISH_TRACKER server-only and the Amiga flag carried locally with an upstream patch, are in the row above). Session calls, plan-approved: one plan for the three items; the dump's blank line before "Achievements:" goes to the TEXT dump only, so the HTML dump production writes is unchanged; reveal_paths()'s warnings are vanilla's own text and stay; the Atari recipe is not touched (no compiler here), only the tracker's wrong claim that it carried the flag. After the review (PASS, three LOW): the Amiga flag is -std=gnu11, not the mac68k recipes' gnu17, because the old GCC 6.5 amiga-gcc does not know gnu17 - a session call, and the upstream patch says why; a stale #endif comment fixed; the reviewer's note that the branch's one sysconf is the server's, so a non-server build that installs it now writes var/livelog, became PLATFORM PARITY item (13). | session, plan-approved |
 | 2026-12-03 | Platform parity slice (b): MC, TH, the realtime clock, Slow, Wither and Phasing on X11 and Qt (session 366, third slice; AskUserQuestion x2 with four questions, all as recommended). (1) X11 FANCY STATUS: TEN ROWS - one more row in every column, Magic Cancel and To Hit under Armor Class, Realtime under Time, Slow after Ride, Wither after TermIll (rejected: nine rows with the three fields in cells that are blank today and a fourth condition column). (2) QT, first answer: MC and TH AFTER AC on the one row (rejected: a row of their own) - asked on my description of the statuslines:3 layout as if it were the default. (3) QT, re-asked after the battery with the premise corrected (the default is statuslines:2, whose row already holds seven fields; with three more the labels touched and were cut): OWN ROW in the default layout, the row above back to vanilla's, statuslines:3 as first ruled (rejected: one row, trimmed, with the clock moved to the condition row). (4) X11 ROW ALIGNMENT: LEAVE - the condition columns not lining up with the value columns is vanilla's layout; a LOW row and an upstream line record it (rejected: align them now). Session calls, plan-approved or folded after the review and the batteries: botl_realtime() exported; init_column() chains rows through a local; three placeholder icons; zombie sickness lights TermIll on Qt; the stray separator hidden in Qt's statuslines:3 layout; the clock blanked rather than hidden when off; the Guidebook's sample status lines left as they are. | maintainer (1-4); session, plan-approved (rest) |
+| 2026-12-03 | Upstream catch-up 5 (Phase 4 / session 367, "resume phase 2"; AskUserQuestion x2 with three questions, all as recommended). (0) MERGE NOW: upstream at fbe8484a1, 57 commits past the base ce63d5726, seven new that day (mac68k and Windows packaging, no crash or gameplay fix); every open platform item sat behind the merge - slices (c) and (d) by the earlier ruling, and since those seven commits item (10)'s mac68k version strings and item (13)'s sysconf as well (rejected: hold and do the platform leftovers upstream had not touched; hold and take other Phase 2 work). (1) FAILED WISHES: ADD upstream's counter (76b0cd003) in EvilHack's shape - #conduct and the dumplog read "You attempted 3 wishes (2 for artifacts), 1 failed wish.", a refused wish's livelog line reads `wish failed for "X"`, the refusal arm only (not an artifact that arrives with its previous owner), the 8-Ball suffix, the wish tracker and the forfeit prompt kept, one new conduct field (rejected: keep EvilHack's bookkeeping as it was, with upstream's "attempted" wording and failed line taken back out by hand). (2) #NAME ON AN ARTIFACT NOT YET IDENTIFIED: THE MENU FIX ONLY - the item shows in the #name menu like any other, and the attempt still prints only "resists the attempt", as 0.9.3 (rejected: also record the artifact in the discoveries list; upstream's full identify - enchantment, curse state and rustproofing for one #name attempt on every artifact found). Session calls, plan-approved: Maybe_Half_Phys() renamed at every EvilHack use with upstream's convention for the ignored argument, no alias macro; the Windows sysconf follows upstream and item (13) widens to a desktop sysconf for the Unix and Windows packages, the next platform step; upstream's wraith taste arm (it cannot fire), its three "NetHack Git SHA" lines and gt.tallied_wish left as written. Session calls made after approval, reported at the hand-off: THE PIN STAYS at fbe8484a1 although upstream moved to 4d83b18f6 during the work (the menu control key rewrite, unread, for catch-up 6); upstream's #name grammar slip fixed on top of the ruled "take the prompt grammar" (BUG-3516); the branch's own hints files take $(NHSROOT)/.git WITHOUT upstream's trailing slash (a linked worktree's .git is a file); two reviewer LOWs folded with no delta battery (an ignored macro argument and a comment). | maintainer (0-2); session, plan-approved and reported (rest) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 

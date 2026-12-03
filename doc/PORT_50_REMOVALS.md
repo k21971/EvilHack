@@ -842,6 +842,14 @@ tracker; sNNN = port session.
   0.9.3 plays (ruled s363; the fumbling slip on ice keeps its crawl).
   The grappling hook's own landing after its yank went with it (s363,
   BUG-3489 / 3490 / 3491, ac2160f10).
+- [x] An attempt to #name an artifact the hero has not discovered
+  identifying it in full after "resists the attempt" - enchantment,
+  curse state, rustproofing and object properties for one keystroke
+  (upstream 7388ee0d2; it arrived with catch-up 5 and was never
+  played on the branch) -> the resists line and nothing more, as
+  0.9.3. The other half of that commit is kept: the #name item list
+  offers such an artifact like any other item (ruled s367, the
+  catch-up 5 merge, commit pending).
 
 ### 2.4 Text and logs
 
