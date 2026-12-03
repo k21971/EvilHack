@@ -532,7 +532,10 @@ override TARGET_CC = $(TOOLTOP)/m68k-amigaos-gcc
 override TARGET_CXX = $(TOOLTOP)/m68k-amigaos-c++
 override TARGET_AR = $(TOOLTOP)/m68k-amigaos-ar
 override TARGET_STUBEDIT=
-override TARGET_CFLAGS = -c -O2 -noixemul $(TOOLARCH) \
+# -std=gnu11: gcc 15+ defaults to C23, which breaks savefile.h's _Generic save
+# dispatch here (no plain int* case; int32_t==long).  Not gnu17 as below:
+# the older gcc 6 based amiga-gcc does not know it.
+override TARGET_CFLAGS = -c -O2 -std=gnu11 -noixemul $(TOOLARCH) \
 	-include sys/types.h \
 	-I../include -I../nhlua/lua/src \
 	-I../sys/amiga -I../win/share \
