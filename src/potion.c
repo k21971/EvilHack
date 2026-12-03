@@ -2437,7 +2437,9 @@ potionhit(struct monst *mon, struct obj *obj, int how)
         trycall(obj);
 
     if (*u.ushops && obj->unpaid) {
-        struct monst *shkp = shop_keeper(*in_rooms(u.ux, u.uy, SHOPBASE));
+        /* the shopkeeper whose bill it is on; on a square two shops
+           share, the first shop listed there may be the other one */
+        struct monst *shkp = find_objowner(obj, u.ux, u.uy);
 
         /* neither of the first two cases should be able to happen;
            only the hero should ever have an unpaid item, and only
