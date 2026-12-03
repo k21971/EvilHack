@@ -346,9 +346,10 @@ droppables(struct monst *mon)
     proj = attacktype(mon->data, AT_WEAP) ? select_rwep(mon)
                                           : (struct obj *) 0;
     /* after select_rwep(), gp.propellor is the launcher the monster
-       wants to use, hands_obj if none is needed, or Null if it needs
-       one but has none */
-    rwep = attacktype(mon->data, AT_WEAP) ? gp.propellor : &hands_obj;
+       wants to use, the hands pseudo-object if none is needed, or Null
+       if it needs one but has none */
+    rwep = attacktype(mon->data, AT_WEAP) ? gp.propellor
+                                          : &pseudoobj[pseudo_hands];
 
     if (is_animal(mon->data) || mindless(mon->data)) {
         /* won't hang on to any objects of these types */
@@ -438,9 +439,10 @@ droppables(struct monst *mon)
                     && obj != proj && obj != hwep
                     && !would_prefer_hwep(mon, obj) /* cursed item in hand? */
                     && !would_prefer_rwep(mon, obj)
-                    && (rwep != &hands_obj
+                    && (rwep != &pseudoobj[pseudo_hands]
                         || (!is_ammo(obj) && !is_launcher(obj)))
-                    && (rwep == &hands_obj || !ammo_and_launcher(obj, rwep))
+                    && (rwep == &pseudoobj[pseudo_hands]
+                        || !ammo_and_launcher(obj, rwep))
                     && !could_use_item(mon, obj, TRUE, FALSE))))
             return obj;
     }
@@ -1793,7 +1795,7 @@ dog_move(
                 side = rn2(3) ? LEFT_SIDE : RIGHT_SIDE;
                 pline_mon(mtmp, "%s rips you free of the bear trap!",
                           Monnam(mtmp));
-                losehp(Maybe_Half_Phys(rnd(10)),
+                losehp(Maybe_Adjust_Phys(rnd(10), BEARTRAP),
                        flags.female
                            ? "being removed from a bear trap by her pet"
                            : "being removed from a bear trap by his pet",

@@ -1151,7 +1151,7 @@ m_throw(
                         && MON_WEP(mon) && MON_WEP(mon)->otyp == SLING)
                         dam *= 2;
                     if (singleobj->otyp != ACID_VENOM)
-                        dam = Maybe_Half_Phys(dam);
+                        dam = Maybe_Adjust_Phys(dam, singleobj->otyp);
                     /* for death attribution -> thrown/fired by */
                     gt.thrower = mon;
                     hitu = thitu(hitv, dam, &singleobj, (char *) 0);
@@ -1912,7 +1912,8 @@ thrwmu(struct monst *mtmp)
             dam = 1;
 
         gt.thrower = mtmp; /* polearm thrust -> "wielded by" attribution */
-        (void) thitu(hitv, Maybe_Half_Phys(dam), &otmp, (char *) 0);
+        (void) thitu(hitv, Maybe_Adjust_Phys(dam, otmp->otyp), &otmp,
+                     (char *) 0);
         gt.thrower = 0;
         stop_occupation();
         return TRUE;

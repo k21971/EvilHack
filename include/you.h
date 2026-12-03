@@ -213,6 +213,8 @@ struct u_conduct {     /* number of times... */
     long forgedarti;   /* forged an artifact */
     long antimagic;    /* acquired magic resistance */
     long reflection;   /* acquired reflection */
+    /* 5.0's own, kept after EvilHack's four since no slot is left */
+    long failed_wishes; /* wished for an artifact and was refused */
 };
 
 struct u_roleplay {

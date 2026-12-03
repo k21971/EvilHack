@@ -5560,7 +5560,7 @@ munslime(struct monst *mon, boolean by_you)
             }
         }
         if (t && t->ttyp == FIRE_TRAP_SET)
-            return muse_unslime(mon, &hands_obj, t, by_you);
+            return muse_unslime(mon, &pseudoobj[pseudo_hands], t, by_you);
 
     } /* MUSE */
 
@@ -5577,7 +5577,7 @@ muse_unslime(
 {                   /* [by_you not honored if 'mon' triggers fire trap]. */
     struct obj *odummyp;
     struct monst *save_exploder;
-    int otyp = obj->otyp, dmg = 0;
+    int otyp = (!Is_pseudoobj(obj) ? obj->otyp : STRANGE_OBJECT), dmg = 0;
     boolean vis = canseemon(mon), res = TRUE;
 
     if (vis)
@@ -5611,7 +5611,7 @@ muse_unslime(
                       trap->tseen ? "the" : "a");
         }
         (void) mintrap(mon, FORCETRAP);
-    } else if (otyp == STRANGE_OBJECT) {
+    } else if (otyp == STRANGE_OBJECT) { /* Is_pseudoobj */
         /* monster is using fire breath on self */
         if (vis)
             pline_mon(mon, "%s.",

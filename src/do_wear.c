@@ -791,7 +791,7 @@ Helmet_on(void)
             record_abuse_event(-3, ABUSE_ALIGNMENT_HELM);
 
             /* 2d12 physical damage and stun */
-            losehp(Maybe_Half_Phys(dmg),
+            losehp(Maybe_Adjust_Phys(dmg, STRANGE_OBJECT),
                    "an exploding helm of opposite alignment",
                    KILLED_BY);
             make_stunned((HStun & TIMEOUT) + (long) d(2, 4), TRUE);

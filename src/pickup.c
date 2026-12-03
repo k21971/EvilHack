@@ -2299,7 +2299,8 @@ do_loot_cont(
         You("carefully open %s...", the(xname(cobj)));
         pline("It develops a huge set of teeth and bites you!");
         tmp = rnd(10);
-        losehp(Maybe_Half_Phys(tmp), "carnivorous bag", KILLED_BY_AN);
+        losehp(Maybe_Adjust_Phys(tmp, STRANGE_OBJECT), "carnivorous bag",
+               KILLED_BY_AN);
         makeknown(BAG_OF_TRICKS);
         ga.abort_looting = TRUE;
         return ECMD_TIME;
@@ -3222,11 +3223,11 @@ in_container(struct obj *obj)
         gb.bag_to_blast = (struct obj *) 0;
 
         if (hesperides)
-            losehp(Maybe_Half_Phys(d(12, 12)),
+            losehp(Maybe_Adjust_Phys(d(12, 12), STRANGE_OBJECT),
                    "exploding magical artifact bag", KILLED_BY_AN);
         else
-            losehp(Maybe_Half_Phys(d(8, 10)), "exploding magical bag",
-                   KILLED_BY_AN);
+            losehp(Maybe_Adjust_Phys(d(8, 10), STRANGE_OBJECT),
+                   "exploding magical bag", KILLED_BY_AN);
         gc.current_container = 0; /* baggone = TRUE; */
     } else if (gc.current_container->otyp == BAG_OF_DEVOURING) {
         /* permanently destroy the item; obj_resists() items, the
@@ -4652,10 +4653,10 @@ tipcontainer(struct obj *box) /* or bag */
                     nobj = 0; /* stop tipping; want loop to exit 'normally' */
 
                     if (hesperides)
-                        losehp(Maybe_Half_Phys(d(12, 12)),
+                        losehp(Maybe_Adjust_Phys(d(12, 12), STRANGE_OBJECT),
                                "exploding magical artifact bag", KILLED_BY_AN);
                     else
-                        losehp(Maybe_Half_Phys(d(8, 10)),
+                        losehp(Maybe_Adjust_Phys(d(8, 10), STRANGE_OBJECT),
                                "exploding magical bag", KILLED_BY_AN);
                 } else {
                     /* tipping into an ice box freezes, as #loot does */

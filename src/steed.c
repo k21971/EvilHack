@@ -1119,7 +1119,8 @@ mount_steed(
                          SUPPRESS_IT | SUPPRESS_INVISIBLE
                              | SUPPRESS_HALLUCINATION,
                          TRUE));
-        losehp(Maybe_Half_Phys(rn1(5, 10)), buf, NO_KILLER_PREFIX);
+        losehp(Maybe_Adjust_Phys(rn1(5, 10), STRANGE_OBJECT), buf,
+               NO_KILLER_PREFIX);
         return (FALSE);
     }
 
@@ -1406,7 +1407,8 @@ dismount_steed(
             have_spot = landing_spot(&cc, reason, 1);
         /* a hero in the midst of a successful prayer is unharmed */
         if (!ulev && !ufly && !u.uinvulnerable) {
-            losehp(Maybe_Half_Phys(rn1(10, 10)), "riding accident",
+            losehp(Maybe_Adjust_Phys(rn1(10, 10), STRANGE_OBJECT),
+                   "riding accident",
                    KILLED_BY_AN);
             set_wounded_legs(BOTH_SIDES, (int) HWounded_legs + rn1(5, 5));
             repair_leg_damage = FALSE;

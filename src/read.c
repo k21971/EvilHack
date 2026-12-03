@@ -990,7 +990,10 @@ recharge(struct obj *obj, int curse_bless)
                 Ring_gone(obj);
             s = rnd(3 * abs(obj->spe)); /* amount of damage */
             useup(obj), obj = 0;
-            losehp(Maybe_Half_Phys(s), "exploding ring", KILLED_BY_AN);
+            /* STRANGE_OBJECT because you are hit by the explosion,
+               not by the ring */
+            losehp(Maybe_Adjust_Phys(s, STRANGE_OBJECT), "exploding ring",
+                   KILLED_BY_AN);
         } else {
             long mask = is_on ? (obj == uleft ? LEFT_RING : RIGHT_RING) : 0L;
 
@@ -3090,7 +3093,8 @@ drop_boulder_on_player(
         newsym(u.ux, u.uy);
     }
     if (dmg)
-        losehp(Maybe_Half_Phys(dmg), "scroll of earth", KILLED_BY_AN);
+        losehp(Maybe_Adjust_Phys(dmg, otmp2->otyp), "scroll of earth",
+               KILLED_BY_AN);
 }
 
 boolean
@@ -3226,7 +3230,8 @@ wand_explode(struct obj *obj, int chg /* recharging */)
     dmg = d(n, k);
     obj->in_use = TRUE; /* in case losehp() is fatal (or --More--^C) */
     pline("%s %s explodes!", Yname2(obj), expl);
-    losehp(Maybe_Half_Phys(dmg), "exploding wand", KILLED_BY_AN);
+    losehp(Maybe_Adjust_Phys(dmg, STRANGE_OBJECT), "exploding wand",
+           KILLED_BY_AN);
     useup(obj);
     /* obscure side-effect */
     exercise(A_STR, FALSE);
@@ -3235,8 +3240,8 @@ wand_explode(struct obj *obj, int chg /* recharging */)
 /* wand_explode() for a wand a monster overcharges (mon_recharge()): the
    same dice size, but a fixed two more dice where the hero's charge adds
    rnd(lim), so monster wand explosions are not as punishing. Physical,
-   so SPFX_HPHDAM halves it in damage_mon() as Maybe_Half_Phys() does for
-   the hero; no one gets the kill */
+   so SPFX_HPHDAM halves it in damage_mon() as Maybe_Adjust_Phys() does
+   for the hero; no one gets the kill */
 staticfn void
 mwand_explode(struct monst *mon, struct obj *obj)
 {

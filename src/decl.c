@@ -587,10 +587,8 @@ static const struct instance_globals_n g_init_n = {
     /* sp_lev.c */
     0, /* num_lregions */
     /* u_init.c */
-    STRANGE_OBJECT, /* nocreate */
-    STRANGE_OBJECT, /* nocreate2 */
-    STRANGE_OBJECT, /* nocreate3 */
-    STRANGE_OBJECT, /* nocreate4 */
+    { STRANGE_OBJECT, STRANGE_OBJECT, STRANGE_OBJECT, STRANGE_OBJECT,
+      STRANGE_OBJECT }, /* nocreate[5] array */
 #ifdef NO_TERMS
     TRUE,
 #else
@@ -787,6 +785,10 @@ static const struct instance_globals_s g_init_s = {
     0U, /* stealmid */
     /* vision.c */
     0, /* seethru */
+    /* display.c */
+    0L, /* will hold stored_4bit_valuemask */
+    0L, /* will hold stored_4bit_removalmask */
+
     TRUE, /* havestate*/
 };
 
@@ -825,6 +827,7 @@ static const struct instance_globals_t g_init_t = {
     0, /* trap_met_lev */
     /* uhitm.c */
     0, /* twohits */
+    FALSE,  /* tallied_wish */
     /**/
     TRUE, /* havestate*/
 };
@@ -1138,6 +1141,12 @@ const struct const_globals cg = {
     DUMMY, /* zeromonst */
     DUMMY, /* zeroany */
     DUMMY, /* zeroNhRect */
+    sizeof(coordxy) * CHAR_BIT, /* coordxy_bits */
+    ~(coordxy) 0,               /* coordxy_mask (all 1's) */
+    sizeof(long) * CHAR_BIT,    /* long_bits */
+    ~(long) 0,                  /* long_mask (all 1's) */
+    sizeof(int) * CHAR_BIT,     /* int_bits */
+    ~(int) 0,                   /* int_mask (all 1's) */
 };
 
 #define ZERO(x) memset(&x, 0, sizeof(x))
@@ -1222,6 +1231,8 @@ decl_globals_init(void)
     gv.valuables[1].size = SIZE(ga.amulets);
     gv.valuables[2].list = NULL;
     gv.valuables[2].size = 0;
+    gs.stored_4bit_valuemask = (long) ((long) 0xF << (cg.long_bits - 5));
+    gs.stored_4bit_removalmask = ~gs.stored_4bit_valuemask;
 
 #if 0
     MAGICCHECK(g_init);
@@ -1276,8 +1287,11 @@ decl_globals_init(void)
 #endif
 }
 
-/* fields in 'hands_obj' don't matter, just its distinct address */
-struct obj hands_obj = DUMMY;
+/* fields in these pseudoobj variables don't matter, just their distinct addresses
+ *  { pseudo_nothing, pseudo_hands, pseudo_terrain, pseudo_failedwish,
+          pseudo_failedterrain }
+ */
+struct obj pseudoobj[pseudo_max] = { DUMMY, DUMMY, DUMMY, DUMMY, DUMMY };
 
 /* gcc 12.2's static analyzer thinks that some fields of svc.context.victual
    are uninitialized when compiling 'bite(eat.c)' but that's impossible;

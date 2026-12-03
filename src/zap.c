@@ -53,6 +53,8 @@ staticfn boolean dispel_evil_banish(struct monst *) NONNULLARG1;
 
 staticfn void wishcmdassist(int);
 staticfn void wish_history_menu(char *);
+staticfn void tally_wish(char *, struct obj *, long oldwishconduct[3],
+                         const char *) NONNULLARG1;
 
 /* ZT_MAGIC_MISSILE..ZT_STUN and MAX_ZT/BASE_ZT are defined in hack.h
    alongside the BZ_* encoding macros */
@@ -3487,7 +3489,8 @@ backfire(struct obj *otmp)
     otmp->in_use = TRUE; /* in case losehp() is fatal */
     pline("%s suddenly explodes!", The(xname(otmp)));
     dmg = d(otmp->spe + 2, 6);
-    losehp(Maybe_Half_Phys(dmg), "exploding wand", KILLED_BY_AN);
+    losehp(Maybe_Adjust_Phys(dmg, STRANGE_OBJECT), "exploding wand",
+           KILLED_BY_AN);
     useupall(otmp);
 }
 
@@ -3552,7 +3555,8 @@ dozap(void)
         obj = gc.current_wand; /* Null if the effect freed it */
         gc.current_wand = 0;
         if (damage)
-            losehp(Maybe_Half_Phys(damage), buf, NO_KILLER_PREFIX);
+            losehp(Maybe_Adjust_Phys(damage, STRANGE_OBJECT), buf,
+                   NO_KILLER_PREFIX);
     } else {
         /*      Are we having fun yet?
          * weffects -> buzz(obj->otyp) -> zhitm (temple priest) ->
@@ -4205,7 +4209,7 @@ lightdamage(
                     ordinary ? "zapped" : "blasted", uhim(), how);
         }
         /* might rehumanize(); could be fatal, but only for Unchanging */
-        losehp(Maybe_Half_Phys(dmg), buf,
+        losehp(Maybe_Adjust_Phys(dmg, STRANGE_OBJECT), buf,
                mon ? KILLED_BY : NO_KILLER_PREFIX);
     }
     return dmg;
@@ -4810,7 +4814,7 @@ zap_updown(struct obj *obj) /* wand or spell, nonnull */
             pline("A rock is dislodged from the %s and falls on your %s.",
                   ceiling(x, y), body_part(HEAD));
             dmg = rnd(hard_helmet(uarmh) ? 2 : 6);
-            losehp(Maybe_Half_Phys(dmg), "falling rock", KILLED_BY_AN);
+            losehp(Maybe_Adjust_Phys(dmg, ROCK), "falling rock", KILLED_BY_AN);
             if ((otmp = mksobj_at(ROCK, x, y, FALSE, FALSE)) != 0) {
                 (void) xname(otmp); /* set dknown, maybe bknown */
                 stackobj(otmp);
@@ -5831,7 +5835,7 @@ boomhit(struct obj *obj, int dx, int dy)
                 int dam = dmgval(&gy.youmonst, obj, &gy.youmonst);
 
                 /* we hit ourselves */
-                (void) thitu(10 + obj->spe, Maybe_Half_Phys(dam), &obj,
+                (void) thitu(10 + obj->spe, Maybe_Adjust_Phys(dam, obj->otyp), &obj,
                              "boomerang");
                 endmultishot(TRUE);
                 break;
@@ -8681,16 +8685,19 @@ void
 makewish(boolean eight_ball)
 {
     char buf[BUFSZ] = DUMMY;
-    char bufcpy[BUFSZ], wish[BUFSZ], promptbuf[QBUFSZ];
-    struct obj *otmp, nothing;
-    long maybe_LL_arti;
+    char bufcpy[BUFSZ], promptbuf[QBUFSZ];
+    struct obj *otmp;
     int tries = 0, declines = 0;
-    long oldwisharti = u.uconduct.wisharti;
+    long oldwishconduct[3] = { u.uconduct.wishes, u.uconduct.wisharti,
+                               u.uconduct.failed_wishes };
     const char *via = eight_ball ? " using the Magic 8-Ball" : "";
 
     svc.context.resume_wish = 0;
+    gt.tallied_wish = FALSE;
     promptbuf[0] = '\0';
-    nothing = cg.zeroobj; /* lint suppression; only its address matters */
+    pseudoobj[pseudo_nothing] = pseudoobj[pseudo_hands] =
+        pseudoobj[pseudo_terrain] = pseudoobj[pseudo_failedwish] =
+            pseudoobj[pseudo_failedterrain] = cg.zeroobj;
     if (flags.verbose)
         You("may wish for an object.");
  retry:
@@ -8737,19 +8744,22 @@ makewish(boolean eight_ball)
     }
     /*
      *  Note: if they wished for and got a non-object successfully,
-     *  otmp == &hands_obj. That is a wizard mode terrain or trap wish,
-     *  or an artifact that was refused or went to its previous owner;
-     *  readobjnam() counts the latter as an artifact wish, which is how
-     *  the two are told apart below. Wishing for "nothing" requires a
-     *  separate value to remain distinct.
+     *  otmp == &pseudoobj[pseudo_hands]: an artifact that went to its
+     *  previous owner.
+     *  A [wizmode] wish for a trap or terrain returns
+     *  &pseudoobj[pseudo_terrain], or &pseudoobj[pseudo_failedterrain]
+     *  when it fails.
+     *  A wish for an artifact which has been denied returns
+     *  &pseudoobj[pseudo_failedwish].
+     *  Wishing for "nothing" returns &pseudoobj[pseudo_nothing].
      */
     strcpy(bufcpy, buf);
-    otmp = readobjnam(buf, &nothing);
+    otmp = readobjnam(buf, &pseudoobj[pseudo_nothing]);
     if (!otmp && iflags.debug_fuzzer) {
         /* the fuzzer, and only the fuzzer, gets a random object for a
            string that matches nothing */
         buf[0] = '\0';
-        otmp = readobjnam(buf, &nothing);
+        otmp = readobjnam(buf, &pseudoobj[pseudo_nothing]);
         if (!otmp)
             return; /* for safety; should never happen */
     } else if (!otmp) {
@@ -8760,68 +8770,105 @@ makewish(boolean eight_ball)
         otmp = readobjnam((char *) 0, (struct obj *) 0);
         if (!otmp)
             return; /* for safety; should never happen */
-    } else if (otmp == &nothing) {
+    } else if (otmp == &pseudoobj[pseudo_nothing]) {
         /* explicitly wished for "nothing", presumably attempting
            to retain wishless conduct */
         livelog_printf(LL_WISH, "declined to make a wish%s", via);
         return;
-    } else if (otmp == &hands_obj && u.uconduct.wisharti == oldwisharti) {
+    } else if (otmp == &pseudoobj[pseudo_terrain]
+               || otmp == &pseudoobj[pseudo_failedterrain]) {
         wish_history_add(bufcpy);
-        /* wizard mode terrain or trap wish: skip livelogging, etc */
+        /* wizard mode terrain or trap wish, made or not: skip
+           livelogging, etc */
         return;
     }
+
     wish_history_add(bufcpy);
 
-    if (otmp != &hands_obj && otmp->oartifact) {
+    if (!Is_pseudoobj(otmp) && otmp->oartifact) {
         /* update artifact bookkeeping; doesn't produce a livelog event */
         artifact_origin(otmp, ONAME_WISH | ONAME_KNOW_ARTI);
     }
 
-    /* wisharti conduct handled in readobjnam() */
-    maybe_LL_arti = ((oldwisharti < u.uconduct.wisharti) ? LL_ARTIFACT : 0L);
-    /* the livelog names the request only, as on master; bound it so a
-       long request cannot cut off the closing quote or the source */
-    Snprintf(wish, sizeof wish, "\"%.*s\"%s",
-             (int) (sizeof wish - 3 - strlen(via)), bufcpy, via);
-    /* KMH, conduct */
-    if (!u.uconduct.wishes++)
-        livelog_printf((LL_CONDUCT | LL_WISH | maybe_LL_arti),
-                       "made %s first wish - %s", uhis(), wish);
-    else if (!oldwisharti && u.uconduct.wisharti)
-        livelog_printf((LL_CONDUCT | LL_WISH | LL_ARTIFACT),
-                       "made %s first artifact wish - %s", uhis(), wish);
-    else
-        livelog_printf((LL_WISH | maybe_LL_arti), "wished for %s", wish);
-    /* TODO? maybe generate a second event describing what was received since
-       these just echo player's request rather than show actual result */
-
-#ifdef WISH_TRACKER
-    trackwish(bufcpy); /* after the count, so it shows this wish's number */
-#endif
-    if (otmp == &hands_obj)
+    tally_wish(bufcpy, otmp, oldwishconduct, via);
+    if (Is_pseudoobj(otmp))
         return; /* nothing to hand over; no ublesscnt, as on master */
 
+    /* only real objects beyond this point */
     if (otmp->otyp == CORPSE && !u_safe_from_fatal_corpse(otmp, st_all))
         otmp->wishedfor = 1;
 
-    const char *verb = ((Is_airlevel(&u.uz) || u.uinwater)
-                        ? "slip"
+    const char *verb = ((Is_airlevel(&u.uz) || u.uinwater) ? "slip"
                         : (otmp->otyp == CORPSE && otmp->wishedfor)
-                          ? "materialize" : "drop"),
-               *oops_msg = (u.uswallow
-                            ? "Oops!  %s out of your reach!"
+                            ? "materialize"
+                            : "drop"),
+               *oops_msg = (u.uswallow ? "Oops!  %s out of your reach!"
                             : (Is_airlevel(&u.uz) || Is_waterlevel(&u.uz)
                                || levl[u.ux][u.uy].typ < IRONBARS
                                || levl[u.ux][u.uy].typ >= ICE)
-                               ? "Oops!  %s away from you!"
-                               : !(otmp->otyp == CORPSE && otmp->wishedfor)
-                                 ? "Oops!  %s to the floor!"
-                                 : "Careful! %s on the floor!");
-
+                                ? "Oops!  %s away from you!"
+                            : !(otmp->otyp == CORPSE && otmp->wishedfor)
+                                ? "Oops!  %s to the floor!"
+                                : "Careful! %s on the floor!");
     /* The(aobjnam()) is safe since otmp is unidentified -dlc */
     (void) hold_another_object(otmp, oops_msg, The(aobjnam(otmp, verb)),
-                               (const char *) 0);
+                                (const char *) 0);
+
     u.ublesscnt += rn1(100, 50); /* the gods take notice */
+ }
+
+/* count a wish and report it; 'via' is the livelog's source suffix, the
+   Magic 8-Ball's or an empty string */
+staticfn void
+tally_wish(
+    char *bufcpy,
+    struct obj *otmp UNUSED,
+    long oldwishconduct[3],
+    const char *via)
+{
+    /*
+     * oldwishconduct[0] = u.uconduct.wishes before wish
+     * oldwishconduct[1] = u.uconduct.wisharti before wish
+     * oldwishconduct[2] = u.uconduct.failed_wishes before wish
+     */
+    long maybe_LL_arti;
+    char wish[BUFSZ];
+    /* an artifact wish that was refused; readobjnam() counted it */
+    boolean refused = (oldwishconduct[2] < u.uconduct.failed_wishes);
+
+    if (!gt.tallied_wish) {
+        /* wisharti conduct handled in readobjnam() */
+        maybe_LL_arti =
+            ((oldwishconduct[1] < u.uconduct.wisharti) ? LL_ARTIFACT : 0L);
+        /* the livelog names the request only, as on master; bound it so
+           a long request cannot cut off the closing quote or the source */
+        Snprintf(wish, sizeof wish, "\"%.*s\"%s",
+                 (int) (sizeof wish - 3 - strlen(via)), bufcpy, via);
+
+        /* KMH, conduct */
+        if (!u.uconduct.wishes++)
+            livelog_printf((LL_CONDUCT | LL_WISH | maybe_LL_arti),
+                           "made %s first wish - %s", uhis(), wish);
+        else if (!oldwishconduct[1] && u.uconduct.wisharti)
+            livelog_printf((LL_CONDUCT | LL_WISH | LL_ARTIFACT),
+                           "made %s first artifact wish - %s", uhis(), wish);
+        else if (!refused)
+            livelog_printf((LL_WISH | maybe_LL_arti), "wished for %s", wish);
+        /* a refused wish says so, after its conduct line if it had one */
+        if (refused)
+            livelog_printf((LL_WISH | maybe_LL_arti), "wish failed for %s",
+                           wish);
+
+        /* TODO? maybe generate a second event describing what was received
+         * since these just echo player's request rather than show actual
+         * result
+         */
+#ifdef WISH_TRACKER
+        /* after the count, so it shows this wish's number */
+        trackwish(bufcpy);
+#endif
+        gt.tallied_wish = TRUE;
+    }
 }
 
 /* Fills buf with the appropriate string for this ray.

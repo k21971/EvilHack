@@ -2562,7 +2562,7 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
             if (tmp < 0)
                 tmp = 1;
         }
-        tmp = Maybe_Half_Phys(tmp);
+        tmp = Maybe_Adjust_Phys(tmp, STRANGE_OBJECT);
     }
 
     gm.mswallower = mtmp; /* match gulpmm() */
@@ -3697,7 +3697,7 @@ doseduce(struct monst *mon)
             You_feel("exhausted.");
             exercise(A_STR, FALSE);
             tmp = rn1(10, 6);
-            tmp = Maybe_Half_Phys(tmp);
+            tmp = Maybe_Adjust_Phys(tmp, STRANGE_OBJECT);
             set_monster_killer_hp(mon, tmp, TRUE);
             losehp(tmp, "exhaustion", KILLED_BY);
             break;

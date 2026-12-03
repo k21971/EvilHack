@@ -2471,6 +2471,10 @@ eatcorpse(
         You("peck the eyeball with delight.");
     } else if (tp) {
         ; /* we've already delivered a message; don't add "it tastes okay" */
+    } else if (noncorporeal(&mons[mnum])) {
+        /* wraith should be the only noncorporeal corpse (traditional);
+           avoid "stringy","fatty",&c for it */
+        pline("This tastes %s", Hallucination ? "funny." : "remarkable!");
     } else if (!isvamp) { /* draining blood has its own feedback */
         /* yummy is always False for omnivores, palatable always True */
         boolean yummy = ((vegan(&mons[mnum])
@@ -3562,9 +3566,10 @@ doeat(void)
     }
     if (!(otmp = floorfood(isvamp ? "drain" : "eat", 0)))
         return ECMD_OK;
-    /* from floorfood(), &hands_obj where no iron bars stand means the
-       hero has just grazed the grass here */
-    if (otmp == &hands_obj && levl[u.ux][u.uy].typ != IRONBARS)
+    /* from floorfood(), the hands pseudo-object where no iron bars stand
+       means the hero has just grazed the grass here */
+    if (otmp == &pseudoobj[pseudo_hands]
+        && levl[u.ux][u.uy].typ != IRONBARS)
         return ECMD_TIME;
     if (check_capacity((char *) 0))
         return ECMD_OK;
@@ -3585,8 +3590,8 @@ doeat(void)
         }
     }
 
-    /* from floorfood(), &hands_obj means iron bars at current spot */
-    if (otmp == &hands_obj) {
+    /* from floorfood(), &pseudoobj[pseudo_hands] means iron bars at current spot */
+    if (Is_pseudoobj(otmp)) {
         /* hero in metallivore form is eating [diggable] iron bars
            at current location so skip the other assorted checks;
            operates as if digging rather than via the eat occupation */
@@ -4654,7 +4659,7 @@ floorfood(
             grass_gone_release(u.ux, u.uy);
             lesshungry(20);
             /* grazing takes a move (doeat()) */
-            return &hands_obj;
+            return &pseudoobj[pseudo_hands];
         } else if (c == 'q') {
             return (struct obj *) 0;
         }
@@ -4714,7 +4719,7 @@ floorfood(
                 c = yn_function(qbuf, ynqchars, 'n', TRUE);
             }
             if (c == 'y')
-                return &hands_obj;
+                return &pseudoobj[pseudo_hands];
             else if (c == 'q')
                 return (struct obj *) 0;
             ++getobj_else;

@@ -4336,8 +4336,9 @@ wizterrainwish(struct _readobjnam_data *d)
                   (trap != MAGIC_PORTAL) ? "" : " to nowhere");
         } else {
             pline("Creation of %s failed.", an(tname));
+            return &pseudoobj[pseudo_failedterrain];
         }
-        return &hands_obj;
+        return &pseudoobj[pseudo_terrain];
     }
 
     /* furniture and terrain (use at your own risk; can clobber stairs
@@ -4766,10 +4767,9 @@ wizterrainwish(struct _readobjnam_data *d)
         /* the new terrain may not conceal a hidden hero */
         maybe_unhide_at(x, y);
     }
-    if (madeterrain || badterrain)
-        return &hands_obj;
-
-    return (struct obj *) 0;
+    return (madeterrain)  ? &pseudoobj[pseudo_terrain]
+           : (badterrain) ? &pseudoobj[pseudo_failedterrain]
+                          : (struct obj *) 0;
 }
 
 /* message common to several wizterrainwish() results */
@@ -6122,8 +6122,13 @@ readobjnam_postparse3(struct _readobjnam_data *d)
  * Return something wished for.  Specifying a null pointer for
  * the user request string results in a random object.  Otherwise,
  * if asking explicitly for "nothing" (or "nil") return no_wish;
- * if not an object return &hands_obj; if an error (no matching object),
- * return null.
+ * if not an object return:
+ *     &pseudoobj[pseudo_nothing] if explicit nothing;
+ *     &pseudoobj[pseudo_terrain]  if terrain;
+ *     &pseudoobj[pseudo_failedwish] if failed on wish attempt;
+ *     &pseudoobj[pseudo_failedterrain] if failed on trap attempt;
+ *     &pseudoobj[pseudo_hands] if an artifact went to its previous owner;
+ * if an error (no matching object), return null.
  */
 struct obj *
 readobjnam(char *bp, struct obj *no_wish)
@@ -6655,9 +6660,8 @@ readobjnam(char *bp, struct obj *no_wish)
                certain artifacts to have a forged quality bit */
             d.otmp->forged_qual = FQ_NORMAL;
             d.otmp->quan = 1L;
-            /* makewish() relies on this bump to tell a refused or
-               owner-summoned artifact wish from a wizard terrain or
-               trap wish */
+            /* counted here, so a refused or owner-summoned artifact
+               wish counts as well as a granted one */
             u.uconduct.wisharti++; /* KMH, conduct */
         }
     }
@@ -6680,13 +6684,14 @@ readobjnam(char *bp, struct obj *no_wish)
          || (d.otmp->oartifact && rn2(u.uconduct.wisharti) > 1)) && !wizard) {
         artifact_exists(d.otmp, safe_oname(d.otmp), FALSE, ONAME_NO_FLAGS);
         obfree(d.otmp, (struct obj *) 0);
-        d.otmp = &hands_obj;
+        d.otmp = &pseudoobj[pseudo_failedwish];
 
         if (Hallucination)
             pline("Wish in one hand...");
         else
             pline("For a moment, you feel %s in your %s, but it disappears!",
                   something, makeplural(body_part(HAND)));
+        u.uconduct.failed_wishes++;
         return d.otmp;
     } else if (d.otmp->oartifact
                && (rn2(u.uconduct.wisharti)
@@ -6927,7 +6932,8 @@ readobjnam(char *bp, struct obj *no_wish)
             (void) mpickobj(mtmp, d.otmp);
             if (otmp2)
                 (void) mpickobj(mtmp, otmp2);
-            d.otmp = &hands_obj;
+            /* granted, but to the owner: not a failed wish */
+            d.otmp = &pseudoobj[pseudo_hands];
             if (is_mplayer(mtmp->data))
                 mtmp->m_lev = rn1(8, 23);
             else

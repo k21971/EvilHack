@@ -663,7 +663,7 @@ m_tk_push_obj(struct monst *mtmp, struct obj *obj, int dx, int dy, int range)
                         done(STONING);
                     }
                 } else if (obj->otyp == CREAM_PIE) {
-                    dmg = Maybe_Half_Phys(dmg);
+                    dmg = Maybe_Adjust_Phys(dmg, obj->otyp);
                     losehp(dmg,
                            "telekinetically hurled cream pie",
                            KILLED_BY_AN);
@@ -677,7 +677,7 @@ m_tk_push_obj(struct monst *mtmp, struct obj *obj, int dx, int dy, int range)
                         make_blinded(Blinded + (long) rnd(25), FALSE);
                     }
                 } else {
-                    dmg = Maybe_Half_Phys(dmg);
+                    dmg = Maybe_Adjust_Phys(dmg, obj->otyp);
                     losehp(dmg,
                            "telekinetically hurled object",
                            KILLED_BY_AN);

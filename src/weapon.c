@@ -1319,13 +1319,13 @@ select_rwep(struct monst *mtmp)
 {
     struct obj *otmp;
     struct obj *mwep;
-    struct obj *tmpprop = &hands_obj;
+    struct obj *tmpprop = &pseudoobj[pseudo_hands];
     boolean mweponly;
     int i;
 
     char mlet = mtmp->data->mlet;
 
-    gp.propellor = &hands_obj;
+    gp.propellor = &pseudoobj[pseudo_hands];
     Oselect(EGG);      /* cockatrice egg */
     if (mlet == S_KOP) /* pies are first choice for Kops */
         Oselect(CREAM_PIE);
@@ -1418,7 +1418,7 @@ select_rwep(struct monst *mtmp)
         }
 
         /* KMH -- This belongs here so darts will work */
-        gp.propellor = &hands_obj;
+        gp.propellor = &pseudoobj[pseudo_hands];
 
         prop = objects[rwep[i]].oc_skill;
         if (prop < 0) {
@@ -1442,7 +1442,7 @@ select_rwep(struct monst *mtmp)
                 if (!gp.propellor)
                     gp.propellor = oselect(mtmp, DARK_ELVEN_HAND_CROSSBOW);
             }
-            if (tmpprop == &hands_obj)
+            if (tmpprop == &pseudoobj[pseudo_hands])
                 tmpprop = gp.propellor;
             if ((otmp = MON_WEP(mtmp)) && mwelded(otmp)
                 && mtmp->data != &mons[PM_INFIDEL] && otmp != gp.propellor
@@ -1450,7 +1450,7 @@ select_rwep(struct monst *mtmp)
                 gp.propellor = 0;
         }
         /* propellor = obj, propellor to use
-         * propellor = &hands_obj, doesn't need a propellor
+         * propellor = &pseudoobj[pseudo_hands], doesn't need a propellor
          * propellor = 0, needed one and didn't have one
          */
         if (gp.propellor != 0) {
@@ -2028,7 +2028,7 @@ mon_wield_item(struct monst *mon)
                    mon_nam(mon));
         return 0;
     }
-    if (obj && obj != &hands_obj) {
+    if (obj && !Is_pseudoobj(obj)) {
         struct obj *mw_tmp = MON_WEP(mon);
         /* another copy of the type in hand is swapped in only when it
            is better (better_wielded_copy()); otherwise the monster

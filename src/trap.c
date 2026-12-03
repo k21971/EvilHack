@@ -1601,7 +1601,7 @@ trapeffect_shooting_trap(
 
             if (u.usteed && !rn2(2) && steedintrap(trap, otmp)) {
                 ; /* nothing */
-            } else if (thitu(tlev, Maybe_Half_Phys(dam), &otmp,
+            } else if (thitu(tlev, Maybe_Adjust_Phys(dam, otmp->otyp), &otmp,
                              (const char *) 0)) {
                 if (otmp) {
                     if (otmp->opoisoned)
@@ -1733,7 +1733,7 @@ trapeffect_rocktrap(
             newsym(u.ux, u.uy); /* map the rock */
 
             if (!harmless) {
-                losehp(Maybe_Half_Phys(dmg), "falling rock", KILLED_BY_AN);
+                losehp(Maybe_Adjust_Phys(dmg, otmp->otyp), "falling rock", KILLED_BY_AN);
                 exercise(A_STR, FALSE);
             }
         }
@@ -1889,7 +1889,7 @@ trapeffect_bear_trap(
                 pline("%s protects your leg.", Yname2(uarmf));
             else {
                 set_wounded_legs(rn2(2) ? RIGHT_SIDE : LEFT_SIDE, rn1(10, 10));
-                losehp(Maybe_Half_Phys(dmg), "bear trap", KILLED_BY_AN);
+                losehp(Maybe_Adjust_Phys(dmg, BEARTRAP), "bear trap", KILLED_BY_AN);
             }
         }
         exercise(A_DEX, FALSE);
@@ -2029,7 +2029,7 @@ trapeffect_rust_trap(
             int dam = u.mhmax;
 
             You("are covered with rust!");
-            losehp(Maybe_Half_Phys(dam), "rusting away", KILLED_BY);
+            losehp(Maybe_Adjust_Phys(dam, STRANGE_OBJECT), "rusting away", KILLED_BY);
         } else if (u.umonnum == PM_GREMLIN && rn2(3)) {
             (void) split_mon(&gy.youmonst, (struct monst *) 0);
         }
@@ -2391,7 +2391,8 @@ trapeffect_spear_trap(
                   body_part(LEG));
             set_wounded_legs(rn2(2) ? RIGHT_SIDE : LEFT_SIDE, rn1(10, 10));
             exercise(A_DEX, FALSE);
-            losehp(Maybe_Half_Phys(rnd(8) + 6), "spear trap", KILLED_BY_AN);
+            losehp(Maybe_Adjust_Phys(rnd(8) + 6, SPEAR_TRAP),
+                   "spear trap", KILLED_BY_AN);
         }
     } else {
         struct monst *spear_target;
@@ -2643,7 +2644,8 @@ trapeffect_pit(
             if (relevant_spikes) {
                 int oldumort = u.umortality;
 
-                losehp(Maybe_Half_Phys(rnd(conj_pit ? 4 : adj_pit ? 6 : 10)),
+                losehp(Maybe_Adjust_Phys(rnd(conj_pit ? 4 : adj_pit ? 6 : 10),
+                                         STRANGE_OBJECT),
                        /* note: these don't need locomotion() handling;
                           if fatal while poly'd and Unchanging, the
                           death reason will be overridden with
@@ -2669,7 +2671,8 @@ trapeffect_pit(
                 /* plunging flyers take spike damage but not pit damage */
                 if (!conj_pit && !deliberate
                     && !(plunged && (Flying || is_clinger(gy.youmonst.data))))
-                    losehp(Maybe_Half_Phys(rnd(adj_pit ? 3 : 6)),
+                    losehp(Maybe_Adjust_Phys(rnd(adj_pit ? 3 : 6),
+                                             STRANGE_OBJECT),
                            plunged ? "deliberately plunged into a pit"
                            : "fell into a pit",
                            NO_KILLER_PREFIX);
@@ -3420,7 +3423,8 @@ trapeffect_landmine(
         set_trap_ammo(trap, (struct obj *) 0);
         trap->ttyp = PIT;
         trap->madeby_u = FALSE;
-        losehp(Maybe_Half_Phys(damage), "land mine", KILLED_BY_AN);
+        losehp(Maybe_Adjust_Phys(damage, STRANGE_OBJECT), "land mine",
+               KILLED_BY_AN);
         blow_up_landmine(trap);
         /* fetch surviving floor tack AFTER the explosion -- scatter()
            inside blow_up_landmine() can break and free metallic barding,
@@ -4176,7 +4180,8 @@ launch_obj(
 
             if (gm.multi)
                 nomul(0);
-            if (thitu(9 + singleobj->spe, Maybe_Half_Phys(dam),
+            if (thitu(9 + singleobj->spe,
+                      Maybe_Adjust_Phys(dam, singleobj->otyp),
                       &singleobj, (char *) 0))
                 stop_occupation();
         }
@@ -6482,7 +6487,7 @@ drown(void)
         (void) split_mon(&gy.youmonst, (struct monst *) 0);
     } else if (u.umonnum == PM_IRON_GOLEM) {
         You("rust!");
-        i = Maybe_Half_Phys(d(2, 6));
+        i = Maybe_Adjust_Phys(d(2, 6), STRANGE_OBJECT);
         if (u.mhmax > i)
             u.mhmax -= i;
         losehp(i, "rusting away", KILLED_BY);
@@ -7924,7 +7929,8 @@ chest_trap(
                                     costly ? shkp : (struct monst *) 0,
                                     &loss);
             wake_nearby(FALSE);
-            losehp(Maybe_Half_Phys(d(6, 6)), buf, KILLED_BY_AN);
+            losehp(Maybe_Adjust_Phys(d(6, 6), STRANGE_OBJECT), buf,
+                   KILLED_BY_AN);
             exercise(A_STR, FALSE);
             if (costly && loss) {
                 if (insider) {

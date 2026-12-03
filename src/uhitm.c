@@ -1121,7 +1121,7 @@ hitum(struct monst *mon, struct attack *uattk)
                 dmg_wep += u.udaminc;
             if (dmg_wep < 0)
                 dmg_wep = 0; /* beware negative rings of increase damage */
-            dmg_wep = Maybe_Half_Phys(dmg_wep);
+            dmg_wep = Maybe_Adjust_Phys(dmg_wep, uwep->otyp);
             if (Hate_material(uwep->material) && !(Barkskin || Stoneskin)) {
                 /* dmgval() already added extra damage */
                 searmsg(&gy.youmonst, &gy.youmonst, uwep, FALSE);
@@ -6376,7 +6376,8 @@ mhitm_ad_poly(
     } else if (mdef == &gy.youmonst) {
         /* mhitu */
         hitmsg(magr, mattk);
-        if (Maybe_Half_Phys(mhm->damage) < (Upolyd ? u.mh : u.uhp)) {
+        if (Maybe_Adjust_Phys(mhm->damage, STRANGE_OBJECT)
+            < (Upolyd ? u.mh : u.uhp)) {
             if (negated) {
                 if (magr->mcan)
                     You("aren't transformed.");
