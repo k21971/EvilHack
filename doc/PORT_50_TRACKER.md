@@ -32,9 +32,17 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   a square is charged to the shopkeeper who billed it (BUG-3507;
   vanilla's line too). Commits pending. No row closed; two LOW rows
   minted, the session's residue and a freed binding parameter in
-  toggle_bool_option() (vanilla's). Ruled for the rest of the
-  session: all four open platform items, with WISH_TRACKER staying
-  server-only when the #chronicle row is taken - after session 365,
+  toggle_bool_option() (vanilla's). The second slice took three of
+  the four platform items ruled for the session (Phase 4 rows): a
+  build without DGAMELAUNCH has the #chronicle command and the
+  dump's "Major events" again, WISH_TRACKER staying server-only by
+  ruling (BUG-3508, the MED row closed); the Amiga recipe builds
+  with a GCC 15 or later compiler on its own (-std=gnu11, BUG-3509,
+  item (12); two upstream patch files cut, not sent); and the
+  dumplog residue row is closed - the text dump's blank line before
+  "Achievements:" and three warnings (BUG-3510). Commits pending.
+  Slice (b), the X11 and Qt status fields, is the item left - after
+  session 365,
   on 2026-12-02: PLATFORM PARITY
   slice (a), a Phase 4 slice with no source change - the X11 and Qt6
   packages, the DJGPP MS-DOS cross-compiler and the Amiga
@@ -43504,13 +43512,40 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       defaults to C23, savefile.h then takes its _Generic path (NH_C
       >= 202300L), and on m68k int32_t is long, so `int *` and
       `unsigned int *` match no association: 130 errors in 16 files.
-      The mac68k, macppc and Atari recipes in the same file already
-      carry the flag, with a comment that says exactly this; the
+      The mac68k and macppc recipes in the same file already
+      carry the flag, with a comment that says exactly this (the
+      Atari recipe does NOT, whatever this row said until 2026-12-03;
+      no Atari compiler here, not built); the
       Amiga one was written for an older compiler. Vanilla's. Until
       it is fixed: make CROSS_TO_AMIGA=1 TOOLARCH='-m68000
       -std=gnu17'. The hints include is kept as vanilla ships it, so
       this goes upstream (a row in the Upstream-reportable table)
       and is carried locally with the Amiga slice.
+      FIXED 2026-12-03 (session 366, BUG-3509, commit pending; RULED
+      that day: carried locally now, with the upstream patch cut).
+      `-std=gnu11` is in the Amiga recipe's TARGET_CFLAGS with the
+      mac68k comment - the first local edit to a hints include.
+      gnu11, not the mac68k recipes' gnu17, after the review: GCC
+      learned gnu17 in version 8, so the old GCC 6.5 amiga-gcc would
+      reject it, and gnu11 keeps the 16.2 compiler under the C23
+      threshold just the same.
+      Scratch worktree, nothing on the make line: 0 errors,
+      NH501AMI.ZIP packaged; the recipe never runs the C++ compiler.
+      Vanilla at upstream head 8ce073970, built in the scratchpad:
+      120 errors without the hunk, 0 with it. Patch files, not sent:
+      /root/nh50-amiga-c23-build.patch and
+      /root/nh50-amiga-crosscompile-doc.patch.
+      (13) (added 2026-12-03, session 366, the reviewer) the branch
+      ships ONE sysconf, the server's: LIVELOG=0x0FFF is active
+      (vanilla's copy has the line commented out) and the dump files
+      go under /dgldir. hints/linux.501 and the MIPS package install
+      that file, so since BUG-3508 a non-server build made from the
+      branch appends to var/livelog on every logged event (seen in
+      play: four lines in the linux.501 build's livelog), and its
+      dump paths point at a directory a desktop does not have. MS-DOS
+      and Windows have their own sysconf files without the line, and
+      the Amiga package ships none. Decide a desktop sysconf before a
+      desktop port is called complete.
       RIDER (2026-11-27, session 360, the review-fix sweep): 0.9.3's
       twelve Windows-only 2026 fix commits are paired by no census
       pass (sys/winnt and win/win32 became sys/windows on this base).
@@ -43640,8 +43675,10 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       also applies before or after its older pending patch (the HTML
       escaping one). Both production builds are the same code except
       the fork's two new NULL tests.
-- [ ] MED: a build without DGAMELAUNCH has no #chronicle (minted
-      2026-12-02, session 365, by the same battery). config.h defines
+- [x] MED: a build without DGAMELAUNCH has no #chronicle (minted
+      2026-12-02, session 365, by the same battery; CLOSED 2026-12-03,
+      session 366, BUG-3508, commit pending - see the end of the row).
+      config.h defines
       CHRONICLE - and with it LIVELOG and WISH_TRACKER - inside
       `#ifdef DGAMELAUNCH`, so every build that is not a dgamelaunch
       server build (vanilla hints/linux.501, MS-DOS, Amiga, a desktop
@@ -43656,8 +43693,35 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       for the CHRONICLE block; decide WISH_TRACKER separately (it
       writes a server log). A PLATFORM PARITY rider: do it before a
       desktop port is called complete.
-- [ ] LOW: residue of the dumplog guard slice (minted 2026-12-02,
-      session 365). (a) Warnings in a build without SYSCF (Amiga,
+      CLOSED 2026-12-03 (session 366, BUG-3508). The CHRONICLE block
+      sits below `#endif /* DGAMELAUNCH */`, TNNT's layout.
+      RULED (decisions log): WISH_TRACKER stays inside DGAMELAUNCH,
+      0.9.3's shape - no wish file in a desktop, MS-DOS or Amiga game.
+      A non-server build now compiles the livelog code, as vanilla
+      does; it writes only when sysconf sets a LIVELOG mask.
+      VERIFIED: hack.h's macro set under the linux-debug and
+      hardfought flag sets identical before and after (the server
+      builds are the same code); 150 sources x 16 combinations of
+      DGAMELAUNCH, NO_CHRONICLE and the dump settings with no
+      diagnostic; scratch builds - hints/linux.501 clean, MS-DOS and
+      Amiga link and package, all three executables with the
+      "%s events:" string. BATTERY (game-tester, tty, PASS): the
+      linux.501 build has #chronicle ("Logged events:" with the wish
+      and the level lines) and "Major events:" in its text dump, and
+      writes no wishtracker line; the installed build as before. No
+      paniclog. REVIEW: see the decisions log row.
+- [x] LOW: residue of the dumplog guard slice (minted 2026-12-02,
+      session 365; CLOSED 2026-12-03, session 366, BUG-3510, commit
+      pending: (d) fixed - the text dump has its blank line before
+      "Achievements:", the HTML dump byte-identical at that spot,
+      seen in play; (a) livelog_dump_url() declares its locals only
+      when a URL can exist, and reveal_paths()'s two warnings are
+      vanilla's own text and stay (upstream table, lesser
+      candidates); (c) both DJGPP false alarms quieted, the MS-DOS
+      log has no warning left in hack.c or read.c - the third core
+      one, cursmisc.c's unused `allow_mouse`, is vanilla's; (b) and
+      (e) stay as records, (e) with the re-brand row).
+      (a) Warnings in a build without SYSCF (Amiga,
       Atari, mac68k only: config.h defines SYSCF everywhere else),
       none on a line the slice touched: livelog_dump_url()'s unused
       `buf` with DUMPLOG and no DUMPLOG_URL (src/windows.c), and
@@ -45797,13 +45861,14 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-02 | Lesser candidates from the same slice, neither worth a patch alone: hurtle_step() (src/dothrow.c) goes on with the rest of the step, and the walk with the next one, after check_special_room() or a fire trap set off in passing has sent the hero somewhere else (the shopkeeper's extra move in u_entered_shop(); ice melted under the hero), and u_on_newpos() then drags the hero back onto the path; and hurtle() leaves gb.bhitpos wherever such a nested ray put it, though a wand of striking's beam (mbhit()) or throwit()'s missile further up the stack is still using it. Official_nh50 ce63d5726 dothrow.c hurtle_step(), hurtle(); read, not run. BUG-3492 | fixed on the branch (ac2160f10); not sent; minor, no send on its own |
 | 2026-12-02 | Five message lines hard-code the hero's hand or arm although 5.0 has handedness (u.uhandedness, about one hero in ten left-handed; objnam.c names the weapon hand and the off hand by it): drop_uswapwep()'s "left <hand>" in all three of its lines, can_twoweapon()'s "Your left hand is empty." / "Your right hand is empty.", chwepon()'s "Your right hand tingles." (blind, a welded cursed tin opener) and "Your right hand itches!" / "flinches!" (Magicbane), all src/wield.c, and trapeffect_rust_trap()'s "A gush of water hits your left arm!" (the shield side) / "right arm" (the weapon side) for the hero, src/trap.c. A left-handed hero reads the wrong side: "Your left hand spasms and drops your dagger!" for a dagger the inventory shows "(wielded in right hand)". Official_nh50 ce63d5726 wield.c, trap.c; read in vanilla, not run there. Shown on the branch for both hands, old build against new. Branch fix: each line takes the side from URIGHTY; the monsters' rust-trap lines are left alone. BUG-3500 | fixed on the branch (d337385ec); not sent; minor (text); triage pending |
 | 2026-12-02 | drop_uswapwep() (src/wield.c) calls dropx() with the weapon still in the alternate-weapon slot, and dropx() runs doaltarobj() before dropz() clears the slot, so an off-hand weapon that is cursed while the hero two-weapons on an altar lands with "There is a black flash as a cursed +0 dagger (wielded in left hand) hits the altar." - or "(alternate weapon; not wielded)" when #twoweapon is refused for a cursed alternate weapon. drop(), glibr() and drop_weapon() clear the slot before dropx(). Official_nh50 ce63d5726 wield.c drop_uswapwep(), do.c dropx(); read in vanilla, not run there. Shown on the branch, old build against new. Branch fix: setuswapwep((struct obj *) 0) after the message and before dropx(). BUG-3501 | fixed on the branch (d337385ec); not sent; minor (text); triage pending |
-| 2026-12-02 | The Amiga recipe in sys/unix/hints/include/cross-pre2.501 has no `-std=gnu17`, so a current m68k-amigaos-gcc (the project's default is GCC 16.2, which defaults to C23) takes savefile.h's `_Generic` save dispatch, where `int *` and `unsigned int *` match no association because int32_t is long on m68k: 130 errors in 16 files, the port does not compile. The mac68k, macppc and Atari recipes in the same file carry the flag with a comment naming this very failure. Seen on the branch with the prebuilt 16.2-rc27 compiler; the include is byte-identical to vanilla's at ce63d5726 in that section and upstream head 7e3286d1f has not changed it, but vanilla itself was not built. Workaround: `make CROSS_TO_AMIGA=1 TOOLARCH='-m68000 -std=gnu17'`, after which sys/amiga and the core compile. Tracker PLATFORM PARITY item (12) | not fixed on the branch (the hints include is kept vanilla); not sent; build recipe; triage pending |
-| 2026-12-02 | `Cross-compiling` section B5 (Amiga) is out of date at upstream head 7e3286d1f: it says no prebuilt cross-compiler exists and that `make update` installs into /opt/amiga by default. AmigaPorts/m68k-amigaos-gcc now publishes x86_64 Linux, macOS and Windows binaries with SHA-256 digests on its releases page, defaults to GCC 16.2 (the GCC 6.5 branch is marked no longer supported), and its build needs `make all PREFIX=<path>` on the first run; its own Ubuntu prerequisite list is also shorter than the one quoted. Documentation only | nothing to fix on the branch; not sent; documentation; pairs with the row above |
+| 2026-12-02 | The Amiga recipe in sys/unix/hints/include/cross-pre2.501 has no `-std=gnu17`, so a current m68k-amigaos-gcc (the project's default is GCC 16.2, which defaults to C23) takes savefile.h's `_Generic` save dispatch, where `int *` and `unsigned int *` match no association because int32_t is long on m68k: 130 errors in 16 files, the port does not compile. The mac68k and macppc recipes in the same file carry the flag with a comment naming this very failure (the Atari recipe does not; this row wrongly listed it until 2026-12-03). Seen on the branch with the prebuilt 16.2-rc27 compiler; the include is byte-identical to vanilla's at ce63d5726 in that section and upstream head 7e3286d1f has not changed it, but vanilla itself was not built. Workaround: `make CROSS_TO_AMIGA=1 TOOLARCH='-m68000 -std=gnu17'`, after which sys/amiga and the core compile. Tracker PLATFORM PARITY item (12) | fixed on the branch 2026-12-03 (BUG-3509, commit pending); patch CUT 2026-12-03 against 8ce073970, /root/nh50-amiga-c23-build.patch (msgs/amiga-c23-build.txt; `-std=gnu11`, which the old GCC 6.5 amiga-gcc accepts too, where gnu17 needs GCC 8) - vanilla built in the scratchpad with m68k-amigaos-gcc 16.2-rc27: 120 errors without the hunk, 0 with it; not sent |
+| 2026-12-02 | `Cross-compiling` section B5 (Amiga) is out of date at upstream head 7e3286d1f: it says no prebuilt cross-compiler exists and that `make update` installs into /opt/amiga by default. AmigaPorts/m68k-amigaos-gcc now publishes x86_64 Linux, macOS and Windows binaries with SHA-256 digests on its releases page, defaults to GCC 16.2 (the GCC 6.5 branch is marked no longer supported), and its build needs `make all PREFIX=<path>` on the first run; its own Ubuntu prerequisite list is also shorter than the one quoted. Documentation only | nothing to fix on the branch; patch CUT 2026-12-03 against 8ce073970, /root/nh50-amiga-crosscompile-doc.patch (msgs/amiga-crosscompile-doc.txt), wording from the compiler project's doc/build.md and v16.2-rc27 release notes as read that day (pre-built Linux and macOS packages, gcc 16.2 by default, gcc 6 no longer supported, `make all PREFIX=` on the first build, the new apt and brew lines, and a stale NH370AMI.ZIP name); not sent; pairs with the row above |
 | 2026-12-02 | Lesser candidates from the Amiga baseline, both in vanilla's sys/amiga (byte-identical on the branch) and both reported by GCC 16.2 as warnings; read, not run: amii_create_nhwindow() (winfuncs.c) does `memcpy(wd->wintags, wintags, sizeof(wd->wintags))`, 40 bytes (MAXWINTAGS 5) out of the three-entry global wintags[], 24 bytes - a 16-byte read past the array each time a map, status, text or menu window is made (the copy ends in TAG_END before the stray bytes, so nothing reads them); and saveDiskPrompt() (amidos.c) does `strncpy(gs.SAVEF, bp, PATHLEN)`, 130 bytes into the 80-byte SAVEF, but nothing in the tree calls saveDiskPrompt() | not fixed on the branch; not sent; minor, do not join the send queue on their own |
 | 2026-12-03 | NOTE, nothing to send: upstream 6406df649 (handler_rebind_keys_add() read a freed binding when a key was unbound and never reported a rebind) and 2651e0485 (u_entered_shop() emptied the whole shop list for an untended shop, so a tended shop on the same shared square never saw the hero leave) were HAND-PORTED with upstream's text unchanged (BUG-3505, BUG-3506; session 366, held merge, upstream head 8ce073970). At the catch-up merge both should merge clean; keep the branch's reworded comment in u_entered_shop(). Their doc/fixes5-0-1.txt lines were NOT taken and arrive with the merge. Also not taken: 368505663 (util/tile2pict.c, the classic Mac port crashed at startup on an odd-length PICT), 9ab711543 (wintty.c, Windows Terminal test), 8ce073970 (depend.awk) | on the branch (commits pending); audit at the next catch-up |
 | 2026-12-03 | potionhit() (src/potion.c) takes the shopkeeper for a broken unpaid potion from `shop_keeper(*in_rooms(u.ux, u.uy, SHOPBASE))`, the first shop of the hero's square, then clears `obj->unpaid` when he is null or passes HIS mpeaceful to stolen_value(). On a square two shops share (a gap dug in their wall) that can be the other shop. Since upstream's own 2651e0485 leaves the tended shop in u.ushops there, the block now runs: with the first shop's keeper dead, "onbill: paid obj on bill?" from obfree(); with him alive, hostile and out of his shop, the potion's own peaceful keeper is treated as robbed ("you are a thief!", hot_pursuit(), angry_guards()). Seen in play on the branch with the shop-list fix alone (Minetown minetn-2, the food shop's potion thrown at a newt from the gap, in a column where in_rooms() lists the tool shop first); vanilla has the same line but was not run. Fix on the branch: `find_objowner(obj, u.ux, u.uy)` (BUG-3507) | fixed on the branch (commit pending); not sent; needs upstream head (2651e0485 or later) to reach; triage pending |
 | 2026-12-03 | toggle_bool_option() (src/options.c) keeps using its argument after it is freed: with the space key bound to `toggle(rest_on_space)`, dotoggleoption() passes the binding's own param string, parseoptions() reaches update_rest_on_space() -> cmdbind_add(), which frees that param (or the whole binding), and the loop, which has no break, goes on calling strlen() and strncmpi() on it. Read against the bodies on the branch and in vanilla at ce63d5726, not run | not fixed on the branch (LOW row, session 366); not sent; memory safety, niche configuration; triage pending |
 | 2026-12-03 | Lesser candidates left by upstream 2651e0485's shape, read and not run (the session 366 residue row has them): u_entered_shop() handles only the first letter of u.ushops_entered, so once an untended first shop is removed on a shared square the second shop is never entered (no greeting, no ACH_SHOP; a keeper who comes home is not re-entered by after_shk_move()); and after_shk_move()'s forced check_special_room() can start from a non-empty list and repeat the door warning | not fixed on the branch; not sent; minor, do not join the send queue on their own |
+| 2026-12-03 | Lesser candidates from the dumplog residue (session 366), vanilla text on the branch: show_achievements() (src/insight.c) skips its blank line in a dump, where every window is WIN_ERR, so the text dump runs "Achievements:" straight on from the last conduct line (fixed on the branch for the text dump, BUG-3510; seen in play); reveal_paths() (src/files.c) leaves `code` unused and `fqn` set but unused in a build without SYSCF (read, not built) | the first fixed on the branch (commit pending), the second not; not sent; cosmetic, do not join the send queue on their own |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -46550,6 +46615,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-02 | Platform parity slice (a): the toolchains and a baseline build of each port (Phase 4 / session 365, AskUserQuestion x2 with four questions, all as recommended). (1) UPSTREAM: HOLD at ce63d5726 although "a Phase 4 platform push" is one of the cadence rule's merge triggers - head 7e3286d1f, 44 ahead, the 4 new commits Windows build files, and nothing changed in win/X11, win/Qt, sys/msdos or sys/amiga since the base; slices (a) and (b) go on the current base, merge before slice (c) or (d), where upstream did change files (Windows, tilemap.c, decals), or when the standing condition fires (rejected: catch-up 5 first, as its own session). (2) AMIGA COMPILER: the PREBUILT release tarball, m68k-amigaos-gcc 16.2-rc27, SHA-256 checked, into /opt/amiga (rejected: building GCC 16.2 from source; building the old GCC 6.5 branch the Cross-compiling file was written for, marked no longer supported). (3) RUN CHECKS: xvfb and xdotool installed beyond the four approved installs, so X11 and Qt are started and screenshotted, not only linked (rejected: dosbox-x as well; compile and link only). (4) LAUNCH: the permission layer refused the main session's wizard-mode launch of the scratch X11 build twice; the two start-up launches went to the game-tester agent (rejected: skip the start-up check in this slice; the maintainer allowing the launch by hand). Session calls, plan-approved: each leg builds in its own scratch worktree, never the main tree; `make -k` and no `-j`; no source is changed and no build break is fixed in this slice; xfonts-base, x11-xserver-utils and zip added to the apt list; the regex library's `mkh` script read before `fetch-regex` ran it. Session calls, not in the plan: when the Amiga leg died on the recipe (item (12)) it was re-run with `TOOLARCH='-m68000 -std=gnu17'` on the make line, then once more with the two implicit-declaration errors turned into warnings, to learn what the link lacks - the plan's rule for a recipe failure (make-line variables only, no file edited), applied to a flag instead of the hints file. No BUG id: nothing was fixed. | maintainer |
 | 2026-12-02 | The dumplog guard fix (Phase 4 / session 365's second slice; the maintainer asked for its plan once slice (a) had landed; AskUserQuestion x1 with two questions, both as recommended). PLAN, approved as written: port TNNT 88e5b8bf4 hunk by hunk with the branch's own values kept (DUMPLOG_MSG_COUNT 100, the /tmp/evilhack.* names), and with it - an addition beyond the row, offered for striking and not struck - TNNT 511b9fbe6, the NULL sysconf name in dump_open_log(), as its own commit (BUG-3503). After the reviewer's pass: (1) TOMBSTONE FOLDED: dump_redirect() sets win_outrip to genl_outrip in a build without DUMPHTML, as vanilla calls it, so a DUMPLOG-only build on a graphical port no longer sends the dump's tombstone to the port's own routine with window 0 (BUG-3504; rejected: the same plus two X11 builds and a death on each to show the panic; keeping TNNT's shape and minting a row). (2) STATUS CALLS MOVED: dump_everything()'s `status_initialize(TRUE); bot();` go under DUMPHTML (rejected: TNNT's shape, the two calls outside the guard). Both differ from TNNT, which still has the two gaps, as does the Hardfought fork. Session calls, plan-approved: the production build is shown unchanged by its preprocessed sources, not by a battery; the other combinations are built in scratch worktrees and each is started and ended once by the game-tester; UBSan builds before and after for BUG-3503. Session calls, not in the plan: the reviewer compiled objects into the scratchpad as well as running syntax checks (to see unused statics and symbol tables) and said so; the DUMPLOG-only build was rebuilt after the two folds and its two delta legs went to a fresh tester. Not fixed, rows minted: CHRONICLE inside DGAMELAUNCH (MED) and the slice's residue (LOW). Offered, not taken up: TNNT's two commits as patch files for the Hardfought fork, and the two folded gaps as a patch file for TNNT. | maintainer |
 | 2026-12-03 | Two upstream fixes hand-ported, and the potion fold (session 366, "resume phase 2"; AskUserQuestion x3 with four questions, all as recommended). (1) UPSTREAM: NetHack-5.0 at 8ce073970, 50 commits past the base ce63d5726; two of the six new commits are fixes the branch lacked (6406df649, the freed key binding; 2651e0485, the shop list emptied by an untended shop), which fires the standing merge condition - HOLD AND HAND-PORT BOTH with upstream's own text, as in session 357 (rejected: catch-up 5 now, 31 conflicted files in the trial and Maybe_Adjust_Phys()'s second argument still unused; hold and port neither). The merge stays due before platform slice (c) or (d). (2) PLATFORM ORDER: all four open items taken for the session - the #chronicle MED row, item (12) the Amiga -std=gnu17 flag, the dumplog LOW residue, slice (b) the X11 and Qt status fields (slices (c) and (d) wait for the merge). (3) WISH_TRACKER, for the #chronicle row: SERVER BUILDS ONLY, 0.9.3's shape - it stays inside DGAMELAUNCH when the CHRONICLE block moves out (rejected: every build, a wish log nobody reads on a desktop, MS-DOS or Amiga game). (4) After the review: FOLD IN potionhit()'s shopkeeper lookup (BUG-3507), which the shop-list fix made reachable - its own commit and battery leg (rejected: a LOW row only). Session calls, plan-approved: upstream's doc/fixes5-0-1.txt lines and its tile2pict, wintty.c and depend.awk commits arrive with the merge; the reviewer's toggle_bool_option() finding and the leftovers of upstream's shape got rows, not fixes. | maintainer |
+| 2026-12-03 | Three small platform parity items in one plan (session 366, second slice; no new question - its two rulings, WISH_TRACKER server-only and the Amiga flag carried locally with an upstream patch, are in the row above). Session calls, plan-approved: one plan for the three items; the dump's blank line before "Achievements:" goes to the TEXT dump only, so the HTML dump production writes is unchanged; reveal_paths()'s warnings are vanilla's own text and stay; the Atari recipe is not touched (no compiler here), only the tracker's wrong claim that it carried the flag. After the review (PASS, three LOW): the Amiga flag is -std=gnu11, not the mac68k recipes' gnu17, because the old GCC 6.5 amiga-gcc does not know gnu17 - a session call, and the upstream patch says why; a stale #endif comment fixed; the reviewer's note that the branch's one sysconf is the server's, so a non-server build that installs it now writes var/livelog, became PLATFORM PARITY item (13). | session, plan-approved |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
