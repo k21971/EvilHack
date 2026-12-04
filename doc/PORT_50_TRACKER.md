@@ -36,7 +36,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the CI rounds, then 0.9.3's Windows names (EvilHack.exe,
   EvilHackW.exe, \EvilHack\ folders) and its text dump. Upstream is
   still at d418ff5ff, no trigger. No Phase 2 row closed or minted;
-  four upstream rows (commit pending) -
+  four upstream rows (7e5f02e37, e6957a2fa, a2e69f0d2, 0c3cc4736) -
   after session 368, 2026-12-03: PLATFORM
   PARITY item (13), a Phase 4 item, is DONE - the branch has a
   desktop sysconf. sys/unix/sysconf is vanilla's with EvilHack's
@@ -43858,10 +43858,10 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (PASS). LEFT: GEM's hand list and the mac68k / Amiga field
       orders (item (10)); Qt's optional menu entries; the slice's
       residue row below.
-      SLICE (c) IN PROGRESS 2026-12-04 (session 369; BUG-3521..3525;
-      commit pending; RULED, decisions log). Items (6), (7) and (8)
-      are fixed by reading; the CI jobs are written; nothing on
-      Windows or macOS has been compiled yet.
+      SLICE (c) IN PROGRESS 2026-12-04 (session 369; BUG-3521..3527;
+      7e5f02e37, e6957a2fa, a2e69f0d2, 0c3cc4736; RULED, decisions
+      log). Items (6), (7) and (8) are fixed by reading; the CI jobs
+      are written and have run once (CI ROUND 1 below).
       STAGE 1, the build files (two surveys, each claim re-checked):
       item (6) was wider than its three files. telekinesis.c was also
       missing from sys/vms/vmsbuild.com and Makefile.src's HACKCSRC;
@@ -43909,6 +43909,27 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       install directory and the write token; nine LOW).
       NOT RUN: every Windows and macOS line. Items (7) and (8) need a
       Windows GUI to see.
+      CI ROUND 1 (run 47252492305, on 129f49768): linux-build,
+      linux-desktop, msdos-cross, amiga-cross and mac-build GREEN,
+      four artifacts uploaded; the Mac build has no compiler warning
+      and its --version runs. All three Windows jobs FAILED on two
+      things, both EvilHack's and both fixed (commit pending):
+      files.c's static copy_file() is external in a Windows build
+      (CRASHREPORT turns staticfn off) and met windmain.c's
+      copy_file() at the link of NetHack.exe on every route
+      (BUG-3526, renamed copy_savefile(); a scripted sweep of all
+      2477 staticfn names against the port files finds no other);
+      and win/win32/mhmap.c keeps dead code behind a NetHack 3.4.x
+      version test that version 1.0.0 passes (BUG-3527, `#if 0`).
+      Under MSVC and under MinGW gcc 16.2 every core and Windows
+      file otherwise COMPILED - the first time. MSVC's warnings, 15
+      lines, none an error and none looked into beyond a first read:
+      signed / unsigned compares in eat.c (two), mkobj.c (three) and
+      potion.c; "potentially uninitialized" save_exploder in mcastu.c
+      (two functions), ow in pickup.c and originalweapon in uhitm.c;
+      a fall-through in pager.c that has only a comment; a
+      non-literal sprintf format in polyself.c. MinGW prints none
+      (its extra warnings are off).
       LEFT IN THE SLICE (ruled): the CI rounds until all eight jobs
       are green (gh on this host reads the runs); then, each its own
       commit, 0.9.3's Windows names - EvilHack.exe, EvilHackW.exe,
@@ -46295,7 +46316,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-03 | A NEW Windows install cannot start since upstream fbe8484a1 (read, not run - no Windows compiler here): sysconf.template is now sys/unix/sysconf plus sysconf-addons.txt and so carries `GDBPATH=/usr/bin/gdb` and `GREPPATH=/bin/grep`; WIN32 defines CRASHREPORT and with it PANICTRACE (include/config.h), cnf_line_GDBPATH() / cnf_line_GREPPATH() (src/cfgfiles.c) return FALSE when the file is missing, and initoptions() then ends the game with "File specified in GDBPATH does not exist" and "2 errors in sysconf". An existing sysconf is never replaced (windmain.c copy_sysconf_content()), so upgrades do not see it; the addons file cannot cure it, a later line does not cancel an earlier failing one. The handler already exempts VMS. No upstream issue or PR names it (GitHub search 2026-12-03; #1477 is the Linux case, #1614 the report behind fbe8484a1). Tracker PLATFORM PARITY item (13) | fixed on the branch 2026-12-03 (BUG-3518, 4a4f1898f; WIN32 exempt in both tests); patch CUT against d418ff5ff, /root/nh50-windows-sysconf-gdbpath.patch (msgs/windows-sysconf-gdbpath.txt; vanilla builds with it, 0 warnings; the hunk is inert on Linux); not sent - say in the PR text that it is from reading |
 | 2026-12-03 | cnf_line_WIZARDS() (src/cfgfiles.c) replaces sysopt.wizards but rebuilds sysopt.fmtd_wizard_list only for a real name list and never clears it, so `WIZARDS=root games` followed by `WIZARDS=*` leaves "root or games" in the support text (docontact(), src/pager.c) and the panic text (src/end.c). Reached by any sysconf with two WIZARDS lines; the old code also left a freed pointer in place across build_english_list()'s allocation. Seen on the branch in a Linux build fed the concatenated template | fixed on the branch 2026-12-03 (BUG-3519, 4a4f1898f; free and null the list first); not sent; minor |
 | 2026-12-03 | sys/windows/GNUmakefile builds sysconf.template with `cat ... >> $@` (upstream fbe8484a1), so the rule appends to an existing template and a rebuild after either source changed doubles it; the nmake rules (`copy A+B`) overwrite. Harmless in vanilla while the Unix sysconf has no active OPTIONS line; with one, every option is then reported as specified multiple times. Read, not run | fixed on the branch 2026-12-03 (BUG-3520, 4a4f1898f; `>`); not sent; minor |
-| 2026-12-04 | The Windows GUI menu takes a digit selector as a count (win/win32/mhmenu.c onListChar(); read, not run - no Windows compiler here): the function sets `is_accelerator` when the key matches an entry's selector and jumps to its `accelerator:` label, where the `isdigit(ch)` count branch runs before the selector match and returns. Vanilla has such a menu: handler_menu_objsyms() (src/options.c) adds its entries with selectors `'0' + i`, so in NetHackW the menu_objsyms choices cannot be picked from the keyboard. tty turns a selector on the page into MENU_EXPLICIT_CHOICE first; curses, X11 and Qt match selectors first. Tracker PLATFORM PARITY item (8), whose "no vanilla menu uses digit selectors" was wrong | fixed on the branch 2026-12-04 (BUG-3524, commit pending; `isdigit((uchar) ch) && !is_accelerator`); no patch cut; a PR text must say it is from reading |
+| 2026-12-04 | The Windows GUI menu takes a digit selector as a count (win/win32/mhmenu.c onListChar(); read, not run - no Windows compiler here): the function sets `is_accelerator` when the key matches an entry's selector and jumps to its `accelerator:` label, where the `isdigit(ch)` count branch runs before the selector match and returns. Vanilla has such a menu: handler_menu_objsyms() (src/options.c) adds its entries with selectors `'0' + i`, so in NetHackW the menu_objsyms choices cannot be picked from the keyboard. tty turns a selector on the page into MENU_EXPLICIT_CHOICE first; curses, X11 and Qt match selectors first. Tracker PLATFORM PARITY item (8), whose "no vanilla menu uses digit selectors" was wrong | fixed on the branch 2026-12-04 (BUG-3524, e6957a2fa; `isdigit((uchar) ch) && !is_accelerator`); no patch cut; a PR text must say it is from reading |
 | 2026-12-04 | `make CROSS_TO_AMIGA=1 package` on a clean tree stops at `cp ../dat/nhdat ...: No such file or directory` (sys/unix/hints/include/cross-post.501, the amigapkg target): its prerequisites are the game binary, the tiles and uudecode, with nothing that builds the data archive, where the MS-DOS package target has `dodata`. Run on the branch 2026-12-04 with hints/linux.501 and the prebuilt m68k-amigaos-gcc 16.2-rc27; the recipe text is vanilla's (the branch's cross-post.501 differs from fbe8484a1's in four doc-name lines only); vanilla itself was not built. `make CROSS_TO_AMIGA=1 all` first, then `package`, works | not fixed on the branch (the CI job runs `all` first); no patch cut |
 | 2026-12-04 | The Visual Studio build directory gets no sysconf.template since upstream fbe8484a1 (read, not run): afternethack.proj no longer copies one into binary\<Configuration>\<Platform>\, and the only rule that writes it is package.nmake's, into vsbinary\. A game started from the build directory reaches copy_sysconf_content() (sys/windows/windmain.c), whose update_file() ends with "Unable to copy file ... as it does not exist". The nmake and MinGW routes write the template beside the executables | not fixed on the branch (the CI job only builds the solution); no patch cut; confirm on a Windows machine before sending |
 | 2026-12-04 | Lesser candidates from platform slice (c) (session 369), all vanilla text, from the two build-file surveys and spot-checked, none run: (1) sys/windows/GNUmakefile.depend's `depend:` names a `fetchlua` prerequisite that has no rule in either makefile, and build-msys2.txt tells the reader to run `make depend`; azure-pipelines.yml runs it too. (2) build-vs.txt, build-nmake.txt and build-msys2.txt still tell the reader to fetch Lua (`fetch.cmd lua` / `fetch.sh lua`); Lua is in the tree under nhlua/ and neither script handles `lua` any more. (3) The Windows build files still call the in-tree Lua 5.5.1 "5.4.8": vs/dirs.props, vs/NetHackProperties.props (whose LUA_PATCH_LEVEL line has a stray `>`), GNUmakefile's LUAVER, so the MinGW build ships lua-5.4.8.dll; the Xcode project's nhlua target downloads 5.4.8 outright. (4) azure-pipelines.yml sets up `hints/macos.501`; the file is macOS.501, which only a case-insensitive checkout forgives. (5) sys/vms/vmsbuild.com's compile lists lack cfgfiles, earlyarg, revision, sfbase and nhmd4. (6) sys/windows/nhsetup.bat ends in `pause` whenever cmd was started with /c, which is how a build script or CI step runs it. (7) Three different PDCursesMod versions: fetch.cmd 4.5.4, fetch.sh and Makefile.nmake / fetchprereq.nmake 4.4.0, GNUmakefile 4.5.1 | none fixed on the branch but worked around in the CI recipes (no `make depend`, no nhsetup.bat); no patch cut |
