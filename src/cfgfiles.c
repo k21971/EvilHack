@@ -150,7 +150,7 @@ static const char *default_configfile =
 #if defined(MAC68K) || defined(__BEOS__)
     "NetHack Defaults";
 #else
-#if defined(MSDOS) || defined(WIN32)
+#if defined(MSDOS) || defined(WIN32) || defined(AMIGA)
     CONFIG_FILE;
 #else
     "NetHack.cnf";
@@ -181,8 +181,10 @@ get_default_configfile(void)
  * Preferred name (and first tried) is now defaults.nh but
  * the game will try the old name if there
  * is no defaults.nh.
+ * EvilHack's old name is evilhack.cnf, the file its package ships;
+ * nethack.cnf is not read
  */
-const char *backward_compat_configfile = "nethack.cnf";
+const char *backward_compat_configfile = "evilhack.cnf";
 #endif
 
 #ifndef SFCTOOL

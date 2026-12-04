@@ -184,7 +184,7 @@ EditColor(void)
 
                     fp = fopen(configfile, "r");
                     if (!fp) {
-                        pline("can't find NetHack.cnf");
+                        pline("can't find evilhack.cnf");
                         break;
                     }
 
@@ -194,20 +194,20 @@ EditColor(void)
                         olen = strlen(oname);
                         if (olen > 0 && oname[olen - 1] != ':') {
                             Snprintf(nname, sizeof nname,
-                                     "%s/New_NetHack.cnf", oname);
+                                     "%s/New_evilhack.cnf", oname);
                             Snprintf(oname + olen, sizeof(oname) - olen,
-                                     "/Old_NetHack.cnf");
+                                     "/Old_evilhack.cnf");
                         } else {
                             Snprintf(nname, sizeof nname,
-                                     "%sNew_NetHack.cnf", oname);
+                                     "%sNew_evilhack.cnf", oname);
                             Snprintf(oname + olen, sizeof(oname) - olen,
-                                     "Old_NetHack.cnf");
+                                     "Old_evilhack.cnf");
                         }
                     }
 
                     nfp = fopen(nname, "w");
                     if (!nfp) {
-                        pline("can't write to New_NetHack.cnf");
+                        pline("can't write to New_evilhack.cnf");
                         fclose(fp);
                         break;
                     }
@@ -747,7 +747,7 @@ amii_setpens(int count)
                amii_numcolors * sizeof(amii_workmap[0]));
     }
 
-    /* If the pens are set in NetHack.cnf, we can get called before
+    /* If the pens are set in evilhack.cnf, we can get called before
      * HackScreen has been opened.
      */
     if (HackScreen != NULL) {

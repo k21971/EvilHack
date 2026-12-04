@@ -1,4 +1,4 @@
-                Amiga-specific help for NetHack 5.0
+              Amiga-specific help for EvilHack 1.0.0
 
 
 Special key combinations
@@ -20,8 +20,8 @@ Wizard/debug mode is gated on the player name matching WIZARD_NAME
 ("wizard" by default), so the simplest way in is -uwizard.
 
 
-Configuration (nethack.cnf in the NetHack: drawer)
---------------------------------------------------
+Configuration (evilhack.cnf in the NetHack: drawer)
+---------------------------------------------------
 Window backend selection:
 
     OPTIONS=windowtype:amiv     tile graphics (default)
@@ -41,7 +41,7 @@ File-location overrides
 -----------------------
 NetHack: is automatically assigned to the directory the executable was
 launched from.  All game files default to that volume.  Override any of
-these in nethack.cnf to relocate parts of the game state:
+these in evilhack.cnf to relocate parts of the game state:
 
     HACKDIR=NetHack:            program / shared data
     LEVELDIR=NetHack:           per-level files during play
@@ -57,7 +57,7 @@ by setting the NETHACKDIR or HACKDIR shell environment variable before
 launching:
 
     setenv NETHACKDIR Work:games/nethack-dev/
-    Work:games/nethack-dev/nethack
+    Work:games/nethack-dev/evilhack
 
 
 Display fallback

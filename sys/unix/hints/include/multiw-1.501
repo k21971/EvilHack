@@ -20,9 +20,9 @@
 #WANT_DEFAULT=Qt
 #WANT_DEFAULT=X11
 
-# Based on the NetHack version 5.0.1
+# Based on the EvilHack version 1.0.0
 # Used to build some filenames subsequently in other include files
-NHV=501
+NHV=100
 
 #end of multiw-1
 #==============================================================================

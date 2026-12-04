@@ -1,5 +1,5 @@
-                        NetHack 5.0 for Amiga
-                        ====================
+                      EvilHack 1.0.0 for Amiga
+                      ========================
 
 Requirements
 ------------
@@ -13,28 +13,28 @@ tile rendering. Native AGA/OCS/ECS chipsets are supported.
 
 Installation
 ------------
-Extract NH501AMI.ZIP (or NH501AMIn.ZIP if there's a an updated
+Extract EH100AMI.ZIP (or EH100AMIn.ZIP if there's a an updated
 binary, where 'n' is a digit suffix) somewhere on your hard drive
-(e.g. into Work:). You'll get a NetHack drawer with everything inside.
+(e.g. into Work:). You'll get an EvilHack drawer with everything inside.
 
-To play from Workbench, open the NetHack drawer and double-click the
-nethack icon.
+To play from Workbench, open the EvilHack drawer and double-click the
+evilhack icon.
 
 To play from a Shell:
 
-    Work:NetHack/nethack
+    Work:EvilHack/evilhack
 
 To redirect to a different install -- for example to test two versions
 side by side -- set the NETHACKDIR (or HACKDIR) environment variable
 before launching:
 
     setenv NETHACKDIR Work:games/nethack-dev/
-    Work:games/nethack-dev/nethack
+    Work:games/nethack-dev/evilhack
 
 
 Display Modes
 -------------
-The shipped nethack.cnf selects tile mode (AMIV).  AMIV needs a screen
+The shipped evilhack.cnf selects tile mode (AMIV).  AMIV needs a screen
 with at least 4 bitplanes (16 colours) and ~384 KB free chip RAM; on
 machines that don't qualify, the binary automatically falls back to
 text mode (AMII) at startup with a short note explaining why.
@@ -42,7 +42,7 @@ text mode (AMII) at startup with a short note explaining why.
 Tile mode auto-selects tiles32.iff (32 colors, 5 bitplanes) when the
 screen supports 32+ colors, otherwise tiles16.iff (16 colors, 4 planes).
 
-To force text mode unconditionally, edit nethack.cnf:
+To force text mode unconditionally, edit evilhack.cnf:
 
     #OPTIONS=windowtype:amiv
     OPTIONS=windowtype:amii
@@ -51,7 +51,7 @@ To force text mode unconditionally, edit nethack.cnf:
 
 Configuration
 -------------
-Edit nethack.cnf for game options.  Defaults shipped:
+Edit evilhack.cnf for game options.  Defaults shipped:
 
     OPTIONS=windowtype:amiv     - tile graphics
     OPTIONS=number_pad:1        - numpad movement; '5' is run prefix
@@ -99,8 +99,8 @@ Cross-compilation from Linux using bebbo's m68k-amigaos-gcc toolchain
     make CROSS_TO_AMIGA=1 all
     make CROSS_TO_AMIGA=1 package
 
-The distribution ZIP is created at targets/amiga/NH501AMI.ZIP
-(or targets/amiga/NH501AMIn.ZIP, where n is a sequential revision
+The distribution ZIP is created at targets/amiga/EH100AMI.ZIP
+(or targets/amiga/EH100AMIn.ZIP, where n is a sequential revision
 number for the binary)..
 
 Toolchain requirements:

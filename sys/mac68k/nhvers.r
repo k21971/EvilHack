@@ -36,5 +36,5 @@ resource 'vers' (1, purgeable) {
 resource 'vers' (2, purgeable) {
     VERSION_MAJOR, NHV_MINOR_BUGFIX, NHV_STAGE, 0x00, verUS,
     NHV_VERSION,
-    "NetHack " NHV_FAMILY " for 68k Macintosh"
+    "EvilHack " NHV_FAMILY " for 68k Macintosh"
 };

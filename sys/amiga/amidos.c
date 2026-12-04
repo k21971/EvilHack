@@ -29,7 +29,7 @@ int getpid(void) { return (int)FindTask(NULL); }
 #endif
 
 /* Point NetHack: at the directory we were launched from.  Works for both
-   CLI ("nethack") and Workbench (icon double-click) launches, since
+   CLI ("evilhack") and Workbench (icon double-click) launches, since
    GetProgramDir() (V37+) resolves both.  Any existing assign is replaced;
    it would just be stale state from a previous install or session. */
 void
@@ -56,7 +56,7 @@ FILE *fopenp(const char *, const char *);
 
 int Enable_Abort = 0; /* for stdio package */
 
-/* Initial path, so we can find NetHack.cnf */
+/* Initial path, so we can find evilhack.cnf */
 char PATH[PATHLEN] = "NetHack:";
 
 static boolean record_exists(void);

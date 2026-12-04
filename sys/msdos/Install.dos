@@ -109,7 +109,7 @@ II. There once was a time when people built NetHack right on their DOS machine.
             components to run NetHack on msdos into a folder:
                 targets/msdos/pkg
             and then it zips the contents of that folder into:
-                targets/msdos/NH500DOS.ZIP
+                targets/msdos/EH100DOS.ZIP
 
     Also note that building the msdos targets using the make command
     above, does not preclude you from building local linux or macOS
@@ -120,8 +120,9 @@ II. There once was a time when people built NetHack right on their DOS machine.
 
 Appendix A - Additional Notes
 
-1. In your game directory, review the settings in defaults.nh and adjust
-    them according to your style of play.
+1. In your game directory, review the settings in evilhack.cnf and adjust
+    them according to your style of play.  A defaults.nh of your own in
+    the same directory is read instead of it.
 
 2. Play NetHack.  If it works, you're done!
 

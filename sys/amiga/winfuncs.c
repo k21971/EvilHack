@@ -863,7 +863,7 @@ amii_fall_back(const char *why1, const char *why2)
     raw_print(why1);
     raw_print(why2);
     raw_print("Falling back to text mode.  Set windowtype:amii in");
-    raw_print("nethack.cnf to suppress this warning.");
+    raw_print("evilhack.cnf to suppress this warning.");
     windowprocs = amii_procs;
     ami_wininit_data(WININIT);
 }
@@ -1101,7 +1101,7 @@ amii_init_nhwindows(int *argcp, char **argv)
     NewHackScreen.Height = max(SCREENHEIGHT, amiIDisplay->ypix);
     {
         static char fname[32];
-        snprintf(fname, sizeof fname, "NetHack %d.%d.%d",
+        snprintf(fname, sizeof fname, "EvilHack %d.%d.%d",
                  VERSION_MAJOR, VERSION_MINOR, PATCHLEVEL);
         NewHackScreen.DefaultTitle = fname;
     }

@@ -514,7 +514,7 @@ Cross-compiler pre-built binary downloads:
             components to run NetHack on msdos into a folder:
                 targets/msdos/pkg
             and then it zips the contents of that folder into:
-                targets/msdos/nh370dos.zip
+                targets/msdos/EH100DOS.ZIP
 
     Also note that building the msdos targets using the make command
     above, does not preclude you from building local linux or macOS
@@ -585,7 +585,7 @@ Author of 5.0 support:   Ingo Paschke
         make CROSS_TO_AMIGA=1 all
         make CROSS_TO_AMIGA=1 package
 
-        The distribution ZIP is created at targets/amiga/NH501AMI.ZIP (or NH501AMIn.ZIP where
+        The distribution ZIP is created at targets/amiga/EH100AMI.ZIP (or EH100AMIn.ZIP where
         n is a sequence number for the revision of the binary)..
 
         On your macOS host, the Amiga cross-compile can be carried out by specifying
@@ -602,11 +602,11 @@ Author of 5.0 support:   Ingo Paschke
             components to run NetHack on an Amiga into a folder:
                 targets/amiga/pkg
             and then it zips the contents of that folder into:
-                targets/amiga/NH370AMI.ZIP
+                targets/amiga/EH100AMI.ZIP
 
     Display Modes
     -------------
-    Two display modes are available, selected in nethack.cnf:
+    Two display modes are available, selected in evilhack.cnf:
 
        Text mode (AMII):
        OPTIONS=symset:AmigaFont

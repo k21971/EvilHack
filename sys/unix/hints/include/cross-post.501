@@ -52,17 +52,21 @@ $(DOSFONT)/ter-u32b.psf: $(FONTTOP)/ter-u32b.bdf $(DOSFONT)/nh-u32b.bdf $(DOSFON
 #
 .PHONY: dodata dospkg dosfonts
 dosfonts: $(FONTTARGETS)
+# Stage into a fresh pkg directory and write a fresh ZIP, as amigapkg does:
+# files an earlier package left in pkg under other names must not ship.
 dospkg: dodata dosfonts $(GAMEBIN) $(TARGETPFX)recover.exe $(NHTILES)
 	$(TARGET_STUBEDIT) $(GAMEBIN) minstack=2048K
+	rm -rf $(TARGETPFX)pkg
+	rm -f $(TARGETPFX)EH$(NHV)DOS.ZIP
 	mkdir -p $(TARGETPFX)pkg
-	cp $(GAMEBIN) $(TARGETPFX)pkg/NETHACK.EXE
+	cp $(GAMEBIN) $(TARGETPFX)pkg/EVILHACK.EXE
 	cp $(TARGETPFX)recover.exe $(TARGETPFX)pkg/RECOVER.EXE
 	-cp $(SFCTOOLBIN) $(TARGETPFX)pkg/SFCTOOL.EXE
 	cp ../dat/nhdat $(TARGETPFX)pkg/NHDAT
 	cp ../dat/license $(TARGETPFX)pkg/LICENSE
 	-cp ../dat/nhtiles.bmp $(TARGETPFX)pkg/NHTILES.BMP
 	cp ../dat/symbols $(TARGETPFX)pkg/SYMBOLS
-	cp ../sys/share/NetHack.cnf $(TARGETPFX)pkg/NETHACK.CNF
+	cp ../sys/share/NetHack.cnf $(TARGETPFX)pkg/EVILHACK.CNF
 	cp ../sys/msdos/sysconf $(TARGETPFX)pkg/SYSCONF
 	cp ../doc/evilhack.txt $(TARGETPFX)pkg/EVILHACK.TXT
 	-cp $(DOSFONT)/ter-u16b.psf $(TARGETPFX)pkg/TER-U16B.PSF
@@ -83,7 +87,7 @@ ifeq "$(WANT_DEBUG)" "1"
 	( if [ -f $(GDBEXE) ]; \
 	  then \
 		cp  $(GDBEXE) $(TARGETPFX)pkg/GDB.EXE; \
-		echo "gdb -ex '$(GDBCMDLINE)' NETHACK.EXE"> $(TARGETPFX)pkg/$(GDBBAT); \
+		echo "gdb -ex '$(GDBCMDLINE)' EVILHACK.EXE"> $(TARGETPFX)pkg/$(GDBBAT); \
           else \
 		pwd; echo "$(GDBEXE) not found and WANT_DEBUG=1 specified"; \
 	  fi; )
@@ -98,8 +102,8 @@ else
 	  fi; )
 endif
 	-touch $(TARGETPFX)pkg/RECORD
-	cd $(TARGETPFX)pkg ; zip -9 ../NH$(NHV)DOS.ZIP * ; cd ../../..
-	@echo msdos package zip file $(TARGETPFX)NH$(NHV)DOS.ZIP
+	cd $(TARGETPFX)pkg ; zip -9 ../EH$(NHV)DOS.ZIP * ; cd ../../..
+	@echo msdos package zip file $(TARGETPFX)EH$(NHV)DOS.ZIP
 
 $(LUABIN):
 	( cd .. && make luabin && cd src)
@@ -113,14 +117,14 @@ deploy-to-dosbox:
 endif
 .PHONY: deploytodosbox
 
-deploytodosbox: $(TARGETPFX)NH$(NHV)DOS.ZIP $(dosboxnhfolder) $(dosboxnhsrc) \
+deploytodosbox: $(TARGETPFX)EH$(NHV)DOS.ZIP $(dosboxnhfolder) $(dosboxnhsrc) \
 			$(dosboxnhsrc)/src $(dosboxnhsrc)/include \
 			$(dosboxnhsrc)/sys/msdos $(dosboxnhsrc)/sys/share \
 			$(dosboxnhsrc)/win/share $(dosboxnhsrc)/win/curses \
 			$(dosboxnhsrc)/win/tty $(dosboxnhsrc)/util \
-			$(dosboxnhfolder)/NETHACK.EXE
+			$(dosboxnhfolder)/EVILHACK.EXE
 	@echo DOS NetHack deployed to dosbox at $(dosboxnhfolder)
-$(TARGETPFX)NH$(NHV)DOS.ZIP: dospkg
+$(TARGETPFX)EH$(NHV)DOS.ZIP: dospkg
 $(dosboxnhfolder):
 	mkdir -p $@
 $(dosboxnhsrc): $(dosboxnhfolder)
@@ -152,8 +156,8 @@ $(dosboxnhsrc)/util: $(dosboxnhsrc)
 	mkdir -p $@
 	cp --preserve=timestamps $(FLDR)util/*.c $(dosboxnhsrc)/util
 	cp --preserve=timestamps $(FLDR)util/*.h $(dosboxnhsrc)/util
-$(dosboxnhfolder)/NETHACK.EXE: $(TARGETPFX)NH$(NHV)DOS.ZIP
-	unzip -o $(TARGETPFX)NH$(NHV)DOS.ZIP -d $(dosboxnhfolder)
+$(dosboxnhfolder)/EVILHACK.EXE: $(TARGETPFX)EH$(NHV)DOS.ZIP
+	unzip -o $(TARGETPFX)EH$(NHV)DOS.ZIP -d $(dosboxnhfolder)
 	find $(dosboxnhfolder) -type f -name "$(dosboxconfigfile)" \
 		| xargs sed -i 's/#OPTIONS=video:autodetect/OPTIONS=video:autodetect/g'
 endif  # dosbox
@@ -224,17 +228,17 @@ mipsrecover: $(TARGETPFX)recover
 .PHONY: mipspkg
 mipspkg: dodata $(GAMEBIN) $(TARGETPFX)recover
 	mkdir -p $(TARGETPFX)pkg
-	cp $(GAMEBIN) $(TARGETPFX)pkg/nethack
+	cp $(GAMEBIN) $(TARGETPFX)pkg/evilhack
 	cp $(TARGETPFX)recover $(TARGETPFX)pkg/recover
 	cp ../dat/nhdat $(TARGETPFX)pkg/nhdat
 	cp ../dat/license $(TARGETPFX)pkg/license
 	cp ../dat/symbols $(TARGETPFX)pkg/symbols
-	cp ../sys/share/NetHack.cnf $(TARGETPFX)pkg/.nethackrc
+	cp ../sys/share/NetHack.cnf $(TARGETPFX)pkg/.evilhackrc
 	cp ../sys/msdos/sysconf $(TARGETPFX)pkg/sysconf
 	cp ../doc/evilhack.txt $(TARGETPFX)pkg/evilhack.txt
 	-touch $(TARGETPFX)pkg/record
-	cd $(TARGETPFX)pkg ; zip -9 ../nh$(NHV)mips.zip * ; cd ../../..
-	@echo MIPS package zip file $(TARGETPFX)nh$(NHV)mips.zip
+	cd $(TARGETPFX)pkg ; zip -9 ../eh$(NHV)mips.zip * ; cd ../../..
+	@echo MIPS package zip file $(TARGETPFX)eh$(NHV)mips.zip
 endif  # CROSS_TO_MIPS
 
 
@@ -320,30 +324,30 @@ amitiles: $(AMITILES)
 # packaged) must not reach the distribution.
 amigapkg: $(GAMEBIN) $(AMITILES) ../util/uudecode
 	rm -rf $(TARGETPFX)pkg
-	rm -f $(TARGETPFX)NH$(NHV)AMI$(AMIPKGSEQ).ZIP
-	mkdir -p $(TARGETPFX)pkg/NetHack/tiles $(TARGETPFX)pkg/NetHack/hack
-	cp $(GAMEBIN) $(TARGETPFX)pkg/NetHack/nethack
-	cp ../dat/nhdat $(TARGETPFX)pkg/NetHack/nhdat
-	cp ../dat/license $(TARGETPFX)pkg/NetHack/license
-	cp ../dat/symbols $(TARGETPFX)pkg/NetHack/symbols
-	cp $(TARGETPFX)tiles16.iff $(TARGETPFX)pkg/NetHack/tiles/tiles16.iff
-	cp $(TARGETPFX)tiles32.iff $(TARGETPFX)pkg/NetHack/tiles/tiles32.iff
-	cp $(TARGETPFX)tomb.iff $(TARGETPFX)pkg/NetHack/tomb.iff
-	cp ../doc/evilhack.txt $(TARGETPFX)pkg/NetHack/evilhack.txt
-	( cd $(TARGETPFX)pkg/NetHack && ../../../../util/uudecode ../../../../sys/amiga/amifont8.uu && mv 8 hack/8 )
-	( cd $(TARGETPFX)pkg/NetHack && ../../../../util/uudecode ../../../../sys/amiga/amifont.uu )
-	cp $(AMISRC)/nethack.cnf $(TARGETPFX)pkg/NetHack/nethack.cnf
-	cp $(AMISRC)/README.amiga $(TARGETPFX)pkg/NetHack/README.amiga
-	cp $(AMISRC)/amii.hlp $(TARGETPFX)pkg/NetHack/amii.hlp
-	( cd $(TARGETPFX)pkg/NetHack && ../../../../util/uudecode ../../../../sys/amiga/NHinfo.uu )
-	( cd $(TARGETPFX)pkg/NetHack && ../../../../util/uudecode ../../../../sys/amiga/cnf-info.uu )
-	( cd $(TARGETPFX)pkg/NetHack && ../../../../util/uudecode ../../../../sys/amiga/license-info.uu )
-	( cd $(TARGETPFX)pkg/NetHack && ../../../../util/uudecode ../../../../sys/amiga/txt-info.uu )
-	( cd $(TARGETPFX)pkg/NetHack && ../../../../util/uudecode ../../../../sys/amiga/readme-info.uu )
-	( cd $(TARGETPFX)pkg && ../../../util/uudecode ../../../sys/amiga/drawer-info.uu )
-	: > $(TARGETPFX)pkg/NetHack/record
-	( cd $(TARGETPFX)pkg && zip -9r ../NH$(NHV)AMI$(AMIPKGSEQ).ZIP NetHack NetHack.info )
-	@echo amiga package zip file $(TARGETPFX)NH$(NHV)AMI$(AMIPKGSEQ).ZIP
+	rm -f $(TARGETPFX)EH$(NHV)AMI$(AMIPKGSEQ).ZIP
+	mkdir -p $(TARGETPFX)pkg/EvilHack/tiles $(TARGETPFX)pkg/EvilHack/hack
+	cp $(GAMEBIN) $(TARGETPFX)pkg/EvilHack/evilhack
+	cp ../dat/nhdat $(TARGETPFX)pkg/EvilHack/nhdat
+	cp ../dat/license $(TARGETPFX)pkg/EvilHack/license
+	cp ../dat/symbols $(TARGETPFX)pkg/EvilHack/symbols
+	cp $(TARGETPFX)tiles16.iff $(TARGETPFX)pkg/EvilHack/tiles/tiles16.iff
+	cp $(TARGETPFX)tiles32.iff $(TARGETPFX)pkg/EvilHack/tiles/tiles32.iff
+	cp $(TARGETPFX)tomb.iff $(TARGETPFX)pkg/EvilHack/tomb.iff
+	cp ../doc/evilhack.txt $(TARGETPFX)pkg/EvilHack/evilhack.txt
+	( cd $(TARGETPFX)pkg/EvilHack && ../../../../util/uudecode ../../../../sys/amiga/amifont8.uu && mv 8 hack/8 )
+	( cd $(TARGETPFX)pkg/EvilHack && ../../../../util/uudecode ../../../../sys/amiga/amifont.uu )
+	cp $(AMISRC)/nethack.cnf $(TARGETPFX)pkg/EvilHack/evilhack.cnf
+	cp $(AMISRC)/README.amiga $(TARGETPFX)pkg/EvilHack/README.amiga
+	cp $(AMISRC)/amii.hlp $(TARGETPFX)pkg/EvilHack/amii.hlp
+	( cd $(TARGETPFX)pkg/EvilHack && ../../../../util/uudecode ../../../../sys/amiga/NHinfo.uu && mv nethack.info evilhack.info )
+	( cd $(TARGETPFX)pkg/EvilHack && ../../../../util/uudecode ../../../../sys/amiga/cnf-info.uu && mv nethack.cnf.info evilhack.cnf.info )
+	( cd $(TARGETPFX)pkg/EvilHack && ../../../../util/uudecode ../../../../sys/amiga/license-info.uu )
+	( cd $(TARGETPFX)pkg/EvilHack && ../../../../util/uudecode ../../../../sys/amiga/txt-info.uu && mv nethack.txt.info evilhack.txt.info )
+	( cd $(TARGETPFX)pkg/EvilHack && ../../../../util/uudecode ../../../../sys/amiga/readme-info.uu )
+	( cd $(TARGETPFX)pkg && ../../../util/uudecode ../../../sys/amiga/drawer-info.uu && mv NetHack.info EvilHack.info )
+	: > $(TARGETPFX)pkg/EvilHack/record
+	( cd $(TARGETPFX)pkg && zip -9r ../EH$(NHV)AMI$(AMIPKGSEQ).ZIP EvilHack EvilHack.info )
+	@echo amiga package zip file $(TARGETPFX)EH$(NHV)AMI$(AMIPKGSEQ).ZIP
 endif  # CROSS_TO_AMIGA
 
 ifdef CROSS_TO_MAC68K
@@ -818,7 +822,7 @@ ATARIRIPS = $(TARGETPFX)RIP16.IMG $(TARGETPFX)RIP2.IMG
 # levels and scores there that must not be packaged.
 ataripkg: $(GAMEBIN) ../util/uudecode $(ATARITILES) $(ATARIRIPS)
 	rm -rf $(TARGETPFX)pkg
-	rm -f $(TARGETPFX)NH$(NHV)ST.ZIP
+	rm -f $(TARGETPFX)EH$(NHV)ST.ZIP
 	mkdir -p $(TARGETPFX)pkg
 	cp $(GAMEBIN) $(TARGETPFX)pkg/nethack.prg
 	cp ../dat/nhdat $(TARGETPFX)pkg/nhdat
@@ -840,8 +844,8 @@ ataripkg: $(GAMEBIN) ../util/uudecode $(ATARITILES) $(ATARIRIPS)
 	( cd $(TARGETPFX)pkg && ../../../util/uudecode ../../../win/gem/rip.uu )
 	: > $(TARGETPFX)pkg/record
 	mkdir -p $(TARGETPFX)pkg/levels $(TARGETPFX)pkg/save
-	( cd $(TARGETPFX)pkg && zip -9r ../NH$(NHV)ST.ZIP * )
-	@echo atari package zip file $(TARGETPFX)NH$(NHV)ST.ZIP
+	( cd $(TARGETPFX)pkg && zip -9r ../EH$(NHV)ST.ZIP * )
+	@echo atari package zip file $(TARGETPFX)EH$(NHV)ST.ZIP
 endif  # CROSS_TO_ATARI
 
 ifdef CROSS_SHARED

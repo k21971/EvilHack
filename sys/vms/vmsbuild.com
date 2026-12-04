@@ -3,7 +3,7 @@ $ ! Copyright (c) 2018 by Robert Patrick Rankin
 $ ! NetHack may be freely redistributed.  See license for details.
 $ !
 $ ! vms/vmsbuild.com -- compile and link NetHack 5.0.*			[pr]
-$	version_number = "5.0.1"
+$	version_number = "1.0.0"
 $ !
 $ ! usage:
 $ !   $ set default [.src]	!or [-.-.src] if starting from [.sys.vms]

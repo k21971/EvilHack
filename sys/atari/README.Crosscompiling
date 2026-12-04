@@ -109,7 +109,7 @@ source/object lists.  The build produces:
 
     targets/atari/nethack.prg       Atari 68000 m68k-atari-mint
                                     GEM application
-    targets/atari/NH501ST.ZIP       Packaged self-contained game
+    targets/atari/EH100ST.ZIP       Packaged self-contained game
                                     directory (~3 MB) ready to
                                     unzip on the Atari side.
 

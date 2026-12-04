@@ -27,6 +27,9 @@
 
 #define PATHLEN 130
 
+/* the config file in the game's drawer; NetHack.cnf is not read */
+#define CONFIG_FILE "evilhack.cnf"
+
 /* data librarian defs */
 #define DLBFILE "nhdat"   /* main library */
 /* nhsdat sound library not used in 5.0 */

@@ -145,11 +145,11 @@ ifdef DOSBOX
 dosbox=$(DOSBOX)
 endif
 ifdef dosbox
-dosboxgameid=NH$(NHV)
+dosboxgameid=EH$(NHV)
 dosboxtop=$(dosbox)
 dosboxnhfolder=$(dosboxtop)/$(dosboxgameid)
 dosboxnhsrc=$(dosboxnhfolder)/NHSRC
-dosboxconfigfile=NETHACK.CNF
+dosboxconfigfile=EVILHACK.CNF
 dosgdburl=http://www.mirrorservice.org/sites/ftp.delorie.com/pub/djgpp/current/v2gnu/gdb801b.zip
 WANT_DEBUG=1
 DEPLOY=deploytodosbox
@@ -542,7 +542,7 @@ override TARGET_CFLAGS = -c -O2 -std=gnu11 -noixemul $(TOOLARCH) \
 	$(LUAINCL) -DAMIGA -DNOTTYGRAPHICS -DNO_TERMS -DNO_SIGNAL \
 	-DTILES_IN_GLYPHMAP $(PDCURSESDEF) \
 	-DCROSSCOMPILE -DCROSSCOMPILE_TARGET -DCROSS_TO_AMIGA \
-	-DAMIGA_VERSION_STRING=\""VER: NetHack 5.0.1"\"
+	-DAMIGA_VERSION_STRING=\""VER: EvilHack 1.0.0"\"
 override TARGET_CXXFLAGS = $(TARGET_CFLAGS)
 override GENTILEOFILE = $(TARGETPFX)tile.o
 LUA_TARGET_CFLAGS = $(TARGET_CFLAGS)

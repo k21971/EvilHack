@@ -137,7 +137,7 @@ jobs:
       uses: actions/upload-artifact@v6
       with:
         name: evilhack-msdos
-        path: targets/msdos/NH501DOS.ZIP
+        path: targets/msdos/EH100DOS.ZIP
         retention-days: 30
 
   amiga-cross:
@@ -189,7 +189,7 @@ jobs:
       uses: actions/upload-artifact@v6
       with:
         name: evilhack-amiga
-        path: targets/amiga/NH501AMI.ZIP
+        path: targets/amiga/EH100AMI.ZIP
         retention-days: 30
 
   mac-build:
