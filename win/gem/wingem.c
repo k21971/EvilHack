@@ -856,12 +856,12 @@ static unsigned long gem_cond_bits = 0L;
 static unsigned long *gem_cond_colormasks = (unsigned long *) 0;
 static int gem_hpbar_percent = 0, gem_hpbar_color = NO_COLOR;
 
-static const enum statusfields gem_fieldorder[2][15] = {
+static const enum statusfields gem_fieldorder[2][18] = {
     { BL_TITLE, BL_STR, BL_DX, BL_CO, BL_IN, BL_WI, BL_CH, BL_ALIGN,
       BL_SCORE, BL_FLUSH },
     { BL_LEVELDESC, BL_GOLD, BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_AC,
-      BL_XP, BL_EXP, BL_HD, BL_TIME, BL_HUNGER, BL_CAP, BL_CONDITION,
-      BL_FLUSH },
+      BL_MC, BL_TOHIT, BL_XP, BL_EXP, BL_HD, BL_TIME, BL_REALTIME,
+      BL_HUNGER, BL_CAP, BL_CONDITION, BL_FLUSH },
 };
 
 static const struct {
@@ -870,11 +870,12 @@ static const struct {
 } gem_conds[] = {
     { BL_MASK_STONE, "Stone" },     { BL_MASK_SLIME, "Slime" },
     { BL_MASK_STRNGL, "Strngl" },   { BL_MASK_FOODPOIS, "FoodPois" },
-    { BL_MASK_TERMILL, "TermIll" }, { BL_MASK_BLIND, "Blind" },
-    { BL_MASK_DEAF, "Deaf" },       { BL_MASK_STUN, "Stun" },
-    { BL_MASK_CONF, "Conf" },       { BL_MASK_HALLU, "Hallu" },
-    { BL_MASK_LEV, "Lev" },         { BL_MASK_FLY, "Fly" },
-    { BL_MASK_RIDE, "Ride" },
+    { BL_MASK_TERMILL, "TermIll" }, { BL_MASK_WITHER, "Wither" },
+    { BL_MASK_BLIND, "Blind" },     { BL_MASK_DEAF, "Deaf" },
+    { BL_MASK_STUN, "Stun" },       { BL_MASK_CONF, "Conf" },
+    { BL_MASK_HALLU, "Hallu" },     { BL_MASK_LEV, "Lev" },
+    { BL_MASK_FLY, "Fly" },         { BL_MASK_RIDE, "Ride" },
+    { BL_MASK_SLOW, "Slow" },       { BL_MASK_PHASING, "Phasing" },
 };
 
 void
@@ -960,6 +961,7 @@ gem_status_lineout(int lineno)
         case BL_XP:
         case BL_HD:
         case BL_TIME:
+        case BL_REALTIME:
             gem_status_put(line, colors, attrs, &n, " ", NO_COLOR);
             break;
         case BL_HUNGER:

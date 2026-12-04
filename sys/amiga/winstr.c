@@ -536,13 +536,13 @@ static int stat_condcolor(unsigned long, unsigned long *);
 static int stat_condattr(unsigned long, unsigned long *);
 
 /* same two-line layout as genl_status_update's default fieldorder */
-static const enum statusfields stat_fieldorder[2][15] = {
+static const enum statusfields stat_fieldorder[2][18] = {
     { BL_TITLE, BL_STR, BL_DX, BL_CO, BL_IN, BL_WI, BL_CH, BL_ALIGN,
       BL_SCORE, BL_FLUSH, BL_FLUSH, BL_FLUSH, BL_FLUSH, BL_FLUSH,
-      BL_FLUSH },
+      BL_FLUSH, BL_FLUSH, BL_FLUSH, BL_FLUSH },
     { BL_LEVELDESC, BL_GOLD, BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_AC,
-      BL_XP, BL_EXP, BL_HD, BL_TIME, BL_HUNGER, BL_CAP, BL_CONDITION,
-      BL_FLUSH },
+      BL_MC, BL_TOHIT, BL_XP, BL_EXP, BL_HD, BL_TIME, BL_REALTIME,
+      BL_HUNGER, BL_CAP, BL_CONDITION, BL_FLUSH },
 };
 
 /* NetHack CLR_* to AMIV pen (amiv_init_map order in winami.c) */

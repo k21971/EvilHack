@@ -37,22 +37,26 @@ static int stat_condattr(unsigned long, unsigned long *);
    Leveldesc/Time/Conditions to line 3), minus the fields the mac port
    doesn't show (weapon/armor/terrain/version) */
 #define blPAD BL_FLUSH
-static const enum statusfields twolineorder[3][15] = {
+static const enum statusfields twolineorder[3][18] = {
     { BL_TITLE, BL_STR, BL_DX, BL_CO, BL_IN, BL_WI, BL_CH, BL_ALIGN,
-      BL_SCORE, BL_FLUSH, blPAD, blPAD, blPAD, blPAD, blPAD },
+      BL_SCORE, BL_FLUSH, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD,
+      blPAD },
     { BL_LEVELDESC, BL_GOLD, BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_AC,
-      BL_XP, BL_EXP, BL_HD, BL_TIME, BL_HUNGER, BL_CAP, BL_CONDITION,
-      BL_FLUSH },
+      BL_MC, BL_TOHIT, BL_XP, BL_EXP, BL_HD, BL_TIME, BL_REALTIME,
+      BL_HUNGER, BL_CAP, BL_CONDITION, BL_FLUSH },
     { BL_FLUSH, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD,
-      blPAD, blPAD, blPAD, blPAD, blPAD, blPAD },
+      blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD },
 };
-static const enum statusfields threelineorder[3][15] = {
+static const enum statusfields threelineorder[3][18] = {
     { BL_TITLE, BL_STR, BL_DX, BL_CO, BL_IN, BL_WI, BL_CH, BL_SCORE,
-      BL_FLUSH, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD },
+      BL_FLUSH, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD,
+      blPAD },
     { BL_ALIGN, BL_GOLD, BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_AC,
-      BL_XP, BL_EXP, BL_HD, BL_HUNGER, BL_CAP, BL_FLUSH, blPAD, blPAD },
-    { BL_LEVELDESC, BL_TIME, BL_CONDITION, BL_FLUSH, blPAD, blPAD, blPAD,
-      blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD },
+      BL_MC, BL_TOHIT, BL_XP, BL_EXP, BL_HD, BL_HUNGER, BL_CAP, BL_FLUSH,
+      blPAD, blPAD, blPAD },
+    { BL_LEVELDESC, BL_TIME, BL_REALTIME, BL_CONDITION, BL_FLUSH, blPAD,
+      blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD,
+      blPAD, blPAD },
 };
 #undef blPAD
 
@@ -158,7 +162,7 @@ macstat_redraw(void)
     FontInfo fi;
     Rect content;
     short line, ascent, row_h, rows;
-    const enum statusfields (*fieldorder)[15];
+    const enum statusfields (*fieldorder)[18];
 
     if (!macstat_active() || !_mt_window)
         return;
