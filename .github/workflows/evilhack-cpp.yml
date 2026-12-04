@@ -46,6 +46,8 @@ jobs:
         test -f nhdat
         test -f sysconf
         ./evilhack --version
+        # reads the installed sysconf, which has to parse
+        ./evilhack --showpaths < /dev/null
     - name: Upload build artifacts
       uses: actions/upload-artifact@v6
       with:
@@ -84,6 +86,7 @@ jobs:
         test -f nhdat
         test -f sysconf
         ./evilhack --version
+        ./evilhack --showpaths < /dev/null
 
   msdos-cross:
     runs-on: ubuntu-24.04
@@ -181,6 +184,7 @@ jobs:
         test -f ~/evilhack50dir/nhdat
         test -f ~/evilhack50dir/sysconf
         ~/evilhack50dir/evilhack --version
+        ~/evilhack50dir/evilhack --showpaths < /dev/null
     - name: Upload build artifacts
       uses: actions/upload-artifact@v6
       with:
