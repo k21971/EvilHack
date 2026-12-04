@@ -870,12 +870,14 @@ cnf_line_WIZARDS(char *bufp)
     if (sysopt.wizards)
         free((genericptr_t) sysopt.wizards);
     sysopt.wizards = dupstr(bufp);
+    /* drop the list an earlier WIZARDS line built; "*" builds none */
+    if (sysopt.fmtd_wizard_list)
+        free((genericptr_t) sysopt.fmtd_wizard_list),
+            sysopt.fmtd_wizard_list = (char *) 0;
     if (strlen(sysopt.wizards) && strcmp(sysopt.wizards, "*")) {
         /* pre-format WIZARDS list now; it's displayed during a panic
            and since that panic might be due to running out of memory,
            we don't want to risk attempting to allocate any memory then */
-        if (sysopt.fmtd_wizard_list)
-            free((genericptr_t) sysopt.fmtd_wizard_list);
         sysopt.fmtd_wizard_list = build_english_list(sysopt.wizards);
     }
     return TRUE;
@@ -1193,7 +1195,9 @@ cnf_line_PANICTRACE_GDB(char *bufp)
 staticfn boolean
 cnf_line_GDBPATH(char *bufp)
 {
-#if defined(PANICTRACE) && !defined(VMS)
+    /* a port whose sysconf is made from the Unix one gets these two
+       paths with it and has nothing at either; no test there */
+#if defined(PANICTRACE) && !defined(VMS) && !defined(WIN32)
     if (!file_exists(bufp)) {
         config_error_add("File specified in GDBPATH does not exist");
         return FALSE;
@@ -1208,7 +1212,7 @@ cnf_line_GDBPATH(char *bufp)
 staticfn boolean
 cnf_line_GREPPATH(char *bufp)
 {
-#if defined(PANICTRACE) && !defined(VMS)
+#if defined(PANICTRACE) && !defined(VMS) && !defined(WIN32)
     if (!file_exists(bufp)) {
         config_error_add("File specified in GREPPATH does not exist");
         return FALSE;

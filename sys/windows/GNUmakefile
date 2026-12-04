@@ -1457,7 +1457,7 @@ $(GAMEDIR)/record:
 	touch $@
 
 $(GAMEDIR)/sysconf.template: $(UNIXSYS)/sysconf $(MSWSYS)/sysconf-addons.txt
-	cat $(UNIXSYS)/sysconf $(MSWSYS)/sysconf-addons.txt >> $@
+	cat $(UNIXSYS)/sysconf $(MSWSYS)/sysconf-addons.txt > $@
 
 $(GAMEDIR)/%: $(DAT)/%
 	cp $< $@
