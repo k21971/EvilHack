@@ -26,11 +26,18 @@ jobs:
       HINTS_FILE: linux-debug
     steps:
     - uses: actions/checkout@v7
+    # the runner's package mirror sometimes stalls: give up on a dead
+    # connection and try again rather than wait it out
     - name: install dependencies
-      timeout-minutes: 10
+      timeout-minutes: 20
+      env:
+        APT_NET: >-
+          -o Acquire::Retries=3
+          -o Acquire::http::Timeout=30
+          -o Acquire::https::Timeout=30
       run: |
-        sudo apt-get -qq -y update
-        sudo apt-get -qq -y install libncurses-dev pkg-config groff
+        sudo apt-get $APT_NET -qq -y update
+        sudo apt-get $APT_NET -qq -y install libncurses-dev pkg-config groff
     - name: setup
       run: cd sys/unix && sh setup.sh hints/$HINTS_FILE
     # HACKDIR is compiled into the binary, so PREFIX goes on both lines
@@ -65,11 +72,18 @@ jobs:
         WANT_WIN_QT=1 WANT_WIN_QT6=1
     steps:
     - uses: actions/checkout@v7
+    # the runner's package mirror sometimes stalls: give up on a dead
+    # connection and try again rather than wait it out
     - name: install dependencies
-      timeout-minutes: 10
+      timeout-minutes: 20
+      env:
+        APT_NET: >-
+          -o Acquire::Retries=3
+          -o Acquire::http::Timeout=30
+          -o Acquire::https::Timeout=30
       run: |
-        sudo apt-get -qq -y update
-        sudo apt-get -qq -y install libncurses-dev pkg-config groff \
+        sudo apt-get $APT_NET -qq -y update
+        sudo apt-get $APT_NET -qq -y install libncurses-dev pkg-config groff \
           libx11-dev libxt-dev libxaw7-dev libxmu-dev libxext-dev \
           libxpm-dev libxft-dev libfontconfig-dev libfreetype-dev \
           libpng-dev xfonts-utils \
@@ -95,11 +109,18 @@ jobs:
       GCCVER: gcc1220
     steps:
     - uses: actions/checkout@v7
+    # the runner's package mirror sometimes stalls: give up on a dead
+    # connection and try again rather than wait it out
     - name: install dependencies
-      timeout-minutes: 10
+      timeout-minutes: 20
+      env:
+        APT_NET: >-
+          -o Acquire::Retries=3
+          -o Acquire::http::Timeout=30
+          -o Acquire::https::Timeout=30
       run: |
-        sudo apt-get -qq -y update
-        sudo apt-get -qq -y install libncurses-dev pkg-config groff \
+        sudo apt-get $APT_NET -qq -y update
+        sudo apt-get $APT_NET -qq -y install libncurses-dev pkg-config groff \
           libfl2 zip
     - name: cache the DJGPP cross-compiler
       uses: actions/cache@v6
@@ -128,11 +149,18 @@ jobs:
       AMIGA_GCC_SHA256: d00409fd93b3bac800ab78dff281cfd9d430407957e115ee402dc2358ecaefe5
     steps:
     - uses: actions/checkout@v7
+    # the runner's package mirror sometimes stalls: give up on a dead
+    # connection and try again rather than wait it out
     - name: install dependencies
-      timeout-minutes: 10
+      timeout-minutes: 20
+      env:
+        APT_NET: >-
+          -o Acquire::Retries=3
+          -o Acquire::http::Timeout=30
+          -o Acquire::https::Timeout=30
       run: |
-        sudo apt-get -qq -y update
-        sudo apt-get -qq -y install libncurses-dev pkg-config groff zip
+        sudo apt-get $APT_NET -qq -y update
+        sudo apt-get $APT_NET -qq -y install libncurses-dev pkg-config groff zip
         sudo mkdir -p /opt/amiga
         sudo chown $USER /opt/amiga
     - name: cache the Amiga cross-compiler
