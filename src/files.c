@@ -2455,8 +2455,10 @@ make_converted_name(const char *filename)
         if (get_user_home_folder(folderbuf, sizeof folderbuf)) {
             size_t sz = strlen(folderbuf);
 
+            /* the saved game folder build_known_folder_path() makes */
             Snprintf(eos(folderbuf), sizeof folderbuf - sz,
-                     "\\AppData\\Local\\NetHack\\5.0\\");
+                     "\\AppData\\Local\\EvilHack\\%d.%d\\",
+                     VERSION_MAJOR, VERSION_MINOR);
             dir = (const char *) folderbuf;
         }
 #endif /* UNIX || WIN32 */

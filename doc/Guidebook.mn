@@ -62,7 +62,7 @@
 .ds f0 \*(vr
 .ds f1 \" empty
 .\"DO NOT REMOVE NH_DATESUB .ds f2 Date(%B %-d, %Y)
-.ds f2 December 3, 2026
+.ds f2 December 4, 2026
 .
 .\" A note on some special characters:
 .\" \(lq = left double quote
@@ -3767,7 +3767,7 @@ for system administrators.
 Using a configuration file
 .pg
 .\" hw: don't hyphenate file names; percent-sign doesn't need special handling
-.hw .evilhackrc defaults.nh evilhack.exe evilhackW.exe %USERPROFILE%\\NetHack\\
+.hw .evilhackrc defaults.nh evilhack.exe evilhackW.exe %USERPROFILE%\\EvilHack\\
 The default name of the configuration file varies on different
 operating systems.
 .pg
@@ -3779,13 +3779,13 @@ The file may not exist, but it is a normal ASCII text file and
 can be created with any text editor.
 .pg
 On Windows, the name is \(lq.evilhackrc\(rq located in the folder
-\(lq%USERPROFILE%\\NetHack\\\(rq.
+\(lq%USERPROFILE%\\EvilHack\\\(rq.
 The file may not exist,
 but it is a normal ASCII text file can can be created with any
 text editor.
 After running EvilHack for the first time, you should find a default
 template for the configuration file named \(lq.evilhackrc.template\(rq
-in \(lq%USERPROFILE%\\NetHack\\\(rq.
+in \(lq%USERPROFILE%\\EvilHack\\\(rq.
 If you have not created the configuration file, EvilHack will create
 one for you using the default template file.
 .pg

@@ -13,14 +13,14 @@ same directory as your NetHack executable.
 The NetHack for Windows port supports some additional or enhanced
 commands as well as some NetHack config file options.
 
-The active NetHack config file is stored in the nethack subfolder of the
+The active EvilHack config file is stored in the EvilHack subfolder of the
 user's User Profile Folder. The config file can be referenced
 in the legacy CMD command prompt as:
-    %USERPROFILE%\nethack\.nethackrc
+    %USERPROFILE%\EvilHack\.evilhackrc
 
 Under powershell, the User's config file can be referenced
 as:
-    $env:USERPROFILE\nethack\.nethackrc
+    $env:USERPROFILE\EvilHack\.evilhackrc
 
 Some options are applicable only to the "Graphical Interface."
 These are discussed separately in their own section.

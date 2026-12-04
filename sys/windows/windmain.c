@@ -205,7 +205,7 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
         iflags.colorcount = (bpp >= 16) ? 16777216 : (bpp >= 8) ? 256 : 16;
         ReleaseDC(hwnd, hdc);
     }
-    gh.hname = "NetHack"; /* used for syntax messages */
+    gh.hname = "EvilHack"; /* used for syntax messages */
     set_default_prefix_locations(
         argv[0]); /* must be re-done again after initoptions_init()
                    * because that function clears out gp.fqn_prefix[] */
@@ -263,7 +263,7 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
      * the game is exited.
      */
     if (getcwd(orgdir, sizeof orgdir) == (char *) 0)
-        error("NetHack: current directory path too long");
+        error("EvilHack: current directory path too long");
 #endif
     getreturn_enabled = TRUE;
 #ifdef MSWIN_GRAPHICS
@@ -312,7 +312,7 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
      */
 #ifndef CURSES_GRAPHICS
     if (argc >= 1 && !strcmpi(default_window_sys, "mswin")
-        && (strstri(argv[0], "nethackw.exe") || GUILaunched))
+        && (strstri(argv[0], "evilhackw.exe") || GUILaunched))
         iflags.windowtype_locked = TRUE;
 #endif
 #ifdef WINCHAIN
@@ -339,7 +339,7 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
               copyright_banner_line(4));
         pline("NetHack was unable to open the required file \"%s\"", DLBFILE);
         if (file_exists(DLBFILE))
-            pline("\nAre you perhaps trying to run NetHack within a zip "
+            pline("\nAre you perhaps trying to run EvilHack within a zip "
                   "utility?");
         error("dlb_init failure.");
     }

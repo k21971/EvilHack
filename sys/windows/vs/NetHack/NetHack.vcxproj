@@ -46,6 +46,7 @@
   </PropertyGroup>
   <PropertyGroup>
     <OutDir>$(BinDir)</OutDir>
+    <TargetName>EvilHack</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="Exists('$(PDCURSES)')">
     <ClCompile>

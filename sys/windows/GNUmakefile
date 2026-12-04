@@ -1206,7 +1206,7 @@ DATEW_O  = $(addsuffix .o, $(addprefix $(ONHW)/, date))
 TILEFILES = $(addprefix $(WSHR)/, monsters.txt objects.txt other.txt)
 BMPS = $(addprefix $(MSWIN)/, $(addsuffix .bmp, mnsel mnselcnt mnunsel petmark pilemark rip splash tiles))
 NHWRES = $(ONHW)/winres.o
-NHWTARGETS = $(GAMEDIR)/NetHackW.exe
+NHWTARGETS = $(GAMEDIR)/EvilHackW.exe
 
 ifneq "$(PDCWINGUI)" ""
 CFLAGSW += $(NHCURSESFLAGS)
@@ -1224,7 +1224,7 @@ endif
 
 nethackw: $(NHWTARGETS)
 
-$(GAMEDIR)/NetHackW.exe: $(NHWOBJS) $(NHWRES) $(DATEW_O) \
+$(GAMEDIR)/EvilHackW.exe: $(NHWOBJS) $(NHWRES) $(DATEW_O) \
 			 $(LUALIB) $(HLHACKLIB) $(PDCWLIB) | $(GAMEDIR)
 	$(ld) $(LDFLAGS) -mwindows $^ $(HLHACKLIB) $(LIBS) -static -lstdc++ \
 		$(SOUNDLIBLIBS) -o$@
@@ -1314,11 +1314,11 @@ DATE_O  = $(addsuffix .o, $(addprefix $(ONH)/, date))
 
 NHOBJS = $(addprefix $(ONH)/, $(COREOBJS) $(NHONLY))
 NHRES = $(ONH)/conres.o
-NHTARGET = $(GAMEDIR)/NetHack.exe
+NHTARGET = $(GAMEDIR)/EvilHack.exe
 
 nethack: $(NHTARGET)
 
-$(GAMEDIR)/NetHack.exe: $(NHOBJS) $(NHRES) $(DATE_O) $(LUALIB) $(PDCLIB) $(HLHACKLIB) \
+$(GAMEDIR)/EvilHack.exe: $(NHOBJS) $(NHRES) $(DATE_O) $(LUALIB) $(PDCLIB) $(HLHACKLIB) \
 	$(SOUNDLIBLIBS) | $(GAMEDIR)
 	$(ld) $(LDFLAGS) -mconsole $^ $(HLHACKLIB) $(LIBS) -static -lstdc++ -o$@
 
@@ -1338,11 +1338,11 @@ TARGET_CPU = x86
 endif
 endif
 
-PKGFILES = evilhackrc.template Guidebook.txt license NetHack.exe NetHack.txt \
-	NetHackW.exe opthelp nhdat$(NHV) record symbols sysconf.template $(notdir $(LUADLL))
+PKGFILES = evilhackrc.template Guidebook.txt license EvilHack.exe EvilHack.txt \
+	EvilHackW.exe opthelp nhdat$(NHV) record symbols sysconf.template $(notdir $(LUADLL))
 
 FILESTOZIP = $(addprefix $(GAMEDIR)/, $(PKGFILES))
-MAINZIP = $(PkgDir)/nethack-$(NHV)-win-$(TARGET_CPU)-msys2.zip
+MAINZIP = $(PkgDir)/evilhack-$(NHV)-win-$(TARGET_CPU)-msys2.zip
 
 package: binary $(FILESTOZIP) $(MAINZIP)
 	@echo NetHack Windows package created: $(MAINZIP)
@@ -1425,10 +1425,10 @@ CLEAN_FILE += $(NHTARGET) $(NHOBJS) $(NHRES)
 
 all: package
 
-TO_BINARY = $(GAMEDIR)/NetHack.exe $(RTARGETS) $(GAMEDIRDLLS) \
+TO_BINARY = $(GAMEDIR)/EvilHack.exe $(RTARGETS) $(GAMEDIRDLLS) \
 	     $(addprefix $(GAMEDIR)/, \
 	     $(addsuffix .template, sysconf evilhackrc symbols) \
-	     Guidebook.txt NetHack.txt license opthelp record)
+	     Guidebook.txt EvilHack.txt license opthelp record)
 
 ifeq "$(HAVE_SOUNDLIB)" "Y"
 TO_BINARY += $(addprefix $(GAMEDIR)/, $(addsuffix .wav, $(WAVLIST)))
@@ -1439,7 +1439,7 @@ TO_BINARY += $(LUADLL)
 endif
 
 ifneq "$(SKIP_NETHACKW)" "Y"
-TO_BINARY += $(GAMEDIR)/NetHackW.exe
+TO_BINARY += $(GAMEDIR)/EvilHackW.exe
 endif
 
 ifeq "$(USE_DLB)" "Y"
@@ -1465,7 +1465,7 @@ endif
 $(GAMEDIR)/symbols.template: $(DAT)/symbols
 	cp $< $@
 
-$(GAMEDIR)/NetHack.txt: $(DOC)/evilhack.txt
+$(GAMEDIR)/EvilHack.txt: $(DOC)/evilhack.txt
 	cp $< $@
 
 $(GAMEDIR)/record:

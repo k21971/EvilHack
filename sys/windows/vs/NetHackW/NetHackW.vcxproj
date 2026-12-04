@@ -44,6 +44,7 @@
   <Import Project="..\files.props" />
   <PropertyGroup>
     <OutDir>$(BinDir)</OutDir>
+    <TargetName>EvilHackW</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="Exists('$(PDCURSESMOD)')">
     <ClCompile>

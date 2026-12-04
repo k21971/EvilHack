@@ -17,10 +17,10 @@
 #   This is used for building two distinct executables of NetHack:
 #
 #   A tty port utilizing the Win32 Console I/O subsystem, Console
-#       NetHack.exe
+#       EvilHack.exe
 #
 #   A Win32 native port built on the Windows API, Graphical NetHack or
-#       NetHackW.exe
+#       EvilHackW.exe
 #
 #   If you have any questions about building NetHack for the Windows platform
 #   please read sys/windows/Install.windows file included in the distribution.
@@ -1631,7 +1631,7 @@ GAMEOBJ=$(GAMEOBJ:^ =^
 #--------
 #
 
-$(GAMEDIR)NetHack.exe : gamedir.tag $(OTTY)consoletty.o \
+$(GAMEDIR)EvilHack.exe : gamedir.tag $(OTTY)consoletty.o \
 			$(ALLOBJTTY) $(CURSESWINCONOBJS) \
 			$(TTYSOUNDOBJS) $(OTTY)date.o $(OTTY)console.res \
 			$(LUALIB) $(TTYOBJTTY) $(PDCTXTLIB) $(PDCTXTOBJS) $(OTTYHACKLIB)
@@ -1654,7 +1654,7 @@ $(GAMEDIR)NetHack.exe : gamedir.tag $(OTTY)consoletty.o \
 # NetHackW
 #---------
 #
-$(GAMEDIR)NetHackW.exe : gamedir.tag $(OGUI)tile.o \
+$(GAMEDIR)EvilHackW.exe : gamedir.tag $(OGUI)tile.o \
 			$(ALLOBJGUI) $(GAMEOBJGUI) $(GUIOBJ) $(GUISOUNDOBJS) \
 			$(CURSESWINGUIOBJS) $(OGUI)date.o \
 			$(OGUI)NetHackW.res \
@@ -1686,10 +1686,10 @@ binary.tag: 	$(DAT)data $(DAT)rumors $(DAT)oracles $(DLB) \
 	if exist $(DAT)opthelp copy $(DAT)opthelp $(GAMEDIR)
 	if exist $(DAT)symbols copy $(DAT)symbols $(GAMEDIR)symbols
 	if exist $(DOC)guidebook.txt copy $(DOC)guidebook.txt $(GAMEDIR)Guidebook.txt
-	if exist $(DOC)evilhack.txt copy $(DOC)evilhack.txt $(GAMEDIR)NetHack.txt
+	if exist $(DOC)evilhack.txt copy $(DOC)evilhack.txt $(GAMEDIR)EvilHack.txt
 #	if exist $(UTIL)sfctool.pdb copy $(UTIL)sfctool.pdb $(GAMEDIR)sfctool.pdb
-	@if exist $(GAMEDIR)NetHack.PDB echo NOTE: You may want to remove $(U_GAMEDIR)/NetHack.PDB to conserve space
-	@if exist $(GAMEDIR)NetHackW.PDB echo NOTE: You may want to remove $(U_GAMEDIR)/NetHackW.PDB to conserve space
+	@if exist $(GAMEDIR)EvilHack.PDB echo NOTE: You may want to remove $(U_GAMEDIR)/EvilHack.PDB to conserve space
+	@if exist $(GAMEDIR)EvilHackW.PDB echo NOTE: You may want to remove $(U_GAMEDIR)/EvilHackW.PDB to conserve space
 	-if exist $(MSWSYS)evilhackrc.template copy $(MSWSYS)evilhackrc.template   $(R_GAMEDIR)
 	-if not exist $(GAMEDIR)record. goto>$(GAMEDIR)record.
 ! IF ("$(USE_DLB)" == "Y")
@@ -2722,18 +2722,18 @@ $(SndWavDir)sa2_xplevelup.wav: $(SndWavDir)sa2_xplevelup.uu $(U)uudecode.exe
 # packaging
 #===============================================================================
 
-PKGFILES = evilhackrc.template Guidebook.txt license NetHack.exe NetHack.txt \
-	 NetHackW.exe opthelp nhdat$(NHV) record symbols \
+PKGFILES = evilhackrc.template Guidebook.txt license EvilHack.exe EvilHack.txt \
+	 EvilHackW.exe opthelp nhdat$(NHV) record symbols \
 	 sysconf.template $(SFCTOOLBASENAM)
 FILESTOZIP = $(BinDir)evilhackrc.template $(BinDir)Guidebook.txt $(BinDir)license \
-	$(BinDir)NetHack.exe $(BinDir)NetHack.txt $(BinDir)NetHackW.exe \
+	$(BinDir)EvilHack.exe $(BinDir)EvilHack.txt $(BinDir)EvilHackW.exe \
 	$(BinDir)opthelp $(BinDir)nhdat$(NHV) $(BinDir)record \
 	$(BinDir)symbols $(BinDir)sysconf.template $(SFCTOOLPKG)
 
-DBGSYMS = NetHack.PDB NetHackW.PDB $(SFCTOOLPDBNAM)
-PDBTOZIP = $(BinDir)NetHack.PDB $(BinDir)NetHackW.PDB $(SFCTOOLPDBBIN)
-MAINZIP = $(PkgDir)nethack-$(NHV)-win-$(TARGET_CPU).zip
-DBGSYMZIP = $(PkgDir)nethack-$(NHV)-win-$(TARGET_CPU)-debugsymbols.zip
+DBGSYMS = EvilHack.PDB EvilHackW.PDB $(SFCTOOLPDBNAM)
+PDBTOZIP = $(BinDir)EvilHack.PDB $(BinDir)EvilHackW.PDB $(SFCTOOLPDBBIN)
+MAINZIP = $(PkgDir)evilhack-$(NHV)-win-$(TARGET_CPU).zip
+DBGSYMZIP = $(PkgDir)evilhack-$(NHV)-win-$(TARGET_CPU)-debugsymbols.zip
 
 package: binary $(FILESTOZIP) $(MAINZIP) $(DBGSYMZIP)
 	@echo NetHack Windows package created: $(MAINZIP)
@@ -2751,8 +2751,8 @@ binary:  envchk.tag libdir.tag ottydir$(TARGET_CPU).tag \
 		$(LUASRC)lua.h $(PDCDEP) \
 		$(OUTL)utility.tag \
 		$(DAT)data $(DAT)rumors $(DAT)oracles $(DAT)engrave \
-		$(DAT)epitaph $(DAT)bogusmon $(GAMEDIR)NetHack.exe \
-		$(GAMEDIR)NetHackW.exe $(SFCTOOLPKG) $(GAMEDIRDLLS) binary.tag
+		$(DAT)epitaph $(DAT)bogusmon $(GAMEDIR)EvilHack.exe \
+		$(GAMEDIR)EvilHackW.exe $(SFCTOOLPKG) $(GAMEDIRDLLS) binary.tag
 	@echo NetHack is up to date.
 
 #===============================================================================
@@ -2760,9 +2760,9 @@ binary:  envchk.tag libdir.tag ottydir$(TARGET_CPU).tag \
 #===============================================================================
 
 spotless: clean
-	if exist $(GAMEDIR)NetHack.exe  del $(GAMEDIR)NetHack.exe
-	if exist $(GAMEDIR)NetHackW.exe del $(GAMEDIR)NetHackW.exe
-	if exist $(GAMEDIR)NetHack.pdb  del $(GAMEDIR)NetHack.pdb
+	if exist $(GAMEDIR)EvilHack.exe  del $(GAMEDIR)EvilHack.exe
+	if exist $(GAMEDIR)EvilHackW.exe del $(GAMEDIR)EvilHackW.exe
+	if exist $(GAMEDIR)EvilHack.pdb  del $(GAMEDIR)EvilHack.pdb
 	if exist $(GAMEDIR)nhdat$(NHV)  del $(GAMEDIR)nhdat$(NHV)
 	if exist $(INCL)date.h          del $(INCL)date.h
 	if exist $(INCL)onames.h        del $(INCL)onames.h

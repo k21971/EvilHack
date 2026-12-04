@@ -194,8 +194,10 @@ main(int argc, char *argv[])
     if (!get_user_home_folder(folderbuf, sizeof folderbuf))
         exit(EXIT_FAILURE);
     sz = strlen(folderbuf);
+    /* the saved game folder build_known_folder_path() makes */
     (void) snprintf(eos(folderbuf), sizeof folderbuf - sz,
-                    "\\AppData\\Local\\NetHack\\5.0\\");
+                    "\\AppData\\Local\\EvilHack\\%d.%d\\",
+                    VERSION_MAJOR, VERSION_MINOR);
     // initoptions_init(); // This allows OPTIONS in syscf on Windows.
     set_default_prefix_locations(argv[0]);
 #endif

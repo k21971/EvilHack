@@ -337,9 +337,9 @@ interject_assistance(int num, int interjection_type, genericptr_t ptr1, genericp
                     "displayed\n"
                     "inside an unzip utility.\n\n"
                     "You have to unzip the contents of the zip file into a\n"
-                    "folder on your system, and then run \"NetHack.exe\" or "
+                    "folder on your system, and then run \"EvilHack.exe\" or "
                     "\n"
-                    "\"NetHackW.exe\" from there.\n\n"
+                    "\"EvilHackW.exe\" from there.\n\n"
                     "If that is not the situation, you are encouraged to\n"
                     "report the error as shown above.\n\n",
                     1023);
@@ -975,7 +975,7 @@ build_known_folder_path(const KNOWNFOLDERID *folder_id, char *path,
     if (!get_known_folder_path(folder_id, path, path_size))
         return FALSE;
 
-    strcat(path, "\\NetHack\\");
+    strcat(path, "\\EvilHack\\");
     create_directory(path);
     if (versioned) {
         Sprintf(eos(path), "%d.%d\\", VERSION_MAJOR, VERSION_MINOR);

@@ -27,6 +27,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
     - name: install dependencies
+      timeout-minutes: 10
       run: |
         sudo apt-get -qq -y update
         sudo apt-get -qq -y install libncurses-dev pkg-config groff
@@ -63,6 +64,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
     - name: install dependencies
+      timeout-minutes: 10
       run: |
         sudo apt-get -qq -y update
         sudo apt-get -qq -y install libncurses-dev pkg-config groff \
@@ -91,6 +93,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
     - name: install dependencies
+      timeout-minutes: 10
       run: |
         sudo apt-get -qq -y update
         sudo apt-get -qq -y install libncurses-dev pkg-config groff \
@@ -123,6 +126,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
     - name: install dependencies
+      timeout-minutes: 10
       run: |
         sudo apt-get -qq -y update
         sudo apt-get -qq -y install libncurses-dev pkg-config groff zip
@@ -219,7 +223,18 @@ jobs:
       shell: cmd
       working-directory: binary
       timeout-minutes: 2
-      run: NetHack.exe --version < NUL
+      run: EvilHack.exe --version < NUL
+    # The runner has never had the game, so the step above was a first
+    # start: it copied the sysconf template into place.  This one has
+    # to parse that sysconf before it lists the paths; a sysconf that
+    # does not parse leaves it waiting for a key until the time limit.
+    - name: first start
+      shell: cmd
+      working-directory: binary
+      timeout-minutes: 2
+      run: |
+        if not exist "%ProgramData%\EvilHack\1.0\sysconf" exit /b 1
+        EvilHack.exe --showpaths < NUL
     - name: Upload the package zips
       uses: actions/upload-artifact@v6
       with:

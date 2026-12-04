@@ -28,13 +28,13 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "FileDescription", "NetHack for Windows - TTY Interface\0"
+            VALUE "FileDescription", "EvilHack for Windows - TTY Interface\0"
             VALUE "FileVersion", "1.0.0\0"
-            VALUE "InternalName", "NetHack\0"
-            VALUE "LegalCopyright", "Copyright (C) 1985 - 2026.  By Stichting Mathematisch Centrum and M. Stephenson.  See license for details.\0"
-            VALUE "OriginalFilename", "NetHack.exe\0"
+            VALUE "InternalName", "EvilHack\0"
+            VALUE "LegalCopyright", "Copyright (C) 2018 - 2026 by Keith Simpson - a NetHack 5.0.x variant, copyright (C) 1985 - 2026.  By Stichting Mathematisch Centrum and M. Stephenson.  See license for details.\0"
+            VALUE "OriginalFilename", "EvilHack.exe\0"
             VALUE "PrivateBuild", "050107\0"
-            VALUE "ProductName", "NetHack\0"
+            VALUE "ProductName", "EvilHack\0"
             VALUE "ProductVersion", "1.0.0\0"
         END
     END

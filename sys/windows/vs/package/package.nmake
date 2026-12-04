@@ -67,18 +67,18 @@ default: packageall
 #===============================================================================
 
 NHDATFILEBASE=nhdat$(NHV)
-PKGFILES=Guidebook.txt license NetHack.exe NetHack.txt \
-	 NetHackW.exe opthelp $(NHDATFILEBASE) record symbols.template \
+PKGFILES=Guidebook.txt license EvilHack.exe EvilHack.txt \
+	 EvilHackW.exe opthelp $(NHDATFILEBASE) record symbols.template \
 	sysconf.template evilhackrc.template
 FILESTOZIP=$(VSBINDIR)\Guidebook.txt $(VSBINDIR)\license \
-	$(VSBINDIR)\NetHack.exe $(VSBINDIR)\NetHack.txt $(VSBINDIR)\NetHackW.exe \
+	$(VSBINDIR)\EvilHack.exe $(VSBINDIR)\EvilHack.txt $(VSBINDIR)\EvilHackW.exe \
 	$(VSBINDIR)\opthelp $(VSBINDIR)\$(NHDATFILEBASE) $(VSBINDIR)\record \
 	$(VSBINDIR)\symbols.template $(VSBINDIR)\sysconf.template $(VSBINDIR)\evilhackrc.template
-DBGSYMS = NetHack.PDB NetHackW.PDB
-PDBTOZIP = ..\NetHack\symbols\$(Configuration)\$(Platform)\NetHack.PDB \
-	   ..\NetHackW\symbols\$(Configuration)\$(Platform)\NetHackW.PDB
-MAINZIP = $(VSPACKAGEDIR)\nethack-$(NHV)-win-$(PlatformFileName).zip
-DBGSYMZIP = $(VSPACKAGEDIR)\nethack-$(NHV)-win-$(PlatformFileName)-debugsymbols.zip
+DBGSYMS = EvilHack.PDB EvilHackW.PDB
+PDBTOZIP = ..\NetHack\symbols\$(Configuration)\$(Platform)\EvilHack.PDB \
+	   ..\NetHackW\symbols\$(Configuration)\$(Platform)\EvilHackW.PDB
+MAINZIP = $(VSPACKAGEDIR)\evilhack-$(NHV)-win-$(PlatformFileName).zip
+DBGSYMZIP = $(VSPACKAGEDIR)\evilhack-$(NHV)-win-$(PlatformFileName)-debugsymbols.zip
 
 packageall: packagezip
 
@@ -96,12 +96,12 @@ $(VSBINDIR)\license: $(BinDir)\license
 	copy /Y $(BinDir)\license $@
 $(VSBINDIR)\Guidebook.txt: $(BinDir)\Guidebook.txt
 	copy /Y $(DocDir)\Guidebook.txt $@
-$(VSBINDIR)\NetHack.exe: $(BinDir)\NetHack.exe
-	copy /Y $(BinDir)\NetHack.exe $@
-$(VSBINDIR)\NetHack.txt: $(BinDir)\evilhack.txt
+$(VSBINDIR)\EvilHack.exe: $(BinDir)\EvilHack.exe
+	copy /Y $(BinDir)\EvilHack.exe $@
+$(VSBINDIR)\EvilHack.txt: $(BinDir)\EvilHack.txt
 	copy /Y $(DocDir)\evilhack.txt $@
-$(VSBINDIR)\NetHackW.exe: $(BinDir)\NetHackW.exe
-	copy /Y $(BinDir)\NetHackW.exe $@
+$(VSBINDIR)\EvilHackW.exe: $(BinDir)\EvilHackW.exe
+	copy /Y $(BinDir)\EvilHackW.exe $@
 $(VSBINDIR)\opthelp: $(BinDir)\opthelp
 	copy /Y $(BinDir)\opthelp $@
 $(VSBINDIR)\nhdat$(NHV): $(BinDir)\nhdat$(NHV)

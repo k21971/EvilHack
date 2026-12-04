@@ -67,7 +67,7 @@ BEGIN
     END
     POPUP "Windows &Settings"
     BEGIN
-        MENUITEM "NetHack Mode",                IDM_NHMODE
+        MENUITEM "EvilHack Mode",               IDM_NHMODE
         MENUITEM SEPARATOR
         MENUITEM "&Clear All Settings",         IDM_CLEARSETTINGS
         MENUITEM SEPARATOR
@@ -89,7 +89,7 @@ BEGIN
         MENUITEM "&About ...",                  IDM_ABOUT
         MENUITEM "Long description of the &game", IDM_HELP_LONG
         MENUITEM "List of &commands",           IDM_HELP_COMMANDS
-        MENUITEM "&History of NetHack",         IDM_HELP_HISTORY
+        MENUITEM "&History of EvilHack",        IDM_HELP_HISTORY
         MENUITEM "&Info on a display character", IDM_HELP_INFO_CHAR
         MENUITEM "Info on what a given &key does", IDM_HELP_INFO_KEY
         MENUITEM "List of game &options",       IDM_HELP_OPTIONS
@@ -98,9 +98,9 @@ BEGIN
 	// { dokeylist, "Full list of keyboard commands." }
         MENUITEM "List of e&xtended commands",  IDM_HELP_EXTCMD
 	// { domenucontrols, "List menu control keys." }
-        MENUITEM "The &NetHack license",        IDM_HELP_LICENSE
+        MENUITEM "The &EvilHack license",       IDM_HELP_LICENSE
 	// { docontact, "Support information." }
-        MENUITEM "NetHack for &Windows help",   IDM_HELP_PORTHELP
+        MENUITEM "EvilHack for &Windows help",  IDM_HELP_PORTHELP
 	// { dispfile_debughelp, "List of wizard-mode commands." }
     END
 END
@@ -128,7 +128,7 @@ STYLE DS_SETFONT | DS_MODALFRAME | WS_CAPTION | WS_SYSMENU
 CAPTION "About"
 FONT 8, "System"
 BEGIN
-    LTEXT           "NetHack",IDC_ABOUT_VERSION,10,10,170,15,SS_NOPREFIX
+    LTEXT           "EvilHack",IDC_ABOUT_VERSION,10,10,170,15,SS_NOPREFIX
     LTEXT           "Copyright",IDC_ABOUT_COPYRIGHT,10,30,210,40
     DEFPUSHBUTTON   "OK",IDOK,195,6,30,11,WS_GROUP
 END
@@ -206,7 +206,7 @@ END
 
 IDD_SPLASH DIALOG 0, 0, 281, 257
 STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "Welcome to NetHack"
+CAPTION "Welcome to EvilHack"
 FONT 8, "MS Sans Serif"
 BEGIN
     DEFPUSHBUTTON   "OK",IDOK,224,236,50,14
@@ -350,13 +350,13 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "FileDescription", "NetHack for Windows - Graphical Interface"
+            VALUE "FileDescription", "EvilHack for Windows - Graphical Interface"
             VALUE "FileVersion", "1.0.0"
-            VALUE "InternalName", "NetHackW"
-            VALUE "LegalCopyright", "Copyright (C) 1985 - 2026.  By Stichting Mathematisch Centrum and M. Stephenson.  See license for details."
-            VALUE "OriginalFilename", "NetHackW.exe"
+            VALUE "InternalName", "EvilHackW"
+            VALUE "LegalCopyright", "Copyright (C) 2018 - 2026 by Keith Simpson - a NetHack 5.0.x variant, copyright (C) 1985 - 2026.  By Stichting Mathematisch Centrum and M. Stephenson.  See license for details."
+            VALUE "OriginalFilename", "EvilHackW.exe"
             VALUE "PrivateBuild", "140606"
-            VALUE "ProductName", "NetHack"
+            VALUE "ProductName", "EvilHack"
             VALUE "ProductVersion", "1.0.0"
         END
     END
@@ -385,9 +385,9 @@ END
 
 STRINGTABLE
 BEGIN
-    IDS_APP_TITLE           "NetHack for Windows - Graphical Interface"
+    IDS_APP_TITLE           "EvilHack for Windows - Graphical Interface"
     IDC_NETHACKW            "NETHACKW"
-    IDS_APP_TITLE_SHORT     "NetHack for Windows"
+    IDS_APP_TITLE_SHORT     "EvilHack for Windows"
 END
 
 #ifdef RCWAV
