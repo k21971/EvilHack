@@ -395,7 +395,26 @@ Z = (195, 195, 195)
   ...JJJJ.J.JJJA..
   ................
 }
-# tile 19 (floor of a room)
+# tile 19 (dead tree)
+{
+  ................
+  .....QQQQQQ.....
+  ...QQQQQQQQQQ...
+  ..QQQQQQQQQQQQ..
+  ..QQQQQQQQQQQQ..
+  ..QQQQRQQQRQQQ..
+  ...QQQQRQRQQQ...
+  ....QQRRRRQQ....
+  .......SRR.AAAA.
+  .......SR.AAAAAA
+  .......RR.AAAAAA
+  .......SR.AAAAA.
+  .......SRAAA....
+  ......SRRRAA....
+  ...RRRR.R.RRRA..
+  ................
+}
+# tile 20 (floor of a room)
 {
   ................
   ................
@@ -414,7 +433,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 20 (dark part of a room)
+# tile 21 (dark part of a room)
 {
   .A.A.A.A.A.A.A.A
   A.A.A.A.A.A.A.A.
@@ -433,7 +452,7 @@ Z = (195, 195, 195)
   .A.A.A.A.A.A.A.A
   A.A.A.A.A.A.A.A.
 }
-# tile 21 (engraving in a room)
+# tile 22 (engraving in a room)
 {
   ................
   ................
@@ -452,7 +471,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 22 (corridor)
+# tile 23 (corridor)
 {
   ................
   ................
@@ -471,7 +490,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 23 (lit corridor)
+# tile 24 (lit corridor)
 {
   ................
   ................
@@ -490,7 +509,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 24 (engraving in a corridor)
+# tile 25 (engraving in a corridor)
 {
   ................
   ...H...H........
@@ -509,7 +528,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 25 (staircase up)
+# tile 26 (staircase up)
 {
   AAAAAAAAAAAAAA.A
   AADJJJJJJJJJDA.A
@@ -528,7 +547,7 @@ Z = (195, 195, 195)
   AAAAAAAAAAAAAA.A
   AAAAAAAAAAAAAAAA
 }
-# tile 26 (staircase down)
+# tile 27 (staircase down)
 {
   AAAAAAAAAAAAAA.A
   AADJJJJJJJJJDA.A
@@ -547,7 +566,7 @@ Z = (195, 195, 195)
   AAAAAAAAAAAAAA.A
   AAAAAAAAAAAAAAAA
 }
-# tile 27 (ladder up)
+# tile 28 (ladder up)
 {
   ADAAAAAAAAAAAD.A
   AADAAAANAAAADA.A
@@ -566,7 +585,7 @@ Z = (195, 195, 195)
   AAAAAAAAAAAAAA.A
   AAAAAAAAAAAAAAAA
 }
-# tile 28 (ladder down)
+# tile 29 (ladder down)
 {
   ADAAAAAAAAAAAD.A
   AADAAAANAAAADA.A
@@ -585,7 +604,7 @@ Z = (195, 195, 195)
   AAAAAAAAAAAAAA.A
   AAAAAAAAAAAAAAAA
 }
-# tile 29 (branch staircase up)
+# tile 30 (branch staircase up)
 {
   AAAAAAAAAAAAAA.A
   AADJJJJJJJJJDA.A
@@ -604,7 +623,7 @@ Z = (195, 195, 195)
   AAAAAAAAAAAAAA.A
   AAAAAAAAAAAAAAAA
 }
-# tile 30 (branch staircase down)
+# tile 31 (branch staircase down)
 {
   AAAAAAAAAAAAAA.A
   AADJJJJJJJJJDA.A
@@ -623,7 +642,7 @@ Z = (195, 195, 195)
   AAAAAAAAAAAAAA.A
   AAAAAAAAAAAAAAAA
 }
-# tile 31 (branch ladder up)
+# tile 32 (branch ladder up)
 {
   ADAAAAAAAAAAAD.A
   AADAAAAHAAAADA.A
@@ -642,7 +661,7 @@ Z = (195, 195, 195)
   AAAAAAAAAAAAAA.A
   AAAAAAAAAAAAAAAA
 }
-# tile 32 (branch ladder down)
+# tile 33 (branch ladder down)
 {
   ADAAAAAAAAAAAD.A
   AADAAAAHAAAADA.A
@@ -661,7 +680,7 @@ Z = (195, 195, 195)
   AAAAAAAAAAAAAA.A
   AAAAAAAAAAAAAAAA
 }
-# tile 33 (unaligned altar)
+# tile 34 (unaligned altar)
 {
   ................
   ................
@@ -680,7 +699,7 @@ Z = (195, 195, 195)
   ...AAAAAAAAAAA..
   ................
 }
-# tile 34 (chaotic altar)
+# tile 35 (chaotic altar)
 {
   ................
   ................
@@ -699,7 +718,7 @@ Z = (195, 195, 195)
   ...AAAAAAAAAAA..
   ................
 }
-# tile 35 (neutral altar)
+# tile 36 (neutral altar)
 {
   ................
   ................
@@ -718,7 +737,7 @@ Z = (195, 195, 195)
   ...AAAAAAAAAAA..
   ................
 }
-# tile 36 (lawful altar)
+# tile 37 (lawful altar)
 {
   ................
   ................
@@ -737,7 +756,7 @@ Z = (195, 195, 195)
   ...AAAAAAAAAAA..
   ................
 }
-# tile 37 (other altar)
+# tile 38 (other altar)
 {
   ................
   ................
@@ -756,7 +775,7 @@ Z = (195, 195, 195)
   ...AAAAAAAAAAA..
   ................
 }
-# tile 38 (grave)
+# tile 39 (grave)
 {
   ................
   ................
@@ -775,7 +794,7 @@ Z = (195, 195, 195)
   FFFFFFFFFFFFFFF.
   ................
 }
-# tile 39 (throne)
+# tile 40 (throne)
 {
   ................
   .....HHHHH......
@@ -794,7 +813,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 40 (sink)
+# tile 41 (sink)
 {
   ................
   ................
@@ -813,7 +832,45 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 41 (fountain)
+# tile 42 (forge)
+{
+  ................
+  ................
+  ................
+  ....D....D......
+  ..NDDDDDDDDN....
+  .NO.D.DD.D.ON...
+  .NOB..DD..BON...
+  .NOBBBDDBBBONAA.
+  .NOBBBBBBBBONAAA
+  .NOOOOOOOOOONAAA
+  ..NNNNNNNNNNAAAA
+  .....OOOOAAAAAAA
+  .....OOOOAAAAA..
+  ....OOOOOOA.....
+  ................
+  ................
+}
+# tile 43 (magic chest)
+{
+  ................
+  ................
+  ................
+  ................
+  ....NNNNNNNNNNN.
+  ...NPIIIIIIIINP.
+  ..NPPIIIIIIINPP.
+  .NPPPIIIIIINPPP.
+  NNNNNNNNNNNPPPP.
+  NIIIIIIIIIIPPPPA
+  NNNNIIIIIIIPPPPA
+  NIIIIIIIIIIPPPPA
+  NNIIIIIIIIIPPPAA
+  NIIIIIIIIIIPPAA.
+  NIIIIIIIIIIPAA..
+  .AAAAAAAAAAAA...
+}
+# tile 44 (fountain)
 {
   ....E....E......
   ..EEEE..EEE.....
@@ -832,7 +889,7 @@ Z = (195, 195, 195)
   ....AAAAAAAAA...
   ................
 }
-# tile 42 (pool)
+# tile 45 (pool)
 {
   ..........NNN...
   .EEEE....NE.EN..
@@ -851,7 +908,7 @@ Z = (195, 195, 195)
   .E..EE...E..EEE.
   EE....EEE.....EE
 }
-# tile 43 (ice)
+# tile 46 (ice)
 {
   NNNNNNNNNNNNNNNN
   NNNNNNNNNNNNNNNN
@@ -870,7 +927,45 @@ Z = (195, 195, 195)
   NNNNNNNNNNNNNNNN
   NNNNNNNNNNNNNNNN
 }
-# tile 44 (molten lava)
+# tile 47 (grass)
+{
+  GFFFGFFFFFFGFFFF
+  FFFFFFFFGFFFFGFF
+  FGFFFFFFGFFFFGFG
+  FGFFFGFFFFFFFFFG
+  FFFFFGFFFFGFFFFF
+  FFGFFFFFFFGFFFFF
+  FFGFFFFGGFFFFFFF
+  FFFFGFGFFGFFFFGF
+  FFFFGFGFFGFFFFGF
+  FFFFFFFGGFFFFFFF
+  GFFFFFFFFFFGFFFF
+  GFFGFFGFFFFGFGFF
+  FFFGFFGFFFFFFGFF
+  FFFFFFFFFGFFFFFF
+  FFFFFFFFFGFFFFFG
+  GFFFGFFFFFFGFFFG
+}
+# tile 48 (sand)
+{
+  GLLLGLLLLLLGLLLL
+  LLLLLLLLGLLLLGLL
+  LGLLLLLLGLLLLGLG
+  LGLLLGLLLLLLLLLG
+  LLLLLGLLLLGLLLLL
+  LLGLLLLLLLGLLLLL
+  LLGLLLLGGLLLLLLL
+  LLLLGLGLLGLLLLGL
+  LLLLGLGLLGLLLLGL
+  LLLLLLLGGLLLLLLL
+  GLLLLLLLLLLGLLLL
+  GLLGLLGLLLLGLGLL
+  LLLGLLGLLLLLLGLL
+  LLLLLLLLLGLLLLLL
+  LLLLLLLLLGLLLLLG
+  GLLLGLLLLLLGLLLG
+}
+# tile 49 (molten lava)
 {
   DDDDDDCDDDDDDDDD
   DDDDDCDKDDDDDDDD
@@ -889,7 +984,7 @@ Z = (195, 195, 195)
   DDDDKKDDDDCDDDDD
   DDDDDDDDDDDKDDDD
 }
-# tile 45 (wall of lava)
+# tile 50 (wall of lava)
 {
   DDDDDDCDDDDDDDDD
   DDDDDCHKDDCDDDDD
@@ -908,7 +1003,7 @@ Z = (195, 195, 195)
   DDDDHKDHCDCDHDDD
   DDDDDDDDDDDKDDDD
 }
-# tile 46 (vertical open drawbridge)
+# tile 51 (vertical open drawbridge)
 {
   EKKAKKKKKKKAKKAE
   EJKKKKKKKKKKKJAA
@@ -927,7 +1022,7 @@ Z = (195, 195, 195)
   EEJJJJJJJJJJJAAA
   EJKKKKKKKKKKKJAA
 }
-# tile 47 (horizontal open drawbridge)
+# tile 52 (horizontal open drawbridge)
 {
   EEEEEEEEEEEEEEEE
   JEJKJEJKJEJKJEJK
@@ -946,7 +1041,7 @@ Z = (195, 195, 195)
   AAAAAAAAAAAAAAAA
   AAAEAAAEAAAEAAAE
 }
-# tile 48 (vertical closed drawbridge)
+# tile 53 (vertical closed drawbridge)
 {
   ................
   ..JKJ.JKJ.JKJ...
@@ -965,7 +1060,7 @@ Z = (195, 195, 195)
   ...AAA.AAA.AAA..
   ................
 }
-# tile 49 (horizontal closed drawbridge)
+# tile 54 (horizontal closed drawbridge)
 {
   ................
   ..JJJJJJJJJJJ...
@@ -984,7 +1079,7 @@ Z = (195, 195, 195)
   ...AAAAAAAAAAA..
   ................
 }
-# tile 50 (air)
+# tile 55 (air)
 {
   BBBBBBBBBBBBBBBB
   BBBBBBBBBBBBBBBB
@@ -1003,7 +1098,7 @@ Z = (195, 195, 195)
   BBBBBBBBBBBBBBBB
   BBBBBBBBBBBBBBBB
 }
-# tile 51 (cloud)
+# tile 56 (cloud)
 {
   BBBBBBBBBBBBBBBB
   BBBBBNNNNNNNBBBB
@@ -1022,7 +1117,45 @@ Z = (195, 195, 195)
   BBBBBBOOOOBBBBBB
   BBBBBBBBBBBBBBBB
 }
-# tile 52 (water)
+# tile 57 (shallow water)
+{
+  ..........NNN...
+  .BBBB....NB.BN..
+  ....BB.BBB......
+  .....BBB........
+  .NN......BB.....
+  B.BN....B.BB..BB
+  ...BN.B....B..B.
+  ....BB......BB..
+  ................
+  N..BB...BBBB....
+  NNB..B.B...BB..N
+  .B....B.NN..BBN.
+  .......NBBBB....
+  ..BBB..B...BBB..
+  .B..BB...B..BBB.
+  BB....BBB.....BB
+}
+# tile 58 (sewage)
+{
+  ..........NNN...
+  .FFFF....NF.FN..
+  ....FF.FFF......
+  .....FFF........
+  .NN......FF.....
+  F.FN....F.FF..FF
+  ...FN.F....F..F.
+  ....FF......FF..
+  ................
+  N..FF...FFFF....
+  NNF..F.F...FF..N
+  .F....F.NN..FFN.
+  .......NFFFF....
+  ..FFF..F...FFF..
+  .F..FF...F..FFF.
+  FF....FFF.....FF
+}
+# tile 59 (water)
 {
   EEEEEEEEEEEEEEEE
   EEEEEEEEEEEEEEEE
@@ -1041,7 +1174,7 @@ Z = (195, 195, 195)
   EEEEEEEEEEEEEEEE
   EEEEEEEEEEEEEEEE
 }
-# tile 53 (arrow trap)
+# tile 60 (arrow trap)
 {
   ................
   .....DDDDD......
@@ -1060,7 +1193,26 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 54 (dart trap)
+# tile 61 (bolt trap)
+{
+  ................
+  .....DDDDD......
+  ....DDCACDD.....
+  ...DCCAAACCD....
+  ...CCAAAAACDA...
+  ..DCCHHAHHCDDA..
+  ..DCHHNANHHCDA..
+  ..DCHNNANNHCDA..
+  ..DCHNNANNHCDA..
+  ..DCCHAAAHCCDA..
+  ...CCAAAAACCAA..
+  ...DCAAAAACDA...
+  ....DAACAADAA...
+  .....DDDDDAA....
+  ......AAAAA.....
+  ................
+}
+# tile 62 (dart trap)
 {
   ................
   .....DDDDD......
@@ -1079,7 +1231,7 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 55 (falling rock trap)
+# tile 63 (falling rock trap)
 {
   ................
   .....DDDDD......
@@ -1098,7 +1250,7 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 56 (squeaky board)
+# tile 64 (squeaky board)
 {
   ................
   .....DDDDD......
@@ -1117,7 +1269,7 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 57 (bear trap)
+# tile 65 (bear trap)
 {
   ................
   .....DDDDD......
@@ -1136,7 +1288,7 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 58 (land mine)
+# tile 66 (land mine)
 {
   ................
   .....DDDDD......
@@ -1155,7 +1307,7 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 59 (rolling boulder trap)
+# tile 67 (rolling boulder trap)
 {
   ................
   .....DDDDD......
@@ -1174,7 +1326,7 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 60 (sleeping gas trap)
+# tile 68 (sleeping gas trap)
 {
   ................
   .....DDDDD......
@@ -1193,7 +1345,7 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 61 (rust trap)
+# tile 69 (rust trap)
 {
   ................
   .....DDDDD......
@@ -1212,7 +1364,7 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 62 (fire trap)
+# tile 70 (fire trap)
 {
   ................
   .....DDDDD......
@@ -1231,7 +1383,26 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 63 (pit)
+# tile 71 (ice trap)
+{
+  ................
+  .....DDDDD......
+  ....DDCCCDD.....
+  ...DCCBBBCCD....
+  ...CCBBNBBCDA...
+  ..DCNBBNBBNDDA..
+  ..DCNNBNBNNCDA..
+  ..DCBBNNNBBCDA..
+  ..DCNNBNBNNCDA..
+  ..DCNBBNBBNCDA..
+  ...CCBBNBBCCAA..
+  ...DCCBBBCCDA...
+  ....DCCCCCDAA...
+  .....DDDDDAA....
+  ......AAAAA.....
+  ................
+}
+# tile 72 (pit)
 {
   AAAAAAAAAAAAAAAA
   A.AAAAAAAAAAAABA
@@ -1250,7 +1421,7 @@ Z = (195, 195, 195)
   A.PPPPPPPPPPPPPA
   AAAAAAAAAAAAAAAA
 }
-# tile 64 (spiked pit)
+# tile 73 (spiked pit)
 {
   AAAAAAAAAAAAAAAA
   A.AAAAAAAAAAAABA
@@ -1269,7 +1440,7 @@ Z = (195, 195, 195)
   A.PPPPPPPPPPPPPA
   AAAAAAAAAAAAAAAA
 }
-# tile 65 (hole)
+# tile 74 (hole)
 {
   ................
   ......AAAA......
@@ -1288,7 +1459,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 66 (trap door)
+# tile 75 (trap door)
 {
   AAAAAAAAAAAAAAAA
   A.AAAAAAAAAAAABA
@@ -1307,7 +1478,7 @@ Z = (195, 195, 195)
   A.PPPPPPPPPPPPPA
   AAAAAAAAAAAAAAAA
 }
-# tile 67 (teleportation trap)
+# tile 76 (teleportation trap)
 {
   ................
   .....DDDDD......
@@ -1326,7 +1497,7 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 68 (level teleporter)
+# tile 77 (level teleporter)
 {
   ................
   .....DDADD......
@@ -1345,7 +1516,7 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 69 (magic portal)
+# tile 78 (magic portal)
 {
   ................
   .....DDDDD......
@@ -1364,7 +1535,7 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 70 (web)
+# tile 79 (web)
 {
   OAOA.OA...O....O
   .O.NNNN.NOA..OOA
@@ -1383,7 +1554,7 @@ Z = (195, 195, 195)
   .OA.............
   OA..............
 }
-# tile 71 (statue trap)
+# tile 80 (statue trap)
 {
   ................
   .....DDDDD......
@@ -1402,7 +1573,7 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 72 (magic trap)
+# tile 81 (magic trap)
 {
   ................
   .....DDDDD......
@@ -1421,7 +1592,7 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 73 (anti-magic field)
+# tile 82 (anti-magic field)
 {
   ................
   ......DDDDD.....
@@ -1440,7 +1611,7 @@ Z = (195, 195, 195)
   .....AAAAA......
   ................
 }
-# tile 74 (polymorph trap)
+# tile 83 (polymorph trap)
 {
   ................
   .....DDDDD......
@@ -1459,7 +1630,45 @@ Z = (195, 195, 195)
   ......AAAAA.....
   ................
 }
-# tile 75 (vibrating square)
+# tile 84 (spear trap)
+{
+  ................
+  .....DDDDD......
+  ....DDCCCDD.....
+  ...DCAAAPCCD....
+  ...CCAAPHCCDA...
+  ..DCCAPAAHCDDA..
+  ..DCHPNAAHHCDA..
+  ..DCHNPAPNHCDA..
+  ..DCHNAANPHCDA..
+  ..DCHHAAPAHCDA..
+  ...CCHHPAACCAA..
+  ...DCCPAAACDA...
+  ....DCCCCCDAA...
+  .....DDDDDAA....
+  ......AAAAA.....
+  ................
+}
+# tile 85 (magic beam trap)
+{
+  ................
+  .....DDDDD......
+  ....DDCCCDD.....
+  ...DCAAAPCCD....
+  ...CCAAPHCCDA...
+  ..DCCAPAAHCDDA..
+  ..DCHPNAAHHCDA..
+  ..DCHNPAPNHCDA..
+  ..DCHNAANPHCDA..
+  ..DCHHAAPAHCDA..
+  ...CCHHPAACCAA..
+  ...DCCPAAACDA...
+  ....DCCCCCDAA...
+  .....DDDDDAA....
+  ......AAAAA.....
+  ................
+}
+# tile 86 (vibrating square)
 {
   ................
   ................
@@ -1478,7 +1687,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 76 (trapped door)
+# tile 87 (trapped door)
 {
   AAAAAAAAAAAAAAAA
   AAAAAAAAAAAAAAAA
@@ -1497,7 +1706,7 @@ Z = (195, 195, 195)
   AAAAAAAAAAAAAAAA
   AAAAAAAAAAAAAAAA
 }
-# tile 77 (trapped chest)
+# tile 88 (trapped chest)
 {
   ................
   ................
@@ -1516,7 +1725,7 @@ Z = (195, 195, 195)
   CKKKKKKKKKKJAA..
   .NAAAAAAAAAAA...
 }
-# tile 78 (missile zap 1 0)
+# tile 89 (missile zap 1 0)
 {
   .......II.......
   ......IIII......
@@ -1535,7 +1744,7 @@ Z = (195, 195, 195)
   ......IIII......
   .......II.......
 }
-# tile 79 (missile zap 1 1)
+# tile 90 (missile zap 1 1)
 {
   ................
   ................
@@ -1554,7 +1763,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 80 (missile zap 1 2)
+# tile 91 (missile zap 1 2)
 {
   III.............
   IIII............
@@ -1573,7 +1782,7 @@ Z = (195, 195, 195)
   ............IIII
   .............III
 }
-# tile 81 (missile zap 1 3)
+# tile 92 (missile zap 1 3)
 {
   .............III
   ............IIII
@@ -1592,7 +1801,7 @@ Z = (195, 195, 195)
   IIII............
   III.............
 }
-# tile 82 (fire zap 2 0)
+# tile 93 (fire zap 2 0)
 {
   .......CC.......
   ......CCCC......
@@ -1611,7 +1820,7 @@ Z = (195, 195, 195)
   ......CCCC......
   .......CC.......
 }
-# tile 83 (fire zap 2 1)
+# tile 94 (fire zap 2 1)
 {
   ................
   ................
@@ -1630,7 +1839,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 84 (fire zap 2 2)
+# tile 95 (fire zap 2 2)
 {
   CCC.............
   CCCC............
@@ -1649,7 +1858,7 @@ Z = (195, 195, 195)
   ............CCCC
   .............CCC
 }
-# tile 85 (fire zap 2 3)
+# tile 96 (fire zap 2 3)
 {
   .............CCC
   ............CCCC
@@ -1668,7 +1877,7 @@ Z = (195, 195, 195)
   CCCC............
   CCC.............
 }
-# tile 86 (frost zap 3 0)
+# tile 97 (frost zap 3 0)
 {
   .......NN.......
   ......NNNN......
@@ -1687,7 +1896,7 @@ Z = (195, 195, 195)
   ......NNNN......
   .......NN.......
 }
-# tile 87 (frost zap 3 1)
+# tile 98 (frost zap 3 1)
 {
   ................
   ................
@@ -1706,7 +1915,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 88 (frost zap 3 2)
+# tile 99 (frost zap 3 2)
 {
   NNN.............
   NNNN............
@@ -1725,7 +1934,7 @@ Z = (195, 195, 195)
   ............NNNN
   .............NNN
 }
-# tile 89 (frost zap 3 3)
+# tile 100 (frost zap 3 3)
 {
   .............NNN
   ............NNNN
@@ -1744,7 +1953,7 @@ Z = (195, 195, 195)
   NNNN............
   NNN.............
 }
-# tile 90 (sleep zap 4 0)
+# tile 101 (sleep zap 4 0)
 {
   .......BB.......
   ......BBBB......
@@ -1763,7 +1972,7 @@ Z = (195, 195, 195)
   ......BBBB......
   .......BB.......
 }
-# tile 91 (sleep zap 4 1)
+# tile 102 (sleep zap 4 1)
 {
   ................
   ................
@@ -1782,7 +1991,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 92 (sleep zap 4 2)
+# tile 103 (sleep zap 4 2)
 {
   BBB.............
   BBBB............
@@ -1801,7 +2010,7 @@ Z = (195, 195, 195)
   ............BBBB
   .............BBB
 }
-# tile 93 (sleep zap 4 3)
+# tile 104 (sleep zap 4 3)
 {
   .............BBB
   ............BBBB
@@ -1820,7 +2029,7 @@ Z = (195, 195, 195)
   BBBB............
   BBB.............
 }
-# tile 94 (death zap 5 0)
+# tile 105 (death zap 5 0)
 {
   .......AA.......
   ......AAAA......
@@ -1839,7 +2048,7 @@ Z = (195, 195, 195)
   ......AAAA......
   .......AA.......
 }
-# tile 95 (death zap 5 1)
+# tile 106 (death zap 5 1)
 {
   ................
   ................
@@ -1858,7 +2067,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 96 (death zap 5 2)
+# tile 107 (death zap 5 2)
 {
   AAA.............
   AAAA............
@@ -1877,7 +2086,7 @@ Z = (195, 195, 195)
   ............AAAA
   .............AAA
 }
-# tile 97 (death zap 5 3)
+# tile 108 (death zap 5 3)
 {
   .............AAA
   ............AAAA
@@ -1896,7 +2105,7 @@ Z = (195, 195, 195)
   AAAA............
   AAA.............
 }
-# tile 98 (lightning zap 6 0)
+# tile 109 (lightning zap 6 0)
 {
   .......NN.......
   ......NNNN......
@@ -1915,7 +2124,7 @@ Z = (195, 195, 195)
   ......NNNN......
   .......NN.......
 }
-# tile 99 (lightning zap 6 1)
+# tile 110 (lightning zap 6 1)
 {
   ................
   ................
@@ -1934,7 +2143,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 100 (lightning zap 6 2)
+# tile 111 (lightning zap 6 2)
 {
   NNN.............
   NNNN............
@@ -1953,7 +2162,7 @@ Z = (195, 195, 195)
   ............NNNN
   .............NNN
 }
-# tile 101 (lightning zap 6 3)
+# tile 112 (lightning zap 6 3)
 {
   .............NNN
   ............NNNN
@@ -1972,7 +2181,7 @@ Z = (195, 195, 195)
   NNNN............
   NNN.............
 }
-# tile 102 (poison gas zap 7 0)
+# tile 113 (poison gas zap 7 0)
 {
   .......FF.......
   ......FFFF......
@@ -1991,7 +2200,7 @@ Z = (195, 195, 195)
   ......FFFF......
   .......FF.......
 }
-# tile 103 (poison gas zap 7 1)
+# tile 114 (poison gas zap 7 1)
 {
   ................
   ................
@@ -2010,7 +2219,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 104 (poison gas zap 7 2)
+# tile 115 (poison gas zap 7 2)
 {
   FFF.............
   FFFF............
@@ -2029,7 +2238,7 @@ Z = (195, 195, 195)
   ............FFFF
   .............FFF
 }
-# tile 105 (poison gas zap 7 3)
+# tile 116 (poison gas zap 7 3)
 {
   .............FFF
   ............FFFF
@@ -2048,7 +2257,7 @@ Z = (195, 195, 195)
   FFFF............
   FFF.............
 }
-# tile 106 (acid zap 8 0)
+# tile 117 (acid zap 8 0)
 {
   .......GG.......
   ......GGGG......
@@ -2067,7 +2276,7 @@ Z = (195, 195, 195)
   ......GGGG......
   .......GG.......
 }
-# tile 107 (acid zap 8 1)
+# tile 118 (acid zap 8 1)
 {
   ................
   ................
@@ -2086,7 +2295,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 108 (acid zap 8 2)
+# tile 119 (acid zap 8 2)
 {
   GGG.............
   GGGG............
@@ -2105,7 +2314,7 @@ Z = (195, 195, 195)
   ............GGGG
   .............GGG
 }
-# tile 109 (acid zap 8 3)
+# tile 120 (acid zap 8 3)
 {
   .............GGG
   ............GGGG
@@ -2124,7 +2333,235 @@ Z = (195, 195, 195)
   GGGG............
   GGG.............
 }
-# tile 110 (dig beam)
+# tile 121 (water zap 9 0)
+{
+  .......PP.......
+  ......PPPP......
+  ......PPPP......
+  .......PP.......
+  .......PP.......
+  ......PPPP......
+  ......PPPP......
+  .......PP.......
+  .......PP.......
+  ......PPPP......
+  ......PPPP......
+  .......PP.......
+  .......PP.......
+  ......PPPP......
+  ......PPPP......
+  .......PP.......
+}
+# tile 122 (water zap 9 1)
+{
+  ................
+  ................
+  ................
+  ................
+  ................
+  ................
+  .PP..PP..PP..PP.
+  PPPPPPPPPPPPPPPP
+  PPPPPPPPPPPPPPPP
+  .PP..PP..PP..PP.
+  ................
+  ................
+  ................
+  ................
+  ................
+  ................
+}
+# tile 123 (water zap 9 2)
+{
+  PPP.............
+  PPPP............
+  PPPP............
+  .PPPP...........
+  ...PPPP.........
+  ....PPPP........
+  ....PPPP........
+  .....PPPP.......
+  .......PPPP.....
+  ........PPPP....
+  ........PPPP....
+  .........PPPP...
+  ...........PPPP.
+  ............PPPP
+  ............PPPP
+  .............PPP
+}
+# tile 124 (water zap 9 3)
+{
+  .............PPP
+  ............PPPP
+  ............PPPP
+  ...........PPPP.
+  .........PPPP...
+  ........PPPP....
+  ........PPPP....
+  .......PPPP.....
+  .....PPPP.......
+  ....PPPP........
+  ....PPPP........
+  ...PPPP.........
+  .PPPP...........
+  PPPP............
+  PPPP............
+  PPP.............
+}
+# tile 125 (dark energy zap 10 0)
+{
+  .......CC.......
+  ......CCCC......
+  ......CCCC......
+  .......CC.......
+  .......CC.......
+  ......CCCC......
+  ......CCCC......
+  .......CC.......
+  .......CC.......
+  ......CCCC......
+  ......CCCC......
+  .......CC.......
+  .......CC.......
+  ......CCCC......
+  ......CCCC......
+  .......CC.......
+}
+# tile 126 (dark energy zap 10 1)
+{
+  ................
+  ................
+  ................
+  ................
+  ................
+  ................
+  .CC..CC..CC..CC.
+  CCCCCCCCCCCCCCCC
+  CCCCCCCCCCCCCCCC
+  .CC..CC..CC..CC.
+  ................
+  ................
+  ................
+  ................
+  ................
+  ................
+}
+# tile 127 (dark energy zap 10 2)
+{
+  CCC.............
+  CCCC............
+  CCCC............
+  .CCCC...........
+  ...CCCC.........
+  ....CCCC........
+  ....CCCC........
+  .....CCCC.......
+  .......CCCC.....
+  ........CCCC....
+  ........CCCC....
+  .........CCCC...
+  ...........CCCC.
+  ............CCCC
+  ............CCCC
+  .............CCC
+}
+# tile 128 (dark energy zap 10 3)
+{
+  .............CCC
+  ............CCCC
+  ............CCCC
+  ...........CCCC.
+  .........CCCC...
+  ........CCCC....
+  ........CCCC....
+  .......CCCC.....
+  .....CCCC.......
+  ....CCCC........
+  ....CCCC........
+  ...CCCC.........
+  .CCCC...........
+  CCCC............
+  CCCC............
+  CCC.............
+}
+# tile 129 (stun zap 11 0)
+{
+  .......DD.......
+  ......DDDD......
+  ......DDDD......
+  .......DD.......
+  .......DD.......
+  ......DDDD......
+  ......DDDD......
+  .......DD.......
+  .......DD.......
+  ......DDDD......
+  ......DDDD......
+  .......DD.......
+  .......DD.......
+  ......DDDD......
+  ......DDDD......
+  .......DD.......
+}
+# tile 130 (stun zap 11 1)
+{
+  ................
+  ................
+  ................
+  ................
+  ................
+  ................
+  .DD..DD..DD..DD.
+  DDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDD
+  .DD..DD..DD..DD.
+  ................
+  ................
+  ................
+  ................
+  ................
+  ................
+}
+# tile 131 (stun zap 11 2)
+{
+  DDD.............
+  DDDD............
+  DDDD............
+  .DDDD...........
+  ...DDDD.........
+  ....DDDD........
+  ....DDDD........
+  .....DDDD.......
+  .......DDDD.....
+  ........DDDD....
+  ........DDDD....
+  .........DDDD...
+  ...........DDDD.
+  ............DDDD
+  ............DDDD
+  .............DDD
+}
+# tile 132 (stun zap 11 3)
+{
+  .............DDD
+  ............DDDD
+  ............DDDD
+  ...........DDDD.
+  .........DDDD...
+  ........DDDD....
+  ........DDDD....
+  .......DDDD.....
+  .....DDDD.......
+  ....DDDD........
+  ....DDDD........
+  ...DDDD.........
+  .DDDD...........
+  DDDD............
+  DDDD............
+  DDD.............
+}
+# tile 133 (dig beam)
 {
   ....AAAA........
   ..A....AA..AA...
@@ -2143,7 +2580,7 @@ Z = (195, 195, 195)
   ....AA....AAA...
   ................
 }
-# tile 111 (flash beam)
+# tile 134 (flash beam)
 {
   ................
   .....NNNNNN.....
@@ -2162,7 +2599,7 @@ Z = (195, 195, 195)
   .....NNNNNN.....
   ................
 }
-# tile 112 (boom left)
+# tile 135 (boom left)
 {
   ................
   ................
@@ -2181,7 +2618,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 113 (boom right)
+# tile 136 (boom right)
 {
   ................
   ................
@@ -2200,7 +2637,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 114 (shield1)
+# tile 137 (shield1)
 {
   ................
   .....I....I.....
@@ -2219,7 +2656,7 @@ Z = (195, 195, 195)
   .....I....I.....
   ................
 }
-# tile 115 (shield2)
+# tile 138 (shield2)
 {
   ................
   .CCCCCCCCCCCCCCC
@@ -2238,7 +2675,7 @@ Z = (195, 195, 195)
   .CCCCCCCCCCCCCC.
   ................
 }
-# tile 116 (shield3)
+# tile 139 (shield3)
 {
   .......HH.......
   .......HH.......
@@ -2257,7 +2694,7 @@ Z = (195, 195, 195)
   .......HH.......
   .......HH.......
 }
-# tile 117 (shield4)
+# tile 140 (shield4)
 {
   ................
   ......NNNNN.....
@@ -2276,7 +2713,7 @@ Z = (195, 195, 195)
   .....NNNNN......
   ................
 }
-# tile 118 (poison cloud)
+# tile 141 (poison cloud)
 {
   BBBBBBBBBBBBBBBB
   BBBBBFFFFFFFBBBB
@@ -2296,7 +2733,7 @@ Z = (195, 195, 195)
   BBBBBBBBBBBBBBBB
 }
 # S_goodpos (dollar sign from generic coin tile)
-# tile 119 (valid position)
+# tile 142 (valid position)
 {
   ................
   ................
@@ -2315,7 +2752,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 120 (swallow top left)
+# tile 143 (swallow top left)
 {
   AAAAAAADDDDDDAAA
   AAAAADDDDDDDDDDD
@@ -2334,7 +2771,7 @@ Z = (195, 195, 195)
   AAAADDDDDD......
   AAAADDDDDD......
 }
-# tile 121 (swallow top center)
+# tile 144 (swallow top center)
 {
   AAAAAAAAAAAAAAAA
   DDAAAAAAAAAAAAAA
@@ -2353,7 +2790,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 122 (swallow top right)
+# tile 145 (swallow top right)
 {
   AAAAAAAAAAAAAAAA
   AAADDDDDAAAAAAAA
@@ -2372,7 +2809,7 @@ Z = (195, 195, 195)
   ....DDDDDDDDDDDD
   ....DDDDDDDDDDDA
 }
-# tile 123 (swallow middle left)
+# tile 146 (swallow middle left)
 {
   AAAADDDDDD......
   AAAADDDDDDD.....
@@ -2391,7 +2828,7 @@ Z = (195, 195, 195)
   DDDDDDD.........
   DDCCDDD.........
 }
-# tile 124 (swallow middle right)
+# tile 147 (swallow middle right)
 {
   ....DDDDDDDDDDDA
   ....DDDDDDDDDDDA
@@ -2410,7 +2847,7 @@ Z = (195, 195, 195)
   ......DDDDDDDDAA
   .......DDDDDDDAA
 }
-# tile 125 (swallow bottom left)
+# tile 148 (swallow bottom left)
 {
   DDDCDDD.........
   DDDCDDD.........
@@ -2429,7 +2866,7 @@ Z = (195, 195, 195)
   AAAAAAAAAAAADDDD
   AAAAAAAAAAAAAADD
 }
-# tile 126 (swallow bottom center)
+# tile 149 (swallow bottom center)
 {
   ................
   ................
@@ -2448,7 +2885,7 @@ Z = (195, 195, 195)
   DDDDDDDDDDDDDDDD
   DDDDDDDDDDDDDDAA
 }
-# tile 127 (swallow bottom right)
+# tile 150 (swallow bottom right)
 {
   ......DDDDDDDDAA
   ......DDDDDDDDDA
@@ -2467,7 +2904,7 @@ Z = (195, 195, 195)
   DDAAAAAAAAAAAAAA
   AAAAAAAAAAAAAAAA
 }
-# tile 128 (explosion dark top left)
+# tile 151 (explosion dark top left)
 {
   ................
   ................
@@ -2486,7 +2923,7 @@ Z = (195, 195, 195)
   ..AAAA..AAAA....
   ..AAA..AAAAA....
 }
-# tile 129 (explosion dark top center)
+# tile 152 (explosion dark top center)
 {
   ................
   ................
@@ -2505,7 +2942,7 @@ Z = (195, 195, 195)
   ........A.A.APAA
   .PA...APAAAAAAAA
 }
-# tile 130 (explosion dark top right)
+# tile 153 (explosion dark top right)
 {
   ................
   ................
@@ -2524,7 +2961,7 @@ Z = (195, 195, 195)
   AA.A..A.AAAA....
   A.AA..A.AAAAA...
 }
-# tile 131 (explosion dark middle left)
+# tile 154 (explosion dark middle left)
 {
   ..AAA.A.AAA.....
   ..AAA.AAAAA.AP..
@@ -2543,7 +2980,7 @@ Z = (195, 195, 195)
   ..A.A...AAP...PA
   ....A.........PA
 }
-# tile 132 (explosion dark middle center)
+# tile 155 (explosion dark middle center)
 {
   APAAA..PPAPAAAAA
   .APA..A.AAAPAAA.
@@ -2562,7 +2999,7 @@ Z = (195, 195, 195)
   AAAAAAAAAAAAA.AA
   AAAAAAAAAAA.HH..
 }
-# tile 133 (explosion dark middle right)
+# tile 156 (explosion dark middle right)
 {
   ..AAA.A.A.AAAA..
   ..AAAAA.A.AAAA..
@@ -2581,7 +3018,7 @@ Z = (195, 195, 195)
   AAA...AAAAAAA...
   ....PPAAAAAAAA..
 }
-# tile 134 (explosion dark bottom left)
+# tile 157 (explosion dark bottom left)
 {
   ....A.......A..P
   ....A.......AA..
@@ -2600,7 +3037,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 135 (explosion dark bottom center)
+# tile 158 (explosion dark bottom center)
 {
   PPPAAAAAPAAA.A..
   AAPPAAPPPPA.A...
@@ -2619,7 +3056,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 136 (explosion dark bottom right)
+# tile 159 (explosion dark bottom right)
 {
   ....P..AAAAAAA..
   ..A..A.AA.A.AA..
@@ -2638,7 +3075,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 137 (explosion noxious top left)
+# tile 160 (explosion noxious top left)
 {
   ................
   ................
@@ -2657,7 +3094,7 @@ Z = (195, 195, 195)
   ..FFFF..FFFF....
   ..FFF..FFFFF....
 }
-# tile 138 (explosion noxious top center)
+# tile 161 (explosion noxious top center)
 {
   ................
   ................
@@ -2676,7 +3113,7 @@ Z = (195, 195, 195)
   ........F.F.FGFF
   .GH...HGHHFFFFFF
 }
-# tile 139 (explosion noxious top right)
+# tile 162 (explosion noxious top right)
 {
   ................
   ................
@@ -2695,7 +3132,7 @@ Z = (195, 195, 195)
   FF.F..F.FFFF....
   F.FF..F.FFFFF...
 }
-# tile 140 (explosion noxious middle left)
+# tile 163 (explosion noxious middle left)
 {
   ..FFF.F.FFF.....
   ..FFF.FFFFF.FG..
@@ -2714,7 +3151,7 @@ Z = (195, 195, 195)
   ..F.F...FHG...GH
   ....F.........GH
 }
-# tile 141 (explosion noxious middle center)
+# tile 164 (explosion noxious middle center)
 {
   FGHFF..GGFGHFFFF
   .HGH..F.FFHGFHF.
@@ -2733,7 +3170,7 @@ Z = (195, 195, 195)
   HHHHNHNHN.GGG.GF
   GGGGNHHHGGG.HH..
 }
-# tile 142 (explosion noxious middle right)
+# tile 165 (explosion noxious middle right)
 {
   ..FFF.F.F.FFFF..
   ..FFFFF.F.FFFF..
@@ -2752,7 +3189,7 @@ Z = (195, 195, 195)
   HFH...FFFFFFF...
   ....GGFFFFFFFF..
 }
-# tile 143 (explosion noxious bottom left)
+# tile 166 (explosion noxious bottom left)
 {
   ....F.......H..G
   ....F.......FH..
@@ -2771,7 +3208,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 144 (explosion noxious bottom center)
+# tile 167 (explosion noxious bottom center)
 {
   GGGHHHHHGHHH.H..
   HHGGHHGGGGH.F...
@@ -2790,7 +3227,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 145 (explosion noxious bottom right)
+# tile 168 (explosion noxious bottom right)
 {
   ....G..FFFFFFF..
   ..F..F.FF.F.FF..
@@ -2809,7 +3246,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 146 (explosion muddy top left)
+# tile 169 (explosion muddy top left)
 {
   ................
   ................
@@ -2828,7 +3265,7 @@ Z = (195, 195, 195)
   ..JJJJKKJJJJKKKK
   ..JJJKKJJJJJKKKK
 }
-# tile 147 (explosion muddy top center)
+# tile 170 (explosion muddy top center)
 {
   ................
   ................
@@ -2847,7 +3284,7 @@ Z = (195, 195, 195)
   KKKKKKKKJKJKJCJJ
   KCLKKKLCLLJJJJJJ
 }
-# tile 148 (explosion muddy top right)
+# tile 171 (explosion muddy top right)
 {
   ................
   ................
@@ -2866,7 +3303,7 @@ Z = (195, 195, 195)
   JJKJKKJKJJJJ....
   JKJJKKJKJJJJJ...
 }
-# tile 149 (explosion muddy middle left)
+# tile 172 (explosion muddy middle left)
 {
   ..JJJKJKJJJKKKKK
   ..JJJKJJJJJKJCKK
@@ -2885,7 +3322,7 @@ Z = (195, 195, 195)
   ..J.JKKKJLCKKKCL
   ....JKKKKKKKKKCL
 }
-# tile 150 (explosion muddy middle center)
+# tile 173 (explosion muddy middle center)
 {
   JCLJJKKCCJCLJJJJ
   KLCLKKJKJJLCJLJK
@@ -2904,7 +3341,7 @@ Z = (195, 195, 195)
   LLLLCLCLCKCCCKCJ
   CCCCCLLLCCCKLLKK
 }
-# tile 151 (explosion muddy middle right)
+# tile 174 (explosion muddy middle right)
 {
   KKJJJKJKJKJJJJ..
   KKJJJJJKJKJJJJ..
@@ -2923,7 +3360,7 @@ Z = (195, 195, 195)
   LJLKKKJJJJJJJ...
   KKKKCCJJJJJJJJ..
 }
-# tile 152 (explosion muddy bottom left)
+# tile 175 (explosion muddy bottom left)
 {
   ....JKKKKKKKLKKC
   ....JKKKKKKKJLKK
@@ -2942,7 +3379,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 153 (explosion muddy bottom center)
+# tile 176 (explosion muddy bottom center)
 {
   CCCLLLLLCLLLKLKK
   LLCCLLCCCCLKJKKK
@@ -2961,7 +3398,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 154 (explosion muddy bottom right)
+# tile 177 (explosion muddy bottom right)
 {
   KKKKCKKJJJJJJJ..
   KKJKKJKJJKJKJJ..
@@ -2980,7 +3417,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 155 (explosion wet top left)
+# tile 178 (explosion wet top left)
 {
   ................
   ................
@@ -2999,7 +3436,7 @@ Z = (195, 195, 195)
   ..EEEEPPEEEEPPPP
   ..EEEPPEEEEEPPPP
 }
-# tile 156 (explosion wet top center)
+# tile 179 (explosion wet top center)
 {
   ................
   ................
@@ -3018,7 +3455,7 @@ Z = (195, 195, 195)
   PPPPPPPPEPEPEBEE
   PBNPPPNBEEEEEEEE
 }
-# tile 157 (explosion wet top right)
+# tile 180 (explosion wet top right)
 {
   ................
   ................
@@ -3037,7 +3474,7 @@ Z = (195, 195, 195)
   EEPEPPEPEEEE....
   EPEEPPEPEEEEE...
 }
-# tile 158 (explosion wet middle left)
+# tile 181 (explosion wet middle left)
 {
   ..EEEPEPEEEPPPPP
   ..EEEPEEEEEPEBPP
@@ -3056,7 +3493,7 @@ Z = (195, 195, 195)
   ..E.EPPPENBPPPBE
   ....EPPPPPPPPPBE
 }
-# tile 159 (explosion wet middle center)
+# tile 182 (explosion wet middle center)
 {
   EBNEEPPBBEBNEEEE
   PNBNPPEPEEEBENEP
@@ -3075,7 +3512,7 @@ Z = (195, 195, 195)
   EEEEEEEEEPBBBPBE
   BBBBEEEEBBBPNNPP
 }
-# tile 160 (explosion wet middle right)
+# tile 183 (explosion wet middle right)
 {
   PPEEEPEPEPEEEE..
   PPEEEEEPEPEEEE..
@@ -3094,7 +3531,7 @@ Z = (195, 195, 195)
   NENPPPEEEEEEE...
   PPPPBBEEEEEEEE..
 }
-# tile 161 (explosion wet bottom left)
+# tile 184 (explosion wet bottom left)
 {
   ....EPPPPPPPNPPB
   ....EPPPPPPPENPP
@@ -3113,7 +3550,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 162 (explosion wet bottom center)
+# tile 185 (explosion wet bottom center)
 {
   BBBEEEEEBEEEPEPP
   EEBBEEBBBBEPEPPP
@@ -3132,7 +3569,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 163 (explosion wet bottom right)
+# tile 186 (explosion wet bottom right)
 {
   PPPPBPPEEEEEEE..
   PPEPPEPEEPEPEE..
@@ -3151,7 +3588,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 164 (explosion magical top left)
+# tile 187 (explosion magical top left)
 {
   ................
   ................
@@ -3170,7 +3607,7 @@ Z = (195, 195, 195)
   ..EEEEIIEEEEIIII
   ..EEEIIEEEEEIIII
 }
-# tile 165 (explosion magical top center)
+# tile 188 (explosion magical top center)
 {
   ................
   ................
@@ -3189,7 +3626,7 @@ Z = (195, 195, 195)
   IIIIIIIIEIEIELEE
   ILHIIIHLHHEEEEEE
 }
-# tile 166 (explosion magical top right)
+# tile 189 (explosion magical top right)
 {
   ................
   ................
@@ -3208,7 +3645,7 @@ Z = (195, 195, 195)
   EEIEIIEIEEEE....
   EIEEIIEIEEEEE...
 }
-# tile 167 (explosion magical middle left)
+# tile 190 (explosion magical middle left)
 {
   ..EEEIEIEEEIIIII
   ..EEEIEEEEEIEIII
@@ -3227,7 +3664,7 @@ Z = (195, 195, 195)
   ..E.EIIIENIIIIIN
   ....EIIIIIIIIIIN
 }
-# tile 168 (explosion magical middle center)
+# tile 191 (explosion magical middle center)
 {
   EINEEIIIIEINEEEE
   ININIIEIEENIENEI
@@ -3246,7 +3683,7 @@ Z = (195, 195, 195)
   NNNNNNNNNIIIIIIE
   IIIINNNNIIIINNII
 }
-# tile 169 (explosion magical middle right)
+# tile 192 (explosion magical middle right)
 {
   IIEEEIEIEIEEEE..
   IIEEEEEIEIEEEE..
@@ -3265,7 +3702,7 @@ Z = (195, 195, 195)
   NENIIIEEEEEEE...
   IIIIIIEEEEEEEE..
 }
-# tile 170 (explosion magical bottom left)
+# tile 193 (explosion magical bottom left)
 {
   ....EIIIIIIIHIII
   ....EIIIIIIIEHII
@@ -3284,7 +3721,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 171 (explosion magical bottom center)
+# tile 194 (explosion magical bottom center)
 {
   IIINNNNNINNNINII
   NNIINNIIIINIEIII
@@ -3303,7 +3740,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 172 (explosion magical bottom right)
+# tile 195 (explosion magical bottom right)
 {
   IIIIIIIEEEEEEE..
   IIEIIEIEEIEIEE..
@@ -3322,7 +3759,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 173 (explosion fiery top left)
+# tile 196 (explosion fiery top left)
 {
   ................
   ................
@@ -3341,7 +3778,7 @@ Z = (195, 195, 195)
   ..DDDDCCDDDDCCCC
   ..DDDCCDDDDDCCCC
 }
-# tile 174 (explosion fiery top center)
+# tile 197 (explosion fiery top center)
 {
   ................
   ................
@@ -3360,7 +3797,7 @@ Z = (195, 195, 195)
   CCCCCCCCDCDCDLDD
   CLHCCCHLHHDDDDDD
 }
-# tile 175 (explosion fiery top right)
+# tile 198 (explosion fiery top right)
 {
   ................
   ................
@@ -3379,7 +3816,7 @@ Z = (195, 195, 195)
   DDCDCCDCDDDD....
   DCDDCCDCDDDDD...
 }
-# tile 176 (explosion fiery middle left)
+# tile 199 (explosion fiery middle left)
 {
   ..DDDCDCDDDCCCCC
   ..DDDCDDDDDCDLCC
@@ -3398,7 +3835,7 @@ Z = (195, 195, 195)
   ..D.DCCCDHLCCCLH
   ....DCCCCCCCCCLH
 }
-# tile 177 (explosion fiery middle center)
+# tile 200 (explosion fiery middle center)
 {
   DLHDDCCLLDLHDDDD
   CHLHCCDCDDHLDHDC
@@ -3417,7 +3854,7 @@ Z = (195, 195, 195)
   HHHHNHNHNCLLLCLD
   LLLLNHHHLLLCHHCC
 }
-# tile 178 (explosion fiery middle right)
+# tile 201 (explosion fiery middle right)
 {
   CCDDDCDCDCDDDD..
   CCDDDDDCDCDDDD..
@@ -3436,7 +3873,7 @@ Z = (195, 195, 195)
   HDHCCCDDDDDDD...
   CCCCLLDDDDDDDD..
 }
-# tile 179 (explosion fiery bottom left)
+# tile 202 (explosion fiery bottom left)
 {
   ....DCCCCCCCHCCL
   ....DCCCCCCCDHCC
@@ -3455,7 +3892,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 180 (explosion fiery bottom center)
+# tile 203 (explosion fiery bottom center)
 {
   LLLHHHHHLHHHCHCC
   HHLLHHLLLLHCDCCC
@@ -3474,7 +3911,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 181 (explosion fiery bottom right)
+# tile 204 (explosion fiery bottom right)
 {
   CCCCLCCDDDDDDD..
   CCDCCDCDDCDCDD..
@@ -3493,7 +3930,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 182 (explosion frosty top left)
+# tile 205 (explosion frosty top left)
 {
   ................
   ................
@@ -3512,7 +3949,7 @@ Z = (195, 195, 195)
   ..EEEEPPNBEEPPPP
   ..EEEPPEEEEEPPPP
 }
-# tile 183 (explosion frosty top center)
+# tile 206 (explosion frosty top center)
 {
   ................
   ................
@@ -3531,7 +3968,7 @@ Z = (195, 195, 195)
   PPPPPPPPEPEPEBEE
   PBNPPPNBNNEEEEEE
 }
-# tile 184 (explosion frosty top right)
+# tile 207 (explosion frosty top right)
 {
   ................
   ................
@@ -3550,7 +3987,7 @@ Z = (195, 195, 195)
   EEPEPPEPEEEE....
   EPEEPPEPEEEEE...
 }
-# tile 185 (explosion frosty middle left)
+# tile 208 (explosion frosty middle left)
 {
   ..EEEPEPEEEPPPPP
   ..EEEPEEEEEPEBPP
@@ -3569,7 +4006,7 @@ Z = (195, 195, 195)
   ..E.EPPPENBPPPBN
   ....EPPPPPPPPPBN
 }
-# tile 186 (explosion frosty middle center)
+# tile 209 (explosion frosty middle center)
 {
   EBNEEPPBBEBNEEEE
   PNBNPPEPEENBENEP
@@ -3588,7 +4025,7 @@ Z = (195, 195, 195)
   NNNNNNNNNPBBBPBE
   BBBBNNNNBBBPNNPP
 }
-# tile 187 (explosion frosty middle right)
+# tile 210 (explosion frosty middle right)
 {
   PPEEEPEPEPEEEE..
   PPEEEEEPEPEEEE..
@@ -3607,7 +4044,7 @@ Z = (195, 195, 195)
   NENPPPEEEEEEE...
   PPPPBBEEEEEEEE..
 }
-# tile 188 (explosion frosty bottom left)
+# tile 211 (explosion frosty bottom left)
 {
   ....EPPPPPPPNPPB
   ....EPPPPPPPENPP
@@ -3626,7 +4063,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 189 (explosion frosty bottom center)
+# tile 212 (explosion frosty bottom center)
 {
   BBBNNNNNBNNNPNPP
   NNBBNNBBBBNPEPPP
@@ -3645,7 +4082,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 190 (explosion frosty bottom right)
+# tile 213 (explosion frosty bottom right)
 {
   PPPPBPPEEEEEEE..
   PPEPPEPEEPEPEE..
@@ -3664,7 +4101,7 @@ Z = (195, 195, 195)
   ...........N....
   ................
 }
-# tile 191 (explosion acid top left)
+# tile 214 (explosion acid top left)
 {
   ................
   ................
@@ -3683,7 +4120,7 @@ Z = (195, 195, 195)
   ..FFFF..FFFF....
   ..FFF..FFFFF....
 }
-# tile 192 (explosion acid top center)
+# tile 215 (explosion acid top center)
 {
   ................
   ................
@@ -3702,7 +4139,7 @@ Z = (195, 195, 195)
   ........F.F.FGFF
   .GH...HGHHFFFFFF
 }
-# tile 193 (explosion acid top right)
+# tile 216 (explosion acid top right)
 {
   ................
   ................
@@ -3721,7 +4158,7 @@ Z = (195, 195, 195)
   FF.F..F.FFFF....
   F.FF..F.FFFFF...
 }
-# tile 194 (explosion acid middle left)
+# tile 217 (explosion acid middle left)
 {
   ..FFF.F.FFF.....
   ..FFF.FFFFF.FG..
@@ -3740,7 +4177,7 @@ Z = (195, 195, 195)
   ..F.F...FHG...GH
   ....F.........GH
 }
-# tile 195 (explosion acid middle center)
+# tile 218 (explosion acid middle center)
 {
   FGHFF..GGFGHFFFF
   .HGH..F.FFHGFHF.
@@ -3759,7 +4196,7 @@ Z = (195, 195, 195)
   HHHHNHNHN.GGG.GF
   GGGGNHHHGGG.HH..
 }
-# tile 196 (explosion acid middle right)
+# tile 219 (explosion acid middle right)
 {
   ..FFF.F.F.FFFF..
   ..FFFFF.F.FFFF..
@@ -3778,7 +4215,7 @@ Z = (195, 195, 195)
   HFH...FFFFFFF...
   ....GGFFFFFFFF..
 }
-# tile 197 (explosion acid bottom left)
+# tile 220 (explosion acid bottom left)
 {
   ....F.......H..G
   ....F.......FH..
@@ -3797,7 +4234,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 198 (explosion acid bottom center)
+# tile 221 (explosion acid bottom center)
 {
   GGGHHHHHGHHH.H..
   HHGGHHGGGGH.F...
@@ -3816,7 +4253,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 199 (explosion acid bottom right)
+# tile 222 (explosion acid bottom right)
 {
   ....G..FFFFFFF..
   ..F..F.FF.F.FF..
@@ -3835,7 +4272,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 200 (explosion shock top left)
+# tile 223 (explosion shock top left)
 {
   ................
   ................
@@ -3854,7 +4291,7 @@ Z = (195, 195, 195)
   ..EEEEPPNBEEPPPP
   ..EEEPPEEEEEPPPP
 }
-# tile 201 (explosion shock top center)
+# tile 224 (explosion shock top center)
 {
   ................
   ................
@@ -3873,7 +4310,7 @@ Z = (195, 195, 195)
   PPPPPPPPEPEPEBEE
   PBNPPPNBNNEEEEEE
 }
-# tile 202 (explosion shock top right)
+# tile 225 (explosion shock top right)
 {
   ................
   ................
@@ -3892,7 +4329,7 @@ Z = (195, 195, 195)
   EEPEPPEPEEEE....
   EPEEPPEPEEEEE...
 }
-# tile 203 (explosion shock middle left)
+# tile 226 (explosion shock middle left)
 {
   ..EEEPEPEEEPPPPP
   ..EEEPEEEEEPEBPP
@@ -3911,7 +4348,7 @@ Z = (195, 195, 195)
   ..E.EPPPENBPPPBN
   ....EPPPPPPPPPBN
 }
-# tile 204 (explosion shock middle center)
+# tile 227 (explosion shock middle center)
 {
   EBNEEPPBBEBNEEEE
   PNBNPPEPEENBENEP
@@ -3930,7 +4367,7 @@ Z = (195, 195, 195)
   NNNNNNNNNPBBBPBE
   BBBBNNNNBBBPNNPP
 }
-# tile 205 (explosion shock middle right)
+# tile 228 (explosion shock middle right)
 {
   PPEEEPEPEPEEEE..
   PPEEEEEPEPEEEE..
@@ -3949,7 +4386,7 @@ Z = (195, 195, 195)
   NENPPPEEEEEEE...
   PPPPBBEEEEEEEE..
 }
-# tile 206 (explosion shock bottom left)
+# tile 229 (explosion shock bottom left)
 {
   ....EPPPPPPPNPPB
   ....EPPPPPPPENPP
@@ -3968,7 +4405,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 207 (explosion shock bottom center)
+# tile 230 (explosion shock bottom center)
 {
   BBBNNNNNBNNNPNPP
   NNBBNNBBBBNPEPPP
@@ -3987,7 +4424,7 @@ Z = (195, 195, 195)
   ................
   ................
 }
-# tile 208 (explosion shock bottom right)
+# tile 231 (explosion shock bottom right)
 {
   PPPPBPPEEEEEEE..
   PPEPPEPEEPEPEE..
@@ -4006,7 +4443,7 @@ Z = (195, 195, 195)
   ...........N....
   ................
 }
-# tile 209 (warning 0)
+# tile 232 (warning 0)
 {
   ................
   ................
@@ -4025,7 +4462,7 @@ Z = (195, 195, 195)
   .......AA.......
   ................
 }
-# tile 210 (warning 1)
+# tile 233 (warning 1)
 {
   ................
   ................
@@ -4044,7 +4481,7 @@ Z = (195, 195, 195)
   .......AA.......
   ................
 }
-# tile 211 (warning 2)
+# tile 234 (warning 2)
 {
   ................
   ................
@@ -4063,7 +4500,7 @@ Z = (195, 195, 195)
   .......AA.......
   ................
 }
-# tile 212 (warning 3)
+# tile 235 (warning 3)
 {
   ................
   ................
@@ -4082,7 +4519,7 @@ Z = (195, 195, 195)
   .......AA.......
   ................
 }
-# tile 213 (warning 4)
+# tile 236 (warning 4)
 {
   ................
   ................
@@ -4101,7 +4538,7 @@ Z = (195, 195, 195)
   .......AA.......
   ................
 }
-# tile 214 (warning 5)
+# tile 237 (warning 5)
 {
   ................
   ................
@@ -4120,7 +4557,7 @@ Z = (195, 195, 195)
   .......AA.......
   ................
 }
-# tile 215 (unexplored)
+# tile 238 (unexplored)
 {
   AAAAAAAAAAAAAAAA
   AAAAAAAAAAAAAAAA
@@ -4139,7 +4576,7 @@ Z = (195, 195, 195)
   AAAAAAAAAAAAAAAA
   AAAAAAAAAAAAAAAA
 }
-# tile 216 (nothing)
+# tile 239 (nothing)
 {
   AAAAAAAAAAAAAAAA
   AAAAAAAAAAAAAAAA
@@ -4158,7 +4595,7 @@ Z = (195, 195, 195)
   AAAAAAAAAAAAAAAA
   AAAAAAAAAAAAAAAA
 }
-# tile 217 (mines walls vertical)
+# tile 240 (mines walls vertical)
 {
   AJJKKKACJAAJJJAA
   AJKKKACLJJAJJJJA
@@ -4177,7 +4614,7 @@ Z = (195, 195, 195)
   AAJACKCKKJJJAJAA
   AAJCKKJAAAJJJJJA
 }
-# tile 218 (mines walls horizontal)
+# tile 241 (mines walls horizontal)
 {
   AJAAAAAAJJAAAJAA
   JJJAAAJJJJJAAAAJ
@@ -4196,7 +4633,7 @@ Z = (195, 195, 195)
   JJJJJJJJJJJJJJJJ
   AAAAAAAAAAAAAAAA
 }
-# tile 219 (mines walls tlcorn)
+# tile 242 (mines walls tlcorn)
 {
   AAAAAAKCCKKJAAAA
   AAAAKKCLCJKJJAAA
@@ -4215,7 +4652,7 @@ Z = (195, 195, 195)
   AAJACKCKKJJJAJAA
   AAJCKKJAAAJJJJJA
 }
-# tile 220 (mines walls trcorn)
+# tile 243 (mines walls trcorn)
 {
   AAAAAAKCCKKJAAAA
   AAAAKKCLCJKJJAAA
@@ -4234,7 +4671,7 @@ Z = (195, 195, 195)
   AAJACKCKKJJJAJAA
   AAJCKKJAAAJJJJJA
 }
-# tile 221 (mines walls blcorn)
+# tile 244 (mines walls blcorn)
 {
   AKKKAAKKKKAAJJJA
   AKKAAKCCCJJJAAJA
@@ -4253,7 +4690,7 @@ Z = (195, 195, 195)
   AJJJJJJJJJJJJJJJ
   AAAAAAAAAAAAAAAA
 }
-# tile 222 (mines walls brcorn)
+# tile 245 (mines walls brcorn)
 {
   AKKAAAKKAAAAJJJA
   AKAAKKLCKAAAAAJA
@@ -4272,7 +4709,7 @@ Z = (195, 195, 195)
   JJJJJJJJJJJJJJJA
   AAAAAAAAAAAAAAAA
 }
-# tile 223 (mines walls cross wall)
+# tile 246 (mines walls cross wall)
 {
   AAAAAAKCCKKJAAAA
   AAAAKCCLCJKJJAAA
@@ -4291,7 +4728,7 @@ Z = (195, 195, 195)
   AAJACKCKKJJJAJAA
   AAJCKKJAAAJJJJJA
 }
-# tile 224 (mines walls tuwall)
+# tile 247 (mines walls tuwall)
 {
   AKKAAAKKKKAAJJJA
   AKAAKKLCCJJJAAJA
@@ -4310,7 +4747,7 @@ Z = (195, 195, 195)
   JJJJJJJJJJJJJJJJ
   AAAAAAAAAAAAAAAA
 }
-# tile 225 (mines walls tdwall)
+# tile 248 (mines walls tdwall)
 {
   AAAAAAKCCKKJAAAA
   AAAAKCCLCJKJJAAA
@@ -4329,7 +4766,7 @@ Z = (195, 195, 195)
   AAJACKCKKJJJAJAA
   AAJCKKJAAAJJJJJA
 }
-# tile 226 (mines walls tlwall)
+# tile 249 (mines walls tlwall)
 {
   AKKAACKCCKKJAJJA
   AKACKKKLLJKJJAJA
@@ -4348,7 +4785,7 @@ Z = (195, 195, 195)
   AAJACKCKKJJJAJAA
   AAJCKKJAAAJJJJJA
 }
-# tile 227 (mines walls trwall)
+# tile 250 (mines walls trwall)
 {
   AKKAACKCCKKJAJJA
   AKACKKCLCJKJJAJA
@@ -4367,7 +4804,7 @@ Z = (195, 195, 195)
   AAJACKCKKJJJAJAA
   AAJCKKJAAAJJJJJA
 }
-# tile 228 (gehennom walls vertical)
+# tile 251 (gehennom walls vertical)
 {
   ALLDAJ11111JLLDA
   ADDDAJ1J11JJDDDA
@@ -4386,7 +4823,7 @@ Z = (195, 195, 195)
   AJJJAJJ1111JJJJA
   AD11AJJ1111JD1JA
 }
-# tile 229 (gehennom walls horizontal)
+# tile 252 (gehennom walls horizontal)
 {
   AAALDDAAAAALDDAA
   DDDLDDAJDDDLDDAJ
@@ -4405,7 +4842,7 @@ Z = (195, 195, 195)
   JJJJJJJJJJJJJJJJ
   AAAAAAAAAAAAAAAA
 }
-# tile 230 (gehennom walls tlcorn)
+# tile 253 (gehennom walls tlcorn)
 {
   AAALLLLDDDDDDAAA
   LLLLAAJJ1111DJJJ
@@ -4424,7 +4861,7 @@ Z = (195, 195, 195)
   AJJJAJJ1111JJJJA
   AD11AJJ1111JD1JA
 }
-# tile 231 (gehennom walls trcorn)
+# tile 254 (gehennom walls trcorn)
 {
   AAALLLLDDDDDDAAA
   LLLLAAJJ1111DJJJ
@@ -4443,7 +4880,7 @@ Z = (195, 195, 195)
   AJJJAJJ1111JJJJA
   AD11AJJ1111JD1JA
 }
-# tile 232 (gehennom walls blcorn)
+# tile 255 (gehennom walls blcorn)
 {
   AAALLLLDDDDDDAAA
   LLLLAAJJ1111DJJJ
@@ -4462,7 +4899,7 @@ Z = (195, 195, 195)
   JJJJJJJJJJJJJJJJ
   AAAAAAAAAAAAAAAA
 }
-# tile 233 (gehennom walls brcorn)
+# tile 256 (gehennom walls brcorn)
 {
   AAALLLLDDDDDDAAA
   LLLLAAJJ1111DJJJ
@@ -4481,7 +4918,7 @@ Z = (195, 195, 195)
   JJJJJJJJJJJJJJJJ
   AAAAAAAAAAAAAAAA
 }
-# tile 234 (gehennom walls cross wall)
+# tile 257 (gehennom walls cross wall)
 {
   AAALLLLDDDDDDAAA
   LLLLAAJJ1111DJJJ
@@ -4500,7 +4937,7 @@ Z = (195, 195, 195)
   AJJJAJJ1111JJJJA
   AD11AJJ1111JD1JA
 }
-# tile 235 (gehennom walls tuwall)
+# tile 258 (gehennom walls tuwall)
 {
   AAALLLLDDDDDDAAA
   LLLLAAJJ1111DJJJ
@@ -4519,7 +4956,7 @@ Z = (195, 195, 195)
   JJJJJJJJJJJJJJJJ
   AAAAAAAAAAAAAAAA
 }
-# tile 236 (gehennom walls tdwall)
+# tile 259 (gehennom walls tdwall)
 {
   AAALLLLDDDDDDAAA
   LLLLAAJJ1111DJJJ
@@ -4538,7 +4975,7 @@ Z = (195, 195, 195)
   AJJJAJJ1111JJJJA
   AD11AJJ1111JD1JA
 }
-# tile 237 (gehennom walls tlwall)
+# tile 260 (gehennom walls tlwall)
 {
   AAALLLLDDDDDDAAA
   LLLLAAJJ1111DJJJ
@@ -4557,7 +4994,7 @@ Z = (195, 195, 195)
   AJJJAJJ1111JJJJA
   AD11AJJ1111JD1JA
 }
-# tile 238 (gehennom walls trwall)
+# tile 261 (gehennom walls trwall)
 {
   AAALLLLDDDDDDAAA
   LLLLAAJJ1111DJJJ
@@ -4576,7 +5013,7 @@ Z = (195, 195, 195)
   AJJJAJJ1111JJJJA
   AD11AJJ1111JD1JA
 }
-# tile 239 (knox walls vertical)
+# tile 262 (knox walls vertical)
 {
   AJJJAAACJAAAJJJA
   AJJJAACLJJAAJJJA
@@ -4595,7 +5032,7 @@ Z = (195, 195, 195)
   AAJAAACKKJAAAJAA
   ACJJAAAAAAAACJJA
 }
-# tile 240 (knox walls horizontal)
+# tile 263 (knox walls horizontal)
 {
   AJAAAJAAAJAAAJAA
   JJJAAAJAJJJAAAJA
@@ -4614,7 +5051,7 @@ Z = (195, 195, 195)
   KJJACJJAKJJACJJA
   AAAAAAAAAAAAAAAA
 }
-# tile 241 (knox walls tlcorn)
+# tile 264 (knox walls tlcorn)
 {
   AAAAAAKCJKAAAAAA
   AAAAKKCLKJKKAAAA
@@ -4633,7 +5070,7 @@ Z = (195, 195, 195)
   AAJAAACKKJAAAJAA
   ACJJAAAAAAAACJJA
 }
-# tile 242 (knox walls trcorn)
+# tile 265 (knox walls trcorn)
 {
   AAAAAAKCJKAAAAAA
   AAAAKKCLKJKKAAAA
@@ -4652,7 +5089,7 @@ Z = (195, 195, 195)
   AAJAAACKKJAAAJAA
   ACJJAAAAAAAACJJA
 }
-# tile 243 (knox walls blcorn)
+# tile 266 (knox walls blcorn)
 {
   AAAAAAKCJKAAAAAA
   AAAAKKCLKJKKAAAA
@@ -4671,7 +5108,7 @@ Z = (195, 195, 195)
   KJJACJJAKJJACJJA
   AAAAAAAAAAAAAAAA
 }
-# tile 244 (knox walls brcorn)
+# tile 267 (knox walls brcorn)
 {
   AAAAAAKCJKAAAAAA
   AAAAKKCLKJKKAAAA
@@ -4690,7 +5127,7 @@ Z = (195, 195, 195)
   KJJACJJAKJJACJJA
   AAAAAAAAAAAAAAAA
 }
-# tile 245 (knox walls cross wall)
+# tile 268 (knox walls cross wall)
 {
   AAAAAAKCJKAAAAAA
   AAAAKKCLKJKKAAAA
@@ -4709,7 +5146,7 @@ Z = (195, 195, 195)
   AAJAAACKKJAAAJAA
   ACJJAAAAAAAACJJA
 }
-# tile 246 (knox walls tuwall)
+# tile 269 (knox walls tuwall)
 {
   AAAAAAKCJKAAAAAA
   AAAAKKCLKJKKAAAA
@@ -4728,7 +5165,7 @@ Z = (195, 195, 195)
   KJJACJJAKJJACJJA
   AAAAAAAAAAAAAAAA
 }
-# tile 247 (knox walls tdwall)
+# tile 270 (knox walls tdwall)
 {
   AAAAAAKCJKAAAAAA
   AAAAKKCLKJKKAAAA
@@ -4747,7 +5184,7 @@ Z = (195, 195, 195)
   AAJAAACKKJAAAJAA
   ACJJAAAAAAAACJJA
 }
-# tile 248 (knox walls tlwall)
+# tile 271 (knox walls tlwall)
 {
   AAAAAAKCJKAAAAAA
   AAAAKKCLKJKKAAAA
@@ -4766,7 +5203,7 @@ Z = (195, 195, 195)
   AAJAAACKKJAAAJAA
   ACJJAAAAAAAACJJA
 }
-# tile 249 (knox walls trwall)
+# tile 272 (knox walls trwall)
 {
   AAAAAAKCJKAAAAAA
   AAAAKKCLKJKKAAAA
@@ -4785,7 +5222,7 @@ Z = (195, 195, 195)
   AAJAAACKKJAAAJAA
   ACJJAAAAAAAACJJA
 }
-# tile 250 (sokoban walls vertical)
+# tile 273 (sokoban walls vertical)
 {
   ANNBA1EEEEE1NNBA
   ABBBA1E1EE11BBBA
@@ -4804,7 +5241,7 @@ Z = (195, 195, 195)
   A111A11EEEE1111A
   ABEEA11EEEE1BE1A
 }
-# tile 251 (sokoban walls horizontal)
+# tile 274 (sokoban walls horizontal)
 {
   AAANBBAAAAANBBAA
   BBBNBBA1BBBNBBA1
@@ -4823,7 +5260,7 @@ Z = (195, 195, 195)
   1111111111111111
   AAAAAAAAAAAAAAAA
 }
-# tile 252 (sokoban walls tlcorn)
+# tile 275 (sokoban walls tlcorn)
 {
   AAANNNNBBBBBBAAA
   NNNNAA11EEEEB111
@@ -4842,7 +5279,7 @@ Z = (195, 195, 195)
   A111A11EEEE1111A
   ABEEA11EEEE1BE1A
 }
-# tile 253 (sokoban walls trcorn)
+# tile 276 (sokoban walls trcorn)
 {
   AAANNNNBBBBBBAAA
   NNNNAA11EEEEB111
@@ -4861,7 +5298,7 @@ Z = (195, 195, 195)
   A111A11EEEE1111A
   ABEEA11EEEE1BE1A
 }
-# tile 254 (sokoban walls blcorn)
+# tile 277 (sokoban walls blcorn)
 {
   AAANNNNBBBBBBAAA
   NNNNAA11EEEEB111
@@ -4880,7 +5317,7 @@ Z = (195, 195, 195)
   1111111111111111
   AAAAAAAAAAAAAAAA
 }
-# tile 255 (sokoban walls brcorn)
+# tile 278 (sokoban walls brcorn)
 {
   AAANNNNBBBBBBAAA
   NNNNAA11EEEEB111
@@ -4899,7 +5336,7 @@ Z = (195, 195, 195)
   1111111111111111
   AAAAAAAAAAAAAAAA
 }
-# tile 256 (sokoban walls cross wall)
+# tile 279 (sokoban walls cross wall)
 {
   AAANNNNBBBBBBAAA
   NNNNAA11EEEEB111
@@ -4918,7 +5355,7 @@ Z = (195, 195, 195)
   A111A11EEEE1111A
   ABEEA11EEEE1BE1A
 }
-# tile 257 (sokoban walls tuwall)
+# tile 280 (sokoban walls tuwall)
 {
   AAANNNNBBBBBBAAA
   NNNNAA11EEEEB111
@@ -4937,7 +5374,7 @@ Z = (195, 195, 195)
   1111111111111111
   AAAAAAAAAAAAAAAA
 }
-# tile 258 (sokoban walls tdwall)
+# tile 281 (sokoban walls tdwall)
 {
   AAANNNNBBBBBBAAA
   NNNNAA11EEEEB111
@@ -4956,7 +5393,7 @@ Z = (195, 195, 195)
   A111A11EEEE1111A
   ABEEA11EEEE1BE1A
 }
-# tile 259 (sokoban walls tlwall)
+# tile 282 (sokoban walls tlwall)
 {
   AAANNNNBBBBBBAAA
   NNNNAA11EEEEB111
@@ -4975,7 +5412,7 @@ Z = (195, 195, 195)
   A111A11EEEE1111A
   ABEEA11EEEE1BE1A
 }
-# tile 260 (sokoban walls trwall)
+# tile 283 (sokoban walls trwall)
 {
   AAANNNNBBBBBBAAA
   NNNNAA11EEEEB111

@@ -166,29 +166,17 @@ struct conditionals_t {
     int sequence, predecessor;
     const char *name;
 } conditionals[] = {
-#ifndef CHARON /* not supported */
-    { MON_GLYPH, PM_HELL_HOUND, "Cerberus" },
-#endif
-    /* commented out in monst.c at present */
-    { MON_GLYPH, PM_SHOCKING_SPHERE, "beholder" },
-    { MON_GLYPH, PM_BABY_SILVER_DRAGON, "baby shimmering dragon" },
-    { MON_GLYPH, PM_SILVER_DRAGON, "shimmering dragon" },
-    { MON_GLYPH, PM_JABBERWOCK, "vorpal jabberwock" },
-    { MON_GLYPH, PM_VAMPIRE_NOBLE, "vampire mage" },
-#ifndef CHARON /* not supported yet */
-    { MON_GLYPH, PM_CROESUS, "Charon" },
-#endif
+    /* vanilla also keeps a slot here for Cerberus, beholder, the two
+       shimmering dragons, vorpal jabberwock, vampire mage, Charon,
+       Goblin King and shimmering dragon scales; all of them exist in
+       EvilHack, so each has its tile at its own place in the list */
 #ifndef MAIL_STRUCTURES
     { MON_GLYPH, PM_FAMINE, "mail daemon" },
 #endif
     /* commented out in monst.c at present */
     { MON_GLYPH, PM_SHAMAN_KARNOV, "Earendil" },
     { MON_GLYPH, PM_SHAMAN_KARNOV, "Elwing" },
-    /* commented out in monst.c at present */
-    { MON_GLYPH, PM_CHROMATIC_DRAGON, "Goblin King" },
     { MON_GLYPH, PM_NEANDERTHAL, "High-elf" },
-    /* objects commented out in objects.c at present */
-    { OBJ_GLYPH, SILVER_DRAGON_SCALES, "shimmering dragon scales" },
 /* allow slime mold to look like slice of pizza, since we
  * don't know what a slime mold should look like when renamed anyway
  */
