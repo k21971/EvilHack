@@ -17,7 +17,27 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-04, session 371: PLATFORM
+- Phase 2 status (refreshed 2026-12-04, session 372: PLATFORM
+  PARITY item (10) is DONE for the ports that build here, a Phase 4
+  step. The Amiga, classic Mac and Atari status lines show MC, TH
+  and the realtime clock, and the Atari's own condition list has
+  Slow, Wither and Phasing (BUG-3535); only the Amiga file is
+  compiled, the other two are by reading, ruled. The MS-DOS and
+  Amiga packages carry EvilHack's names - EVILHACK.EXE in
+  EH100DOS.ZIP, an EvilHack drawer with `evilhack` in EH100AMI.ZIP -
+  and read evilhack.cnf, ruled; the Amiga text file has its icon
+  again (BUG-3536). Folded in from the review: the MIPS package's
+  dead `.nethackrc` (BUG-3537) and the DOS package staged into a
+  used directory (BUG-3538, vanilla's). Both packages build and
+  list right in scratch worktrees; neither can be started here.
+  The CI apt steps retry: the last run's one red job was an empty
+  package index, green when re-run. NEXT on the platform row:
+  slice (e), the Atari and classic Mac toolchains, baseline builds
+  and CI jobs. Upstream moved to ef168375c, two 68000 speed-ups, no
+  trigger. No Phase 2 row closed or minted; one Phase 4 MED row
+  minted (the native renderers' missing fit fallback); four
+  upstream rows (commits pending) -
+  after session 371, 2026-12-04: PLATFORM
   PARITY slice (d), the tile art, is DONE, a Phase 4 slice. The
   three tile files were still vanilla's, so every tile port drew a
   wrong picture on nearly every square; they now hold the game's
@@ -681,7 +701,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
   prefix; 78 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 75 LOW;
-  recounted 2026-12-04, session 371: no Phase 2 row closed or minted
+  recounted 2026-12-04, session 372: no Phase 2 row closed or minted
+  (item (10) of the Phase 4 PLATFORM PARITY row; one Phase 4 MED
+  row minted beside it, the native status renderers' fit fallback),
+  nor by session 371 the same day
   (slice (d) of the Phase 4 PLATFORM PARITY row; the Phase 4
   TILE-ART DRIFT row closed), nor by session 370 the same day
   (two console fixes under the Phase 4 PLATFORM PARITY row), nor by
@@ -44241,6 +44264,99 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       cursmisc.c): the other 2269 were the tile warnings, in those
       logs on every push. MSVC is still at its one line (nhlua.c
       C4324, nmake only).
+      ITEM (10) DONE FOR THE PORTS THAT BUILD HERE 2026-12-04
+      (session 372; BUG-3535..3538; commits pending; RULED four
+      times, decisions log; the reviewer PASS, eight LOW, six folded
+      in).
+      STATUS LISTS (BUG-3535): the Amiga, classic Mac and GEM
+      renderers each walk a hand-written table of fields. All four
+      tables now carry MC and TH after AC and the realtime clock
+      after T:, tty's order (RULED), in rows of 18 like
+      genl_status_update()'s; GEM's own condition list gains Wither,
+      Slow and Phasing (Amiga and Mac take conditions from the core
+      and showed them already). The Amiga file is COMPILED;
+      macstat.c and wingem.c are BY READING (RULED) - the reviewer
+      compiled the extracted tables on the host. None has been seen
+      running.
+      NAMES (BUG-3536, RULED: EvilHack names as the Windows slice,
+      internal names left vanilla's): `NHV=100`; EVILHACK.EXE and
+      EVILHACK.CNF in EH100DOS.ZIP; an EvilHack drawer with
+      `evilhack`, evilhack.cnf and its icons in EH100AMI.ZIP - the
+      text file has its icon again; the Amiga version string and
+      screen title say EvilHack 1.0.0. The .uu icon files and the
+      repo's NetHack.cnf / nethack.cnf keep their names: the recipe
+      renames the packaged copies. Left vanilla's: nhdat, the
+      `NetHack:` assign, the public screen name, NETHACKDIR.
+      CONFIG (RULED: the old names are no longer read): MS-DOS opens
+      defaults.nh, then evilhack.cnf; the Amiga evilhack.cnf
+      (`CONFIG_FILE` in amiconf.h). Atari and VMS still open
+      NetHack.cnf, the classic Mac "NetHack Defaults".
+      BY READING as well: the classic Mac 'vers' family line, the
+      VMS linker identification (vmsbuild.com, vmssetup.com,
+      Makefile.src), the EH prefix on the Atari and MIPS zips, the
+      MIPS package's `.evilhackrc` and `evilhack` (BUG-3537: it
+      shipped a `.nethackrc` the game never reads) and makedefs.c's
+      native-Amiga $VER line. dospkg now stages into a fresh
+      directory as amigapkg does (BUG-3538, vanilla's; upstream
+      table).
+      VERIFIED in scratch worktrees with the CI jobs' commands:
+      EH100DOS.ZIP, 20 files, no NETHACK.* even with stale ones
+      planted in pkg, the executable holding `defaults.nh` and
+      `evilhack.cnf` and no `nethack.cnf`; EH100AMI.ZIP, 23 entries,
+      every icon beside the file it names, the binary holding
+      `evilhack.cnf`, "VER: EvilHack 1.0.0" and no "NetHack.cnf";
+      warnings at the baselines (8 and 7), 3135 tiles each; main
+      tree `make all` and `make sfctool` clean. NOT RUN: neither
+      package can be started here (no DOSBox, no Amiga emulator), so
+      the status lines and the config lookups are compiled, not
+      seen. FOR AN EMULATOR: a first start with only the shipped
+      config, `#saveoptions`, the Amiga colour requester's Save
+      (New_ / Old_evilhack.cnf), and line two at 80 columns with
+      several conditions set.
+      CI: the two artifact paths follow, and the four apt steps
+      retry - run 47408349700 (970d5568b) failed on msdos-cross
+      alone, `apt-get update` came back clean with an empty index
+      and the install found no groff; re-run this session, green on
+      all eight.
+      KEEP IN MIND: a tree with an older generated Makefile still
+      has NHV=501 until setup.sh is re-run; the next catch-up meets
+      these edits in multiw-1.501, cross-pre2.501 and cross-post.501
+      (the dospkg, mipspkg and amigapkg recipes and four zip names).
+      LEFT of item (10), for SLICE (e), the next platform step: the
+      Atari and classic Mac toolchains on this host (cross-mint by
+      sys/atari/install-toolchain.sh, prebuilt; Retro68 from source
+      with Apple's Universal Interfaces; installs are system
+      changes: ask), a baseline build of both ports - neither has
+      ever been built from EvilHack's sources - CI jobs for them,
+      then their names (nethack.prg and its nethack.cnf, the NetHack
+      application, "NetHack Defaults", the HFS volume label,
+      dat/help's list of config names) and the MED row below.
+      One line each, not taken: the titles of sys/vms/Install*.vms;
+      the `archives` targets of four hints files
+      (nethack-501-src.*); macOS.501's bundle plist (with the bundle
+      targets above); BL_REALTIME is missing from the HTML dump's
+      two status orders (src/windows.c) and from the Windows GUI's
+      fieldorder2 (mhstatus.h), where nothing defines
+      REALTIME_ON_BOTL today; sys/libnh's STATUS_FIELD constants
+      lack MC, TH and the clock.
+      LEFT on this row after it: Qt's optional menu entries and the
+      "not in the slice" lines of slice (c).
+- [ ] MED: the Amiga, classic Mac and GEM status renderers cannot
+      fit a long second line (minted 2026-12-04, session 372, by the
+      item (10) field-order ruling). sys/amiga/winstr.c,
+      sys/mac68k/macstat.c and win/gem/wingem.c (5.0.1's native
+      renderers) draw one fixed field order and clip at the
+      window's edge, where genl_status_update() tries three more
+      orders (time last; experience and time last) and tty shrinks
+      the conditions and the encumbrance word. The conditions are
+      drawn last, so Stone, Slime or FoodPois can be the text that
+      is cut off. Vanilla's own line already passes 80 columns with
+      showexp and time on; EvilHack's MC and TH add about 12 (RULED:
+      tty's order, with this row), so a late-game hero who is Hungry
+      and Burdened can lose a condition with default options. Fix
+      with slice (e), when an emulator can show it: measure line two
+      against the window and fall back through genl's orders (the
+      Mac has statuslines:3 as well). Vanilla's too: upstream table.
 - [x] MED: a build without DUMPHTML does not compile or link (minted
       2026-12-02, session 365, by the platform baseline). The
       Hardfought dumplog code in src/windows.c and include/extern.h
@@ -46680,6 +46796,10 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-04 | The legacy Windows console never draws a background colour (sys/windows/consoletty.c; read, not run): term_start_bgcolor()'s ConsoleAPI arm stores console.api.bkcolor and no code reads the field - xputc_core_ConsoleAPI() and the legacy arm of console_g_putch() build the cell attribute from the foreground colour, inverse and bold alone. With `OPTIONS=!windowsterminal` and colour on, tty_print_glyph() takes its framecolor arm, so getpos's background highlight of valid positions (gw.wsettings.map_frame_color, HI_ZAP) shows nothing, and the inverse arm after it is not reached. The field's "none" is three values: 7 in the static initializer, 0 after nethack_enter_consoletty(), NO_COLOR after term_end_color(). Tracker PLATFORM PARITY rider (session 370) | fixed on the branch 2026-12-04 (BUG-3531, 75abb6846; the two cell writers put ttycolors_inv[bkcolor] into the attribute, "none" is NO_COLOR at both set-up sites, and a character whose colour equals its background's gets that background in the other brightness - ttycolors_inv[HI_ZAP] is the blue of a bright blue glyph, so a fountain under the picker would be a solid block); no patch cut; a PR text must say it is from reading |
 | 2026-12-04 | txt2ppm and the MS-DOS tile2bin check tile names against empty tables (win/share/ppmwrite.c main(), sys/msdos/tile2bin.c main(); txt2ppm run on the branch, tile2bin read): read_txttile() compares each header with tilename(), which reads mons[] and objects[], and those are empty until monst_globals_init() and objects_globals_init() run. tile2x11.c, tile2bmp.c and util/tile2pict.c call both (tile2x11's own comment: "without this, the comparisons check uninitialized data and won't pass"); these two never do, so every monster tile draws a warning - `found 'giant ant' while expecting '(null)'` - and object tiles are not checked at all (tilename() returns a null pointer for them). Both calls are absent from Official_nh50 at fbe8484a1; vanilla itself was not built. Tracker TILE-ART DRIFT row (session 371) | fixed on the branch 2026-12-04 (BUG-3534, 6a513800c; the two calls in both main()s); no patch cut; LOW, hand tools that no build runs |
 | 2026-12-04 | `make txt2ppm`, `make gif2txt` and so `make tileutils` do not link on Unix (sys/unix/Makefile.utl; seen on the branch, where the rule text is vanilla's): both rules link $(TEXT_IO) without $(HACKLIB), and tiletxt.o (win/share/tilemap.c compiled with TILETEXT) calls nh_snprintf() through its Snprintf() macro - "undefined reference to `nh_snprintf'". The tile2x11 and tile2bmp rules beside them carry $(HACKLIB). The two rules are identical in Official_nh50 at fbe8484a1; vanilla itself was not built. Tracker TILE-ART DRIFT row (session 371) | fixed on the branch 2026-12-04 (BUG-3534, 6a513800c; $(HACKLIB) as a prerequisite and on the link line of both rules); no patch cut; LOW |
+| 2026-12-04 | The native status renderers of the Amiga, classic Mac and Atari GEM ports cannot fit a long second line (sys/amiga/winstr.c amii_status_redraw(), sys/mac68k/macstat.c macstat_redraw(), win/gem/wingem.c gem_status_lineout(); read, none run - no emulator here): each draws one fixed field order and clips at the window's edge, where genl_status_update(), which they replaced, tries three more orders (time last; experience and time last) and tty shrinks the conditions. The conditions come last in the order, so with `showexp` and `time` on a line such as "Dlvl:25 $:12345 HP:150(150) Pw:100(100) AC:-10 Xp:20/123456 T:45678 Hungry Burdened Stone" (89 columns) loses "Stone" on an 80-column screen. The three tables are byte-identical in Official_nh50 at fbe8484a1. Tracker PLATFORM PARITY item (10) and its MED row (session 372) | open on the branch (the MED row; EvilHack's MC and TH make it about 12 columns worse); no patch cut; by reading |
+| 2026-12-04 | The GEM port's condition list is a hand list of 13 (win/gem/wingem.c gem_conds[]; read, not built - no cross-mint here): Grab and InLava, both on by default, and every opt-in condition (Held, Trap, Parlyz, Zzz, Submrg, ...) are missing, so they never show on the Atari whatever the `cond_` options say. The Amiga and classic Mac renderers walk the core's conditions[] through cond_idx[] and show all of them. Identical in Official_nh50 at fbe8484a1. Tracker PLATFORM PARITY item (10) | not fixed on the branch (it added EvilHack's Wither, Slow and Phasing to the list, BUG-3535); no patch cut; LOW |
+| 2026-12-04 | `dospkg` and `mipspkg` stage the package into whatever `pkg` already holds (sys/unix/hints/include/cross-post.501): `mkdir -p $(TARGETPFX)pkg`, the copies, then `zip -9 ... *`, so a file an earlier package left there under a name no longer written ships as well; only GDB.EXE and NHGDB.BAT are ever taken back out. `amigapkg` and `ataripkg` start with `rm -rf` of pkg and `rm -f` of the zip, with a comment saying why. Read on the branch when the package files were renamed, not run without the fix (with it, stale files planted in pkg are gone from the zip); the recipe lines are vanilla's at fbe8484a1. Tracker PLATFORM PARITY item (10) | fixed on the branch 2026-12-04 for dospkg (BUG-3538, commit pending; the two `rm` lines); mipspkg left; no patch cut; LOW |
+| 2026-12-04 | Lesser candidates from platform item (10) (session 372), all vanilla text at fbe8484a1, read: (1) sys/msdos/Install.dos names the package targets/msdos/NH500DOS.ZIP and the top-level Cross-compiling file targets/msdos/nh370dos.zip and targets/amiga/NH370AMI.ZIP, where the recipes write NH501DOS.ZIP and NH501AMI.ZIP; (2) Install.dos's Appendix A tells the player to review defaults.nh, but the cross package ships its sample config as NETHACK.CNF, read only through the fallback name; (3) the mipspkg recipe ships sys/msdos/sysconf as the Unix game's sysconf; (4) sys/amiga/winami.c, a comment: "overides" | (1) and (2) follow EvilHack's names on the branch (BUG-3536), (4) reworded there; no patch cut; LOW |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -47433,6 +47553,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-04 | Platform parity slice (c): the CI jobs, the build lists and the Windows names (Phase 4 / session 369, "resume phase 2"; plan approved; AskUserQuestion x3 with nine questions, all as recommended, one of them re-asked on a corrected premise). Before the plan: (1) WINDOWS ROUTES IN CI: all three - nmake builds the package and the artifact, as 0.9.3's CI did, and the Visual Studio solution and MinGW are compiled as checks (rejected: nmake + VS; nmake only). (2) EXTRA LEGS: the Linux desktop build with every window port, the MS-DOS cross build and the Amiga cross build, beside the Windows and macOS jobs ruled 2026-10-04 (rejected: none). (3) CI RESULTS: gh is logged in on the host and the session reads the runs (rejected: the maintainer pasting logs; the public API plus pasted parts). (4) WINDOWS NAMES: 0.9.3's, in this slice, as their own commit after the first green Windows build - EvilHack.exe, EvilHackW.exe, \EvilHack\ folders, evilhack-100-win-* zips (rejected: folders only; not in this slice). (5) INSTALL DIRECTORY, first answer: `evilhackdir` in dirs-perms.501 (rejected: leave vanilla's and a row). REPLACED after the review, see (9). (6) WINDOWS DUMPS: the text dump as 0.9.3 - DUMPLOG, evilhack-%n-%d.log, no HTML, which 0.9.3 never compiled there (rejected: text and HTML; no dumps, a removal). (7) ARTIFACTS on every run and the tag release, as 0.9.3 (rejected: artifacts only; build checks only). (8) THE TWELVE 0.9.3 WINDOWS-ONLY FIXES: the next slice, once CI is green (rejected: read them in this slice; a census now). After the review: (9) INSTALL DIRECTORY, re-asked because the reviewer showed that `evilhackdir` is 0.9.3's own default directory on every desktop route, so the first answer only changed which install `make install` deletes: `evilhack50dir` until the cutover, the name linux-debug uses (rejected: evilhackdir now). Session calls, plan-approved or small: bsd.501 and the Xcode project take the same directory name as dirs-perms.501; the release is its own tag-only job so the build job holds no write token (the reviewer's MED); the Guidebook goes into the Xcode archive with the two Windows ones, VMS and the native DJGPP makefile left as lines in the row; win/curses/cursstat.c's shift fixed with the Windows one; no WANT_MACSOUND on the Mac job; the VS job builds Debug / Win32, upstream's recipe; the cross compilers are cached and the Amiga archive's SHA-256 is checked. LATER THE SAME DAY, in conversation, with the names commit: (10) COPYRIGHT LINE of the Windows version block: 0.9.3's, "Copyright (C) 2018 - 2026 by Keith Simpson - a NetHack 5.0.x variant, copyright (C) 1985 - 2026. By Stichting Mathematisch Centrum and M. Stephenson. See license for details.", with 5.0.x where 0.9.3 had 3.6.x. (11) GUI MENU ITEMS: EvilHack replaces NetHack there as well - "EvilHack Mode", "History of EvilHack", "The EvilHack license", "EvilHack for Windows help" - where 0.9.3 had left those four as NetHack (the maintainer's own addition, beyond master's shape). Session calls with it: the start-up message "NetHack was unable to open the required file" stays, as on 0.9.3; the registry company key stays "NetHack", as on 0.9.3; a relative dump name needed no question - 0.9.3 and the branch both write it to the directory the game was started from. | maintainer |
 | 2026-12-04 | The twelve 0.9.3 Windows-only fix commits read, two ported (Phase 4 / session 370, "resume phase 2"; plan approved; AskUserQuestion x1 with one question, as recommended). No slice question: the slice and its rule - read each against the branch, port what applies, say what needs a Windows machine - were ruled in session 369. (0) UPSTREAM: held with no question - NetHack-5.0 still at d418ff5ff, five commits past the base fbe8484a1, none touching sys/windows/consoletty.c. VERDICTS: one present (95ef622d5), two ported (a30827e58 as BUG-3530; the Windows half of 2dfff4dc5 as BUG-3531), seven left to the customcolor row with a rider (2bafbd80c, 7d94bf629, the four #showcolors commits, c270be6e9's console line), two cancelled on 0.9.3 itself (d01c7fb8d, 738726240). Session calls, plan-approved: black becomes blue at the top of term_start_color(), so both console modes take it; the legacy background shade comes from ttycolors_inv[] as on 0.9.3 (bright red, where the VT mode's is plain red); the background lines go in the text writer as well as the glyph writer, as 0.9.3's shared helper did; the legacy mode's missing underline is left as 0.9.3 had it and noted. (1) After the review (PASS, one LOW), BLUE ON BLUE: the position picker's background highlight is 5.0's and draws on the legacy console for the first time; 0.9.3's table gives it the very blue of a bright blue glyph, so a fountain, water, a magic trap or an elven noble on a highlighted square would be a solid block. No master shape exists. RULED: where a character's colour equals its background's, that background is drawn in the other brightness (rejected: leave it and record a LOW; the VT mode's plain backgrounds on the legacy console too, which would hide dark blue glyphs instead and give up 0.9.3's bright red on the stairs). Neither fix has been seen on a console - CI compiles the file, the checks for a Windows machine are in the PLATFORM PARITY rider. (2) MSVC WARNINGS, a second plan the same session, asked for by the maintainer after the CI read ("are these anything we need to concern ourselves with or fix?" - none is a bug; "go ahead and plan the warning cleanup"): silence the twelve places in EvilHack's own code with no change in behaviour, leave vanilla's one in nhlua.c. Session calls, plan-approved: initialise at the declaration, not by restructuring the save / restore; cast the bit field, not retype the local; no reviewer pass and no install for thirteen mechanical lines; making CI flag a new warning by itself was named as outside the plan and not asked for. | maintainer |
 | 2026-12-04 | Platform parity slice (d): the tile art (Phase 4 / session 371, "resume phase 2"; plan approved; AskUserQuestion x1 with two questions, both as recommended). No slice question: slice (d) was the next item of the platform row. (0) UPSTREAM: held with no question - NetHack-5.0 still at d418ff5ff. (1) A WRONG TILE NAME STOPS THE BUILD, 0.9.3's rule (master eb913f567, the maintainer's 2020 tileset commit), over 5.0's warning and over "warn locally, fail only in CI". The question said five CI jobs build tiles; the Amiga job does too, so six. (2) CHECK BY SHEETS PLUS A GUI RUN (the test-game launch ask): labelled sheet images read in the session, then game-tester runs of the X11 and Qt6 scratch builds on Xvfb; not taken: sheets only. APPROVED WITH THE PLAN, no question: the art rules (5.0's tile for every name vanilla has, male and female; vanilla's pair for the ten vanilla monsters EvilHack renamed; 0.9.3's one tile for both sexes of an EvilHack-only monster) and dropping vanilla's nine spare tile slots as 0.9.3 did. NOT ASKED, done under ruling (1) after the review: the same error for a tile file that ends early (0.9.3 had no such check), the tile tools opening their output only once the tiles are read, and two vanilla hand-tool fixes the rule made necessary (BUG-3534). Left as vanilla's: acceptable_tilename()'s loose alias match for 14 terrain headers. | maintainer |
+| 2026-12-04 | Platform parity item (10): the ports' status lists, names and version strings (Phase 4 / session 372, "resume phase 2"; plan approved; AskUserQuestion x2 with four questions, three as recommended). No slice question: item (10) was the next item of the platform row. (0) UPSTREAM: held with no question - NetHack-5.0 moved d418ff5ff -> ef168375c, two 68000 speed-ups (rn2()'s remainder by DIVU in src/rnd.c, ensure_way_out() in src/sp_lev.c), no crash or gameplay fix, seven commits past the base. (1) EVILHACK NAMES for the MS-DOS and Amiga packages, as the Windows slice did (EVILHACK.EXE in EH100DOS.ZIP; an EvilHack drawer with `evilhack` in EH100AMI.ZIP; the version string), internal names left vanilla's (nhdat, the Amiga `NetHack:` assign and public screen name); not taken: zips and version only, or leave vanilla's names and fix only the orphaned icon. The question said 0.9.3 never renamed them (its DOS makefile built nethack.exe). (2) EVILHACK.CNF / evilhack.cnf, AGAINST the recommendation (DEFAULTS.NH on DOS and nethack.cnf on the Amiga, no code change): the lookups change and a config kept under the old name is no longer read. Implemented as: MS-DOS still opens defaults.nh first and evilhack.cnf replaces nethack.cnf as the second name; the Amiga opens evilhack.cnf. (3) CLASSIC MAC AND ATARI BY READING now, the toolchains, baseline builds and CI jobs as the NEXT slice; not taken: install the Atari toolchain now, install both now, or leave both ports untouched. (4) TTY'S FIELD ORDER on the three native renderers (MC and TH after AC, the clock after T:) with a MED row for the missing fit fallback; not taken: the EvilHack fields after the conditions, or tty's order with an Amiga-only fallback written now and never seen running. APPROVED WITH THE PLAN, no question: the EH prefix on the Atari and MIPS zips, the classic Mac and VMS version lines by reading, the repo's own file names kept, the CI apt retry as a rider. NOT ASKED, done after the review under ruling (1): the Amiga screen title and two document titles, dospkg's fresh staging (BUG-3538), and the MIPS package's `.evilhackrc` and `evilhack` (BUG-3537) - MIPS was in no question; say so if it should go back. | maintainer |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 

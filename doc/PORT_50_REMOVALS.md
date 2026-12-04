@@ -884,6 +884,11 @@ tracker; sNNN = port session.
 - [x] xlogfile conduct tokens -> master's names (2026-07-17).
 - [x] -nethackrc / NETHACKOPTIONS / .nethackrc -> EvilHack names
   (2026-07-12).
+- [x] MS-DOS no longer reads nethack.cnf, nor the Amiga NetHack.cnf:
+  the fallback / default config name is evilhack.cnf, the file each
+  package ships (s372, BUG-3536, commit pending; RULED 2026-12-04).
+  MS-DOS still tries defaults.nh first. Atari and VMS still read
+  NetHack.cnf, the classic Mac "NetHack Defaults".
 - [x] "Boom!" before every explosion the hero sees (s258, BUG-2560,
   81f2eaeef; master never printed it; an unseen blast still reads
   "You hear a blast.").
