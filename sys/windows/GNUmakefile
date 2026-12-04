@@ -419,28 +419,38 @@ NHLUAH = $(INCL)/nhlua.h
 #===========================================
 
 LUALIST = air Arc-fila Arc-filb Arc-goal Arc-loca Arc-strt \
-	asmodeus astral baalz Bar-fila Bar-filb Bar-goal \
-	Bar-loca Bar-strt bigrm-1 bigrm-10 bigrm-11 bigrm-2 \
-	bigrm-12 bigrm-13 \
+	astral Bar-fila Bar-filb Bar-goal Bar-loca Bar-strt \
+	bigrm-1 bigrm-10 bigrm-11 bigrm-12 bigrm-13 bigrm-2 \
 	bigrm-3 bigrm-4 bigrm-5 bigrm-6 bigrm-7 bigrm-8 \
-	bigrm-9 castle Cav-fila Cav-filb Cav-goal Cav-loca \
-	Cav-strt dungeon earth fakewiz1 fakewiz2 fire \
-	Hea-fila Hea-filb Hea-goal Hea-loca Hea-strt hellfill \
-	juiblex Kni-fila Kni-filb Kni-goal Kni-loca Kni-strt \
-	knox medusa-1 medusa-2 medusa-3 medusa-4 minefill \
-	minend-1 minend-2 minend-3 minetn-1 minetn-2 minetn-3 \
-	minetn-4 minetn-5 minetn-6 minetn-7 Mon-fila Mon-filb \
-	Mon-goal Mon-loca Mon-strt nhcore nhlib oracle \
-	orcus Pri-fila Pri-filb Pri-goal Pri-loca Pri-strt \
-	quest Ran-fila Ran-filb Ran-goal Ran-loca Ran-strt \
-	Rog-fila Rog-filb Rog-goal Rog-loca Rog-strt Sam-fila \
-	Sam-filb Sam-goal Sam-loca Sam-strt sanctum soko1-1 \
-	soko1-2 soko2-1 soko2-2 soko3-1 soko3-2 soko4-1 \
-	soko4-2 themerms Tou-fila Tou-filb Tou-goal Tou-loca \
-	Tou-strt tower1 tower2 tower3 Val-fila Val-filb \
-	Val-goal Val-loca Val-strt valley water Wiz-fila \
-	Wiz-filb Wiz-goal Wiz-loca Wiz-strt wizard1 wizard2 \
-	wizard3 tut-1 tut-2
+	bigrm-9 castle-1 castle-2 castle-3 Cav-fila Cav-filb \
+	Cav-goal Cav-loca Cav-strt Con-fila Con-filb Con-goal \
+	Con-loca Con-strt Dkn-fila Dkn-filb Dkn-goal Dkn-loca \
+	Dkn-strt Dru-fila Dru-filb Dru-goal Dru-loca Dru-strt \
+	dungeon earth fire forest goblintown-1-1 goblintown-1-2 \
+	goblintown-2 hdgn Hea-fila Hea-filb Hea-goal Hea-loca \
+	Hea-strt hella-1 hella-2 hella-3 hella-4 hellb-1 \
+	hellb-2 hellb-3 hellc-1 hellc-2 hellc-3 hellfill \
+	icequeen-1 icequeen-2 icequeen-3 Inf-fila Inf-filb Inf-goal \
+	Inf-loca Inf-strt Kni-fila Kni-filb Kni-goal Kni-loca \
+	Kni-strt knox-1 knox-2 knox-3 medusa-1 medusa-2 \
+	medusa-3 medusa-4 minefill minend-1 minend-2 minend-3 \
+	minend-4 minend-5 minetn-1 minetn-2 minetn-3 minetn-4 \
+	minetn-5 minetn-6 minetn-7 minetn-8 Mon-fila Mon-filb \
+	Mon-goal Mon-loca Mon-strt nhcore nhlib nymph \
+	oracle-1 oracle-2 oracle-3 orcus Pri-fila Pri-filb \
+	Pri-goal Pri-loca Pri-strt purgatory-1 purgatory-2 quest \
+	Ran-fila Ran-filb Ran-goal Ran-loca Ran-strt Rog-fila \
+	Rog-filb Rog-goal Rog-loca Rog-strt Sam-fila Sam-filb \
+	Sam-goal Sam-loca Sam-strt sanctum soko1-1 soko1-2 \
+	soko1-3 soko1-4 soko1-5 soko1-6 soko2-1 soko2-2 \
+	soko2-3 soko2-4 soko2-5 soko2-6 soko3-1 soko3-2 \
+	soko3-3 soko3-4 soko3-5 soko3-6 soko4-1 soko4-2 \
+	soko4-3 soko4-4 soko4-5 soko4-6 themerms Tou-fila \
+	Tou-filb Tou-goal Tou-loca Tou-strt tower1 tower2 \
+	tower3 tower4 tut-1 tut-2 Val-fila Val-filb \
+	Val-goal Val-loca Val-strt valley vecna-1 vecna-2 \
+	vecna-3 water Wiz-fila Wiz-filb Wiz-goal Wiz-loca \
+	Wiz-strt wizard1 wizard2 wizard3 wizportal
 
 LUAFILES = $(addprefix $(DAT)/, $(addsuffix .lua, $(LUALIST)))
 
@@ -921,7 +931,8 @@ CLEAN_FILE += $(SFCTARGETS) $(SFCTOOLOBJS) $(U)sf.tags $(U)sfdata.c $(INCL)/sfpr
 #==========================================
 ODLB = $(O)dlb
 DLBOBJS = $(addprefix $(ODLB)/, alloc.o dlb.o dlb_main.o panic.o)
-DAT_CLEAN = $(addprefix $(DAT)/, data oracles options porthelp rumors engrave epitaph bogusmon)
+DAT_CLEAN = $(addprefix $(DAT)/, data oracles options porthelp Guidebook rumors \
+	    engrave epitaph bogusmon)
 DAT_NOCLEAN = $(addprefix $(DAT)/, help hh cmdhelp keyhelp history opthelp optmenu \
 	      wizhelp license engrave epitaph bogusmon tribute)
 DLBLST = $(DAT)/dlb.lst
@@ -954,6 +965,9 @@ $(DAT)/options $(INCL)/date.h: $(U)makedefs.exe
 $(DAT)/porthelp: $(MSWSYS)/porthelp
 	cp $< $@
 
+$(DAT)/Guidebook: $(DOC)/Guidebook.txt
+	cp $< $@
+
 $(DAT)/rumors: $(U)makedefs.exe $(DAT)/rumors.tru $(DAT)/rumors.fal
 	$< -r
 
@@ -980,6 +994,7 @@ $(DLBLST): $(LUAFILES) | $(DAT_CLEAN) $(DAT_NOCLEAN)
 	echo opthelp >> $(DLBLST)
 	echo optmenu >> $(DLBLST)
 	echo wizhelp >> $(DLBLST)
+	echo Guidebook >> $(DLBLST)
 	echo license >> $(DLBLST)
 	echo engrave >> $(DLBLST)
 	echo epitaph >> $(DLBLST)
@@ -1412,7 +1427,7 @@ all: package
 
 TO_BINARY = $(GAMEDIR)/NetHack.exe $(RTARGETS) $(GAMEDIRDLLS) \
 	     $(addprefix $(GAMEDIR)/, \
-	     $(addsuffix .template, sysconf nethackrc symbols) \
+	     $(addsuffix .template, sysconf evilhackrc symbols) \
 	     Guidebook.txt NetHack.txt license opthelp record)
 
 ifeq "$(HAVE_SOUNDLIB)" "Y"

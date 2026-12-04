@@ -17,6 +17,7 @@
 		056E43CE2C810EE800FD1F52 /* strutil.c in Sources */ = {isa = PBXBuildFile; fileRef = 056E43C42C810EE800FD1F52 /* strutil.c */; };
 		056E43CF2C810EE800FD1F52 /* getpos.c in Sources */ = {isa = PBXBuildFile; fileRef = 056E43BD2C810EE800FD1F52 /* getpos.c */; };
 		056E43D02C810EE800FD1F52 /* wizcmds.c in Sources */ = {isa = PBXBuildFile; fileRef = 056E43C52C810EE800FD1F52 /* wizcmds.c */; };
+		056E43D12C810EE800FD1F52 /* telekinesis.c in Sources */ = {isa = PBXBuildFile; fileRef = 056E43D22C810EE800FD1F52 /* telekinesis.c */; };
 		059660BE2C80B00400398EDE /* hacklib.c in Sources */ = {isa = PBXBuildFile; fileRef = 31B8A36421A238040055BD01 /* hacklib.c */; };
 		059660C12C80B0C700398EDE /* hacklib.c in Sources */ = {isa = PBXBuildFile; fileRef = 31B8A36421A238040055BD01 /* hacklib.c */; };
 		31B8A30C21A20D8B0055BD01 /* makedefs.c in Sources */ = {isa = PBXBuildFile; fileRef = 31B8A30B21A20D8B0055BD01 /* makedefs.c */; };
@@ -323,6 +324,7 @@
 		056E43C32C810EE800FD1F52 /* stairs.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = stairs.c; path = ../../src/stairs.c; sourceTree = "<group>"; };
 		056E43C42C810EE800FD1F52 /* strutil.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = strutil.c; path = ../../src/strutil.c; sourceTree = "<group>"; };
 		056E43C52C810EE800FD1F52 /* wizcmds.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = wizcmds.c; path = ../../src/wizcmds.c; sourceTree = "<group>"; };
+		056E43D22C810EE800FD1F52 /* telekinesis.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = telekinesis.c; path = ../../src/telekinesis.c; sourceTree = "<group>"; };
 		2A953FB221A3F404007906E5 /* XCode.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = XCode.xcconfig; sourceTree = "<group>"; };
 		3186A36D21A4B0F90052BF02 /* xwindowp.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = xwindowp.h; path = ../../include/xwindowp.h; sourceTree = "<group>"; };
 		3186A36E21A4B0FA0052BF02 /* botl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = botl.h; path = ../../include/botl.h; sourceTree = "<group>"; };
@@ -874,6 +876,7 @@
 				31B8A31821A238000055BD01 /* steal.c */,
 				31B8A35D21A238040055BD01 /* steed.c */,
 				31B8A37821A238060055BD01 /* sys.c */,
+				056E43D22C810EE800FD1F52 /* telekinesis.c */,
 				31B8A31C21A238000055BD01 /* teleport.c */,
 				31B8A35F21A238040055BD01 /* timeout.c */,
 				31B8A32521A238010055BD01 /* topten.c */,
@@ -1568,9 +1571,7 @@
 				"$(NH_DAT_DIR)/Arc-goal.lua",
 				"$(NH_DAT_DIR)/Arc-loca.lua",
 				"$(NH_DAT_DIR)/Arc-strt.lua",
-				"$(NH_DAT_DIR)/asmodeus.lua",
 				"$(NH_DAT_DIR)/astral.lua",
-				"$(NH_DAT_DIR)/baalz.lua",
 				"$(NH_DAT_DIR)/Bar-fila.lua",
 				"$(NH_DAT_DIR)/Bar-filb.lua",
 				"$(NH_DAT_DIR)/Bar-goal.lua",
@@ -1770,7 +1771,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "cd \"${NH_DAT_DIR}\"\n\"${NH_UTIL_DIR}\"/dlb cf nhdat help hh cmdhelp keyhelp history opthelp optmenu wizhelp dungeon.lua tribute bigrm-*.lua castle-?.lua forest.lua goblintown*.lua hdgn.lua hella-?.lua hellb-?.lua hellc-?.lua icequeen-?.lua knox-?.lua medusa-?.lua minend-?.lua minefill.lua minetn-?.lua nymph.lua oracle-?.lua orcus.lua purgatory-?.lua sanctum.lua soko?-?.lua tower?.lua tut-?.lua valley.lua vecna-?.lua wizard?.lua wizportal.lua nhcore.lua nhlib.lua themerms.lua hellfill.lua astral.lua air.lua earth.lua fire.lua water.lua ???-goal.lua ???-fil?.lua ???-loca.lua ???-strt.lua bogusmon data engrave epitaph oracles options quest.lua rumors\n";
+			shellScript = "cd \"${NH_DAT_DIR}\"\ncp \"${NH_DOC_DIR}\"/Guidebook.txt Guidebook\n\"${NH_UTIL_DIR}\"/dlb cf nhdat help hh cmdhelp keyhelp history opthelp optmenu wizhelp Guidebook dungeon.lua tribute bigrm-*.lua castle-?.lua forest.lua goblintown*.lua hdgn.lua hella-?.lua hellb-?.lua hellc-?.lua icequeen-?.lua knox-?.lua medusa-?.lua minend-?.lua minefill.lua minetn-?.lua nymph.lua oracle-?.lua orcus.lua purgatory-?.lua sanctum.lua soko?-?.lua tower?.lua tut-?.lua valley.lua vecna-?.lua wizard?.lua wizportal.lua nhcore.lua nhlib.lua themerms.lua hellfill.lua astral.lua air.lua earth.lua fire.lua water.lua ???-goal.lua ???-fil?.lua ???-loca.lua ???-strt.lua bogusmon data engrave epitaph oracles options quest.lua rumors\n";
 		};
 		3192867021A39F6A00325BEB /* Install */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -1968,6 +1969,7 @@
 				056E43CE2C810EE800FD1F52 /* strutil.c in Sources */,
 				056E43CF2C810EE800FD1F52 /* getpos.c in Sources */,
 				056E43D02C810EE800FD1F52 /* wizcmds.c in Sources */,
+				056E43D12C810EE800FD1F52 /* telekinesis.c in Sources */,
 				31B8A3CD21A238060055BD01 /* write.c in Sources */,
 				31B8A40F21A23EEC0055BD01 /* cursmesg.c in Sources */,
 				31B8A3DF21A238060055BD01 /* end.c in Sources */,

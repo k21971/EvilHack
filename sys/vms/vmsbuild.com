@@ -440,8 +440,8 @@ $ c_list = "o_init,objnam,options,pager,pickup" -
 	+ ",pline,polyself,potion,pray,priest,quest,questpgr,read" -
 	+ ",rect,region,report,restore,rip,rnd,role,rumors,save,selvar" -
 	+ ",sfstruct,shk,shknam,sit,sounds,sp_lev,spell,stairs,steal" -
-	+ ",steed,strutil,symbols,sys,teleport,timeout,topten,track" -
-	+ ",trap,u_init,utf8map"
+	+ ",steed,strutil,symbols,sys,telekinesis,teleport,timeout" -
+	+ ",topten,track,trap,u_init,utf8map"
 $ gosub compile_list
 $ c_list = "uhitm,vault,vision,weapon,were,wield,windows" -
 	+ ",wizard,wizcmds,worm,worn,write,zap"

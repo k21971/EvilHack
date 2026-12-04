@@ -98,8 +98,8 @@ $(VSBINDIR)\Guidebook.txt: $(BinDir)\Guidebook.txt
 	copy /Y $(DocDir)\Guidebook.txt $@
 $(VSBINDIR)\NetHack.exe: $(BinDir)\NetHack.exe
 	copy /Y $(BinDir)\NetHack.exe $@
-$(VSBINDIR)\NetHack.txt: $(BinDir)\NetHack.txt
-	copy /Y $(DocDir)\NetHack.txt $@
+$(VSBINDIR)\NetHack.txt: $(BinDir)\evilhack.txt
+	copy /Y $(DocDir)\evilhack.txt $@
 $(VSBINDIR)\NetHackW.exe: $(BinDir)\NetHackW.exe
 	copy /Y $(BinDir)\NetHackW.exe $@
 $(VSBINDIR)\opthelp: $(BinDir)\opthelp

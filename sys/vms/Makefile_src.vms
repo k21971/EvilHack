@@ -125,7 +125,8 @@ HACKFILES := allmain alloc apply artifact attrib ball bones botl \
 	   priest quest questpgr read rect region report restore \
 	   revision rip rnd role rumors save selvar sfbase sfstruct \
 	   shk shknam sit sounds \
-	   sp_lev spell stairs steal steed strutil symbols sys teleport \
+	   sp_lev spell stairs steal steed strutil symbols sys \
+	   telekinesis teleport \
 	   timeout topten track trap u_init utf8map \
 	   uhitm vault version vision weapon were wield \
 	   windows wizard wizcmds worm worn write zap
@@ -785,6 +786,7 @@ $(TARGETPFX)steal.obj: steal.c $(HACK_H)
 $(TARGETPFX)steed.obj: steed.c $(HACK_H)
 $(TARGETPFX)symbols.obj: symbols.c $(HACK_H) $(INCL)tcap.h
 $(TARGETPFX)sys.obj: sys.c $(HACK_H)
+$(TARGETPFX)telekinesis.obj: telekinesis.c $(HACK_H)
 $(TARGETPFX)teleport.obj: teleport.c $(HACK_H)
 $(TARGETPFX)timeout.obj: timeout.c $(HACK_H)
 $(TARGETPFX)topten.obj: topten.c $(HACK_H) $(INCL)dlb.h

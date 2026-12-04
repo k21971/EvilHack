@@ -320,6 +320,7 @@
     <DlbList Include = "$(DatDir)opthelp"/>
     <DlbList Include = "$(DatDir)optmenu"/>
     <DlbList Include = "$(DatDir)wizhelp"/>
+    <DlbList Include = "$(DatDir)Guidebook"/>
     <DlbList Include = "$(DatDir)license"/>
     <DlbList Include = "$(DatDir)*.lua"/>
   </ItemGroup>
