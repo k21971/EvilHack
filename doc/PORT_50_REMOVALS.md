@@ -268,7 +268,7 @@ tracker; sNNN = port session.
   commented out (Cerberus, beholder, the shimmering dragons, vorpal
   jabberwock, vampire mage, Charon, Goblin King, shimmering dragon
   scales): all nine are real in EvilHack (ruled s371, BUG-3532 /
-  3533, commit pending).
+  3533, 843aaa4ba, 6a513800c).
 
 ### 2.2 Monster AI
 

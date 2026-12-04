@@ -29,7 +29,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   Qt6; the Windows GUI needs a Windows machine. NEXT on the
   platform row: item (10). Upstream is still at d418ff5ff, no
   trigger. No Phase 2 row closed or minted; the Phase 4 TILE-ART
-  DRIFT row closed; two upstream rows (commit pending) -
+  DRIFT row closed; two upstream rows (843aaa4ba, 6a513800c) -
   after session 370, 2026-12-04: the twelve
   0.9.3 Windows-only fix commits of the PLATFORM PARITY rider are
   READ against the branch. One was already here (the Guidebook
@@ -44218,8 +44218,9 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (term_start_attr() sets a bit the cell writers overwrite), so
       underline_peacefuls shows nothing there; 0.9.3's legacy path
       did not underline either.
-      SLICE (d) DONE 2026-12-04 (session 371; BUG-3532..3534; commit
-      pending): item (5), the tile art. Every monster, object and
+      SLICE (d) DONE 2026-12-04 (session 371; BUG-3532..3534;
+      843aaa4ba, 6a513800c): item (5), the tile art. Every monster,
+      object and
       terrain symbol has its tile at its own place again, with no
       new art: 0.9.3 had all of it. A wrong or missing tile now
       stops the build (ruled, 0.9.3's rule). The TILE-ART DRIFT row
@@ -44230,6 +44231,16 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (tiles.bmp is built from the same three files; CI only builds
       it). LEFT on this row: item (10), Qt's optional menu entries,
       and the "not in the slice" lines of slice (c).
+      CI RUN 47407428231 (on e14ac65cf, the slice's three commits in
+      one push) IS GREEN on all eight jobs. The six that build tiles
+      - desktop, MS-DOS, Amiga and Windows by nmake, the solution and
+      MinGW - each write 3135 tiles with no tile error; the Windows
+      routes build tiles.bmp from the new files. The MS-DOS and Amiga
+      logs fell from 2277 and 2276 `warning:` lines to 8 and 7, the
+      compiler's own as before (PDCursesMod, sys/amiga, one in
+      cursmisc.c): the other 2269 were the tile warnings, in those
+      logs on every push. MSVC is still at its one line (nhlua.c
+      C4324, nmake only).
 - [x] MED: a build without DUMPHTML does not compile or link (minted
       2026-12-02, session 365, by the platform baseline). The
       Hardfought dumplog code in src/windows.c and include/extern.h
@@ -44728,7 +44739,8 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       height looks to be worked out from the file's size and the
       expected count; win/X11 was not read to confirm it.
       DONE 2026-12-04 (session 371, PLATFORM PARITY slice (d);
-      BUG-3532..3534; commit pending). NOTHING NEEDED DRAWING: 0.9.3
+      BUG-3532 in 843aaa4ba, BUG-3533 and BUG-3534 in 6a513800c).
+      NOTHING NEEDED DRAWING: 0.9.3
       has a tile for every one of the 182 monsters, 149 objects and
       23 terrain, trap and zap symbols vanilla lacks, and the
       "5.0-only, needs art" list above was stale (vanilla draws the
@@ -46666,8 +46678,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-04 | Lesser candidates from platform slice (c) (session 369), all vanilla text, from the two build-file surveys and spot-checked, none run: (1) sys/windows/GNUmakefile.depend's `depend:` names a `fetchlua` prerequisite that has no rule in either makefile, and build-msys2.txt tells the reader to run `make depend`; azure-pipelines.yml runs it too. (2) build-vs.txt, build-nmake.txt and build-msys2.txt still tell the reader to fetch Lua (`fetch.cmd lua` / `fetch.sh lua`); Lua is in the tree under nhlua/ and neither script handles `lua` any more. (3) The Windows build files still call the in-tree Lua 5.5.1 "5.4.8": vs/dirs.props, vs/NetHackProperties.props (whose LUA_PATCH_LEVEL line has a stray `>`), GNUmakefile's LUAVER, so the MinGW build ships lua-5.4.8.dll; the Xcode project's nhlua target downloads 5.4.8 outright. (4) azure-pipelines.yml sets up `hints/macos.501`; the file is macOS.501, which only a case-insensitive checkout forgives. (5) sys/vms/vmsbuild.com's compile lists lack cfgfiles, earlyarg, revision, sfbase and nhmd4. (6) sys/windows/nhsetup.bat ends in `pause` whenever cmd was started with /c, which is how a build script or CI step runs it. (7) Three different PDCursesMod versions: fetch.cmd 4.5.4, fetch.sh and Makefile.nmake / fetchprereq.nmake 4.4.0, GNUmakefile 4.5.1. (8) src/files.c make_converted_name() writes the Windows saved-game folder as the literal `\AppData\Local\NetHack\5.0\` instead of using VERSION_MAJOR / VERSION_MINOR as build_known_folder_path() does, so it stops matching at vanilla's next minor version (fixed on the branch, BUG-3528). (9) win/win32/mhmap.c keeps two blocks behind `(VERSION_MAJOR < 4) && (VERSION_MINOR < 4) && (PATCHLEVEL < 2)`, dead in vanilla and no longer compilable (a bare `showsyms[]`); harmless there, a build break for any variant numbered below 4.4.2 (BUG-3527) | (8) and (9) fixed on the branch; the rest worked around in the CI recipes (no `make depend`, no nhsetup.bat); no patch cut |
 | 2026-12-04 | The Windows console ignores `use_darkgray` (sys/windows/consoletty.c term_start_color(); read, not run - no Windows compiler here): the function never tests iflags.wc2_darkgray. In VT mode CLR_BLACK is always esc_seq_colors[CLR_BLACK], a dark slate gray; in the legacy console mode always ttycolors[CLR_BLACK] = FOREGROUND_INTENSITY. win/tty/termcap.c init_hilite() points hilites[CLR_BLACK] at blue when the option is off, curses_toggle_color_attr() substitutes CLR_BLUE, and the tty window port advertises WC2_DARKGRAY on every system, so `OPTIONS=!use_darkgray` is accepted on the Windows console and does nothing. 0.9.3 fixed it in its own console file (a30827e58). Tracker PLATFORM PARITY rider (the twelve Windows fix commits, session 370) | fixed on the branch 2026-12-04 (BUG-3530, 75abb6846; CLR_BLACK becomes CLR_BLUE at the top of term_start_color() when the option is off); no patch cut; a PR text must say it is from reading |
 | 2026-12-04 | The legacy Windows console never draws a background colour (sys/windows/consoletty.c; read, not run): term_start_bgcolor()'s ConsoleAPI arm stores console.api.bkcolor and no code reads the field - xputc_core_ConsoleAPI() and the legacy arm of console_g_putch() build the cell attribute from the foreground colour, inverse and bold alone. With `OPTIONS=!windowsterminal` and colour on, tty_print_glyph() takes its framecolor arm, so getpos's background highlight of valid positions (gw.wsettings.map_frame_color, HI_ZAP) shows nothing, and the inverse arm after it is not reached. The field's "none" is three values: 7 in the static initializer, 0 after nethack_enter_consoletty(), NO_COLOR after term_end_color(). Tracker PLATFORM PARITY rider (session 370) | fixed on the branch 2026-12-04 (BUG-3531, 75abb6846; the two cell writers put ttycolors_inv[bkcolor] into the attribute, "none" is NO_COLOR at both set-up sites, and a character whose colour equals its background's gets that background in the other brightness - ttycolors_inv[HI_ZAP] is the blue of a bright blue glyph, so a fountain under the picker would be a solid block); no patch cut; a PR text must say it is from reading |
-| 2026-12-04 | txt2ppm and the MS-DOS tile2bin check tile names against empty tables (win/share/ppmwrite.c main(), sys/msdos/tile2bin.c main(); txt2ppm run on the branch, tile2bin read): read_txttile() compares each header with tilename(), which reads mons[] and objects[], and those are empty until monst_globals_init() and objects_globals_init() run. tile2x11.c, tile2bmp.c and util/tile2pict.c call both (tile2x11's own comment: "without this, the comparisons check uninitialized data and won't pass"); these two never do, so every monster tile draws a warning - `found 'giant ant' while expecting '(null)'` - and object tiles are not checked at all (tilename() returns a null pointer for them). Both calls are absent from Official_nh50 at fbe8484a1; vanilla itself was not built. Tracker TILE-ART DRIFT row (session 371) | fixed on the branch 2026-12-04 (BUG-3534, commit pending; the two calls in both main()s); no patch cut; LOW, hand tools that no build runs |
-| 2026-12-04 | `make txt2ppm`, `make gif2txt` and so `make tileutils` do not link on Unix (sys/unix/Makefile.utl; seen on the branch, where the rule text is vanilla's): both rules link $(TEXT_IO) without $(HACKLIB), and tiletxt.o (win/share/tilemap.c compiled with TILETEXT) calls nh_snprintf() through its Snprintf() macro - "undefined reference to `nh_snprintf'". The tile2x11 and tile2bmp rules beside them carry $(HACKLIB). The two rules are identical in Official_nh50 at fbe8484a1; vanilla itself was not built. Tracker TILE-ART DRIFT row (session 371) | fixed on the branch 2026-12-04 (BUG-3534, commit pending; $(HACKLIB) as a prerequisite and on the link line of both rules); no patch cut; LOW |
+| 2026-12-04 | txt2ppm and the MS-DOS tile2bin check tile names against empty tables (win/share/ppmwrite.c main(), sys/msdos/tile2bin.c main(); txt2ppm run on the branch, tile2bin read): read_txttile() compares each header with tilename(), which reads mons[] and objects[], and those are empty until monst_globals_init() and objects_globals_init() run. tile2x11.c, tile2bmp.c and util/tile2pict.c call both (tile2x11's own comment: "without this, the comparisons check uninitialized data and won't pass"); these two never do, so every monster tile draws a warning - `found 'giant ant' while expecting '(null)'` - and object tiles are not checked at all (tilename() returns a null pointer for them). Both calls are absent from Official_nh50 at fbe8484a1; vanilla itself was not built. Tracker TILE-ART DRIFT row (session 371) | fixed on the branch 2026-12-04 (BUG-3534, 6a513800c; the two calls in both main()s); no patch cut; LOW, hand tools that no build runs |
+| 2026-12-04 | `make txt2ppm`, `make gif2txt` and so `make tileutils` do not link on Unix (sys/unix/Makefile.utl; seen on the branch, where the rule text is vanilla's): both rules link $(TEXT_IO) without $(HACKLIB), and tiletxt.o (win/share/tilemap.c compiled with TILETEXT) calls nh_snprintf() through its Snprintf() macro - "undefined reference to `nh_snprintf'". The tile2x11 and tile2bmp rules beside them carry $(HACKLIB). The two rules are identical in Official_nh50 at fbe8484a1; vanilla itself was not built. Tracker TILE-ART DRIFT row (session 371) | fixed on the branch 2026-12-04 (BUG-3534, 6a513800c; $(HACKLIB) as a prerequisite and on the link line of both rules); no patch cut; LOW |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
