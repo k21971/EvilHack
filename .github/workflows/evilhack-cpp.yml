@@ -35,9 +35,16 @@ jobs:
           -o Acquire::Retries=3
           -o Acquire::http::Timeout=30
           -o Acquire::https::Timeout=30
+      # an update can come back with an empty package index and no
+      # error, and the install then finds no package: try again
       run: |
-        sudo apt-get $APT_NET -qq -y update
-        sudo apt-get $APT_NET -qq -y install libncurses-dev pkg-config groff
+        for try in 1 2 3; do
+          sudo apt-get $APT_NET -qq -y update &&
+          sudo apt-get $APT_NET -qq -y install libncurses-dev pkg-config \
+            groff && break
+          [ "$try" = 3 ] && exit 1
+          sleep 20
+        done
     - name: setup
       run: cd sys/unix && sh setup.sh hints/$HINTS_FILE
     # HACKDIR is compiled into the binary, so PREFIX goes on both lines
@@ -81,13 +88,20 @@ jobs:
           -o Acquire::Retries=3
           -o Acquire::http::Timeout=30
           -o Acquire::https::Timeout=30
+      # an update can come back with an empty package index and no
+      # error, and the install then finds no package: try again
       run: |
-        sudo apt-get $APT_NET -qq -y update
-        sudo apt-get $APT_NET -qq -y install libncurses-dev pkg-config groff \
-          libx11-dev libxt-dev libxaw7-dev libxmu-dev libxext-dev \
-          libxpm-dev libxft-dev libfontconfig-dev libfreetype-dev \
-          libpng-dev xfonts-utils \
-          qt6-base-dev qt6-base-dev-tools qt6-multimedia-dev
+        for try in 1 2 3; do
+          sudo apt-get $APT_NET -qq -y update &&
+          sudo apt-get $APT_NET -qq -y install libncurses-dev pkg-config \
+            groff \
+            libx11-dev libxt-dev libxaw7-dev libxmu-dev libxext-dev \
+            libxpm-dev libxft-dev libfontconfig-dev libfreetype-dev \
+            libpng-dev xfonts-utils \
+            qt6-base-dev qt6-base-dev-tools qt6-multimedia-dev && break
+          [ "$try" = 3 ] && exit 1
+          sleep 20
+        done
     - name: setup
       run: cd sys/unix && sh setup.sh hints/linux.501
     - name: make all
@@ -118,10 +132,16 @@ jobs:
           -o Acquire::Retries=3
           -o Acquire::http::Timeout=30
           -o Acquire::https::Timeout=30
+      # an update can come back with an empty package index and no
+      # error, and the install then finds no package: try again
       run: |
-        sudo apt-get $APT_NET -qq -y update
-        sudo apt-get $APT_NET -qq -y install libncurses-dev pkg-config groff \
-          libfl2 zip
+        for try in 1 2 3; do
+          sudo apt-get $APT_NET -qq -y update &&
+          sudo apt-get $APT_NET -qq -y install libncurses-dev pkg-config \
+            groff libfl2 zip && break
+          [ "$try" = 3 ] && exit 1
+          sleep 20
+        done
     - name: cache the DJGPP cross-compiler
       uses: actions/cache@v6
       with:
@@ -158,9 +178,16 @@ jobs:
           -o Acquire::Retries=3
           -o Acquire::http::Timeout=30
           -o Acquire::https::Timeout=30
+      # an update can come back with an empty package index and no
+      # error, and the install then finds no package: try again
       run: |
-        sudo apt-get $APT_NET -qq -y update
-        sudo apt-get $APT_NET -qq -y install libncurses-dev pkg-config groff zip
+        for try in 1 2 3; do
+          sudo apt-get $APT_NET -qq -y update &&
+          sudo apt-get $APT_NET -qq -y install libncurses-dev pkg-config \
+            groff zip && break
+          [ "$try" = 3 ] && exit 1
+          sleep 20
+        done
         sudo mkdir -p /opt/amiga
         sudo chown $USER /opt/amiga
     - name: cache the Amiga cross-compiler
