@@ -89,7 +89,9 @@ static void setGlyph(PNHMapWindow data, int i, int j,
                      const glyph_info *fg, const glyph_info *bg);
 static void clearAll(PNHMapWindow data);
 
-#if (VERSION_MAJOR < 4) && (VERSION_MINOR < 4) && (PATCHLEVEL < 2)
+/* was a test for NetHack 3.4.1 and older, (VERSION_MAJOR < 4) &&
+   (VERSION_MINOR < 4) && (PATCHLEVEL < 2), which version 1.0.0 passes */
+#if 0
 static void nhglyph2charcolor(short glyph, uchar *ch, int *color);
 #endif
 extern boolean win32_cursorblink;       /* from sys\windows\windsys.c */
@@ -1274,7 +1276,8 @@ nhcoord2display(PNHMapWindow data, int x, int y, LPRECT lpOut)
     lpOut->bottom = lpOut->top + data->yFrontTile;
 }
 
-#if (VERSION_MAJOR < 4) && (VERSION_MINOR < 4) && (PATCHLEVEL < 2)
+/* the same old-version test as above, off for the same reason */
+#if 0
 /* map glyph to character/color combination */
 void
 nhglyph2charcolor(short g, uchar *ch, int *color)

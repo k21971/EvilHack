@@ -206,7 +206,7 @@ void read_wizkit(void);  /* in extern.h; why here too? */
 staticfn FILE *fopen_sym_file(void);
 staticfn NHFILE *viable_nhfile(NHFILE *);
 #ifdef CHECK_PANIC_SAVE
-staticfn boolean copy_file(const char *, const char *);
+staticfn boolean copy_savefile(const char *, const char *);
 staticfn boolean file_present(const char *);
 staticfn boolean recover_panic_save(void);
 #endif
@@ -1454,9 +1454,11 @@ delete_savefile(void)
 }
 
 #ifdef CHECK_PANIC_SAVE
-/* copy a file byte for byte; both names are already fqname()-resolved */
+/* copy a file byte for byte; both names are already fqname()-resolved;
+   not called copy_file(): a port's main file may define one of its own,
+   and a build that turns staticfn into nothing would link both */
 staticfn boolean
-copy_file(const char *from, const char *to)
+copy_savefile(const char *from, const char *to)
 {
     int ifd, ofd;
     boolean ok;
@@ -1546,7 +1548,7 @@ recover_panic_save(void)
 
     /* keep a copy for examination; the ".bak" name is never offered */
     Snprintf(bakfile, sizeof bakfile, "%s.bak", panicfile);
-    (void) copy_file(panicfile, bakfile); /* best effort */
+    (void) copy_savefile(panicfile, bakfile); /* best effort */
 
     if (rename(panicfile, regfile) != 0) {
         pline("Unable to prepare the recovered save file.");
