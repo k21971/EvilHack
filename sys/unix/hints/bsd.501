@@ -19,7 +19,7 @@
 PREFIX=/usr/local
 
 # Binaries and supporting data.
-HACKDIR=$(PREFIX)/libexec/nethackdir
+HACKDIR=$(PREFIX)/libexec/evilhack50dir
 
 # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 # Careful, this directory is deleted on install.
@@ -27,7 +27,7 @@ HACKDIR=$(PREFIX)/libexec/nethackdir
 INSTDIR=$(HACKDIR)
 
 # Save games
-VARDIR=/var/games/nethackdir
+VARDIR=/var/games/evilhack50dir
 
 # Home for nethask.sh wrapper.  If undefined, no wrapper installed.
 # Suggest leaving /usr/games as-is from bsdgames.tgz.
