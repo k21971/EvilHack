@@ -18,7 +18,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
 - Phase 2 status (refreshed 2026-12-04, session 369: PLATFORM
-  PARITY slice (c), a Phase 4 slice, is IN PROGRESS. The workflow has
+  PARITY slice (c), a Phase 4 slice, is DONE. The workflow has
   eight build jobs where it had one: the server and the desktop Linux
   builds, the MS-DOS and Amiga cross builds, macOS, and Windows three
   ways (nmake, the Visual Studio solution, MinGW), with artifacts and
@@ -42,11 +42,16 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   so a 0.9.3 player's .evilhackrc is found again - with EvilHack in
   the GUI's menus and 0.9.3's copyright line for 5.0.x (both ruled
   the same day; BUG-3528 beside them), and 0.9.3's text dump on
-  Windows (BUG-3529), commit pending. LEFT: a green run on those two
-  commits, and everything that needs a Windows screen. Upstream is
-  still at d418ff5ff, no trigger. No Phase 2 row closed or minted;
-  four upstream rows (7e5f02e37, e6957a2fa, a2e69f0d2, 0c3cc4736,
-  dd87b32bf) -
+  Windows (BUG-3529). The third run is green on all eight jobs, and
+  in it a Windows game makes its first start on a clean machine:
+  the sysconf template is copied into place and parses, the first
+  real run of BUG-3518's Windows fix. LEFT for a Windows screen: the
+  GUI and a played game's dump. NEXT on the platform row: the twelve
+  0.9.3 Windows console fixes (ruled the next slice), then slice
+  (d), the tile art. Upstream is still at d418ff5ff, no trigger. No
+  Phase 2 row closed or minted; four upstream rows (7e5f02e37,
+  e6957a2fa, a2e69f0d2, 0c3cc4736, dd87b32bf, 77f261a9f,
+  17858ff2e) -
   after session 368, 2026-12-03: PLATFORM
   PARITY item (13), a Phase 4 item, is DONE - the branch has a
   desktop sysconf. sys/unix/sysconf is vanilla's with EvilHack's
@@ -43831,7 +43836,11 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       dumplog).
       NOT RUN, for the Windows and macOS slices: the desktop OPTIONS
       block on a real Windows build (console and GUI) and the WIN32
-      arm of BUG-3518; the macOS install. RIDER for the Windows
+      arm of BUG-3518; the macOS install.
+      RUN 2026-12-04 by slice (c)'s CI: the Windows console build
+      parses the template, OPTIONS block included, on a first start
+      (BUG-3518's arm with it), and the macOS build installs and
+      starts. Still not run: the Windows GUI. RIDER for the Windows
       slice: 0.9.3's Windows package wrote evilhack-%n-%d.log and
       .html (ntconf.h defined DUMPLOG); the branch's Windows build
       compiles no DUMPLOG, so the template's dump lines would do
@@ -43874,10 +43883,12 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (PASS). LEFT: GEM's hand list and the mac68k / Amiga field
       orders (item (10)); Qt's optional menu entries; the slice's
       residue row below.
-      SLICE (c) IN PROGRESS 2026-12-04 (session 369; BUG-3521..3527;
-      7e5f02e37, e6957a2fa, a2e69f0d2, 0c3cc4736; RULED, decisions
-      log). Items (6), (7) and (8) are fixed by reading; the CI jobs
-      are written and have run once (CI ROUND 1 below).
+      SLICE (c) DONE 2026-12-04 (session 369; BUG-3521..3529;
+      7e5f02e37, e6957a2fa, a2e69f0d2, 0c3cc4736, dd87b32bf,
+      77f261a9f, 17858ff2e; RULED, decisions log). Items (6), (7) and
+      (8) are fixed; all eight CI jobs are green on the last of those
+      commits (CI ROUND 3 below), Windows and macOS for the first
+      time.
       STAGE 1, the build files (two surveys, each claim re-checked):
       item (6) was wider than its three files. telekinesis.c was also
       missing from sys/vms/vmsbuild.com and Makefile.src's HACKCSRC;
@@ -43960,7 +43971,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       amiga-cross sat in their apt-get step for about a quarter hour
       first (a runner mirror stall, nothing of ours); those steps
       have a ten-minute limit since.
-      STAGE 4, the two ruled commits (commit pending):
+      STAGE 4, the two ruled commits (77f261a9f, 17858ff2e):
       WINDOWS NAMES, 0.9.3's: EvilHack.exe, EvilHackW.exe and
       EvilHack.txt on all three routes (the VS projects by a
       TargetName; project and solution file names stay), the zips
@@ -44010,10 +44021,35 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       GUI, Map > Save to File changes the working directory (no
       OFN_NOCHANGEDIR in win/win32/mhmain.c), so a later dump follows
       the folder picked there - by reading.
-      LEFT IN THE SLICE: a green run of all eight jobs on the stage 4
-      commits. NOT RUNNABLE HERE, for someone with a Windows machine:
-      the GUI (items (7) and (8), the renamed menus and titles), a
-      played game's dump file, the renamed folders in play.
+      CI ROUND 3 (run 47257646158, on d92f9fb3e): ALL EIGHT GREEN on
+      the names and dump commits. nmake: EvilHack.exe, EvilHackW.exe,
+      their PDBs, EvilHack.txt, evilhack-100-win-x64.zip and the
+      debug symbols zip; `EvilHack.exe --version` runs. THE FIRST
+      START RUNS: C:\ProgramData\EvilHack\1.0\sysconf is created from
+      the template, and `EvilHack.exe --showpaths` parses it and
+      exits 0 - the generated template, both Unix paths in it,
+      starts a Windows game with BUG-3518's fix, and the desktop
+      OPTIONS block parses on the Windows console. Its listing:
+      hackdir C:\Users\<user>\EvilHack\1.0\, savedir
+      ...\AppData\Local\EvilHack\1.0\, bones / score / lock /
+      sysconf under C:\ProgramData\EvilHack\1.0\, the config file
+      C:\Users\<user>\EvilHack\.evilhackrc, and "Your end-of-game
+      disclosure file: evilhack-{hero name}-{game start
+      date+time}.log", so DUMPLOG is compiled in and the template's
+      line is read. VS: /OUT EvilHack.exe and EvilHackW.exe, /PDB
+      EvilHack.pdb and EvilHackW.pdb, evilhack-100-win-x86.zip and
+      its symbols zip. MinGW: both executables and
+      evilhack-100-win-x64-msys2.zip. MSVC's warning list is the
+      same 15 lines as before the dump was compiled.
+      After it: the three Unix smoke tests also run --showpaths, so
+      the installed sysconf has to parse on Linux (both builds) and
+      on the Mac, where macosx.sh edits it (the commit "CI: the Unix
+      smoke tests read the installed sysconf too", just before this
+      note's own; its run is the fourth).
+      NOT RUNNABLE HERE OR IN CI, for someone with a Windows machine:
+      the GUI (items (7) and (8), the renamed menus and titles, the
+      OPTIONS block there), a played game's dump file, the renamed
+      folders in play.
       NOT IN THE SLICE, one line each: the Guidebook is still missing
       from nhdat on VMS (Makefile_top.vms DATHELP) and in the native
       DJGPP makefile (sys/msdos/Makefile.GCC; the cross packages have
@@ -46391,7 +46427,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-03 | tally_wish() (src/zap.c, upstream 76b0cd003, "add more pseudo obj addresses for obj returns") lost makewish()'s third livelog arm: a first wish, an artifact wish and a failed wish are logged, so a second or later wish for an ordinary object writes no livelog event (before: `wished for "X", got "Y"`). The same commit sends a wizard-mode terrain or trap wish through tally_wish(), which counts it in u.uconduct.wishes and livelogs it under comments that still say "skip livelogging". Its commit message asks for the livelog bits to be checked. Read at fbe8484a1, not run. The branch keeps its own lines inside tally_wish() (BUG-2111's rulings), so it has neither | branch unaffected; not sent; a report or a three-line patch |
 | 2026-12-03 | do_oname()'s question lost "this" in the commonest artifact case (src/do_name.c, upstream f54edc2cc, "follow-up: prompt grammar naming discovered artifact"): "this " / "these " is dropped when `obj->oartifact && !undiscovered_artifact(obj->oartifact)`, but xname() prints the bare name only when obj_is_pname() - discovered AND fully identified. A discovered artifact whose enchantment or curse state is unknown (a sacrifice gift, a dipped Excalibur) prints as "long sword named Excalibur", and the question reads "What do you want to name long sword named Excalibur?". Read at fbe8484a1 and not run there; the branch's corrected form was shown in play (session 367 battery, three wordings) | fixed on the branch (BUG-3516, d7586721f: obj_is_pname() decides); not sent; a one-line patch |
 | 2026-12-03 | Lesser candidates from catch-up 5, read at fbe8484a1 and not run: (1) the hints' git test `$(wildcard $(NHSROOT)/.git/)` (sys/unix/hints/linux.501 and macOS.501, upstream 300d86c2b) ends in a slash, so it matches a directory only; in a linked worktree or a submodule checkout .git is a file and the build gets no GIT_HASH or GIT_BRANCH (the branch's linux-debug and hardfought drop the slash, and a worktree build there carries the hash); (2) upstream fbe8484a1 builds the Windows sysconf.template from sys/unix/sysconf plus sysconf-addons.txt, which swaps the old template's `WIZARDS=*` and `HIDEUSAGE=1` for the Unix file's `WIZARDS=root games`, `MAXPLAYERS=10`, GENERICUSERS and the gdb / grep paths, and `Files` still lists sys/windows/sysconf.template | (1) fixed in the branch's own hints files (95d718b5d), vanilla's two as upstream; (2) as upstream when written; SUPERSEDED 2026-12-03 (session 368): the gdb / grep paths are not minor - the three rows below; `WIZARDS=*` and `HIDEUSAGE=1` are back in the branch's sysconf-addons.txt (BUG-3519), vanilla's still lacks them; not sent |
-| 2026-12-03 | A NEW Windows install cannot start since upstream fbe8484a1 (read, not run - no Windows compiler here): sysconf.template is now sys/unix/sysconf plus sysconf-addons.txt and so carries `GDBPATH=/usr/bin/gdb` and `GREPPATH=/bin/grep`; WIN32 defines CRASHREPORT and with it PANICTRACE (include/config.h), cnf_line_GDBPATH() / cnf_line_GREPPATH() (src/cfgfiles.c) return FALSE when the file is missing, and initoptions() then ends the game with "File specified in GDBPATH does not exist" and "2 errors in sysconf". An existing sysconf is never replaced (windmain.c copy_sysconf_content()), so upgrades do not see it; the addons file cannot cure it, a later line does not cancel an earlier failing one. The handler already exempts VMS. No upstream issue or PR names it (GitHub search 2026-12-03; #1477 is the Linux case, #1614 the report behind fbe8484a1). Tracker PLATFORM PARITY item (13) | fixed on the branch 2026-12-03 (BUG-3518, 4a4f1898f; WIN32 exempt in both tests); patch CUT against d418ff5ff, /root/nh50-windows-sysconf-gdbpath.patch (msgs/windows-sysconf-gdbpath.txt; vanilla builds with it, 0 warnings; the hunk is inert on Linux); not sent - say in the PR text that it is from reading |
+| 2026-12-03 | A NEW Windows install cannot start since upstream fbe8484a1 (read, not run - no Windows compiler here): sysconf.template is now sys/unix/sysconf plus sysconf-addons.txt and so carries `GDBPATH=/usr/bin/gdb` and `GREPPATH=/bin/grep`; WIN32 defines CRASHREPORT and with it PANICTRACE (include/config.h), cnf_line_GDBPATH() / cnf_line_GREPPATH() (src/cfgfiles.c) return FALSE when the file is missing, and initoptions() then ends the game with "File specified in GDBPATH does not exist" and "2 errors in sysconf". An existing sysconf is never replaced (windmain.c copy_sysconf_content()), so upgrades do not see it; the addons file cannot cure it, a later line does not cancel an earlier failing one. The handler already exempts VMS. No upstream issue or PR names it (GitHub search 2026-12-03; #1477 is the Linux case, #1614 the report behind fbe8484a1). Tracker PLATFORM PARITY item (13) | fixed on the branch 2026-12-03 (BUG-3518, 4a4f1898f; WIN32 exempt in both tests); patch CUT against d418ff5ff, /root/nh50-windows-sysconf-gdbpath.patch (msgs/windows-sysconf-gdbpath.txt; vanilla builds with it, 0 warnings; the hunk is inert on Linux); not sent - say in the PR text that it is from reading. THE FIX RAN on Windows 2026-12-04 (the branch's CI run 47257646158, an MSVC x64 build on a runner that had never had the game): the generated template, both Unix paths in it, is copied to C:\ProgramData\EvilHack\1.0\sysconf and `EvilHack.exe --showpaths` parses it and exits 0. The FAILURE without the fix is still from reading - vanilla was not built on Windows |
 | 2026-12-03 | cnf_line_WIZARDS() (src/cfgfiles.c) replaces sysopt.wizards but rebuilds sysopt.fmtd_wizard_list only for a real name list and never clears it, so `WIZARDS=root games` followed by `WIZARDS=*` leaves "root or games" in the support text (docontact(), src/pager.c) and the panic text (src/end.c). Reached by any sysconf with two WIZARDS lines; the old code also left a freed pointer in place across build_english_list()'s allocation. Seen on the branch in a Linux build fed the concatenated template | fixed on the branch 2026-12-03 (BUG-3519, 4a4f1898f; free and null the list first); not sent; minor |
 | 2026-12-03 | sys/windows/GNUmakefile builds sysconf.template with `cat ... >> $@` (upstream fbe8484a1), so the rule appends to an existing template and a rebuild after either source changed doubles it; the nmake rules (`copy A+B`) overwrite. Harmless in vanilla while the Unix sysconf has no active OPTIONS line; with one, every option is then reported as specified multiple times. Read, not run | fixed on the branch 2026-12-03 (BUG-3520, 4a4f1898f; `>`); not sent; minor |
 | 2026-12-04 | The Windows GUI menu takes a digit selector as a count (win/win32/mhmenu.c onListChar(); read, not run - no Windows compiler here): the function sets `is_accelerator` when the key matches an entry's selector and jumps to its `accelerator:` label, where the `isdigit(ch)` count branch runs before the selector match and returns. Vanilla has such a menu: handler_menu_objsyms() (src/options.c) adds its entries with selectors `'0' + i`, so in NetHackW the menu_objsyms choices cannot be picked from the keyboard. tty turns a selector on the page into MENU_EXPLICIT_CHOICE first; curses, X11 and Qt match selectors first. Tracker PLATFORM PARITY item (8), whose "no vanilla menu uses digit selectors" was wrong | fixed on the branch 2026-12-04 (BUG-3524, e6957a2fa; `isdigit((uchar) ch) && !is_accelerator`); no patch cut; a PR text must say it is from reading |
