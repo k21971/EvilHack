@@ -8960,7 +8960,7 @@ staticfn boolean
 hmonas(struct monst *mon, int as, boolean weapon_attacks)
 {
     struct attack *mattk, alt_attk;
-    struct obj *weapon, **originalweapon;
+    struct obj *weapon, **originalweapon = (struct obj **) 0;
     boolean altwep = FALSE, weapon_used = !weapon_attacks;
     int i, tmp, dieroll, armorpenalty, sum[NATTK],
         dhit = 0, attknum = 0, multi_weap = 0;

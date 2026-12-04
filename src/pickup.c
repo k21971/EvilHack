@@ -1667,7 +1667,7 @@ carry_count(struct obj *obj,            /* object to pick up... */
 {
     boolean adjust_wt = container && carried(container),
             is_gold = obj->oclass == COIN_CLASS;
-    int wt, iw, ow;
+    int wt, iw, ow = 0;
     long qq, savequan, umoney, gstep;
     unsigned saveowt;
     const char *verb, *prefx1, *prefx2, *suffx;
@@ -1713,7 +1713,6 @@ carry_count(struct obj *obj,            /* object to pick up... */
                weight of the hero's gold, taking fewer coins only
                shrinks the container's loss, so only the count just
                below each step is worth trying */
-            ow = 0;
             for (qq = count; qq > 0L; qq = gstep - 1L - umoney) {
                 ow = (int) GOLD_WT(umoney + qq)
                      - cwt_drop(container, obj, savequan, qq);

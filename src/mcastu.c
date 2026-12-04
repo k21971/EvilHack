@@ -1587,7 +1587,7 @@ mcast_acid_blast(struct monst *mtmp, struct monst *mdef)
     boolean yours = (mtmp == &gy.youmonst);
     int ml = yours ? mons[u.umonnum].mlevel
                    : min((int) mtmp->m_lev, 50);
-    struct monst *save_exploder;
+    struct monst *save_exploder = (struct monst *) 0;
 
     if (udefend) {
         if (canseemon(mtmp) || tp_sensemon(mtmp) || Detect_monsters)
@@ -1651,7 +1651,7 @@ mcast_bolt(struct monst *mtmp, struct monst *mdef, int spellnum)
     boolean firebolt = (spellnum == MCAST_FIRE_BOLT);
     int ml = yours ? mons[u.umonnum].mlevel
                    : min((int) mtmp->m_lev, 50);
-    struct monst *save_exploder;
+    struct monst *save_exploder = (struct monst *) 0;
 
     if (udefend) {
         int dmg;

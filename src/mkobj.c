@@ -4936,7 +4936,7 @@ metal_to_wood(struct obj *obj, boolean by_you)
         obj->owt = weight(obj);
         if (carried(obj))
             disp.botl = TRUE; /* encumbrance; a worn piece's armor name */
-        if (origmat != obj->material) {
+        if (origmat != (int) obj->material) {
             /* Charge for the cost of the object if unpaid.
                Currently there is no need to check by_you
                since monsters cannot use this function */
@@ -5001,7 +5001,7 @@ material_to_gold(struct obj *obj)
         obj->owt = weight(obj);
         if (carried(obj))
             disp.botl = TRUE; /* encumbrance; a worn piece's armor name */
-        if (origmat != obj->material) {
+        if (origmat != (int) obj->material) {
             /* charge for the cost of the object if unpaid */
             costly_alteration(obj, COST_DRAIN);
         }
@@ -5138,7 +5138,7 @@ valid_obj_material(struct obj *obj, int mat)
 
     /* if it is what it's defined as in objects.c, always valid, don't
        bother with lists */
-    if (objects[obj->otyp].oc_material == mat) {
+    if ((int) objects[obj->otyp].oc_material == mat) {
         return TRUE;
     } else {
         const struct icp *materials = material_list(obj);

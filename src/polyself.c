@@ -1983,7 +1983,8 @@ break_armor(void)
                 char hornbuf[BUFSZ];
 
                 /* Future possibilities: This could damage/destroy helmet */
-                Sprintf(hornbuf, has_antlers(uptr) ? "antler%s" : "horn%s",
+                Sprintf(hornbuf, "%s%s",
+                        has_antlers(uptr) ? "antler" : "horn",
                         plur(num_horns(uptr)));
                 Your("%s %s through %s.", hornbuf, vtense(hornbuf, "pierce"),
                      yname(otmp));

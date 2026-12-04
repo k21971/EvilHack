@@ -3137,7 +3137,7 @@ potion_dip(struct obj *obj, struct obj *potion)
                     useup(potion);
                 return ECMD_TIME;
             } else if (obj->otyp != save_otyp
-                       || obj->dknown != save_dknown) {
+                       || (int) obj->dknown != save_dknown) {
                 if (polyseen)
                     makeknown(POT_POLYMORPH);
                 useup(potion);

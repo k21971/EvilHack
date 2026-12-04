@@ -583,7 +583,7 @@ eatfood(void)
         return 0;
     }
     if ((maybe_polyd(is_vampire(gy.youmonst.data), Race_if(PM_VAMPIRE))
-         ? 1 : 0) != food->odrained) {
+         ? 1 : 0) != (int) food->odrained) {
         /* polymorphed while eating/draining */
         do_reset_eat();
         return 0;
@@ -3692,7 +3692,7 @@ doeat(void)
     }
 
     if (otmp == svc.context.victual.piece
-        && isvamp != otmp->odrained)
+        && isvamp != (boolean) otmp->odrained)
         svc.context.victual.piece = (struct obj *) 0; /* can't resume */
 
     if (otmp == svc.context.victual.piece && otmp->odrained
