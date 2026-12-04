@@ -12,6 +12,8 @@
 #ifndef MONITOR_HEAP
 extern long *alloc(unsigned int);
 #endif
+extern void monst_globals_init(void);
+extern void objects_globals_init(void);
 
 FILE *ppm_file;
 
@@ -147,6 +149,11 @@ main(int argc, char *argv[])
         Fprintf(stderr, "usage: txt2ppm txtfile ppmfile\n");
         exit(EXIT_FAILURE);
     }
+
+    /* the reader checks each tile's name against the monster and
+       object tables, which are empty until these run */
+    objects_globals_init();
+    monst_globals_init();
 
     if (!fopen_text_file(argv[1], RDTMODE))
         exit(EXIT_FAILURE);

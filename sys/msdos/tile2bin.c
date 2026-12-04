@@ -42,6 +42,8 @@ extern unsigned _stklen = STKSIZ;
 #endif
 
 extern char *tilename(int, int);
+extern void monst_globals_init(void);
+extern void objects_globals_init(void);
 
 #ifdef PLANAR_FILE
 char masktable[8] = { 0x80, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01 };
@@ -93,6 +95,11 @@ main(int argc, char *argv[])
         Fprintf(stderr, "usage: tile2bin (from the util directory)\n");
         exit(EXIT_FAILURE);
     }
+
+    /* the reader checks each tile's name against the monster and
+       object tables, which are empty until these run */
+    objects_globals_init();
+    monst_globals_init();
 
 #ifdef PLANAR_FILE
 #ifndef OVERVIEW_FILE

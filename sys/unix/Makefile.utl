@@ -486,10 +486,12 @@ PPMWRITERS = ppmwrite.o
 
 tileutils: tilemap gif2txt txt2ppm tile2x11
 
-gif2txt: $(GIFREADERS) $(TEXT_IO)
-	$(CLINK) $(LFLAGS) -o gif2txt $(GIFREADERS) $(TEXT_IO) $(LIBS)
-txt2ppm: $(PPMWRITERS) $(TEXT_IO)
-	$(CLINK) $(LFLAGS) -o txt2ppm $(PPMWRITERS) $(TEXT_IO) $(LIBS)
+gif2txt: $(GIFREADERS) $(TEXT_IO) $(HACKLIB)
+	$(CLINK) $(LFLAGS) -o gif2txt $(GIFREADERS) $(TEXT_IO) \
+		$(HACKLIB) $(LIBS)
+txt2ppm: $(PPMWRITERS) $(TEXT_IO) $(HACKLIB)
+	$(CLINK) $(LFLAGS) -o txt2ppm $(PPMWRITERS) $(TEXT_IO) \
+		$(HACKLIB) $(LIBS)
 
 tile2x11: tile2x11.o $(TEXT_IO) $(HACKLIB)
 	$(CLINK) $(LFLAGS) -o tile2x11 tile2x11.o $(TEXT_IO) \

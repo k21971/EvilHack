@@ -184,11 +184,6 @@ main(int argc, char *argv[])
     initflag = 0;
     filenum = 0;
     pass = 0;
-    fp = fopen(bmpname, "wb");
-    if (!fp) {
-        printf("Error creating tile file %s, aborting.\n", bmpname);
-        exit(EXIT_FAILURE);
-    }
     filenum = 0;
     while (pass < SIZE(tilefilenames[tilefileset])) {
         if (!set_tilefile_path(relative_tiledir,
@@ -247,6 +242,13 @@ main(int argc, char *argv[])
         (void) fclose_text_file();
         ++pass;
 	++filenum;
+    }
+    /* opened only now: reading a tile file can end the program, and
+       an empty output left behind would pass for a finished one */
+    fp = fopen(bmpname, "wb");
+    if (!fp) {
+        printf("Error creating tile file %s, aborting.\n", bmpname);
+        exit(EXIT_FAILURE);
     }
     fwrite(newbmp, bmpsize, 1, fp);
     fclose(fp);

@@ -196,8 +196,20 @@ read_txttile(FILE *txtfile, pixel (*pixels)[TILE_X])
             reslt = sscanf(inbuf, "# %255s %d (%255[^)])",
                            ttype, &i, buf);
     }
-    if (reslt <= 0)
+    if (reslt <= 0) {
+        /* no tile header is left; the file is short if the game's
+           lists still have a tile for this place, and in a sheet
+           built from it every tile of the files read after this
+           one would sit one place early */
+        p = tilename(tile_set, tile_set_indx, gidx);
+        if (p && strncmp(p, "unknown ", 8)) {
+            Fprintf(stderr, "error: %s ends before tile %d,\n",
+                    text_sets[tile_set], tile_set_indx);
+            Fprintf(stderr, "\twhere '%s' is expected\n", p);
+            exit(101);
+        }
         goto done;
+    }
 
     ttype[sizeof ttype - 1] = '\0';
     buf[sizeof buf - 1] = '\0';
@@ -222,10 +234,13 @@ read_txttile(FILE *txtfile, pixel (*pixels)[TILE_X])
             (tile_set == OTHER_SET
              && !acceptable_tilename(tile_set, tile_set_indx, buf, p));
 
+        /* a tile out of place shifts every tile after it, so stop
+           here instead of building a sheet of wrong pictures */
         if (tile_set != OTHER_SET || other_mismatch) {
-            Fprintf(stderr, "warning: for tile %d (numbered %d) of %s,\n",
+            Fprintf(stderr, "error: for tile %d (numbered %d) of %s,\n",
                     tile_set_indx, i, text_sets[tile_set]);
             Fprintf(stderr, "\tfound '%s' while expecting '%s'\n", buf, p);
+            exit(101);
         }
     }
     tile_set_indx++;

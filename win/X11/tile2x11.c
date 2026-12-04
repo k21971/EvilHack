@@ -188,12 +188,6 @@ main(int argc, char *argv[])
     objects_globals_init();
     monst_globals_init();
 
-    fp = fopen(OUTNAME, "w");
-    if (!fp) {
-        Fprintf(stderr, "can't open output file\n");
-        exit(1);
-    }
-
     /* don't leave garbage at end of partial row */
     (void) memset((genericptr_t) tile_bytes, 0, sizeof(tile_bytes));
 
@@ -211,6 +205,14 @@ main(int argc, char *argv[])
     /* round size up to the end of the row */
     if ((header.ntiles % header.per_row) != 0) {
         header.ntiles += header.per_row - (header.ntiles % header.per_row);
+    }
+
+    /* opened only now: reading a tile file can end the program, and
+       an empty output left behind would pass for a finished one */
+    fp = fopen(OUTNAME, "w");
+    if (!fp) {
+        Fprintf(stderr, "can't open output file\n");
+        exit(1);
     }
 
 #ifdef USE_XPM
