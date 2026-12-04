@@ -1541,7 +1541,9 @@ onListChar(HWND hWnd, HWND hwndList, WORD ch)
             }
         }
 
-        if (isdigit((uchar) ch)) {
+        /* a digit that is some entry's selector picks that entry, as in
+           the other window ports; any other digit builds a count */
+        if (isdigit((uchar) ch) && !is_accelerator) {
             int count;
             i = ListView_GetNextItem(hwndList, -1, LVNI_FOCUSED);
             if (i >= 0) {

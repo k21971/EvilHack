@@ -3007,7 +3007,7 @@ mswin_status_init(void)
     for (int i = 0; i < SIZE(_condition_fields); i++) {
         ci = cond_idx[i];
         mswin_condition_field * condition_field = &_condition_fields[ci];
-        nhassert(condition_field->mask == (1L << ci));
+        nhassert(condition_field->mask == (1UL << ci));
         condition_field->bit_position = ci;
     }
 
