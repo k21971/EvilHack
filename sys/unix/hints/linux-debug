@@ -522,7 +522,8 @@ override GAME=
 MOREALL += ( cd src ; $(MAKE) pregame ; $(MAKE) $(TARGETPFX)libnh.a )
 endif  # WANT_LIBNH
 
-SYSCONFCREATE = cp sys/unix/sysconf $(INSTDIR)/sysconf
+# the server's file; sys/unix/sysconf is the desktop one
+SYSCONFCREATE = cp sys/unix/sysconf.hardfought $(INSTDIR)/sysconf
 SYSCONFINSTALL = $(SYSCONFCREATE) && \
 	 $(CHOWN) $(GAMEUID) $(INSTDIR)/sysconf && \
 	 $(CHGRP) $(GAMEGRP) $(INSTDIR)/sysconf && \

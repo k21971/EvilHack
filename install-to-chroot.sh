@@ -153,7 +153,7 @@ install_atomic "$NETHACK_GIT/dat/NHdump.css" "$HDF_CHROOT/$NHSUBDIR/NHdump.css" 
 
 echo "Copying sysconf file"
 SYSCF="$HDF_CHROOT/$NHSUBDIR/sysconf"
-install_atomic "$NETHACK_GIT/sys/unix/sysconf" "$SYSCF" 644
+install_atomic "$NETHACK_GIT/sys/unix/sysconf.hardfought" "$SYSCF" 644
 
 echo "Creating NetHack variable dir stuff."
 mkdir -p "$HDF_CHROOT/$NHSUBDIR/var"

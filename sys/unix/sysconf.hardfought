@@ -1,0 +1,213 @@
+# $NHDT-Header: NetHack 5.0 sysconf 2026/09/25_13:07:53 NetHack-5.0:1.53 $
+# Copyright (c) 2015 by Kenneth Lorber, Kensington, Maryland
+# NetHack may be freely redistributed.  See license for details.
+#
+# The Hardfought server's sysconf file. It is installed as 'sysconf' by
+# sys/unix/hints/hardfought, sys/unix/hints/linux-debug and
+# install-to-chroot.sh; a desktop build takes sys/unix/sysconf
+#
+# The sysconf file is only used if NetHack is compiled with SYSCF defined.
+# It can be used to augment or override certain settings compiled into the
+# program.
+#
+# This file can also be used to set local system defaults for run-time
+# options, using the same syntax as an individual user's ./evilhackrc file.
+
+# Which users can use debug mode (aka wizard mode; accessed via '-D' command
+# line flag or OPTIONS=playmode:debug in the runtime options config file).
+# A value of * allows anyone to enter debugging mode.
+WIZARDS=root games
+
+# Which users can use explore mode (aka discover mode; accessed via '-X'
+# command line flag or OPTIONS=playmode:explore in runtime options file or
+# via '#exploremode' command during normal play).  Same syntax as WIZARDS.
+EXPLORERS=*
+
+# Users allowed to use the '!' (shell escape) and '^Z' (suspend process)
+# commands to temporarily leave the game and enter a shell process.
+# (To resume play, use the shell command 'exit' (for most shells) to
+# return from '!' or the shell command 'fg' to return from '^Z'.
+# For the typical multi-user system where players have access to a shell
+# prompt when logged in and run the game from their own username, a value
+# of 'SHELLERS=*' is appropriate.  However, some inexperienced players
+# occasionally get stuck outside the game by accidentally typing '!' or
+# '^Z' during play and not knowing how to go back.)
+# Uses the same syntax as the WIZARDS and EXPLORERS options above.
+#SHELLERS=
+
+# Execute this program whenever a new message-window message is shown.
+# The program will get the message text as the only parameter.
+#MSGHANDLER=/usr/bin/espeak
+
+# If the user name is found in this list, prompt for username instead.
+# Uses the same syntax as the WIZARDS option above.
+# A public server should probably disable this.
+# ["ec2-user" is the default user name on Amazon Linux]
+#GENERICUSERS=play player game games nethack nethacker ec2-user
+
+# Use the player name for matching WIZARDS, EXPLORERS and SHELLERS,
+# instead of the user's login name.
+CHECK_PLNAME=1
+
+# Limit the number of simultaneous games (see also nethack.sh).
+# Valid values are 0-25.
+# Commenting this out or setting the value to 0 constructs lock files
+# with UID and playername, so each user may have one game at a time,
+# but number of different players is not limited.
+# Setting this to any other value constructs the lock files with
+# letter and "lock" (eg. alock, block, ...)
+MAXPLAYERS=0
+
+# Limit the number of rerolls per second when using the reroll option.
+# 0 means that there is no limit on how quickly the user can reroll.
+MAX_REROLL_RATE=10
+
+# If not null, added to string "To get local support, " in the support
+# information help.
+SUPPORT=Contact K2 or Tangles on Libera irc channel #hardfought
+
+# If not null, displayed at the end of a panic-save sequence.
+RECOVER=Start the game again to attempt recovery.
+
+# Uncomment the next line to disable the SEDUCE option, causing succubi and
+# incubi to use nymphs' charm behavior rather than their own seduce behavior.
+#SEDUCE=0
+
+# Uncomment the next line to enable some accessibility features such
+# as S_hero_override and S_pet_override symbols for screen readers
+# in the user config file.
+ACCESSIBILITY=1
+
+# Uncomment to disable savefile UID checking.
+#CHECK_SAVE_UID=0
+
+# Record (high score) file options.
+# CAUTION: changing these after people have started playing games can
+#  lead to lost high scores!
+# Maximum entries for one person.
+PERSMAX=50
+# Maximum entries in the record file.
+ENTRYMAX=2000
+# Minimum points to get an entry.
+POINTSMIN=1
+# Determine identity of "person" in the score file with name (0) or
+# numeric (1) user id.
+#PERS_IS_UID=1
+
+# Help menu control; 0 - include "command line usage" entry in help menu;
+# 1 - suppress it from the menu.  Does not affect 'nethack --usage' when
+# player has access to the command line.
+#HIDEUSAGE=0
+
+# Maximum number of score file entries to use for random statue names
+MAX_STATUENAME_RANK=50
+
+# Use "Live logging" for important events (achievements, wishes, etc)
+# Only available if NetHack was compiled with LIVELOG.
+# Only really meaningful for public servers or debugging.
+# See the log in-game with #chronicle -command.
+# Bitmask for kinds of things you want to log - combine the following values
+# as desired.
+# 0x0000 - No live logging (default)
+# 0x0001 - Wishes [bit 1]
+# 0x0002 - Significant achievements (complete sokoban, perform invocation, etc) [bit 2]
+# 0x0004 - Kill, destroy or bribe a unique monster. [bit 4]
+# 0x0008 - Significant religious events (sacrifice gifts, crowning) [bit 8]
+# 0x0010 - Life-saving [bit 16]
+# 0x0020 - Break conduct [bit 32]
+# 0x0040 - Artifact obtained (#name Sting, dip for Excalibur) [bit 64]
+# 0x0080 - Genocides [bit 128]
+# 0x0100 - Murder of tame pet [bit 256]
+# 0x0200 - Changed alignment temporarily or permanently [bit 512]
+# 0x0400 - Log URL for dumplog if ascended [bit 1024]
+# 0x0800 - Log dumplog url for all games [bit 2048]
+# 0x1000 - Log 'minor' achievements - can be spammy [bit 4096]
+# 0x2000 - Spoiler event; can include in livelog but hidden from #chronicle [bit 8192]
+# 0x4000 - Include as 'major' event in dumplog; can be hidden from livelog [bit 16384]
+# 0x8000 - Livelog debug msgs [bit 32768]
+LIVELOG=0x0FFF
+
+# Show debugging information originating from these source files.
+# Use '*' for all, or list source files separated by spaces.
+# Only available if game has been compiled with DEBUG, and can be
+# overridden via DEBUGFILES environment variable.
+#DEBUGFILES=*
+
+# Save end of game dump log to this file.
+# Only available if NetHack was compiled with DUMPLOG
+# Allows following placeholders:
+#   %% literal '%'
+#   %v version (eg. "1.0.0-0")
+#   %u game UID
+#   %t game start time, UNIX timestamp format
+#   %T current time, UNIX timestamp format
+#   %d game start time, YYYYMMDDhhmmss format
+#   %D current time, YYYYMMDDhhmmss format
+#   %n player name
+#   %N first character of player name
+DUMPLOGFILE=/dgldir/userdata/%N/%n/evilhack/dumplog/%t.evil.txt
+
+# End of game HTML dump.
+# Only available if NetHack was compiled with DUMPHTML
+# Allows placeholders as above.
+DUMPHTMLFILE=/dgldir/userdata/%N/%n/evilhack/dumplog/%t.evil.html
+
+# Number of bones file pools.
+# The pool you belong to is determined at game start. You will
+# load and save bones only from that pool. Generally useful
+# for public servers only.
+# Changing this might make existing bones inaccessible.
+# Disabled by setting to 0, or commenting out.
+#BONES_POOLS=10
+
+# Try to get more info in case of a program bug or crash.  Only used
+# if the program is built with the PANICTRACE compile-time option enabled.
+# By default PANICTRACE is enabled if (NH_DEVEL_STATUS != NH_STATUS_RELEASED),
+# otherwise disabled.
+# Using GDB can get more information and works on more systems but requires
+# 'gdb' be available; using LIBC only works if NetHack is linked with a
+# libc that supports the backtrace(3) API.  Both require certain compilation
+# options.  See src/end.c and sys/unix/hints/* for more information.
+GDBPATH=/usr/bin/gdb
+GREPPATH=/bin/grep
+# Values are priorities: 0 - do not use this method, 1 - low priority,
+# 2 - high priority.  Non-zero priority methods are tried in order.
+PANICTRACE_GDB=1
+PANICTRACE_LIBC=2
+
+# URL loaded for creating reports to the NetHack DevTeam
+#CRASHREPORTURL=https://nethack.org/links/cr-5.0.1.html
+
+# 'portable_device_paths' is only supported for Windows.  Starting with
+# 3.6.3, nethack on Windows treats the folder containing nethack.exe and
+# nethackW.exe as read-only and puts data files which are generated or
+# modified during play or by the user in assorted folders derived from
+# user name.  3.6.4 added PORTABLE_DEVICE_PATHS to allow reverting to
+# the old behavior of having the run-time configuration file and other
+# data in the same directory as the executable so that the whole thing
+# can be moved from one machine to another (flash drive or perhaps cloud)
+# without updating folder paths.
+#PORTABLE_DEVICE_PATHS=0
+
+# Ordinary run-time options can be set here to override the builtin-in
+# default values.  Unlike all the SYSCF values above, individual users
+# can override the overridden options set here by choosing their own
+# option settings via EVILHACKOPTIONS in their environment or via
+# ~/.evilhackrc run-time configuration file.
+
+# Basic options
+OPTIONS=disclose:yi ya yv yg yc yo
+OPTIONS=bones,color,lit_corridor,dark_room,autodig,autoopen
+OPTIONS=pickup_burden:unencumbered,sparkle:5
+OPTIONS=!autopickup,hilite_pet,hilite_pile,time,use_darkgray
+OPTIONS=msg_window:reversed,number_pad:0,sortloot:full
+OPTIONS=menu_objsyms,perm_invent,hitpointbar,quick_farsight
+
+# Realtime status clock (disabled / play time / wallclock time)
+OPTIONS=realtime:wallclock time
+
+# Various MSGTYPE examples
+MSGTYPE=hide "Unknown command *"
+MSGTYPE=alert "The (couatl|.*eel|kraken) swings itself around you!"
+
+#eof
