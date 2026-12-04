@@ -23,8 +23,13 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   builds, the MS-DOS and Amiga cross builds, macOS, and Windows three
   ways (nmake, the Visual Studio solution, MinGW), with artifacts and
   a tag-only release job. The four Linux legs pass on this host with
-  the workflow's own commands; macOS and Windows have never been
-  compiled and wait for the first CI run. Reading the build files
+  the workflow's own commands. macOS built at the first run. WINDOWS
+  BUILDS FOR THE FIRST TIME, on all three routes, at the second run:
+  the first found a static copy_file() in files.c that a Windows
+  build makes global, against windmain.c's own (BUG-3526), and dead
+  code in the GUI map file behind an old-version test that 1.0.0
+  passes (BUG-3527). The console executable starts on the runner.
+  Reading the build files
   first showed that two of the three Windows routes could not build:
   telekinesis.c was missing from the GUI project, the Xcode project
   and the VMS lists, the MinGW makefile had vanilla's Lua list, and
@@ -32,11 +37,16 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the Guidebook into nhdat (BUG-3522). Items (7) and (8) are fixed by
   reading (BUG-3523, 3524). A desktop install defaulted to vanilla's
   nethackdir, which `make install` deletes first: evilhack50dir until
-  the cutover, ruled twice (BUG-3525). LEFT in the slice, all ruled:
-  the CI rounds, then 0.9.3's Windows names (EvilHack.exe,
-  EvilHackW.exe, \EvilHack\ folders) and its text dump. Upstream is
+  the cutover, ruled twice (BUG-3525). Then, as ruled, 0.9.3's
+  Windows names - EvilHack.exe, EvilHackW.exe, \EvilHack\ folders,
+  so a 0.9.3 player's .evilhackrc is found again - with EvilHack in
+  the GUI's menus and 0.9.3's copyright line for 5.0.x (both ruled
+  the same day; BUG-3528 beside them), and 0.9.3's text dump on
+  Windows (BUG-3529), commit pending. LEFT: a green run on those two
+  commits, and everything that needs a Windows screen. Upstream is
   still at d418ff5ff, no trigger. No Phase 2 row closed or minted;
-  four upstream rows (7e5f02e37, e6957a2fa, a2e69f0d2, 0c3cc4736) -
+  four upstream rows (7e5f02e37, e6957a2fa, a2e69f0d2, 0c3cc4736,
+  dd87b32bf) -
   after session 368, 2026-12-03: PLATFORM
   PARITY item (13), a Phase 4 item, is DONE - the branch has a
   desktop sysconf. sys/unix/sysconf is vanilla's with EvilHack's
@@ -3048,6 +3058,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       DONE 2026-12-04 (session 369, PLATFORM PARITY slice (c)): the
       install and artifact steps and the macOS and Windows jobs are
       back, with no .gha hints file - PREFIX goes on the make line.
+      The Windows output names deferred just above are done in the
+      same slice: EvilHack.exe, EvilHackW.exe, EvilHack.txt.
 - [x] Set up + test the backup ritual (2026-07-12: dated bundle
       `git bundle create /home/build/wizmode_builds/
       evilhack-50-backups/evilhack-50_YYYY-MM-DD.bundle
@@ -43824,6 +43836,10 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       .html (ntconf.h defined DUMPLOG); the branch's Windows build
       compiles no DUMPLOG, so the template's dump lines would do
       nothing there - decide and build it with that slice.
+      RIDER DONE 2026-12-04 (session 369, slice (c), BUG-3529,
+      RULED): the text dump only. CORRECTION: 0.9.3's Windows build
+      never wrote the .html - its template had the DUMPHTMLFILE line
+      but DUMPHTML was not compiled there.
       KEEP IN MIND: a tree that pulls this must re-run setup.sh
       before `make install` (SYSCONFCREATE is in the generated
       Makefile); `make update` never replaces an existing sysconf; a
@@ -43913,7 +43929,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       linux-desktop, msdos-cross, amiga-cross and mac-build GREEN,
       four artifacts uploaded; the Mac build has no compiler warning
       and its --version runs. All three Windows jobs FAILED on two
-      things, both EvilHack's and both fixed (commit pending):
+      things, both EvilHack's and both fixed (dd87b32bf):
       files.c's static copy_file() is external in a Windows build
       (CRASHREPORT turns staticfn off) and met windmain.c's
       copy_file() at the link of NetHack.exe on every route
@@ -43930,12 +43946,74 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       a fall-through in pager.c that has only a comment; a
       non-literal sprintf format in polyself.c. MinGW prints none
       (its extra warnings are off).
-      LEFT IN THE SLICE (ruled): the CI rounds until all eight jobs
-      are green (gh on this host reads the runs); then, each its own
-      commit, 0.9.3's Windows names - EvilHack.exe, EvilHackW.exe,
-      EvilHack.txt, \EvilHack\ folders, evilhack-100-win-* zips - and
-      0.9.3's text dump (DUMPLOG for Windows, evilhack-%n-%d.log; no
-      HTML, 0.9.3 never compiled it there).
+      CI ROUND 2 (run 47253656990, on 654a610b3): ALL THREE WINDOWS
+      JOBS GREEN - the first Windows builds of the branch. nmake
+      (MSVC 14.52, x64) makes NetHack.exe, NetHackW.exe, nhdat100 and
+      both package zips, and the console executable RUNS on the
+      runner: `NetHack.exe --version` prints "Windows NetHack Version
+      1.0.0-0 Work-in-progress ... (x64,...)" and exits 0. The VS
+      solution (Debug / Win32) builds with 0 errors; its build
+      directory has no sysconf.template, as read (upstream table).
+      MinGW gcc 16.2 (UCRT64) builds and packages. The whole run is
+      GREEN, all eight jobs, six artifacts (Linux, macOS, Windows,
+      the Windows package zips, MS-DOS, Amiga). linux-build and
+      amiga-cross sat in their apt-get step for about a quarter hour
+      first (a runner mirror stall, nothing of ours); those steps
+      have a ten-minute limit since.
+      STAGE 4, the two ruled commits (commit pending):
+      WINDOWS NAMES, 0.9.3's: EvilHack.exe, EvilHackW.exe and
+      EvilHack.txt on all three routes (the VS projects by a
+      TargetName; project and solution file names stay), the zips
+      evilhack-100-win-*, the debug symbols EvilHack.PDB and
+      EvilHackW.PDB; \EvilHack\ in build_known_folder_path(), so the
+      config file is %USERPROFILE%\EvilHack\.evilhackrc again, with
+      the hname, the three start-up messages and the `evilhackw.exe`
+      test in windmain.c as 0.9.3 had them; the folder in
+      sysconf-addons.txt, evilhackrc.template, sys/windows/porthelp
+      and the Guidebook (.mn, .tex and the regenerated .txt, as
+      0.9.3's Guidebook said); the three resource files - version
+      block, About text, welcome caption and window titles.
+      RULED the same day, both beyond 0.9.3: the four GUI menu items
+      say EvilHack too ("EvilHack Mode", "History of EvilHack", "The
+      EvilHack license", "EvilHack for Windows help"), and the
+      copyright line of the version block is 0.9.3's with "5.0.x" for
+      "3.6.x". Found by the folder sweep and its review: files.c's
+      make_converted_name() and sfctool's main() both wrote the save
+      folder as a literal \NetHack\5.0\, so sfctool looked where the
+      game never saves (BUG-3528, vanilla's; now from the version
+      macros). Left as vanilla has them: the registry key
+      (Software\NetHack\EvilHack 1.0.0, as 0.9.3 kept NetHack there),
+      the "NetHack-saved-game" association, the icon file names, the
+      build documents and NetHackPackage.wapproj (not in the
+      solution).
+      THE TEXT DUMP (BUG-3529): DUMPLOG is defined for Windows and
+      the template ends with DUMPLOGFILE=evilhack-%n-%d.log. A name
+      without a folder goes to the directory the game was started
+      from, on 0.9.3 and here alike (Windows never changes
+      directory). This closes item (13)'s rider.
+      The nmake job now also runs `EvilHack.exe --showpaths`, a first
+      start on a machine that has never run the game: the template
+      is copied into place and has to parse - BUG-3518's Windows arm
+      and the desktop OPTIONS block, run for the first time.
+      REVIEW of stage 4: CONDITIONAL PASS, one MED taken (sfctool's
+      twin literal), the VS output names traced against the CI log.
+      LOW notes left as lines here: (1) 1.0.0 now reads the SAME
+      %USERPROFILE%\EvilHack\.evilhackrc as an installed 0.9.3 (the
+      folder is unversioned on both, and the game never replaces the
+      file), so a 0.9.3 player's 3.6-era options are what 1.0.0
+      parses on its first start - the wanted result, but any option
+      5.0 no longer knows will be reported there. (2) dump_fmtstr()
+      cleans only space, `/` and `\` out of the player name: on
+      Windows a name with `:` writes the dump into an alternate data
+      stream and one with `* ? " < > |` makes the open fail, the dump
+      silently skipped - by reading, the same on 0.9.3. (3) In the
+      GUI, Map > Save to File changes the working directory (no
+      OFN_NOCHANGEDIR in win/win32/mhmain.c), so a later dump follows
+      the folder picked there - by reading.
+      LEFT IN THE SLICE: a green run of all eight jobs on the stage 4
+      commits. NOT RUNNABLE HERE, for someone with a Windows machine:
+      the GUI (items (7) and (8), the renamed menus and titles), a
+      played game's dump file, the renamed folders in play.
       NOT IN THE SLICE, one line each: the Guidebook is still missing
       from nhdat on VMS (Makefile_top.vms DATHELP) and in the native
       DJGPP makefile (sys/msdos/Makefile.GCC; the cross packages have
@@ -46318,8 +46396,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-03 | sys/windows/GNUmakefile builds sysconf.template with `cat ... >> $@` (upstream fbe8484a1), so the rule appends to an existing template and a rebuild after either source changed doubles it; the nmake rules (`copy A+B`) overwrite. Harmless in vanilla while the Unix sysconf has no active OPTIONS line; with one, every option is then reported as specified multiple times. Read, not run | fixed on the branch 2026-12-03 (BUG-3520, 4a4f1898f; `>`); not sent; minor |
 | 2026-12-04 | The Windows GUI menu takes a digit selector as a count (win/win32/mhmenu.c onListChar(); read, not run - no Windows compiler here): the function sets `is_accelerator` when the key matches an entry's selector and jumps to its `accelerator:` label, where the `isdigit(ch)` count branch runs before the selector match and returns. Vanilla has such a menu: handler_menu_objsyms() (src/options.c) adds its entries with selectors `'0' + i`, so in NetHackW the menu_objsyms choices cannot be picked from the keyboard. tty turns a selector on the page into MENU_EXPLICIT_CHOICE first; curses, X11 and Qt match selectors first. Tracker PLATFORM PARITY item (8), whose "no vanilla menu uses digit selectors" was wrong | fixed on the branch 2026-12-04 (BUG-3524, e6957a2fa; `isdigit((uchar) ch) && !is_accelerator`); no patch cut; a PR text must say it is from reading |
 | 2026-12-04 | `make CROSS_TO_AMIGA=1 package` on a clean tree stops at `cp ../dat/nhdat ...: No such file or directory` (sys/unix/hints/include/cross-post.501, the amigapkg target): its prerequisites are the game binary, the tiles and uudecode, with nothing that builds the data archive, where the MS-DOS package target has `dodata`. Run on the branch 2026-12-04 with hints/linux.501 and the prebuilt m68k-amigaos-gcc 16.2-rc27; the recipe text is vanilla's (the branch's cross-post.501 differs from fbe8484a1's in four doc-name lines only); vanilla itself was not built. `make CROSS_TO_AMIGA=1 all` first, then `package`, works | not fixed on the branch (the CI job runs `all` first); no patch cut |
-| 2026-12-04 | The Visual Studio build directory gets no sysconf.template since upstream fbe8484a1 (read, not run): afternethack.proj no longer copies one into binary\<Configuration>\<Platform>\, and the only rule that writes it is package.nmake's, into vsbinary\. A game started from the build directory reaches copy_sysconf_content() (sys/windows/windmain.c), whose update_file() ends with "Unable to copy file ... as it does not exist". The nmake and MinGW routes write the template beside the executables | not fixed on the branch (the CI job only builds the solution); no patch cut; confirm on a Windows machine before sending |
-| 2026-12-04 | Lesser candidates from platform slice (c) (session 369), all vanilla text, from the two build-file surveys and spot-checked, none run: (1) sys/windows/GNUmakefile.depend's `depend:` names a `fetchlua` prerequisite that has no rule in either makefile, and build-msys2.txt tells the reader to run `make depend`; azure-pipelines.yml runs it too. (2) build-vs.txt, build-nmake.txt and build-msys2.txt still tell the reader to fetch Lua (`fetch.cmd lua` / `fetch.sh lua`); Lua is in the tree under nhlua/ and neither script handles `lua` any more. (3) The Windows build files still call the in-tree Lua 5.5.1 "5.4.8": vs/dirs.props, vs/NetHackProperties.props (whose LUA_PATCH_LEVEL line has a stray `>`), GNUmakefile's LUAVER, so the MinGW build ships lua-5.4.8.dll; the Xcode project's nhlua target downloads 5.4.8 outright. (4) azure-pipelines.yml sets up `hints/macos.501`; the file is macOS.501, which only a case-insensitive checkout forgives. (5) sys/vms/vmsbuild.com's compile lists lack cfgfiles, earlyarg, revision, sfbase and nhmd4. (6) sys/windows/nhsetup.bat ends in `pause` whenever cmd was started with /c, which is how a build script or CI step runs it. (7) Three different PDCursesMod versions: fetch.cmd 4.5.4, fetch.sh and Makefile.nmake / fetchprereq.nmake 4.4.0, GNUmakefile 4.5.1 | none fixed on the branch but worked around in the CI recipes (no `make depend`, no nhsetup.bat); no patch cut |
+| 2026-12-04 | The Visual Studio build directory gets no sysconf.template since upstream fbe8484a1 (read, not run): afternethack.proj no longer copies one into binary\<Configuration>\<Platform>\, and the only rule that writes it is package.nmake's, into vsbinary\. A game started from the build directory reaches copy_sysconf_content() (sys/windows/windmain.c), whose update_file() ends with "Unable to copy file ... as it does not exist". The nmake and MinGW routes write the template beside the executables. SEEN 2026-12-04 in the branch's first green VS build (CI run 47253656990): the listing of binary\Debug\Win32 has the two executables, nhdat, the rc template and symbols.template but no sysconf.template; the start itself was not tried | not fixed on the branch (the CI job only builds the solution); no patch cut; confirm on a Windows machine before sending |
+| 2026-12-04 | Lesser candidates from platform slice (c) (session 369), all vanilla text, from the two build-file surveys and spot-checked, none run: (1) sys/windows/GNUmakefile.depend's `depend:` names a `fetchlua` prerequisite that has no rule in either makefile, and build-msys2.txt tells the reader to run `make depend`; azure-pipelines.yml runs it too. (2) build-vs.txt, build-nmake.txt and build-msys2.txt still tell the reader to fetch Lua (`fetch.cmd lua` / `fetch.sh lua`); Lua is in the tree under nhlua/ and neither script handles `lua` any more. (3) The Windows build files still call the in-tree Lua 5.5.1 "5.4.8": vs/dirs.props, vs/NetHackProperties.props (whose LUA_PATCH_LEVEL line has a stray `>`), GNUmakefile's LUAVER, so the MinGW build ships lua-5.4.8.dll; the Xcode project's nhlua target downloads 5.4.8 outright. (4) azure-pipelines.yml sets up `hints/macos.501`; the file is macOS.501, which only a case-insensitive checkout forgives. (5) sys/vms/vmsbuild.com's compile lists lack cfgfiles, earlyarg, revision, sfbase and nhmd4. (6) sys/windows/nhsetup.bat ends in `pause` whenever cmd was started with /c, which is how a build script or CI step runs it. (7) Three different PDCursesMod versions: fetch.cmd 4.5.4, fetch.sh and Makefile.nmake / fetchprereq.nmake 4.4.0, GNUmakefile 4.5.1. (8) src/files.c make_converted_name() writes the Windows saved-game folder as the literal `\AppData\Local\NetHack\5.0\` instead of using VERSION_MAJOR / VERSION_MINOR as build_known_folder_path() does, so it stops matching at vanilla's next minor version (fixed on the branch, BUG-3528). (9) win/win32/mhmap.c keeps two blocks behind `(VERSION_MAJOR < 4) && (VERSION_MINOR < 4) && (PATCHLEVEL < 2)`, dead in vanilla and no longer compilable (a bare `showsyms[]`); harmless there, a build break for any variant numbered below 4.4.2 (BUG-3527) | (8) and (9) fixed on the branch; the rest worked around in the CI recipes (no `make depend`, no nhsetup.bat); no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -47070,7 +47148,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-03 | Platform parity slice (b): MC, TH, the realtime clock, Slow, Wither and Phasing on X11 and Qt (session 366, third slice; AskUserQuestion x2 with four questions, all as recommended). (1) X11 FANCY STATUS: TEN ROWS - one more row in every column, Magic Cancel and To Hit under Armor Class, Realtime under Time, Slow after Ride, Wither after TermIll (rejected: nine rows with the three fields in cells that are blank today and a fourth condition column). (2) QT, first answer: MC and TH AFTER AC on the one row (rejected: a row of their own) - asked on my description of the statuslines:3 layout as if it were the default. (3) QT, re-asked after the battery with the premise corrected (the default is statuslines:2, whose row already holds seven fields; with three more the labels touched and were cut): OWN ROW in the default layout, the row above back to vanilla's, statuslines:3 as first ruled (rejected: one row, trimmed, with the clock moved to the condition row). (4) X11 ROW ALIGNMENT: LEAVE - the condition columns not lining up with the value columns is vanilla's layout; a LOW row and an upstream line record it (rejected: align them now). Session calls, plan-approved or folded after the review and the batteries: botl_realtime() exported; init_column() chains rows through a local; three placeholder icons; zombie sickness lights TermIll on Qt; the stray separator hidden in Qt's statuslines:3 layout; the clock blanked rather than hidden when off; the Guidebook's sample status lines left as they are. | maintainer (1-4); session, plan-approved (rest) |
 | 2026-12-03 | Upstream catch-up 5 (Phase 4 / session 367, "resume phase 2"; AskUserQuestion x2 with three questions, all as recommended). (0) MERGE NOW: upstream at fbe8484a1, 57 commits past the base ce63d5726, seven new that day (mac68k and Windows packaging, no crash or gameplay fix); every open platform item sat behind the merge - slices (c) and (d) by the earlier ruling, and since those seven commits item (10)'s mac68k version strings and item (13)'s sysconf as well (rejected: hold and do the platform leftovers upstream had not touched; hold and take other Phase 2 work). (1) FAILED WISHES: ADD upstream's counter (76b0cd003) in EvilHack's shape - #conduct and the dumplog read "You attempted 3 wishes (2 for artifacts), 1 failed wish.", a refused wish's livelog line reads `wish failed for "X"`, the refusal arm only (not an artifact that arrives with its previous owner), the 8-Ball suffix, the wish tracker and the forfeit prompt kept, one new conduct field (rejected: keep EvilHack's bookkeeping as it was, with upstream's "attempted" wording and failed line taken back out by hand). (2) #NAME ON AN ARTIFACT NOT YET IDENTIFIED: THE MENU FIX ONLY - the item shows in the #name menu like any other, and the attempt still prints only "resists the attempt", as 0.9.3 (rejected: also record the artifact in the discoveries list; upstream's full identify - enchantment, curse state and rustproofing for one #name attempt on every artifact found). Session calls, plan-approved: Maybe_Half_Phys() renamed at every EvilHack use with upstream's convention for the ignored argument, no alias macro; the Windows sysconf follows upstream and item (13) widens to a desktop sysconf for the Unix and Windows packages, the next platform step; upstream's wraith taste arm (it cannot fire), its three "NetHack Git SHA" lines and gt.tallied_wish left as written. Session calls made after approval, reported at the hand-off: THE PIN STAYS at fbe8484a1 although upstream moved to 4d83b18f6 during the work (the menu control key rewrite, unread, for catch-up 6); upstream's #name grammar slip fixed on top of the ruled "take the prompt grammar" (BUG-3516); the branch's own hints files take $(NHSROOT)/.git WITHOUT upstream's trailing slash (a linked worktree's .git is a file); two reviewer LOWs folded with no delta battery (an ignored macro argument and a comment). | maintainer (0-2); session, plan-approved and reported (rest) |
 | 2026-12-03 | The desktop sysconf, PLATFORM PARITY item (13) (Phase 4 / session 368, "resume phase 2"; plan approved; AskUserQuestion x2 with seven questions, all as recommended). Before the plan: (1) DESKTOP OPTIONS: the desktop file carries the same OPTIONS / MSGTYPE block as the server (rejected: no block, vanilla's built-in defaults). (2) DESKTOP DUMPS: off as vanilla, commented examples only (rejected: an active text dump in /tmp); 0.9.3's Windows dump names become a rider on the Windows slice, whose build compiles no DUMPLOG today. (3) SERVER DUMP PATHS: 0.9.3's evilhack/dumplog/%t.evil.txt and .evil.html in the server's file (rejected: leave the fork's nethack/...nh names for the cutover). After the review: (4) WINDOWS START-UP: exempt WIN32 from the GDBPATH / GREPPATH file test in the parser, with an upstream patch cut (rejected: commenting the two lines out of the desktop file, which would stop macosx.sh setting its gdb path; a row only). (5) PERM_INVENT: out of the desktop block - my first question had said tty ignores it, which is true of Unix tty only; the Windows console compiles tty perm_invent and would complain at every start in a default-size window (rejected: keep it). (6) MAC DARK GRAY: vanilla's Mac behavior - keep vanilla's commented #OPTIONS= example line as macosx.sh's anchor and take the redundant use_darkgray out of the block, so a macOS install gets dark gray off (rejected: 0.9.3's shape, where the script's line never landed). (7) FOLD-INS, both taken: cnf_line_WIZARDS() clears the earlier line's name list; the MinGW template rule overwrites instead of appending. Session calls: the server's file is named sys/unix/sysconf.hardfought and hints/linux-debug keeps installing it (the dev build is the DGAMELAUNCH one and the tester's notes assume its options and /dgldir dumps); WIZARDS=* and HIDEUSAGE=1 restored in sysconf-addons.txt as the pre-merge template had them; the two code commits split the Unix split from the Windows template fixes; vanilla's example line kept verbatim although uncommenting it would repeat !autopickup (the reviewer's LOW). | maintainer |
-| 2026-12-04 | Platform parity slice (c): the CI jobs, the build lists and the Windows names (Phase 4 / session 369, "resume phase 2"; plan approved; AskUserQuestion x3 with nine questions, all as recommended, one of them re-asked on a corrected premise). Before the plan: (1) WINDOWS ROUTES IN CI: all three - nmake builds the package and the artifact, as 0.9.3's CI did, and the Visual Studio solution and MinGW are compiled as checks (rejected: nmake + VS; nmake only). (2) EXTRA LEGS: the Linux desktop build with every window port, the MS-DOS cross build and the Amiga cross build, beside the Windows and macOS jobs ruled 2026-10-04 (rejected: none). (3) CI RESULTS: gh is logged in on the host and the session reads the runs (rejected: the maintainer pasting logs; the public API plus pasted parts). (4) WINDOWS NAMES: 0.9.3's, in this slice, as their own commit after the first green Windows build - EvilHack.exe, EvilHackW.exe, \EvilHack\ folders, evilhack-100-win-* zips (rejected: folders only; not in this slice). (5) INSTALL DIRECTORY, first answer: `evilhackdir` in dirs-perms.501 (rejected: leave vanilla's and a row). REPLACED after the review, see (9). (6) WINDOWS DUMPS: the text dump as 0.9.3 - DUMPLOG, evilhack-%n-%d.log, no HTML, which 0.9.3 never compiled there (rejected: text and HTML; no dumps, a removal). (7) ARTIFACTS on every run and the tag release, as 0.9.3 (rejected: artifacts only; build checks only). (8) THE TWELVE 0.9.3 WINDOWS-ONLY FIXES: the next slice, once CI is green (rejected: read them in this slice; a census now). After the review: (9) INSTALL DIRECTORY, re-asked because the reviewer showed that `evilhackdir` is 0.9.3's own default directory on every desktop route, so the first answer only changed which install `make install` deletes: `evilhack50dir` until the cutover, the name linux-debug uses (rejected: evilhackdir now). Session calls, plan-approved or small: bsd.501 and the Xcode project take the same directory name as dirs-perms.501; the release is its own tag-only job so the build job holds no write token (the reviewer's MED); the Guidebook goes into the Xcode archive with the two Windows ones, VMS and the native DJGPP makefile left as lines in the row; win/curses/cursstat.c's shift fixed with the Windows one; no WANT_MACSOUND on the Mac job; the VS job builds Debug / Win32, upstream's recipe; the cross compilers are cached and the Amiga archive's SHA-256 is checked. | maintainer |
+| 2026-12-04 | Platform parity slice (c): the CI jobs, the build lists and the Windows names (Phase 4 / session 369, "resume phase 2"; plan approved; AskUserQuestion x3 with nine questions, all as recommended, one of them re-asked on a corrected premise). Before the plan: (1) WINDOWS ROUTES IN CI: all three - nmake builds the package and the artifact, as 0.9.3's CI did, and the Visual Studio solution and MinGW are compiled as checks (rejected: nmake + VS; nmake only). (2) EXTRA LEGS: the Linux desktop build with every window port, the MS-DOS cross build and the Amiga cross build, beside the Windows and macOS jobs ruled 2026-10-04 (rejected: none). (3) CI RESULTS: gh is logged in on the host and the session reads the runs (rejected: the maintainer pasting logs; the public API plus pasted parts). (4) WINDOWS NAMES: 0.9.3's, in this slice, as their own commit after the first green Windows build - EvilHack.exe, EvilHackW.exe, \EvilHack\ folders, evilhack-100-win-* zips (rejected: folders only; not in this slice). (5) INSTALL DIRECTORY, first answer: `evilhackdir` in dirs-perms.501 (rejected: leave vanilla's and a row). REPLACED after the review, see (9). (6) WINDOWS DUMPS: the text dump as 0.9.3 - DUMPLOG, evilhack-%n-%d.log, no HTML, which 0.9.3 never compiled there (rejected: text and HTML; no dumps, a removal). (7) ARTIFACTS on every run and the tag release, as 0.9.3 (rejected: artifacts only; build checks only). (8) THE TWELVE 0.9.3 WINDOWS-ONLY FIXES: the next slice, once CI is green (rejected: read them in this slice; a census now). After the review: (9) INSTALL DIRECTORY, re-asked because the reviewer showed that `evilhackdir` is 0.9.3's own default directory on every desktop route, so the first answer only changed which install `make install` deletes: `evilhack50dir` until the cutover, the name linux-debug uses (rejected: evilhackdir now). Session calls, plan-approved or small: bsd.501 and the Xcode project take the same directory name as dirs-perms.501; the release is its own tag-only job so the build job holds no write token (the reviewer's MED); the Guidebook goes into the Xcode archive with the two Windows ones, VMS and the native DJGPP makefile left as lines in the row; win/curses/cursstat.c's shift fixed with the Windows one; no WANT_MACSOUND on the Mac job; the VS job builds Debug / Win32, upstream's recipe; the cross compilers are cached and the Amiga archive's SHA-256 is checked. LATER THE SAME DAY, in conversation, with the names commit: (10) COPYRIGHT LINE of the Windows version block: 0.9.3's, "Copyright (C) 2018 - 2026 by Keith Simpson - a NetHack 5.0.x variant, copyright (C) 1985 - 2026. By Stichting Mathematisch Centrum and M. Stephenson. See license for details.", with 5.0.x where 0.9.3 had 3.6.x. (11) GUI MENU ITEMS: EvilHack replaces NetHack there as well - "EvilHack Mode", "History of EvilHack", "The EvilHack license", "EvilHack for Windows help" - where 0.9.3 had left those four as NetHack (the maintainer's own addition, beyond master's shape). Session calls with it: the start-up message "NetHack was unable to open the required file" stays, as on 0.9.3; the registry company key stays "NetHack", as on 0.9.3; a relative dump name needed no question - 0.9.3 and the branch both write it to the directory the game was started from. | maintainer |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
