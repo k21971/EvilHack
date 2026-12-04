@@ -7,25 +7,289 @@ on:
       - '*' # won't work on tags containing /
   pull_request:
     branches: [ master, evilhack-50 ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # The server build: tty and curses with the dumplog, livelog and
+  # dgamelaunch pieces, installed under the runner's home directory.
   linux-build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     env:
       HINTS_FILE: linux-debug
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
+    - name: install dependencies
+      run: |
+        sudo apt-get -qq -y update
+        sudo apt-get -qq -y install libncurses-dev pkg-config groff
     - name: setup
       run: cd sys/unix && sh setup.sh hints/$HINTS_FILE
+    # HACKDIR is compiled into the binary, so PREFIX goes on both lines
     - name: make all
-      run: make all
+      run: make PREFIX=$HOME/nh/install all
     - name: check Lua syntax
       run: make check-lua-syntax
-    # make install and artifact upload need a runner-writable PREFIX;
-    # the 5.0 hints install system-wide. Re-derive a linux-debug.gha
-    # hints (Phase 6) before re-adding install/artifact steps, plus
-    # the macOS and Windows jobs from the 3.6.x workflow.
+    - name: make install
+      run: make PREFIX=$HOME/nh/install install
+    - name: smoke test
+      run: |
+        cd $HOME/nh/install/games/lib/evilhack50dir
+        test -f nhdat
+        test -f sysconf
+        ./evilhack --version
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v6
+      with:
+        name: evilhack-linux
+        path: ~/nh/install/games/lib/evilhack50dir/
+        retention-days: 30
+
+  # The desktop build: vanilla's hints file with every window port.
+  linux-desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      WINPORTS: >-
+        WANT_WIN_TTY=1 WANT_WIN_CURSES=1 WANT_WIN_X11=1
+        WANT_WIN_QT=1 WANT_WIN_QT6=1
+    steps:
+    - uses: actions/checkout@v7
+    - name: install dependencies
+      run: |
+        sudo apt-get -qq -y update
+        sudo apt-get -qq -y install libncurses-dev pkg-config groff \
+          libx11-dev libxt-dev libxaw7-dev libxmu-dev libxext-dev \
+          libxpm-dev libxft-dev libfontconfig-dev libfreetype-dev \
+          libpng-dev xfonts-utils \
+          qt6-base-dev qt6-base-dev-tools qt6-multimedia-dev
+    - name: setup
+      run: cd sys/unix && sh setup.sh hints/linux.501
+    - name: make all
+      run: make $WINPORTS all
+    - name: make install
+      run: make $WINPORTS install
+    - name: smoke test
+      working-directory: playground
+      run: |
+        test -f nhdat
+        test -f sysconf
+        ./evilhack --version
+
+  msdos-cross:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GCCVER: gcc1220
+    steps:
+    - uses: actions/checkout@v7
+    - name: install dependencies
+      run: |
+        sudo apt-get -qq -y update
+        sudo apt-get -qq -y install libncurses-dev pkg-config groff \
+          libfl2 zip
+    - name: cache the DJGPP cross-compiler
+      uses: actions/cache@v6
+      with:
+        path: lib
+        key: msdos-lib-${{ hashFiles('sys/msdos/fetch-cross-compiler.sh') }}
+    - name: setup
+      run: cd sys/unix && sh setup.sh hints/linux.501
+    - name: fetch the cross-compiler
+      run: sys/msdos/fetch-cross-compiler.sh
+    - name: make package
+      run: make WANT_WIN_TTY=1 WANT_WIN_CURSES=1 CROSS_TO_MSDOS=1 package
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v6
+      with:
+        name: evilhack-msdos
+        path: targets/msdos/NH501DOS.ZIP
+        retention-days: 30
+
+  amiga-cross:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      AMIGA_GCC: m68k-amigaos-gcc-16.2-rc27-x86_64-linux.tar.xz
+      AMIGA_GCC_URL: https://github.com/AmigaPorts/m68k-amigaos-gcc/releases/download/v16.2-rc27
+      AMIGA_GCC_SHA256: d00409fd93b3bac800ab78dff281cfd9d430407957e115ee402dc2358ecaefe5
+    steps:
+    - uses: actions/checkout@v7
+    - name: install dependencies
+      run: |
+        sudo apt-get -qq -y update
+        sudo apt-get -qq -y install libncurses-dev pkg-config groff zip
+        sudo mkdir -p /opt/amiga
+        sudo chown $USER /opt/amiga
+    - name: cache the Amiga cross-compiler
+      id: amiga-gcc
+      uses: actions/cache@v6
+      with:
+        path: /opt/amiga
+        key: amiga-gcc-${{ env.AMIGA_GCC_SHA256 }}
+    - name: fetch the cross-compiler
+      if: steps.amiga-gcc.outputs.cache-hit != 'true'
+      run: |
+        curl -sSL -o $AMIGA_GCC $AMIGA_GCC_URL/$AMIGA_GCC
+        echo "$AMIGA_GCC_SHA256  $AMIGA_GCC" | sha256sum -c -
+        tar -C /opt/amiga --strip-components=1 -xJf $AMIGA_GCC
+        rm $AMIGA_GCC
+    - name: setup
+      run: cd sys/unix && sh setup.sh hints/linux.501
+    - name: fetch the regex library
+      run: make CROSS_TO_AMIGA=1 fetch-regex
+    # package alone does not build nhdat; all does
+    - name: make all
+      run: make CROSS_TO_AMIGA=1 all
+    - name: make package
+      run: make CROSS_TO_AMIGA=1 package
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v6
+      with:
+        name: evilhack-amiga
+        path: targets/amiga/NH501AMI.ZIP
+        retention-days: 30
+
+  mac-build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      WINPORTS: WANT_WIN_TTY=1 WANT_WIN_CURSES=1
+    steps:
+    - uses: actions/checkout@v7
+    - name: install dependencies
+      run: brew install groff
+    - name: setup
+      run: cd sys/unix && sh setup.sh hints/macOS.501
+    - name: make all
+      run: make $WINPORTS all
+    - name: make install
+      run: make $WINPORTS install
+    - name: smoke test
+      run: |
+        test -f ~/evilhack50dir/nhdat
+        test -f ~/evilhack50dir/sysconf
+        ~/evilhack50dir/evilhack --version
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v6
+      with:
+        name: evilhack-macos
+        path: ~/evilhack50dir/
+        retention-days: 30
+
+  # Windows, Microsoft compiler from the command line. This is the job
+  # whose package is uploaded and, for a tag, released.
+  windows-nmake:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - uses: TheMrMilchmann/setup-msvc-dev@v4 # visual c compiler / nmake
+      with:
+        arch: x64
+    # what sys\windows\nhsetup.bat does, without its pause at the end
+    - name: setup
+      shell: cmd
+      run: copy /Y sys\windows\Makefile.nmake src\Makefile
+    - name: nmake package
+      shell: cmd
+      working-directory: src
+      run: nmake package
+    - name: list the package
+      shell: cmd
+      run: |
+        dir binary
+        dir package
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v6
+      with:
+        name: evilhack-windows
+        path: binary/
+        retention-days: 30
+    - name: smoke test
+      shell: cmd
+      working-directory: binary
+      timeout-minutes: 2
+      run: NetHack.exe --version < NUL
+    - name: Upload the package zips
+      uses: actions/upload-artifact@v6
+      with:
+        name: evilhack-windows-package
+        path: package/*.zip
+        retention-days: 30
+
+  # A pushed tag attaches the Windows package to a release. Its own job
+  # so that only this one, which builds nothing, holds a write token.
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: windows-nmake
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/download-artifact@v6
+      with:
+        name: evilhack-windows-package
+        path: package
+    - name: release
+      uses: softprops/action-gh-release@v2
+      with:
+        files: package/*.zip
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Windows, the Visual Studio solution. A build check only.
+  windows-vs:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - uses: microsoft/setup-msbuild@v3
+    - name: msbuild
+      shell: cmd
+      run: >-
+        msbuild sys\windows\vs\NetHack.sln
+        /p:Configuration=Debug /p:Platform=Win32
+    - name: list the build
+      shell: cmd
+      run: dir binary\Debug\Win32
+
+  # Windows, MinGW-w64 gcc under MSYS2. A build check only.
+  windows-mingw:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: recursive
+    - uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        install: >-
+          make
+          git
+          mingw-w64-ucrt-x86_64-gcc
+    - name: setup
+      run: cp sys/windows/GNUmakefile* src
+    # no "make depend": its fetchlua prerequisite has no rule, and Lua
+    # is in the tree
+    - name: make
+      working-directory: src
+      run: make GIT=1 CI_COMPILER=1
+    - name: list the build
+      run: ls -l binary package
