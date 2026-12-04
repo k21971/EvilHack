@@ -17,7 +17,24 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-04, session 369: PLATFORM
+- Phase 2 status (refreshed 2026-12-04, session 370: the twelve
+  0.9.3 Windows-only fix commits of the PLATFORM PARITY rider are
+  READ against the branch. One was already here (the Guidebook
+  rule). Two applied and are ported, both in the Windows console
+  file, which had been vanilla's byte for byte, and both vanilla's
+  bugs too: `!use_darkgray` was ignored there, black always drawn
+  dark gray (BUG-3530), and the legacy console mode never drew a
+  background colour, so the hidden-stairs highlight and the
+  position picker's background highlight showed nothing in it
+  (BUG-3531). Seven wait for the customcolor row, which now has a
+  Windows rider (#showcolors, the 256-colour fallback, the
+  console_t initializer); two had been taken back out on 0.9.3
+  itself. Neither fix has been seen on a console: CI compiles the
+  file, the checks for a Windows machine are in the rider. NEXT on
+  the platform row: slice (d), the tile art, then item (10).
+  Upstream is still at d418ff5ff, no trigger. No Phase 2 row
+  closed or minted; two upstream rows (commit pending) -
+  after session 369, 2026-12-04: PLATFORM
   PARITY slice (c), a Phase 4 slice, is DONE. The workflow has
   eight build jobs where it had one: the server and the desktop Linux
   builds, the MS-DOS and Amiga cross builds, macOS, and Windows three
@@ -647,7 +664,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
   prefix; 78 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 75 LOW;
-  recounted 2026-12-03, session 368: no Phase 2 row closed or minted
+  recounted 2026-12-04, session 370: no Phase 2 row closed or minted
+  (two console fixes under the Phase 4 PLATFORM PARITY row), nor by
+  session 369 the same day (slice (c) of that row); session 368 on
+  2026-12-03 closed or minted none
   (item (13) of the Phase 4 PLATFORM PARITY row, and an update to
   Phase 6's sysconf reconciliation row); session 367 the same day
   closed or minted no Phase 2 row
@@ -43636,6 +43656,11 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (win/Qt/qt_map.cpp) ignore MG_PEACEFUL and MG_STAIRS (master
       never drew them there either), and X11 / Qt tiles draw a
       framecolor as an outline, not a background.
+      Note 2026-12-04 (session 370): "the Windows console" above
+      holds for its default VT mode. In the legacy mode
+      (`OPTIONS=!windowsterminal`) neither drew; the stairs
+      highlight does since BUG-3531, the underline still does not
+      (the rider's READ note below).
       (10) (added 2026-10-29, session 272, catch-up 2) 5.0.1 WIP
       revives the classic Mac port (sys/mac68k: 68k and PowerPC via
       Retro68), Atari ST (sys/atari) with the GEM window port
@@ -44056,6 +44081,9 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       stalled apt instead of failing on it", just before this
       note's own); the desktop build's own --showpaths has therefore
       not run in CI yet - read that commit's run.
+      THAT RUN IS GREEN (47260882684, on f5bd44296, read at the
+      start of session 370): all eight jobs, with --showpaths
+      passing on the Windows console, the Mac and both Linux builds.
       NOT RUNNABLE HERE OR IN CI, for someone with a Windows machine:
       the GUI (items (7) and (8), the renamed menus and titles, the
       OPTIONS block there), a played game's dump file, the renamed
@@ -44086,6 +44114,67 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       slice after (c), read once the Windows jobs are green.
       sys/windows/consoletty.c is byte-identical to vanilla's, so
       none of the console ones is carried today.
+      READ 2026-12-04 (session 370), all twelve, each against the
+      branch; two ported, commit pending. The console file is no
+      longer byte-identical to vanilla's: a catch-up merge meets
+      these edits in term_start_color(), xputc_core_ConsoleAPI(),
+      console_g_putch(), the static `console` initializer and the
+      tail of nethack_enter_consoletty().
+      PRESENT: 95ef622d5 - Makefile.nmake and GNUmakefile copy
+      doc/Guidebook.txt to dat/Guidebook, Makefile.top builds
+      Guidebook.txt with the Guidebook target, and the three Windows
+      jobs are green (BUG-3522 gave the rule to the routes that
+      lacked it).
+      PORTED: a30827e58 (BUG-3530) - term_start_color() never read
+      use_darkgray, so black was always dark gray (a dark slate gray
+      in VT mode); with the option off black is now drawn as blue in
+      both console modes, as termcap.c and curses do. And the
+      Windows half of 2dfff4dc5 (BUG-3531) - in the legacy console
+      mode (`OPTIONS=!windowsterminal`) term_start_bgcolor() stored
+      console.api.bkcolor and nothing read it, so an object over
+      seen stairs got no highlight at all with colour on, and
+      vanilla's own background highlight of valid squares in getpos
+      did nothing either; the two cell writers now put the
+      background into the attribute through ttycolors_inv[], as
+      0.9.3's build_cell_attrs() did, and "no background" is
+      NO_COLOR from the start (the initializer held 7 and the
+      console set-up 0, harmless only while unread). REVIEW (PASS,
+      one LOW, fixed): ttycolors_inv[] is the inverse-video table,
+      so the picker's HI_ZAP background was the very blue of a
+      bright blue glyph - a fountain, water, a magic trap, an elven
+      noble on a highlighted square would have been a solid block,
+      and `bgcolors` makes that highlight the picker's default.
+      RULED the same day (decisions log): where a character's colour
+      equals its background's, the background takes the other
+      brightness. A host mock of the table code and the block ran
+      all 960 colour / background / inverse / bold combinations:
+      none ends with the two equal. The other two
+      parts of 2dfff4dc5 are 5.0's own: tty_print_glyph() resets the
+      frame colour after each glyph, and glyph_is_object() covers
+      statues and bodies. In the default VT mode the stairs
+      highlight works by reading (ESC[41m, then the reset).
+      WAIT FOR THE CUSTOMCOLOR ROW, which has a rider for them:
+      2bafbd80c (no colour above 15 exists on the branch), 7d94bf629
+      (console_t has none of the customcolor fields), the four
+      #showcolors commits, and c270be6e9, whose one console line is
+      inside the #showcolors demo (the rest of it is the unicode.c
+      row's rider).
+      NOTHING TO PORT: d01c7fb8d and 738726240 - 6a24d8643 took both
+      back out, 0.9.3's HEAD clamps the cursor at the bottom row as
+      the branch does.
+      FOR A WINDOWS MACHINE (CI only compiles the file): with
+      `OPTIONS=!use_darkgray` a black glyph is blue in both console
+      modes and unchanged with the option on; with
+      `OPTIONS=!windowsterminal,hilite_hidden_stairs` an object
+      dropped on seen stairs has a red background, no other square
+      has one - the first screen included - and the position
+      picker's background highlight (#jump, a polearm) shows bright
+      blue and clears, with a fountain or water on a highlighted
+      square still readable, on dark blue.
+      LEFT AS ON 0.9.3: the legacy mode does not underline
+      (term_start_attr() sets a bit the cell writers overwrite), so
+      underline_peacefuls shows nothing there; 0.9.3's legacy path
+      did not underline either.
 - [x] MED: a build without DUMPHTML does not compile or link (minted
       2026-12-02, session 365, by the platform baseline). The
       Hardfought dumplog code in src/windows.c and include/extern.h
@@ -44339,6 +44428,28 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       entries matched only the defsyms explanation), fe90af7aa and
       4b37734ab (c_obj_colors[] read out of bounds with a 256-color
       oc_color).
+      RIDER (2026-12-04, session 370, the twelve Windows fix commits
+      read): the Windows console half of this row cannot be copied
+      from 0.9.3's sys/winnt/nttty.c - 5.0's
+      sys/windows/consoletty.c is another design (VT sequences
+      written straight out in its default mode, cell buffers only in
+      the legacy mode). (a) 2bafbd80c's case: term_start_color() and
+      term_start_bgcolor() index the 16-entry esc_seq_colors[] and
+      esc_seq_bkcolors[] with no range check in VT mode, and the
+      legacy arm turns any other value into NO_COLOR - a colour
+      above 15 must never reach them; 5.0's road for one is
+      term_start_extracolor(). (b) 7d94bf629: console_t's positional
+      initializer is compiled on Windows only, so a field added here
+      shows as a build break in CI and nowhere else. (c) #showcolors
+      on Windows: beside 4e411b100 and 6a24d8643 above, 0.9.3's HEAD
+      carries f81f153a0 (dismissing the demo invalidates the front
+      buffer, or the old screen bleeds through), ecf34495f (the GUI
+      executable does not link wintty.c, so a tty-only function that
+      core code calls needs an empty twin in what EvilHackW links)
+      and c270be6e9's one console line (the demo's block glyph
+      follows the symset, not the locale). nt_show_color_palette()
+      writes raw VT past nttty.c's own back buffer, which this
+      console does not have in VT mode: the demo is rewritten here.
 - [ ] MED: master's themed wall and floor colors unported (minted
       2026-11-11 by the audit; master mapglyph.c). Every wall on the
       branch is gray (display.c wallcolors[] holds 5.0's defaults).
@@ -46444,6 +46555,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-04 | `make CROSS_TO_AMIGA=1 package` on a clean tree stops at `cp ../dat/nhdat ...: No such file or directory` (sys/unix/hints/include/cross-post.501, the amigapkg target): its prerequisites are the game binary, the tiles and uudecode, with nothing that builds the data archive, where the MS-DOS package target has `dodata`. Run on the branch 2026-12-04 with hints/linux.501 and the prebuilt m68k-amigaos-gcc 16.2-rc27; the recipe text is vanilla's (the branch's cross-post.501 differs from fbe8484a1's in four doc-name lines only); vanilla itself was not built. `make CROSS_TO_AMIGA=1 all` first, then `package`, works | not fixed on the branch (the CI job runs `all` first); no patch cut |
 | 2026-12-04 | The Visual Studio build directory gets no sysconf.template since upstream fbe8484a1 (read, not run): afternethack.proj no longer copies one into binary\<Configuration>\<Platform>\, and the only rule that writes it is package.nmake's, into vsbinary\. A game started from the build directory reaches copy_sysconf_content() (sys/windows/windmain.c), whose update_file() ends with "Unable to copy file ... as it does not exist". The nmake and MinGW routes write the template beside the executables. SEEN 2026-12-04 in the branch's first green VS build (CI run 47253656990): the listing of binary\Debug\Win32 has the two executables, nhdat, the rc template and symbols.template but no sysconf.template; the start itself was not tried | not fixed on the branch (the CI job only builds the solution); no patch cut; confirm on a Windows machine before sending |
 | 2026-12-04 | Lesser candidates from platform slice (c) (session 369), all vanilla text, from the two build-file surveys and spot-checked, none run: (1) sys/windows/GNUmakefile.depend's `depend:` names a `fetchlua` prerequisite that has no rule in either makefile, and build-msys2.txt tells the reader to run `make depend`; azure-pipelines.yml runs it too. (2) build-vs.txt, build-nmake.txt and build-msys2.txt still tell the reader to fetch Lua (`fetch.cmd lua` / `fetch.sh lua`); Lua is in the tree under nhlua/ and neither script handles `lua` any more. (3) The Windows build files still call the in-tree Lua 5.5.1 "5.4.8": vs/dirs.props, vs/NetHackProperties.props (whose LUA_PATCH_LEVEL line has a stray `>`), GNUmakefile's LUAVER, so the MinGW build ships lua-5.4.8.dll; the Xcode project's nhlua target downloads 5.4.8 outright. (4) azure-pipelines.yml sets up `hints/macos.501`; the file is macOS.501, which only a case-insensitive checkout forgives. (5) sys/vms/vmsbuild.com's compile lists lack cfgfiles, earlyarg, revision, sfbase and nhmd4. (6) sys/windows/nhsetup.bat ends in `pause` whenever cmd was started with /c, which is how a build script or CI step runs it. (7) Three different PDCursesMod versions: fetch.cmd 4.5.4, fetch.sh and Makefile.nmake / fetchprereq.nmake 4.4.0, GNUmakefile 4.5.1. (8) src/files.c make_converted_name() writes the Windows saved-game folder as the literal `\AppData\Local\NetHack\5.0\` instead of using VERSION_MAJOR / VERSION_MINOR as build_known_folder_path() does, so it stops matching at vanilla's next minor version (fixed on the branch, BUG-3528). (9) win/win32/mhmap.c keeps two blocks behind `(VERSION_MAJOR < 4) && (VERSION_MINOR < 4) && (PATCHLEVEL < 2)`, dead in vanilla and no longer compilable (a bare `showsyms[]`); harmless there, a build break for any variant numbered below 4.4.2 (BUG-3527) | (8) and (9) fixed on the branch; the rest worked around in the CI recipes (no `make depend`, no nhsetup.bat); no patch cut |
+| 2026-12-04 | The Windows console ignores `use_darkgray` (sys/windows/consoletty.c term_start_color(); read, not run - no Windows compiler here): the function never tests iflags.wc2_darkgray. In VT mode CLR_BLACK is always esc_seq_colors[CLR_BLACK], a dark slate gray; in the legacy console mode always ttycolors[CLR_BLACK] = FOREGROUND_INTENSITY. win/tty/termcap.c init_hilite() points hilites[CLR_BLACK] at blue when the option is off, curses_toggle_color_attr() substitutes CLR_BLUE, and the tty window port advertises WC2_DARKGRAY on every system, so `OPTIONS=!use_darkgray` is accepted on the Windows console and does nothing. 0.9.3 fixed it in its own console file (a30827e58). Tracker PLATFORM PARITY rider (the twelve Windows fix commits, session 370) | fixed on the branch 2026-12-04 (BUG-3530, commit pending; CLR_BLACK becomes CLR_BLUE at the top of term_start_color() when the option is off); no patch cut; a PR text must say it is from reading |
+| 2026-12-04 | The legacy Windows console never draws a background colour (sys/windows/consoletty.c; read, not run): term_start_bgcolor()'s ConsoleAPI arm stores console.api.bkcolor and no code reads the field - xputc_core_ConsoleAPI() and the legacy arm of console_g_putch() build the cell attribute from the foreground colour, inverse and bold alone. With `OPTIONS=!windowsterminal` and colour on, tty_print_glyph() takes its framecolor arm, so getpos's background highlight of valid positions (gw.wsettings.map_frame_color, HI_ZAP) shows nothing, and the inverse arm after it is not reached. The field's "none" is three values: 7 in the static initializer, 0 after nethack_enter_consoletty(), NO_COLOR after term_end_color(). Tracker PLATFORM PARITY rider (session 370) | fixed on the branch 2026-12-04 (BUG-3531, commit pending; the two cell writers put ttycolors_inv[bkcolor] into the attribute, "none" is NO_COLOR at both set-up sites, and a character whose colour equals its background's gets that background in the other brightness - ttycolors_inv[HI_ZAP] is the blue of a bright blue glyph, so a fountain under the picker would be a solid block); no patch cut; a PR text must say it is from reading |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -47195,6 +47308,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-03 | Upstream catch-up 5 (Phase 4 / session 367, "resume phase 2"; AskUserQuestion x2 with three questions, all as recommended). (0) MERGE NOW: upstream at fbe8484a1, 57 commits past the base ce63d5726, seven new that day (mac68k and Windows packaging, no crash or gameplay fix); every open platform item sat behind the merge - slices (c) and (d) by the earlier ruling, and since those seven commits item (10)'s mac68k version strings and item (13)'s sysconf as well (rejected: hold and do the platform leftovers upstream had not touched; hold and take other Phase 2 work). (1) FAILED WISHES: ADD upstream's counter (76b0cd003) in EvilHack's shape - #conduct and the dumplog read "You attempted 3 wishes (2 for artifacts), 1 failed wish.", a refused wish's livelog line reads `wish failed for "X"`, the refusal arm only (not an artifact that arrives with its previous owner), the 8-Ball suffix, the wish tracker and the forfeit prompt kept, one new conduct field (rejected: keep EvilHack's bookkeeping as it was, with upstream's "attempted" wording and failed line taken back out by hand). (2) #NAME ON AN ARTIFACT NOT YET IDENTIFIED: THE MENU FIX ONLY - the item shows in the #name menu like any other, and the attempt still prints only "resists the attempt", as 0.9.3 (rejected: also record the artifact in the discoveries list; upstream's full identify - enchantment, curse state and rustproofing for one #name attempt on every artifact found). Session calls, plan-approved: Maybe_Half_Phys() renamed at every EvilHack use with upstream's convention for the ignored argument, no alias macro; the Windows sysconf follows upstream and item (13) widens to a desktop sysconf for the Unix and Windows packages, the next platform step; upstream's wraith taste arm (it cannot fire), its three "NetHack Git SHA" lines and gt.tallied_wish left as written. Session calls made after approval, reported at the hand-off: THE PIN STAYS at fbe8484a1 although upstream moved to 4d83b18f6 during the work (the menu control key rewrite, unread, for catch-up 6); upstream's #name grammar slip fixed on top of the ruled "take the prompt grammar" (BUG-3516); the branch's own hints files take $(NHSROOT)/.git WITHOUT upstream's trailing slash (a linked worktree's .git is a file); two reviewer LOWs folded with no delta battery (an ignored macro argument and a comment). | maintainer (0-2); session, plan-approved and reported (rest) |
 | 2026-12-03 | The desktop sysconf, PLATFORM PARITY item (13) (Phase 4 / session 368, "resume phase 2"; plan approved; AskUserQuestion x2 with seven questions, all as recommended). Before the plan: (1) DESKTOP OPTIONS: the desktop file carries the same OPTIONS / MSGTYPE block as the server (rejected: no block, vanilla's built-in defaults). (2) DESKTOP DUMPS: off as vanilla, commented examples only (rejected: an active text dump in /tmp); 0.9.3's Windows dump names become a rider on the Windows slice, whose build compiles no DUMPLOG today. (3) SERVER DUMP PATHS: 0.9.3's evilhack/dumplog/%t.evil.txt and .evil.html in the server's file (rejected: leave the fork's nethack/...nh names for the cutover). After the review: (4) WINDOWS START-UP: exempt WIN32 from the GDBPATH / GREPPATH file test in the parser, with an upstream patch cut (rejected: commenting the two lines out of the desktop file, which would stop macosx.sh setting its gdb path; a row only). (5) PERM_INVENT: out of the desktop block - my first question had said tty ignores it, which is true of Unix tty only; the Windows console compiles tty perm_invent and would complain at every start in a default-size window (rejected: keep it). (6) MAC DARK GRAY: vanilla's Mac behavior - keep vanilla's commented #OPTIONS= example line as macosx.sh's anchor and take the redundant use_darkgray out of the block, so a macOS install gets dark gray off (rejected: 0.9.3's shape, where the script's line never landed). (7) FOLD-INS, both taken: cnf_line_WIZARDS() clears the earlier line's name list; the MinGW template rule overwrites instead of appending. Session calls: the server's file is named sys/unix/sysconf.hardfought and hints/linux-debug keeps installing it (the dev build is the DGAMELAUNCH one and the tester's notes assume its options and /dgldir dumps); WIZARDS=* and HIDEUSAGE=1 restored in sysconf-addons.txt as the pre-merge template had them; the two code commits split the Unix split from the Windows template fixes; vanilla's example line kept verbatim although uncommenting it would repeat !autopickup (the reviewer's LOW). | maintainer |
 | 2026-12-04 | Platform parity slice (c): the CI jobs, the build lists and the Windows names (Phase 4 / session 369, "resume phase 2"; plan approved; AskUserQuestion x3 with nine questions, all as recommended, one of them re-asked on a corrected premise). Before the plan: (1) WINDOWS ROUTES IN CI: all three - nmake builds the package and the artifact, as 0.9.3's CI did, and the Visual Studio solution and MinGW are compiled as checks (rejected: nmake + VS; nmake only). (2) EXTRA LEGS: the Linux desktop build with every window port, the MS-DOS cross build and the Amiga cross build, beside the Windows and macOS jobs ruled 2026-10-04 (rejected: none). (3) CI RESULTS: gh is logged in on the host and the session reads the runs (rejected: the maintainer pasting logs; the public API plus pasted parts). (4) WINDOWS NAMES: 0.9.3's, in this slice, as their own commit after the first green Windows build - EvilHack.exe, EvilHackW.exe, \EvilHack\ folders, evilhack-100-win-* zips (rejected: folders only; not in this slice). (5) INSTALL DIRECTORY, first answer: `evilhackdir` in dirs-perms.501 (rejected: leave vanilla's and a row). REPLACED after the review, see (9). (6) WINDOWS DUMPS: the text dump as 0.9.3 - DUMPLOG, evilhack-%n-%d.log, no HTML, which 0.9.3 never compiled there (rejected: text and HTML; no dumps, a removal). (7) ARTIFACTS on every run and the tag release, as 0.9.3 (rejected: artifacts only; build checks only). (8) THE TWELVE 0.9.3 WINDOWS-ONLY FIXES: the next slice, once CI is green (rejected: read them in this slice; a census now). After the review: (9) INSTALL DIRECTORY, re-asked because the reviewer showed that `evilhackdir` is 0.9.3's own default directory on every desktop route, so the first answer only changed which install `make install` deletes: `evilhack50dir` until the cutover, the name linux-debug uses (rejected: evilhackdir now). Session calls, plan-approved or small: bsd.501 and the Xcode project take the same directory name as dirs-perms.501; the release is its own tag-only job so the build job holds no write token (the reviewer's MED); the Guidebook goes into the Xcode archive with the two Windows ones, VMS and the native DJGPP makefile left as lines in the row; win/curses/cursstat.c's shift fixed with the Windows one; no WANT_MACSOUND on the Mac job; the VS job builds Debug / Win32, upstream's recipe; the cross compilers are cached and the Amiga archive's SHA-256 is checked. LATER THE SAME DAY, in conversation, with the names commit: (10) COPYRIGHT LINE of the Windows version block: 0.9.3's, "Copyright (C) 2018 - 2026 by Keith Simpson - a NetHack 5.0.x variant, copyright (C) 1985 - 2026. By Stichting Mathematisch Centrum and M. Stephenson. See license for details.", with 5.0.x where 0.9.3 had 3.6.x. (11) GUI MENU ITEMS: EvilHack replaces NetHack there as well - "EvilHack Mode", "History of EvilHack", "The EvilHack license", "EvilHack for Windows help" - where 0.9.3 had left those four as NetHack (the maintainer's own addition, beyond master's shape). Session calls with it: the start-up message "NetHack was unable to open the required file" stays, as on 0.9.3; the registry company key stays "NetHack", as on 0.9.3; a relative dump name needed no question - 0.9.3 and the branch both write it to the directory the game was started from. | maintainer |
+| 2026-12-04 | The twelve 0.9.3 Windows-only fix commits read, two ported (Phase 4 / session 370, "resume phase 2"; plan approved; AskUserQuestion x1 with one question, as recommended). No slice question: the slice and its rule - read each against the branch, port what applies, say what needs a Windows machine - were ruled in session 369. (0) UPSTREAM: held with no question - NetHack-5.0 still at d418ff5ff, five commits past the base fbe8484a1, none touching sys/windows/consoletty.c. VERDICTS: one present (95ef622d5), two ported (a30827e58 as BUG-3530; the Windows half of 2dfff4dc5 as BUG-3531), seven left to the customcolor row with a rider (2bafbd80c, 7d94bf629, the four #showcolors commits, c270be6e9's console line), two cancelled on 0.9.3 itself (d01c7fb8d, 738726240). Session calls, plan-approved: black becomes blue at the top of term_start_color(), so both console modes take it; the legacy background shade comes from ttycolors_inv[] as on 0.9.3 (bright red, where the VT mode's is plain red); the background lines go in the text writer as well as the glyph writer, as 0.9.3's shared helper did; the legacy mode's missing underline is left as 0.9.3 had it and noted. (1) After the review (PASS, one LOW), BLUE ON BLUE: the position picker's background highlight is 5.0's and draws on the legacy console for the first time; 0.9.3's table gives it the very blue of a bright blue glyph, so a fountain, water, a magic trap or an elven noble on a highlighted square would be a solid block. No master shape exists. RULED: where a character's colour equals its background's, that background is drawn in the other brightness (rejected: leave it and record a LOW; the VT mode's plain backgrounds on the legacy console too, which would hide dark blue glyphs instead and give up 0.9.3's bright red on the stairs). Neither fix has been seen on a console - CI compiles the file, the checks for a Windows machine are in the PLATFORM PARITY rider. | maintainer |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
