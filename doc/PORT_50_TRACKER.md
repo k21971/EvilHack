@@ -36,7 +36,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   and CI jobs. Upstream moved to ef168375c, two 68000 speed-ups, no
   trigger. No Phase 2 row closed or minted; one Phase 4 MED row
   minted (the native renderers' missing fit fallback); four
-  upstream rows (commits pending) -
+  upstream rows (ef53aa6c9, 196d0f742, 06b5eb15d) -
   after session 371, 2026-12-04: PLATFORM
   PARITY slice (d), the tile art, is DONE, a Phase 4 slice. The
   three tile files were still vanilla's, so every tile port drew a
@@ -44265,9 +44265,9 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       logs on every push. MSVC is still at its one line (nhlua.c
       C4324, nmake only).
       ITEM (10) DONE FOR THE PORTS THAT BUILD HERE 2026-12-04
-      (session 372; BUG-3535..3538; commits pending; RULED four
-      times, decisions log; the reviewer PASS, eight LOW, six folded
-      in).
+      (session 372; BUG-3535..3538; ef53aa6c9, 196d0f742, 06b5eb15d;
+      RULED four times, decisions log; the reviewer PASS, eight LOW,
+      six folded in).
       STATUS LISTS (BUG-3535): the Amiga, classic Mac and GEM
       renderers each walk a hand-written table of fields. All four
       tables now carry MC and TH after AC and the realtime clock
@@ -44318,6 +44318,14 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       alone, `apt-get update` came back clean with an empty index
       and the install found no groff; re-run this session, green on
       all eight.
+      CI RUN 47424893666 (on 3822ef55d, the four commits in one
+      push) IS GREEN on all eight jobs. msdos-cross builds and
+      uploads EH100DOS.ZIP (EVILHACK.EXE, EVILHACK.CNF in its
+      listing), amiga-cross EH100AMI.ZIP (the EvilHack drawer and
+      EvilHack.info); each of the four apt steps passed at its first
+      try; the six tile jobs write 3135 tiles with no tile error;
+      MSVC is at its one line (nhlua.c C4324, nmake only); the
+      MS-DOS and Amiga logs hold their 8 and 7 compiler warnings.
       KEEP IN MIND: a tree with an older generated Makefile still
       has NHV=501 until setup.sh is re-run; the next catch-up meets
       these edits in multiw-1.501, cross-pre2.501 and cross-post.501
@@ -46798,7 +46806,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-04 | `make txt2ppm`, `make gif2txt` and so `make tileutils` do not link on Unix (sys/unix/Makefile.utl; seen on the branch, where the rule text is vanilla's): both rules link $(TEXT_IO) without $(HACKLIB), and tiletxt.o (win/share/tilemap.c compiled with TILETEXT) calls nh_snprintf() through its Snprintf() macro - "undefined reference to `nh_snprintf'". The tile2x11 and tile2bmp rules beside them carry $(HACKLIB). The two rules are identical in Official_nh50 at fbe8484a1; vanilla itself was not built. Tracker TILE-ART DRIFT row (session 371) | fixed on the branch 2026-12-04 (BUG-3534, 6a513800c; $(HACKLIB) as a prerequisite and on the link line of both rules); no patch cut; LOW |
 | 2026-12-04 | The native status renderers of the Amiga, classic Mac and Atari GEM ports cannot fit a long second line (sys/amiga/winstr.c amii_status_redraw(), sys/mac68k/macstat.c macstat_redraw(), win/gem/wingem.c gem_status_lineout(); read, none run - no emulator here): each draws one fixed field order and clips at the window's edge, where genl_status_update(), which they replaced, tries three more orders (time last; experience and time last) and tty shrinks the conditions. The conditions come last in the order, so with `showexp` and `time` on a line such as "Dlvl:25 $:12345 HP:150(150) Pw:100(100) AC:-10 Xp:20/123456 T:45678 Hungry Burdened Stone" (89 columns) loses "Stone" on an 80-column screen. The three tables are byte-identical in Official_nh50 at fbe8484a1. Tracker PLATFORM PARITY item (10) and its MED row (session 372) | open on the branch (the MED row; EvilHack's MC and TH make it about 12 columns worse); no patch cut; by reading |
 | 2026-12-04 | The GEM port's condition list is a hand list of 13 (win/gem/wingem.c gem_conds[]; read, not built - no cross-mint here): Grab and InLava, both on by default, and every opt-in condition (Held, Trap, Parlyz, Zzz, Submrg, ...) are missing, so they never show on the Atari whatever the `cond_` options say. The Amiga and classic Mac renderers walk the core's conditions[] through cond_idx[] and show all of them. Identical in Official_nh50 at fbe8484a1. Tracker PLATFORM PARITY item (10) | not fixed on the branch (it added EvilHack's Wither, Slow and Phasing to the list, BUG-3535); no patch cut; LOW |
-| 2026-12-04 | `dospkg` and `mipspkg` stage the package into whatever `pkg` already holds (sys/unix/hints/include/cross-post.501): `mkdir -p $(TARGETPFX)pkg`, the copies, then `zip -9 ... *`, so a file an earlier package left there under a name no longer written ships as well; only GDB.EXE and NHGDB.BAT are ever taken back out. `amigapkg` and `ataripkg` start with `rm -rf` of pkg and `rm -f` of the zip, with a comment saying why. Read on the branch when the package files were renamed, not run without the fix (with it, stale files planted in pkg are gone from the zip); the recipe lines are vanilla's at fbe8484a1. Tracker PLATFORM PARITY item (10) | fixed on the branch 2026-12-04 for dospkg (BUG-3538, commit pending; the two `rm` lines); mipspkg left; no patch cut; LOW |
+| 2026-12-04 | `dospkg` and `mipspkg` stage the package into whatever `pkg` already holds (sys/unix/hints/include/cross-post.501): `mkdir -p $(TARGETPFX)pkg`, the copies, then `zip -9 ... *`, so a file an earlier package left there under a name no longer written ships as well; only GDB.EXE and NHGDB.BAT are ever taken back out. `amigapkg` and `ataripkg` start with `rm -rf` of pkg and `rm -f` of the zip, with a comment saying why. Read on the branch when the package files were renamed, not run without the fix (with it, stale files planted in pkg are gone from the zip); the recipe lines are vanilla's at fbe8484a1. Tracker PLATFORM PARITY item (10) | fixed on the branch 2026-12-04 for dospkg (BUG-3538, 196d0f742; the two `rm` lines); mipspkg left; no patch cut; LOW |
 | 2026-12-04 | Lesser candidates from platform item (10) (session 372), all vanilla text at fbe8484a1, read: (1) sys/msdos/Install.dos names the package targets/msdos/NH500DOS.ZIP and the top-level Cross-compiling file targets/msdos/nh370dos.zip and targets/amiga/NH370AMI.ZIP, where the recipes write NH501DOS.ZIP and NH501AMI.ZIP; (2) Install.dos's Appendix A tells the player to review defaults.nh, but the cross package ships its sample config as NETHACK.CNF, read only through the fallback name; (3) the mipspkg recipe ships sys/msdos/sysconf as the Unix game's sysconf; (4) sys/amiga/winami.c, a comment: "overides" | (1) and (2) follow EvilHack's names on the branch (BUG-3536), (4) reworded there; no patch cut; LOW |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
