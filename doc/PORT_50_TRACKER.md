@@ -43969,8 +43969,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       GREEN, all eight jobs, six artifacts (Linux, macOS, Windows,
       the Windows package zips, MS-DOS, Amiga). linux-build and
       amiga-cross sat in their apt-get step for about a quarter hour
-      first (a runner mirror stall, nothing of ours); those steps
-      have a ten-minute limit since.
+      first (a runner mirror stall, nothing of ours).
       STAGE 4, the two ruled commits (77f261a9f, 17858ff2e):
       WINDOWS NAMES, 0.9.3's: EvilHack.exe, EvilHackW.exe and
       EvilHack.txt on all three routes (the VS projects by a
@@ -44043,9 +44042,20 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       same 15 lines as before the dump was compiled.
       After it: the three Unix smoke tests also run --showpaths, so
       the installed sysconf has to parse on Linux (both builds) and
-      on the Mac, where macosx.sh edits it (the commit "CI: the Unix
-      smoke tests read the installed sysconf too", just before this
-      note's own; its run is the fourth).
+      on the Mac, where macosx.sh edits it (d18338c27).
+      CI ROUND 4 (run 47258915779, on 5d685f208): the Mac and the
+      server build parse their installed sysconf - the Mac's listing
+      names /Users/runner/evilhack50dir/sysconf, so the macOS install
+      of item (13) has now RUN - and the other six builds are green,
+      but the run is RED: linux-desktop never got past `apt-get`.
+      The ten-minute limit put on the four apt steps after round 2
+      turned the same mirror stall, which round 2 sat out in a
+      quarter hour, into a failure. The steps now give up on a dead
+      connection after 30 seconds and retry three times, with a
+      twenty-minute limit behind that (the commit "CI: retry a
+      stalled apt instead of failing on it", just before this
+      note's own); the desktop build's own --showpaths has therefore
+      not run in CI yet - read that commit's run.
       NOT RUNNABLE HERE OR IN CI, for someone with a Windows machine:
       the GUI (items (7) and (8), the renamed menus and titles, the
       OPTIONS block there), a played game's dump file, the renamed
