@@ -48,3 +48,9 @@ WIZARDS=*
 # command line handling for UNIX so enabling it won't be much use here.
 HIDEUSAGE=1
 
+# Save an end of game dump log to this file.  The placeholders are the
+# ones listed with the DUMPLOGFILE example further up.  A name without a
+# folder is written to the game's current folder, which is normally the
+# one it was started from.
+DUMPLOGFILE=evilhack-%n-%d.log
+

@@ -26,8 +26,12 @@
 #define SYSCF                /* Use a global configuration */
 #define SYSCF_FILE "sysconf" /* Use a file to hold the SYSCF configuration */
 
+#ifndef DUMPLOG
+#define DUMPLOG /* End-of-game dump log; sysconf's DUMPLOGFILE names it */
+#endif
+
 #ifdef DUMPLOG
-#define DUMPLOG_FILE "%TEMP%/nethack-%n-%d.log"
+#define DUMPLOG_FILE "evilhack-%n-%d.log"
 #endif
 
 /*#define CHANGE_COLOR*/ /* allow palette changes */
