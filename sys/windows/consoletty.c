@@ -248,7 +248,7 @@ struct console_t {
     },
     {
         (FOREGROUND_GREEN | FOREGROUND_BLUE | FOREGROUND_RED), /* api.color */
-        (FOREGROUND_GREEN | FOREGROUND_BLUE | FOREGROUND_RED), /* api.bkcolor */
+        NO_COLOR,                /* api.bkcolor */
         0,                       /* api.attribute */
         { 0, 0, 0, 0, 0, 0, 0 }, /* api.nhattr[] */
         NULL, /* api.front_buffer */
@@ -1040,6 +1040,19 @@ xputc_core_ConsoleAPI(char ch)
         if (console.api.nhattr[ATR_BOLD])
             console.api.attribute |=
                 (inverse) ? BACKGROUND_INTENSITY : FOREGROUND_INTENSITY;
+        /* a background color replaces the one chosen above */
+        if (console.api.bkcolor != NO_COLOR) {
+            console.api.attribute =
+                (console.api.attribute
+                 & ~(BACKGROUND_RED | BACKGROUND_GREEN | BACKGROUND_BLUE
+                     | BACKGROUND_INTENSITY))
+                | ttycolors_inv[console.api.bkcolor];
+            /* a character of the background's own color would not
+               show, so that background gets the other brightness */
+            if ((console.api.attribute & 0x0F)
+                == ((console.api.attribute >> 4) & 0x0F))
+                console.api.attribute ^= BACKGROUND_INTENSITY;
+        }
 
         cell.attribute_consoleAPI = console.api.attribute;
         cell.character_consoleAPI =
@@ -1130,6 +1143,19 @@ console_g_putch(int in_ch)
         if (console.api.nhattr[ATR_BOLD])
             console.api.attribute |=
                 (inverse) ? BACKGROUND_INTENSITY : FOREGROUND_INTENSITY;
+        /* a background color replaces the one chosen above */
+        if (console.api.bkcolor != NO_COLOR) {
+            console.api.attribute =
+                (console.api.attribute
+                 & ~(BACKGROUND_RED | BACKGROUND_GREEN | BACKGROUND_BLUE
+                     | BACKGROUND_INTENSITY))
+                | ttycolors_inv[console.api.bkcolor];
+            /* a character of the background's own color would not
+               show, so that background gets the other brightness */
+            if ((console.api.attribute & 0x0F)
+                == ((console.api.attribute >> 4) & 0x0F))
+                console.api.attribute ^= BACKGROUND_INTENSITY;
+        }
         cell.attribute_consoleAPI = console.api.attribute;
         cell.character_consoleAPI = (console.has_unicode ? cp437[ch] : ch);
         buffer_write_ConsoleAPI(console.api.back_buffer, &cell, console.cursor);
@@ -1491,6 +1517,10 @@ term_start_raw_bold(void)
 void
 term_start_color(int color)
 {
+    /* without use_darkgray black is drawn as blue, as the termcap
+       code does */
+    if (color == CLR_BLACK && !iflags.wc2_darkgray)
+        color = CLR_BLUE;
     if (console.WindowsTerminal) {
         if (color == NO_COLOR)
             emit_HE(); /* inline term_end_color() */
@@ -2177,7 +2207,7 @@ nethack_enter_consoletty(void)
     } else {
         /* console.ConsoleAPI */
         console.api.color = NO_COLOR;
-        console.api.bkcolor = 0;
+        console.api.bkcolor = NO_COLOR;
     }
     console.is_ready = TRUE;
     nhUse(apisuccess);
