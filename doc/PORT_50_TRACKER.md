@@ -17,7 +17,23 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-03, session 367: UPSTREAM
+- Phase 2 status (refreshed 2026-12-03, session 368: PLATFORM
+  PARITY item (13), a Phase 4 item, is DONE - the branch has a
+  desktop sysconf. sys/unix/sysconf is vanilla's with EvilHack's
+  names and default options, no livelog and no dump files, and every
+  desktop consumer (Linux, macOS, MIPS, the Windows template) takes
+  it by its old path; the Hardfought server's file is
+  sys/unix/sysconf.hardfought, installed by the two EvilHack hints
+  files and install-to-chroot.sh, with 0.9.3's dump paths again
+  (BUG-3517). The review found that a NEW Windows install could not
+  start since catch-up 5: the generated template carries the Unix gdb
+  and grep paths and a missing file there ends the game at start-up.
+  Vanilla's; fixed in the parser with an upstream patch cut
+  (BUG-3518), with two smaller template faults beside it (BUG-3519,
+  3520). Windows and macOS were read, not run. Upstream is at
+  d418ff5ff, five commits past the base, no trigger. No Phase 2 row
+  closed or minted; three upstream rows; commit pending - after
+  session 367, the same day: UPSTREAM
   CATCH-UP 5 MERGED, official 5.0.1 work-in-progress fbe8484a1 (57
   commits; the Phase 4 row has the detail; merge be9f6e2cc and three
   follow-ups, 526e560ec, d7586721f and 95d718b5d). The hold of
@@ -596,7 +612,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
   prefix; 78 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 75 LOW;
-  recounted 2026-12-03, session 367: no Phase 2 row closed or minted
+  recounted 2026-12-03, session 368: no Phase 2 row closed or minted
+  (item (13) of the Phase 4 PLATFORM PARITY row, and an update to
+  Phase 6's sysconf reconciliation row); session 367 the same day
+  closed or minted no Phase 2 row
   (its row is Phase 4's, upstream catch-up 5); session 366 the same
   day closed no Phase 2 row and minted two LOW
   rows (its residue row and toggle_bool_option()); session
@@ -43740,6 +43759,53 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       DESKTOP SYSCONF FOR THE UNIX AND WINDOWS PACKAGES, with the
       server's file moved to a name only the server hints install,
       and it is the next platform step.
+      ITEM (13) DONE 2026-12-03 (session 368; BUG-3517..3520;
+      commit pending; RULED, decisions log). sys/unix/sysconf is the
+      desktop file: vanilla's with EvilHack's names, the RECOVER
+      line, commented dump examples, LIVELOG commented and the
+      server's OPTIONS / MSGTYPE block minus perm_invent and
+      use_darkgray. The server's file is sys/unix/sysconf.hardfought,
+      installed by hints/hardfought, hints/linux-debug and
+      install-to-chroot.sh, with 0.9.3's dump paths. No vanilla build
+      file was edited for the split: linux.501, macOS.501, the MIPS
+      package, the Xcode project and the three Windows makefiles get
+      the desktop file by its old path.
+      CORRECTION: the "nothing in it stops a Windows game from
+      starting" above was WRONG. The template carried
+      GDBPATH=/usr/bin/gdb and GREPPATH=/bin/grep, Windows defines
+      PANICTRACE through CRASHREPORT, and a missing file at either
+      path ends the game at start-up - a NEW Windows install could
+      not start (an existing sysconf is never replaced). Vanilla's
+      since fbe8484a1; read, not run. Fixed in the parser, WIN32
+      exempt (BUG-3518, RULED; upstream patch cut). With it:
+      WIZARDS=* and HIDEUSAGE=1 back in sysconf-addons.txt, and
+      cnf_line_WIZARDS() drops the earlier line's name list
+      (BUG-3519); the MinGW template rule no longer appends
+      (BUG-3520).
+      VERIFIED: the reviewer (CONDITIONAL PASS, then PASS on the
+      delta) and one tester, five legs, every claim PASS, no
+      paniclog - a hints/linux.501 scratch build on the desktop file
+      (no config text, the block in effect, livelog 0 bytes and no
+      dump after a quit at T:117, #chronicle working), on the
+      emulated Windows template (wizards "*", no name list,
+      HIDEUSAGE 1), on the file as macosx.sh editsysconf leaves it
+      (use_darkgray off, no duplicate complaint) and with a gdb path
+      that does not exist (still refused off Windows); the main
+      install on the server file (nine livelog lines, a .evil.txt
+      and a .evil.html under /dgldir/userdata/w/wizard/evilhack/
+      dumplog).
+      NOT RUN, for the Windows and macOS slices: the desktop OPTIONS
+      block on a real Windows build (console and GUI) and the WIN32
+      arm of BUG-3518; the macOS install. RIDER for the Windows
+      slice: 0.9.3's Windows package wrote evilhack-%n-%d.log and
+      .html (ntconf.h defined DUMPLOG); the branch's Windows build
+      compiles no DUMPLOG, so the template's dump lines would do
+      nothing there - decide and build it with that slice.
+      KEEP IN MIND: a tree that pulls this must re-run setup.sh
+      before `make install` (SYSCONFCREATE is in the generated
+      Makefile); `make update` never replaces an existing sysconf; a
+      key upstream adds to sys/unix/sysconf must be hand-copied to
+      sysconf.hardfought at the catch-up.
       (10), mac68k, the same day: upstream 757471090 derives the
       'vers' resources from include/patchlevel.h, so EvilHack's read
       "1.0.0" and "NetHack 1.0 for 68k Macintosh" - the family line
@@ -45412,6 +45478,17 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       PORTABLE_DEVICE_PATHS) need a keep / drop call. The branch's
       make install recreates sysconf (rm -rf of the install dir,
       then SYSCONFENSURE), so the cutover ships this file.
+      UPDATE 2026-12-03 (session 368, BUG-3517): the server's file is
+      now sys/unix/sysconf.hardfought (hints/hardfought, linux-debug
+      and install-to-chroot.sh install it; sys/unix/sysconf is the
+      desktop file - PLATFORM PARITY item (13)), and it is the file
+      the cutover ships. Its DUMPLOGFILE / DUMPHTMLFILE are master's
+      again (RULED): evilhack/dumplog/%t.evil.txt and .evil.html -
+      that item is DONE. Still open here: LLC_TURNS (a port),
+      SERVERSEED, and the keep / drop call on the 5.0-only keys. Seen
+      in the battery and the same on master: no dump URL line reaches
+      the livelog, because neither file sets DUMPLOGURL
+      (livelog_dump_url() returns without one).
 - [x] Emergency-save recovery vs 5.0 SELF_RECOVER + CRASHREPORT
       DONE 2026-10-25 (BUG-2585, maintainer rulings via
       AskUserQuestion). VERDICT, level-file recovery: the branch's
@@ -46121,7 +46198,10 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-03 | Maybe_Adjust_Phys()'s second argument (upstream 5d0bc1bf1 / 80e36a3fe) names an object that is already gone at three sites, harmless only while the macro ignores it: use_crystal_ball() (src/detect.c) passes `obj->otyp` two lines after `useup(obj); *optr = obj = 0;` - a NULL dereference on every exploding ball the day the argument is read; drop_boulder_on_player() (src/read.c) passes `otmp2->otyp` after flooreffects() may have used the boulder up or sent it down a hole, and after stackobj(); trapeffect_rocktrap() (src/trap.c) passes `otmp->otyp` after stackobj(otmp) - these two read an object marked OBJ_DELETED, not freed memory. goto_level() (src/do.c) still passes a bare `0` beside STRANGE_OBJECT everywhere else, and hurtle_step()'s material constants are in the 2026-11-22 NOTE row. Read at fbe8484a1; arrived with catch-up 5 | the crystal ball fixed on the branch (BUG-3515, 526e560ec); the others not; not sent; one small patch, before the follow-on that uses the argument |
 | 2026-12-03 | tally_wish() (src/zap.c, upstream 76b0cd003, "add more pseudo obj addresses for obj returns") lost makewish()'s third livelog arm: a first wish, an artifact wish and a failed wish are logged, so a second or later wish for an ordinary object writes no livelog event (before: `wished for "X", got "Y"`). The same commit sends a wizard-mode terrain or trap wish through tally_wish(), which counts it in u.uconduct.wishes and livelogs it under comments that still say "skip livelogging". Its commit message asks for the livelog bits to be checked. Read at fbe8484a1, not run. The branch keeps its own lines inside tally_wish() (BUG-2111's rulings), so it has neither | branch unaffected; not sent; a report or a three-line patch |
 | 2026-12-03 | do_oname()'s question lost "this" in the commonest artifact case (src/do_name.c, upstream f54edc2cc, "follow-up: prompt grammar naming discovered artifact"): "this " / "these " is dropped when `obj->oartifact && !undiscovered_artifact(obj->oartifact)`, but xname() prints the bare name only when obj_is_pname() - discovered AND fully identified. A discovered artifact whose enchantment or curse state is unknown (a sacrifice gift, a dipped Excalibur) prints as "long sword named Excalibur", and the question reads "What do you want to name long sword named Excalibur?". Read at fbe8484a1 and not run there; the branch's corrected form was shown in play (session 367 battery, three wordings) | fixed on the branch (BUG-3516, d7586721f: obj_is_pname() decides); not sent; a one-line patch |
-| 2026-12-03 | Lesser candidates from catch-up 5, read at fbe8484a1 and not run: (1) the hints' git test `$(wildcard $(NHSROOT)/.git/)` (sys/unix/hints/linux.501 and macOS.501, upstream 300d86c2b) ends in a slash, so it matches a directory only; in a linked worktree or a submodule checkout .git is a file and the build gets no GIT_HASH or GIT_BRANCH (the branch's linux-debug and hardfought drop the slash, and a worktree build there carries the hash); (2) upstream fbe8484a1 builds the Windows sysconf.template from sys/unix/sysconf plus sysconf-addons.txt, which swaps the old template's `WIZARDS=*` and `HIDEUSAGE=1` for the Unix file's `WIZARDS=root games`, `MAXPLAYERS=10`, GENERICUSERS and the gdb / grep paths, and `Files` still lists sys/windows/sysconf.template | (1) fixed in the branch's own hints files (95d718b5d), vanilla's two as upstream; (2) as upstream; not sent; minor - upstream's packaging change is a day old |
+| 2026-12-03 | Lesser candidates from catch-up 5, read at fbe8484a1 and not run: (1) the hints' git test `$(wildcard $(NHSROOT)/.git/)` (sys/unix/hints/linux.501 and macOS.501, upstream 300d86c2b) ends in a slash, so it matches a directory only; in a linked worktree or a submodule checkout .git is a file and the build gets no GIT_HASH or GIT_BRANCH (the branch's linux-debug and hardfought drop the slash, and a worktree build there carries the hash); (2) upstream fbe8484a1 builds the Windows sysconf.template from sys/unix/sysconf plus sysconf-addons.txt, which swaps the old template's `WIZARDS=*` and `HIDEUSAGE=1` for the Unix file's `WIZARDS=root games`, `MAXPLAYERS=10`, GENERICUSERS and the gdb / grep paths, and `Files` still lists sys/windows/sysconf.template | (1) fixed in the branch's own hints files (95d718b5d), vanilla's two as upstream; (2) as upstream when written; SUPERSEDED 2026-12-03 (session 368): the gdb / grep paths are not minor - the three rows below; `WIZARDS=*` and `HIDEUSAGE=1` are back in the branch's sysconf-addons.txt (BUG-3519), vanilla's still lacks them; not sent |
+| 2026-12-03 | A NEW Windows install cannot start since upstream fbe8484a1 (read, not run - no Windows compiler here): sysconf.template is now sys/unix/sysconf plus sysconf-addons.txt and so carries `GDBPATH=/usr/bin/gdb` and `GREPPATH=/bin/grep`; WIN32 defines CRASHREPORT and with it PANICTRACE (include/config.h), cnf_line_GDBPATH() / cnf_line_GREPPATH() (src/cfgfiles.c) return FALSE when the file is missing, and initoptions() then ends the game with "File specified in GDBPATH does not exist" and "2 errors in sysconf". An existing sysconf is never replaced (windmain.c copy_sysconf_content()), so upgrades do not see it; the addons file cannot cure it, a later line does not cancel an earlier failing one. The handler already exempts VMS. No upstream issue or PR names it (GitHub search 2026-12-03; #1477 is the Linux case, #1614 the report behind fbe8484a1). Tracker PLATFORM PARITY item (13) | fixed on the branch 2026-12-03 (BUG-3518, commit pending; WIN32 exempt in both tests); patch CUT against d418ff5ff, /root/nh50-windows-sysconf-gdbpath.patch (msgs/windows-sysconf-gdbpath.txt; vanilla builds with it, 0 warnings; the hunk is inert on Linux); not sent - say in the PR text that it is from reading |
+| 2026-12-03 | cnf_line_WIZARDS() (src/cfgfiles.c) replaces sysopt.wizards but rebuilds sysopt.fmtd_wizard_list only for a real name list and never clears it, so `WIZARDS=root games` followed by `WIZARDS=*` leaves "root or games" in the support text (docontact(), src/pager.c) and the panic text (src/end.c). Reached by any sysconf with two WIZARDS lines; the old code also left a freed pointer in place across build_english_list()'s allocation. Seen on the branch in a Linux build fed the concatenated template | fixed on the branch 2026-12-03 (BUG-3519, commit pending; free and null the list first); not sent; minor |
+| 2026-12-03 | sys/windows/GNUmakefile builds sysconf.template with `cat ... >> $@` (upstream fbe8484a1), so the rule appends to an existing template and a rebuild after either source changed doubles it; the nmake rules (`copy A+B`) overwrite. Harmless in vanilla while the Unix sysconf has no active OPTIONS line; with one, every option is then reported as specified multiple times. Read, not run | fixed on the branch 2026-12-03 (BUG-3520, commit pending; `>`); not sent; minor |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -46871,6 +46951,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-03 | Three small platform parity items in one plan (session 366, second slice; no new question - its two rulings, WISH_TRACKER server-only and the Amiga flag carried locally with an upstream patch, are in the row above). Session calls, plan-approved: one plan for the three items; the dump's blank line before "Achievements:" goes to the TEXT dump only, so the HTML dump production writes is unchanged; reveal_paths()'s warnings are vanilla's own text and stay; the Atari recipe is not touched (no compiler here), only the tracker's wrong claim that it carried the flag. After the review (PASS, three LOW): the Amiga flag is -std=gnu11, not the mac68k recipes' gnu17, because the old GCC 6.5 amiga-gcc does not know gnu17 - a session call, and the upstream patch says why; a stale #endif comment fixed; the reviewer's note that the branch's one sysconf is the server's, so a non-server build that installs it now writes var/livelog, became PLATFORM PARITY item (13). | session, plan-approved |
 | 2026-12-03 | Platform parity slice (b): MC, TH, the realtime clock, Slow, Wither and Phasing on X11 and Qt (session 366, third slice; AskUserQuestion x2 with four questions, all as recommended). (1) X11 FANCY STATUS: TEN ROWS - one more row in every column, Magic Cancel and To Hit under Armor Class, Realtime under Time, Slow after Ride, Wither after TermIll (rejected: nine rows with the three fields in cells that are blank today and a fourth condition column). (2) QT, first answer: MC and TH AFTER AC on the one row (rejected: a row of their own) - asked on my description of the statuslines:3 layout as if it were the default. (3) QT, re-asked after the battery with the premise corrected (the default is statuslines:2, whose row already holds seven fields; with three more the labels touched and were cut): OWN ROW in the default layout, the row above back to vanilla's, statuslines:3 as first ruled (rejected: one row, trimmed, with the clock moved to the condition row). (4) X11 ROW ALIGNMENT: LEAVE - the condition columns not lining up with the value columns is vanilla's layout; a LOW row and an upstream line record it (rejected: align them now). Session calls, plan-approved or folded after the review and the batteries: botl_realtime() exported; init_column() chains rows through a local; three placeholder icons; zombie sickness lights TermIll on Qt; the stray separator hidden in Qt's statuslines:3 layout; the clock blanked rather than hidden when off; the Guidebook's sample status lines left as they are. | maintainer (1-4); session, plan-approved (rest) |
 | 2026-12-03 | Upstream catch-up 5 (Phase 4 / session 367, "resume phase 2"; AskUserQuestion x2 with three questions, all as recommended). (0) MERGE NOW: upstream at fbe8484a1, 57 commits past the base ce63d5726, seven new that day (mac68k and Windows packaging, no crash or gameplay fix); every open platform item sat behind the merge - slices (c) and (d) by the earlier ruling, and since those seven commits item (10)'s mac68k version strings and item (13)'s sysconf as well (rejected: hold and do the platform leftovers upstream had not touched; hold and take other Phase 2 work). (1) FAILED WISHES: ADD upstream's counter (76b0cd003) in EvilHack's shape - #conduct and the dumplog read "You attempted 3 wishes (2 for artifacts), 1 failed wish.", a refused wish's livelog line reads `wish failed for "X"`, the refusal arm only (not an artifact that arrives with its previous owner), the 8-Ball suffix, the wish tracker and the forfeit prompt kept, one new conduct field (rejected: keep EvilHack's bookkeeping as it was, with upstream's "attempted" wording and failed line taken back out by hand). (2) #NAME ON AN ARTIFACT NOT YET IDENTIFIED: THE MENU FIX ONLY - the item shows in the #name menu like any other, and the attempt still prints only "resists the attempt", as 0.9.3 (rejected: also record the artifact in the discoveries list; upstream's full identify - enchantment, curse state and rustproofing for one #name attempt on every artifact found). Session calls, plan-approved: Maybe_Half_Phys() renamed at every EvilHack use with upstream's convention for the ignored argument, no alias macro; the Windows sysconf follows upstream and item (13) widens to a desktop sysconf for the Unix and Windows packages, the next platform step; upstream's wraith taste arm (it cannot fire), its three "NetHack Git SHA" lines and gt.tallied_wish left as written. Session calls made after approval, reported at the hand-off: THE PIN STAYS at fbe8484a1 although upstream moved to 4d83b18f6 during the work (the menu control key rewrite, unread, for catch-up 6); upstream's #name grammar slip fixed on top of the ruled "take the prompt grammar" (BUG-3516); the branch's own hints files take $(NHSROOT)/.git WITHOUT upstream's trailing slash (a linked worktree's .git is a file); two reviewer LOWs folded with no delta battery (an ignored macro argument and a comment). | maintainer (0-2); session, plan-approved and reported (rest) |
+| 2026-12-03 | The desktop sysconf, PLATFORM PARITY item (13) (Phase 4 / session 368, "resume phase 2"; plan approved; AskUserQuestion x2 with seven questions, all as recommended). Before the plan: (1) DESKTOP OPTIONS: the desktop file carries the same OPTIONS / MSGTYPE block as the server (rejected: no block, vanilla's built-in defaults). (2) DESKTOP DUMPS: off as vanilla, commented examples only (rejected: an active text dump in /tmp); 0.9.3's Windows dump names become a rider on the Windows slice, whose build compiles no DUMPLOG today. (3) SERVER DUMP PATHS: 0.9.3's evilhack/dumplog/%t.evil.txt and .evil.html in the server's file (rejected: leave the fork's nethack/...nh names for the cutover). After the review: (4) WINDOWS START-UP: exempt WIN32 from the GDBPATH / GREPPATH file test in the parser, with an upstream patch cut (rejected: commenting the two lines out of the desktop file, which would stop macosx.sh setting its gdb path; a row only). (5) PERM_INVENT: out of the desktop block - my first question had said tty ignores it, which is true of Unix tty only; the Windows console compiles tty perm_invent and would complain at every start in a default-size window (rejected: keep it). (6) MAC DARK GRAY: vanilla's Mac behavior - keep vanilla's commented #OPTIONS= example line as macosx.sh's anchor and take the redundant use_darkgray out of the block, so a macOS install gets dark gray off (rejected: 0.9.3's shape, where the script's line never landed). (7) FOLD-INS, both taken: cnf_line_WIZARDS() clears the earlier line's name list; the MinGW template rule overwrites instead of appending. Session calls: the server's file is named sys/unix/sysconf.hardfought and hints/linux-debug keeps installing it (the dev build is the DGAMELAUNCH one and the tester's notes assume its options and /dgldir dumps); WIZARDS=* and HIDEUSAGE=1 restored in sysconf-addons.txt as the pre-merge template had them; the two code commits split the Unix split from the Windows template fixes; vanilla's example line kept verbatim although uncommenting it would repeat !autopickup (the reviewer's LOW). | maintainer |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
