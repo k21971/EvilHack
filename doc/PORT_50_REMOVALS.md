@@ -260,6 +260,15 @@ tracker; sNNN = port session.
   arrived with catch-up 4): dropped - it builds vanilla's hints and
   runs ./nethack; its Lua syntax check runs from evilhack-cpp.yml
   (ruled s352, 680e87a08, e86232f95).
+- [x] **The tile tools' warning on a misnamed tile**: an error now,
+  as on 0.9.3 - tile2x11, tile2bmp and the other tools that read the
+  tile text files stop at a tile whose name does not match the
+  monster, object or terrain list, and at a file that ends early.
+  With it went vanilla's nine spare tile slots for names it has
+  commented out (Cerberus, beholder, the shimmering dragons, vorpal
+  jabberwock, vampire mage, Charon, Goblin King, shimmering dragon
+  scales): all nine are real in EvilHack (ruled s371, BUG-3532 /
+  3533, commit pending).
 
 ### 2.2 Monster AI
 

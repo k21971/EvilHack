@@ -17,7 +17,20 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-04, session 370: the twelve
+- Phase 2 status (refreshed 2026-12-04, session 371: PLATFORM
+  PARITY slice (d), the tile art, is DONE, a Phase 4 slice. The
+  three tile files were still vanilla's, so every tile port drew a
+  wrong picture on nearly every square; they now hold the game's
+  1129 monster, 586 object and 284 terrain tiles in order, with
+  0.9.3's art for everything vanilla lacks - nothing had to be
+  drawn (BUG-3532). A wrong or missing tile stops the build, as on
+  0.9.3, ruled (BUG-3533), and two vanilla hand tools the rule
+  would have broken are fixed (BUG-3534). Seen right on X11 and
+  Qt6; the Windows GUI needs a Windows machine. NEXT on the
+  platform row: item (10). Upstream is still at d418ff5ff, no
+  trigger. No Phase 2 row closed or minted; the Phase 4 TILE-ART
+  DRIFT row closed; two upstream rows (commit pending) -
+  after session 370, 2026-12-04: the twelve
   0.9.3 Windows-only fix commits of the PLATFORM PARITY rider are
   READ against the branch. One was already here (the Guidebook
   rule). Two applied and are ported, both in the Windows console
@@ -668,7 +681,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
   prefix; 78 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 75 LOW;
-  recounted 2026-12-04, session 370: no Phase 2 row closed or minted
+  recounted 2026-12-04, session 371: no Phase 2 row closed or minted
+  (slice (d) of the Phase 4 PLATFORM PARITY row; the Phase 4
+  TILE-ART DRIFT row closed), nor by session 370 the same day
   (two console fixes under the Phase 4 PLATFORM PARITY row), nor by
   session 369 the same day (slice (c) of that row); session 368 on
   2026-12-03 closed or minted none
@@ -44203,6 +44218,18 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (term_start_attr() sets a bit the cell writers overwrite), so
       underline_peacefuls shows nothing there; 0.9.3's legacy path
       did not underline either.
+      SLICE (d) DONE 2026-12-04 (session 371; BUG-3532..3534; commit
+      pending): item (5), the tile art. Every monster, object and
+      terrain symbol has its tile at its own place again, with no
+      new art: 0.9.3 had all of it. A wrong or missing tile now
+      stops the build (ruled, 0.9.3's rule). The TILE-ART DRIFT row
+      below has the numbers, the art rules and the checks. Seen
+      right on X11 and Qt6 (Xvfb, two tester runs; X11's 16-by-11
+      tiles are 16 by 16). FOR A WINDOWS MACHINE, one more for the
+      list above: the GUI's map, inventory and paperdoll tiles
+      (tiles.bmp is built from the same three files; CI only builds
+      it). LEFT on this row: item (10), Qt's optional menu entries,
+      and the "not in the slice" lines of slice (c).
 - [x] MED: a build without DUMPHTML does not compile or link (minted
       2026-12-02, session 365, by the platform baseline). The
       Hardfought dumplog code in src/windows.c and include/extern.h
@@ -44617,7 +44644,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       above (BUG-3502..3504). A new HTML-only routine goes under
       `#ifdef DUMPHTML` with its callers; check with a DUMPLOG-only
       compile of windows.c and end.c.
-- [ ] TILE-ART DRIFT: win/share/other.txt is behind the branch's
+- [x] TILE-ART DRIFT: win/share/other.txt is behind the branch's
       cmap enum and every tile from the first branch-only symbol
       onward resolves to the WRONG ART. Own item (minted
       2026-07-25 by the terrain slice) rather than a rider on the
@@ -44700,6 +44727,60 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       wide and 11 high. 16 * 2325 / 3164 is 11.76, so the tile
       height looks to be worked out from the file's size and the
       expected count; win/X11 was not read to confirm it.
+      DONE 2026-12-04 (session 371, PLATFORM PARITY slice (d);
+      BUG-3532..3534; commit pending). NOTHING NEEDED DRAWING: 0.9.3
+      has a tile for every one of the 182 monsters, 149 objects and
+      23 terrain, trap and zap symbols vanilla lacks, and the
+      "5.0-only, needs art" list above was stale (vanilla draws the
+      lava wall; the bolt, ice, spear and magic beam traps are
+      0.9.3's). The three files are regenerated in tilename()'s
+      order by doc/claude/tiles/gentiles.py (untracked; with
+      tilenames.c, a probe that prints the expected name per
+      position): 1129 monster tiles, 586 objects, 284 terrain;
+      total_tiles_used 3168 -> 3135, because tilemap.c's
+      conditionals[] lost vanilla's nine spare slots for names that
+      are real here (Cerberus, beholder, the two shimmering dragons,
+      vorpal jabberwock, vampire mage, Charon, Goblin King,
+      shimmering dragon scales), as on 0.9.3.
+      ART (approved with the plan): a name vanilla has keeps 5.0's
+      tile, male and female; the ten vanilla monsters EvilHack
+      renamed take vanilla's pair; an EvilHack-only monster uses
+      0.9.3's one tile for both sexes; the objects and terrain
+      vanilla lacks are 0.9.3's. Against 0.9.3 a tile player sees a
+      different picture for Ixoth, the male valkyrie, the cleric
+      pair, the 33 female tiles 5.0 draws separately, three objects
+      (aklys, magic flute, drum of earthquake) and 5.0's own stone,
+      altars and valid-position mark; the rest is pixel-identical.
+      THE GATE above is now the build's: RULED 2026-12-04 (decisions
+      log) a wrong tile name stops the build, as on 0.9.3 (master
+      eb913f567) - read_txttile() exits 101, also at a file that
+      ends early, and tile2x11 / tile2bmp no longer leave an empty
+      sheet behind for the next make to accept. Six CI jobs build
+      tiles (desktop, MS-DOS, Amiga, Windows three ways), so a new
+      monster, object or terrain symbol without its tile turns the
+      push red.
+      VERIFIED: X11, Qt6, MS-DOS and Amiga legs in scratch worktrees
+      with CI's make lines - no mismatch line (2269 before), 3135
+      tiles in x11tiles and nhtiles.bmp; contact sheets of the 344
+      tiles from 0.9.3 read against their names; two tester runs on
+      Xvfb (X11 and Qt6, wizard mode) matched screen cells against
+      the files pixel for pixel - a whole mapped level, EvilHack
+      monsters, objects, the seven terrain wishes, a statue, Qt's
+      inventory icons - and X11 draws 16 by 16. Review CONDITIONAL
+      PASS; its two MEDIUMs (the empty output, the short file) and
+      its LOWs fixed, one LOW recorded. NOT SEEN: the Windows GUI's
+      tiles (CI builds tiles.bmp; needs a Windows machine) and the
+      classic Mac sheet (no Retro68).
+      KNOWN: acceptable_tilename() takes an alias-named terrain
+      header at any position (vanilla's looseness, 14 headers, so
+      two of them swapped would pass); the generator's own table is
+      strict.
+      AFTER AN UPSTREAM CATCH-UP that touches a tile file: take
+      upstream's file, then re-run gentiles.py with the new vanilla
+      files as the base and the branch's files from before the merge
+      as the extra set (tried: it reproduces today's three files
+      byte for byte). For 1.0.0 an outside tileset keyed to tile
+      numbers follows this order.
 - [ ] menuitemcolor / status branch-labels / UI extras sweep
       (master menuitemcolor renders BRACKET-SCOPED: item color
       applies only to text inside [] - win/curses cursdial.c
@@ -46585,6 +46666,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-04 | Lesser candidates from platform slice (c) (session 369), all vanilla text, from the two build-file surveys and spot-checked, none run: (1) sys/windows/GNUmakefile.depend's `depend:` names a `fetchlua` prerequisite that has no rule in either makefile, and build-msys2.txt tells the reader to run `make depend`; azure-pipelines.yml runs it too. (2) build-vs.txt, build-nmake.txt and build-msys2.txt still tell the reader to fetch Lua (`fetch.cmd lua` / `fetch.sh lua`); Lua is in the tree under nhlua/ and neither script handles `lua` any more. (3) The Windows build files still call the in-tree Lua 5.5.1 "5.4.8": vs/dirs.props, vs/NetHackProperties.props (whose LUA_PATCH_LEVEL line has a stray `>`), GNUmakefile's LUAVER, so the MinGW build ships lua-5.4.8.dll; the Xcode project's nhlua target downloads 5.4.8 outright. (4) azure-pipelines.yml sets up `hints/macos.501`; the file is macOS.501, which only a case-insensitive checkout forgives. (5) sys/vms/vmsbuild.com's compile lists lack cfgfiles, earlyarg, revision, sfbase and nhmd4. (6) sys/windows/nhsetup.bat ends in `pause` whenever cmd was started with /c, which is how a build script or CI step runs it. (7) Three different PDCursesMod versions: fetch.cmd 4.5.4, fetch.sh and Makefile.nmake / fetchprereq.nmake 4.4.0, GNUmakefile 4.5.1. (8) src/files.c make_converted_name() writes the Windows saved-game folder as the literal `\AppData\Local\NetHack\5.0\` instead of using VERSION_MAJOR / VERSION_MINOR as build_known_folder_path() does, so it stops matching at vanilla's next minor version (fixed on the branch, BUG-3528). (9) win/win32/mhmap.c keeps two blocks behind `(VERSION_MAJOR < 4) && (VERSION_MINOR < 4) && (PATCHLEVEL < 2)`, dead in vanilla and no longer compilable (a bare `showsyms[]`); harmless there, a build break for any variant numbered below 4.4.2 (BUG-3527) | (8) and (9) fixed on the branch; the rest worked around in the CI recipes (no `make depend`, no nhsetup.bat); no patch cut |
 | 2026-12-04 | The Windows console ignores `use_darkgray` (sys/windows/consoletty.c term_start_color(); read, not run - no Windows compiler here): the function never tests iflags.wc2_darkgray. In VT mode CLR_BLACK is always esc_seq_colors[CLR_BLACK], a dark slate gray; in the legacy console mode always ttycolors[CLR_BLACK] = FOREGROUND_INTENSITY. win/tty/termcap.c init_hilite() points hilites[CLR_BLACK] at blue when the option is off, curses_toggle_color_attr() substitutes CLR_BLUE, and the tty window port advertises WC2_DARKGRAY on every system, so `OPTIONS=!use_darkgray` is accepted on the Windows console and does nothing. 0.9.3 fixed it in its own console file (a30827e58). Tracker PLATFORM PARITY rider (the twelve Windows fix commits, session 370) | fixed on the branch 2026-12-04 (BUG-3530, 75abb6846; CLR_BLACK becomes CLR_BLUE at the top of term_start_color() when the option is off); no patch cut; a PR text must say it is from reading |
 | 2026-12-04 | The legacy Windows console never draws a background colour (sys/windows/consoletty.c; read, not run): term_start_bgcolor()'s ConsoleAPI arm stores console.api.bkcolor and no code reads the field - xputc_core_ConsoleAPI() and the legacy arm of console_g_putch() build the cell attribute from the foreground colour, inverse and bold alone. With `OPTIONS=!windowsterminal` and colour on, tty_print_glyph() takes its framecolor arm, so getpos's background highlight of valid positions (gw.wsettings.map_frame_color, HI_ZAP) shows nothing, and the inverse arm after it is not reached. The field's "none" is three values: 7 in the static initializer, 0 after nethack_enter_consoletty(), NO_COLOR after term_end_color(). Tracker PLATFORM PARITY rider (session 370) | fixed on the branch 2026-12-04 (BUG-3531, 75abb6846; the two cell writers put ttycolors_inv[bkcolor] into the attribute, "none" is NO_COLOR at both set-up sites, and a character whose colour equals its background's gets that background in the other brightness - ttycolors_inv[HI_ZAP] is the blue of a bright blue glyph, so a fountain under the picker would be a solid block); no patch cut; a PR text must say it is from reading |
+| 2026-12-04 | txt2ppm and the MS-DOS tile2bin check tile names against empty tables (win/share/ppmwrite.c main(), sys/msdos/tile2bin.c main(); txt2ppm run on the branch, tile2bin read): read_txttile() compares each header with tilename(), which reads mons[] and objects[], and those are empty until monst_globals_init() and objects_globals_init() run. tile2x11.c, tile2bmp.c and util/tile2pict.c call both (tile2x11's own comment: "without this, the comparisons check uninitialized data and won't pass"); these two never do, so every monster tile draws a warning - `found 'giant ant' while expecting '(null)'` - and object tiles are not checked at all (tilename() returns a null pointer for them). Both calls are absent from Official_nh50 at fbe8484a1; vanilla itself was not built. Tracker TILE-ART DRIFT row (session 371) | fixed on the branch 2026-12-04 (BUG-3534, commit pending; the two calls in both main()s); no patch cut; LOW, hand tools that no build runs |
+| 2026-12-04 | `make txt2ppm`, `make gif2txt` and so `make tileutils` do not link on Unix (sys/unix/Makefile.utl; seen on the branch, where the rule text is vanilla's): both rules link $(TEXT_IO) without $(HACKLIB), and tiletxt.o (win/share/tilemap.c compiled with TILETEXT) calls nh_snprintf() through its Snprintf() macro - "undefined reference to `nh_snprintf'". The tile2x11 and tile2bmp rules beside them carry $(HACKLIB). The two rules are identical in Official_nh50 at fbe8484a1; vanilla itself was not built. Tracker TILE-ART DRIFT row (session 371) | fixed on the branch 2026-12-04 (BUG-3534, commit pending; $(HACKLIB) as a prerequisite and on the link line of both rules); no patch cut; LOW |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -47337,6 +47420,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-03 | The desktop sysconf, PLATFORM PARITY item (13) (Phase 4 / session 368, "resume phase 2"; plan approved; AskUserQuestion x2 with seven questions, all as recommended). Before the plan: (1) DESKTOP OPTIONS: the desktop file carries the same OPTIONS / MSGTYPE block as the server (rejected: no block, vanilla's built-in defaults). (2) DESKTOP DUMPS: off as vanilla, commented examples only (rejected: an active text dump in /tmp); 0.9.3's Windows dump names become a rider on the Windows slice, whose build compiles no DUMPLOG today. (3) SERVER DUMP PATHS: 0.9.3's evilhack/dumplog/%t.evil.txt and .evil.html in the server's file (rejected: leave the fork's nethack/...nh names for the cutover). After the review: (4) WINDOWS START-UP: exempt WIN32 from the GDBPATH / GREPPATH file test in the parser, with an upstream patch cut (rejected: commenting the two lines out of the desktop file, which would stop macosx.sh setting its gdb path; a row only). (5) PERM_INVENT: out of the desktop block - my first question had said tty ignores it, which is true of Unix tty only; the Windows console compiles tty perm_invent and would complain at every start in a default-size window (rejected: keep it). (6) MAC DARK GRAY: vanilla's Mac behavior - keep vanilla's commented #OPTIONS= example line as macosx.sh's anchor and take the redundant use_darkgray out of the block, so a macOS install gets dark gray off (rejected: 0.9.3's shape, where the script's line never landed). (7) FOLD-INS, both taken: cnf_line_WIZARDS() clears the earlier line's name list; the MinGW template rule overwrites instead of appending. Session calls: the server's file is named sys/unix/sysconf.hardfought and hints/linux-debug keeps installing it (the dev build is the DGAMELAUNCH one and the tester's notes assume its options and /dgldir dumps); WIZARDS=* and HIDEUSAGE=1 restored in sysconf-addons.txt as the pre-merge template had them; the two code commits split the Unix split from the Windows template fixes; vanilla's example line kept verbatim although uncommenting it would repeat !autopickup (the reviewer's LOW). | maintainer |
 | 2026-12-04 | Platform parity slice (c): the CI jobs, the build lists and the Windows names (Phase 4 / session 369, "resume phase 2"; plan approved; AskUserQuestion x3 with nine questions, all as recommended, one of them re-asked on a corrected premise). Before the plan: (1) WINDOWS ROUTES IN CI: all three - nmake builds the package and the artifact, as 0.9.3's CI did, and the Visual Studio solution and MinGW are compiled as checks (rejected: nmake + VS; nmake only). (2) EXTRA LEGS: the Linux desktop build with every window port, the MS-DOS cross build and the Amiga cross build, beside the Windows and macOS jobs ruled 2026-10-04 (rejected: none). (3) CI RESULTS: gh is logged in on the host and the session reads the runs (rejected: the maintainer pasting logs; the public API plus pasted parts). (4) WINDOWS NAMES: 0.9.3's, in this slice, as their own commit after the first green Windows build - EvilHack.exe, EvilHackW.exe, \EvilHack\ folders, evilhack-100-win-* zips (rejected: folders only; not in this slice). (5) INSTALL DIRECTORY, first answer: `evilhackdir` in dirs-perms.501 (rejected: leave vanilla's and a row). REPLACED after the review, see (9). (6) WINDOWS DUMPS: the text dump as 0.9.3 - DUMPLOG, evilhack-%n-%d.log, no HTML, which 0.9.3 never compiled there (rejected: text and HTML; no dumps, a removal). (7) ARTIFACTS on every run and the tag release, as 0.9.3 (rejected: artifacts only; build checks only). (8) THE TWELVE 0.9.3 WINDOWS-ONLY FIXES: the next slice, once CI is green (rejected: read them in this slice; a census now). After the review: (9) INSTALL DIRECTORY, re-asked because the reviewer showed that `evilhackdir` is 0.9.3's own default directory on every desktop route, so the first answer only changed which install `make install` deletes: `evilhack50dir` until the cutover, the name linux-debug uses (rejected: evilhackdir now). Session calls, plan-approved or small: bsd.501 and the Xcode project take the same directory name as dirs-perms.501; the release is its own tag-only job so the build job holds no write token (the reviewer's MED); the Guidebook goes into the Xcode archive with the two Windows ones, VMS and the native DJGPP makefile left as lines in the row; win/curses/cursstat.c's shift fixed with the Windows one; no WANT_MACSOUND on the Mac job; the VS job builds Debug / Win32, upstream's recipe; the cross compilers are cached and the Amiga archive's SHA-256 is checked. LATER THE SAME DAY, in conversation, with the names commit: (10) COPYRIGHT LINE of the Windows version block: 0.9.3's, "Copyright (C) 2018 - 2026 by Keith Simpson - a NetHack 5.0.x variant, copyright (C) 1985 - 2026. By Stichting Mathematisch Centrum and M. Stephenson. See license for details.", with 5.0.x where 0.9.3 had 3.6.x. (11) GUI MENU ITEMS: EvilHack replaces NetHack there as well - "EvilHack Mode", "History of EvilHack", "The EvilHack license", "EvilHack for Windows help" - where 0.9.3 had left those four as NetHack (the maintainer's own addition, beyond master's shape). Session calls with it: the start-up message "NetHack was unable to open the required file" stays, as on 0.9.3; the registry company key stays "NetHack", as on 0.9.3; a relative dump name needed no question - 0.9.3 and the branch both write it to the directory the game was started from. | maintainer |
 | 2026-12-04 | The twelve 0.9.3 Windows-only fix commits read, two ported (Phase 4 / session 370, "resume phase 2"; plan approved; AskUserQuestion x1 with one question, as recommended). No slice question: the slice and its rule - read each against the branch, port what applies, say what needs a Windows machine - were ruled in session 369. (0) UPSTREAM: held with no question - NetHack-5.0 still at d418ff5ff, five commits past the base fbe8484a1, none touching sys/windows/consoletty.c. VERDICTS: one present (95ef622d5), two ported (a30827e58 as BUG-3530; the Windows half of 2dfff4dc5 as BUG-3531), seven left to the customcolor row with a rider (2bafbd80c, 7d94bf629, the four #showcolors commits, c270be6e9's console line), two cancelled on 0.9.3 itself (d01c7fb8d, 738726240). Session calls, plan-approved: black becomes blue at the top of term_start_color(), so both console modes take it; the legacy background shade comes from ttycolors_inv[] as on 0.9.3 (bright red, where the VT mode's is plain red); the background lines go in the text writer as well as the glyph writer, as 0.9.3's shared helper did; the legacy mode's missing underline is left as 0.9.3 had it and noted. (1) After the review (PASS, one LOW), BLUE ON BLUE: the position picker's background highlight is 5.0's and draws on the legacy console for the first time; 0.9.3's table gives it the very blue of a bright blue glyph, so a fountain, water, a magic trap or an elven noble on a highlighted square would be a solid block. No master shape exists. RULED: where a character's colour equals its background's, that background is drawn in the other brightness (rejected: leave it and record a LOW; the VT mode's plain backgrounds on the legacy console too, which would hide dark blue glyphs instead and give up 0.9.3's bright red on the stairs). Neither fix has been seen on a console - CI compiles the file, the checks for a Windows machine are in the PLATFORM PARITY rider. (2) MSVC WARNINGS, a second plan the same session, asked for by the maintainer after the CI read ("are these anything we need to concern ourselves with or fix?" - none is a bug; "go ahead and plan the warning cleanup"): silence the twelve places in EvilHack's own code with no change in behaviour, leave vanilla's one in nhlua.c. Session calls, plan-approved: initialise at the declaration, not by restructuring the save / restore; cast the bit field, not retype the local; no reviewer pass and no install for thirteen mechanical lines; making CI flag a new warning by itself was named as outside the plan and not asked for. | maintainer |
+| 2026-12-04 | Platform parity slice (d): the tile art (Phase 4 / session 371, "resume phase 2"; plan approved; AskUserQuestion x1 with two questions, both as recommended). No slice question: slice (d) was the next item of the platform row. (0) UPSTREAM: held with no question - NetHack-5.0 still at d418ff5ff. (1) A WRONG TILE NAME STOPS THE BUILD, 0.9.3's rule (master eb913f567, the maintainer's 2020 tileset commit), over 5.0's warning and over "warn locally, fail only in CI". The question said five CI jobs build tiles; the Amiga job does too, so six. (2) CHECK BY SHEETS PLUS A GUI RUN (the test-game launch ask): labelled sheet images read in the session, then game-tester runs of the X11 and Qt6 scratch builds on Xvfb; not taken: sheets only. APPROVED WITH THE PLAN, no question: the art rules (5.0's tile for every name vanilla has, male and female; vanilla's pair for the ten vanilla monsters EvilHack renamed; 0.9.3's one tile for both sexes of an EvilHack-only monster) and dropping vanilla's nine spare tile slots as 0.9.3 did. NOT ASKED, done under ruling (1) after the review: the same error for a tile file that ends early (0.9.3 had no such check), the tile tools opening their output only once the tiles are read, and two vanilla hand-tool fixes the rule made necessary (BUG-3534). Left as vanilla's: acceptable_tilename()'s loose alias match for 14 terrain headers. | maintainer |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
