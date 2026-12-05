@@ -889,6 +889,12 @@ tracker; sNNN = port session.
   package ships (s372, BUG-3536, 196d0f742; RULED 2026-12-04).
   MS-DOS still tries defaults.nh first. Atari and VMS still read
   NetHack.cnf, the classic Mac "NetHack Defaults".
+- [x] The Atari no longer reads NetHack.cnf, nor the classic Mac
+  "NetHack Defaults" and "NetHack Preferences": the names are
+  evilhack.cnf, "EvilHack Defaults" and "EvilHack Preferences", the
+  files each package ships or writes (s374, BUG-3542,
+  319ea1d52; under the 2026-12-04 ruling). VMS still reads
+  NetHack.cnf.
 - [x] "Boom!" before every explosion the hero sees (s258, BUG-2560,
   81f2eaeef; master never printed it; an unseen blast still reads
   "You hear a blast.").
