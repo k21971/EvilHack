@@ -349,12 +349,14 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
  * It seems you really want to play.
  */
     if (!dlb_init()) {
-        pline(
-            "%s\n%s\n%s\n%s\n\nNetHack was unable to open the required file "
-            "\"%s\".%s",
-            copyright_banner_line(1), copyright_banner_line(2),
-            copyright_banner_line(3), copyright_banner_line(4), DLBFILE,
-            "");
+        /* a line each: with the banner in front of it, the sentence
+           that names the file ran past what pline() keeps */
+        pline("%s", copyright_banner_line(1));
+        pline("%s", copyright_banner_line(2));
+        pline("%s", copyright_banner_line(3));
+        pline("%s\n", copyright_banner_line(4));
+        pline("NetHack was unable to open the required file \"%s\".",
+              DLBFILE);
         error("dlb_init failure.");
     }
 
