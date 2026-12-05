@@ -17,7 +17,30 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-05, session 374: PLATFORM
+- Phase 2 status (refreshed 2026-12-05, session 375: THE ATARI
+  SHOWS ITS START-UP MESSAGES AND ITS EXIT PROMPT CAN BE ANSWERED
+  (BUG-3545, vanilla's; the Phase 4 MED row slice (e)'s last review
+  left). Both faults were seen in Hatari before anything was
+  changed. (1) Lines printed before the windows open - a bad line
+  in evilhack.cnf most of all - were emptied into a message window
+  that did not exist yet; they now wait for it and are shown there
+  a page at a time, each page held by the port's More box (ruled:
+  show, then wait). (2) Started from the desktop with an unknown
+  parameter, "Hit <Return> to continue." could be ended by no key
+  at all; Return ends it now, and on the Atari the usage text
+  closes the GEM windows first, because at that prompt F2 crashed
+  the game and the menu bar was live (read by the reviewer, then
+  seen). Three builds: the first paged wrongly past one page (the
+  port measured its redraw area before the window's first draw),
+  the second took its page size from the raw vary_msgcount option;
+  the third passed every leg. No row is left from it; the cosmetic
+  leftovers sit on two new upstream rows. NEXT on the platform
+  row: the name leftovers LOW (the maintainer's calls), Qt's
+  optional menu entries and the lines slice (c)'s note leaves.
+  Upstream is still at ef168375c, no trigger. No Phase 2 row
+  closed or minted; Phase 4: one MED row closed, none minted; one
+  upstream row updated and two added -
+  after session 374 the same day: PLATFORM
   PARITY SLICE (e) IS DONE, five Phase 4 parts in one session, each
   with its own plan. (1) The Atari records its score and logs a
   panic (BUG-3539): closing the windows used to end the program,
@@ -750,7 +773,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
   prefix; 78 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 75 LOW;
-  recounted 2026-12-05, session 374: no Phase 2 row closed or minted
+  recounted 2026-12-05, session 375: no Phase 2 row closed or minted
+  (the Phase 4 MED row of the Atari's discarded start-up messages
+  closed, none minted), nor by session 374 the same day
   (slice (e) parts 1 to 5 of the Phase 4 PLATFORM PARITY row; its
   rows are Phase 4's: the Atari score files MED, the fit-fallback
   MED and the questpgr.c LOW closed, the start-up hangs LOW minted
@@ -44564,6 +44589,13 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       panic's text.
       SLICE (e) IS DONE. It leaves one row, the name leftovers
       below.
+      AFTER SLICE (e), 2026-12-05 (session 375): the MED row its
+      last review minted is closed (BUG-3545, the MED row further
+      down) - the Atari shows the lines printed before its windows
+      open, a bad evilhack.cnf line among them, and its exit prompt
+      after an unknown parameter can be answered. LEFT on this row:
+      the name leftovers, Qt's optional menu entries, the lines
+      slice (c)'s note leaves, item (10)'s one-liners.
 - [ ] LOW: NetHack's name where the slice (e) rename did not reach
       (minted 2026-12-05, session 374, from the reviewer's census of
       BUG-3542). Each one line, none blocks a package: (1) Recover's
@@ -44589,7 +44621,11 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       ".NetHack-saved-game" suffix (src/files.c). (7) A tree that
       packaged the Mac port before the rename keeps its old
       NetHack.img / .sit / .bin beside the new files; nothing
-      packages them and a clean build has none.
+      packages them and a clean build has none. (8) Added
+      2026-12-05, session 375, seen in Hatari: the usage text reads
+      "NetHack [-d dir] ..." - sys/share/pcmain.c sets gh.hname to
+      "NetHack" when the start gives no program name (the Atari
+      desktop; by reading MS-DOS too).
 - [x] LOW: two -Wformat-overflow warnings in EvilHack's own lines on
       the classic Mac PowerPC build (minted 2026-12-05, session 373,
       by the slice (e) baseline). ldrname() and neminame()
@@ -44830,7 +44866,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       an ordinary #quit (no console write, no prompt). MS-DOS and
       the Amiga build and package with their baseline warnings;
       Windows compiles in CI only.
-- [ ] MED: the Atari throws its start-up messages away on a
+- [x] MED: the Atari throws its start-up messages away on a
       successful start (minted 2026-12-05, session 374, by the
       reviewer of BUG-3543; vanilla's; by reading, not seen). Lines
       printed before the windows are up are held for the message
@@ -44848,6 +44884,67 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       getreturn() (sys/share/pcsys.c) waits for '\n', so only
       Ctrl-J ends it. Reached from dosh() when the shell will not
       start and from an unknown switch on a start with parameters.
+      BOTH SEEN 2026-12-05 (session 375, the tester in Hatari on
+      HEAD's package, two passes each, nothing fixed yet). (1) With
+      `OPTIONS=nosuchoption` as the last line of evilhack.cnf the
+      game starts normally and shows nothing anywhere: no alert, no
+      console write in the GEMDOS trace, an empty message window and
+      history. (2) Started from the desktop with `-z` (a .GTP copy,
+      so the desktop asks for parameters): the alert "Unknown
+      switch: -z", the usage text over the desktop, "Hit <Return> to
+      continue." - and NO key ends it, Ctrl-J included, which the
+      GEM library takes as its window-cycle key (`wish_workaround`
+      in mar_gem_init()). A hard hang, worse than the row said.
+      DONE 2026-12-05 (session 375; BUG-3545, commits pending;
+      win/gem/wingem.c and wingem1.c, sys/share/pcsys.c and
+      pcmain.c). RULED: show the lines, then wait for a key; fix the
+      prompt's F2 crash now. (1) The held lines stay until the
+      message window is first displayed and go into it there, a
+      window's worth at a time with the port's More box after each
+      page; an exit before that still prints them on the console.
+      (2) getreturn() takes a carriage return as well as a newline.
+      (3) On the Atari the usage text closes the windows first, so
+      the prompt is console text read from the console. The reviewer
+      had read, and the tester then SAW on the first fixed build,
+      that F2 at the old prompt crashes the game (a null map
+      pointer: bus error, CRASH.LOG, Pterm(255)) and that the menu
+      bar is live there (Game > Quit asks the tutorial question
+      with no game started); neither can be reached now.
+      THREE BUILDS, because the first paged wrongly once there was
+      more than one page (a page under two More boxes, the last
+      under none, lines skipped at twenty bad lines): the port
+      measured its redraw area from an object tree that is only put
+      in place by the first draw, which vanilla never notices
+      because the window always opens empty; and a burst as long as
+      the message history drops its first line. The second build
+      fixed both; its review found the page taken from the raw
+      `vary_msgcount` option (MED); the third takes it from the
+      window and counts window lines.
+      SEEN in Hatari (six tester runs, `--trace gemdos`). One bad
+      line: the three lines under one More box, held until a key,
+      then "Shall I pick..."; in the Ctrl-P history; a restored
+      game goes on normally. Five bad lines: four boxes, lines 1-3,
+      4-6, 7-9, 9-11. Twenty: twelve boxes from
+      `OPTIONS=badoption01` to `[startup messages truncated]`, no
+      jump. A 150-character line: cut 100 + 50, two boxes.
+      `vary_msgcount:20` with twenty bad lines: a 14-line window,
+      three pages, every line in order; `vary_msgcount:1`: a line a
+      box. Escape at the first box goes straight on and later More
+      boxes still hold. An untouched cnf starts as before. `-z`:
+      the alert, the GEM shutdown before the first console write,
+      the usage text and the prompt; F2, Space and `x` do nothing,
+      Return ends it with Pterm(0) and the desktop is usable; with
+      a bad line too, its three lines print before the usage text;
+      `-X -?` the same with no alert. Atari 0 errors and the 3
+      baseline warnings, MS-DOS 0 errors, main tree clean.
+      NOT RUN: dosh()'s prompt (EmuTOS sets no SHELL variable).
+      LEFT, cosmetic, on the upstream rows of the day: the core's
+      `Unknown option 'suchoption'` for `nosuchoption`; the game's
+      menu bar pixels stay on screen, inert, beside the console
+      prompt; the busy pointer at the `-X -?` prompt; a message
+      window dropped behind the map window cannot be brought back
+      (seen once); the usage text says "NetHack" (the name
+      leftovers row, item 8).
 - [x] MED: a build without DUMPHTML does not compile or link (minted
       2026-12-02, session 365, by the platform baseline). The
       Hardfought dumplog code in src/windows.c and include/extern.h
@@ -47294,10 +47391,12 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-05 | The Atari GEM port records no score with the options as shipped (SEEN on the branch's build in Hatari 2.6.1 with EmuTOS 1.4; win/gem and src/end.c's ordering are byte-identical in Official_nh50 at fbe8484a1, vanilla's own build was not run): a game ended by #quit writes no `logfile`, no `xlogfile` and nothing to `record` (four games; a `--trace gemdos` log of one shows no open of any of the three between the farewell window and Pterm(0)), and with `OPTIONS=toptenwin` the same game writes all three. really_done() calls exit_nhwindows() before topten() when `toptenwin` is off; Gem_exit_nhwindows() -> mar_exit_nhwindows() (win/gem/wingem1.c) ends in E_GEM's `close_rsc(TRUE, 0)`, and in the lib_e_gem_2.2.1.zip library the install script fetches close_rsc() branches to exit_gem(), which calls exit() when its first argument is true (disassembled). The code after the call in Gem_exit_nhwindows() (gem_windows_exited, preinit_raw_dump_console()) expects to return. Wider than the score (read 2026-12-05, session 374): panic() prints its text and calls paniclog() after exit_nhwindows(), so a GEM panic is silent and unlogged; error() in sys/atari/tos.c loses its message; nh_terminate() never runs. The line came with e4ba42c7f, the 5.0 GEM rewrite; 3.6 had no close_rsc() there. `close_rsc(FALSE, 0)` alone is not a fix: the list then goes to stdout and msexit()'s "Hit <Return>" pause reads its key through Gem_nhgetch(), an AES event read on the closed session. Tracker Phase 4 MED row of 2026-12-05 | fixed on the branch 2026-12-05 (BUG-3539, d24348542): `close_rsc(FALSE, 0)`, `toptenwin` forced on in Gem_init_nhwindows() as X11, Qt and the Windows GUI do, run_from_desktop cleared at every window shutdown; SEEN fixed in Hatari (list in a window, three files written, paniclog line after #panic). Not sent; no patch cut |
 | 2026-12-05 | Two start-up failures of the GEM port, by reading, not run (session 374, the reviewer of BUG-3539; win/gem/wingem1.c and sys/share/pcmain.c are vanilla's at fbe8484a1). (1) mar_gem_init() tests `if (!open_rsc("gem_rsc.rsc", ...))`; in lib_e_gem_2.2.1 a failed mt_rsrc_load() makes open_rsc() call exit_gem(0, 0) and return FAIL, -1 (disassembled), which the test lets through, so a missing GEM_RSC.RSC gets no alert and the init goes on against a closed session. 3.6 tested `<= 0`. (2) An exit before init_nhwindows(): started from the desktop with nhdat missing, error("dlb_init failure.") reaches msexit()'s pause, whose key read is Gem_nhgetch() -> mar_nh_poskey() with no AES session; and raw_print() text from before the windows (`-s`, `-?`, the bad-directory message) sits in wingem.c's pre-init buffer, which only Gem_flush_preinit_raw() and Gem_exit_nhwindows() write out. BOTH SEEN the same day on the branch's build in Hatari 2.6.1 with EmuTOS 1.4 (vanilla's own build not run): without GEM_RSC.RSC the program hangs on the desktop pattern with the busy pointer and no alert; without nhdat it prints "dlb_init failure." and "Hit <Return> to continue." over the desktop and never reads the key. Tracker Phase 4 LOW row of 2026-12-05 | fixed on the branch 2026-12-05 (BUG-3543, e09c272c9): `open_rsc() <= 0` with no GEM call on that branch and a console line instead of the alert; Gem_nhgetch() reads the console (tgetch()) when the windows are not up; the pre-init text is written out before the exit prompt and at exit; error() goes through raw_print(); the exit pause after the windows close only when console text followed. SEEN fixed in Hatari, five legs. A vanilla patch would sit on top of the BUG-3539 one (`close_rsc(FALSE, 0)`). Not sent; no patch cut |
 | 2026-12-05 | Lesser candidates from the BUG-3539 battery (session 374), all vanilla text, seen in Hatari on the branch's build: (1) panic()'s `raw_print("\r\nOops...")` reaches a GEM alert as it is, so the alert reads two control glyphs (CR, LF) and then "Oops..."; (2) in the #optionsfull menu every entry after `Z` gets `?` as its selector ("? - showexp", "? - time", ...), so those cannot be picked by key; (3) after F2 turns the map to ASCII the options menu still shows `ascii_map [false]` and `tiled_map [true]`; (4) the progress prefixes show as message lines of their own, "Saving:" after "Saving..." and "Restoring:" on a restore; (5) logfile, xlogfile, record and paniclog lines end in CRLF (MiNT's text-mode stdio), which a parser on another host has to expect | seen, not analysed; no patch cut |
-| 2026-12-05 | The GEM port discards its start-up messages on a successful start, and its exit prompt cannot be answered with Return while the windows are up (session 374, the reviewer of BUG-3543; by reading, not run; win/gem/wingem.c and wingem1.c are vanilla's there). (1) Gem_flush_preinit_raw() runs inside Gem_init_nhwindows(), before the core has created WIN_MESSAGE; mar_add_message() returns on WIN_ERR and the buffer is reset, so config-file errors (printed through pline()) are never shown when the game goes on to start. (2) mar_nh_poskey() returns '\r' for Return and getreturn() in sys/share/pcsys.c waits for '\n': the prompt after a failed shell spawn or an unknown switch only ends on Ctrl-J. Tracker Phase 4 MED row of 2026-12-05 | open on the branch (the MED row); no patch cut |
+| 2026-12-05 | The GEM port discards its start-up messages on a successful start, and its exit prompt cannot be answered with Return while the windows are up (session 374, the reviewer of BUG-3543; by reading, not run; win/gem/wingem.c and wingem1.c are vanilla's there). (1) Gem_flush_preinit_raw() runs inside Gem_init_nhwindows(), before the core has created WIN_MESSAGE; mar_add_message() returns on WIN_ERR and the buffer is reset, so config-file errors (printed through pline()) are never shown when the game goes on to start. (2) mar_nh_poskey() returns '\r' for Return and getreturn() in sys/share/pcsys.c waits for '\n': the prompt after a failed shell spawn or an unknown switch only ends on Ctrl-J. Tracker Phase 4 MED row of 2026-12-05. BOTH SEEN 2026-12-05 (session 375, the branch's build at 536b9e79f in Hatari 2.6.1 with EmuTOS 1.4; vanilla's own build not run): with `OPTIONS=nosuchoption` in the config file the game starts and shows nothing anywhere (no `Fwrite(1,` in a `--trace gemdos` log, an empty message window and history); started from the desktop with `-z` the prompt is ended by NO key - Ctrl-J never arrives either, because mar_gem_init() registers it with E_GEM as the window-cycle key (`wish_workaround`). Also seen at that prompt, on a build where Return had been made to work: F2 runs mar_clear_map() with map_glyphs NULL (bus error, the port's crash handler, `Pterm(255)`), and the menu bar is live - Game > Quit opens "Switch from the tutorial back to regular play?" with no game started | fixed on the branch 2026-12-05 (BUG-3545, commits pending): the flush moves to Gem_display_nhwindow() for WIN_MESSAGE and keeps the buffer until then, pages the lines with mar_more(), and mar_display_nhwindow() positions the MSGWIN tree before `ob_pos()` (without that the first display's redraws miss, see the next row); getreturn() takes '\r'; nhusage() closes the windows first under TOS, so the prompt is a console read. SEEN fixed in Hatari, six tester runs. A vanilla patch would sit on the BUG-3539 and BUG-3543 ones. Not sent; no patch cut |
 | 2026-12-05 | sys/unix/hints/include/cross-pre2.501 carries the classic Mac 68k, classic Mac PowerPC and Atari recipe blocks twice, one copy after the other and byte-identical (`ifdef CROSS_TO_MAC68K` ... `endif  # CROSS_TO_ATARI`, 251 lines; the second copy arrived with upstream merge 86816baa4, 2026-09-30, and is still there at fbe8484a1). Harmless as long as the copies agree - every assignment is made twice with the same value - but an edit to one copy alone is silently overridden by the other, or doubled where a line appends (`CFLAGS += -DCROSSCOMPILE`, PREGAME, CLEANMORE) | carried as vanilla ships it; no patch cut; LOW |
 | 2026-12-05 | sys/atari/run-hatari.sh, the launcher shipped in the Atari package, starts the same game every time (SEEN, the branch's package in Hatari 2.6.1 on this host: three starts gave the same hero, St:18/04 Dx:9 Co:18 In:9 Wi:9 Ch:8, the same first room and the same 2 gold, and the score files of a finished game are dated 2025-06-07, EmuTOS 1.4's own date). Its default machine is an STE, which has no battery clock, so every boot starts from the same date and time and the game's seed is the same (the cause is inferred from the dates, not traced). Also: it passes `--fpu 68882` with `--cpulevel 4`, and Hatari answers "68881/68882 FPU is only supported for 020/030 CPUs, using internal FPU instead" | not changed on the branch; no patch cut; LOW |
 | 2026-12-05 | Lesser candidates from the Atari baseline (session 373), all vanilla text, seen in Hatari on the branch's build: (1) sys/share/pcmain.c names the level files `<name>_99.<n>` (".99" appended, then regularize()), nine characters before the dot for a six-letter name on a file system that keeps eight: Hatari's hard-disk emulation logs "have to clip 1 chars from 'Tester_99.0' base!" and the game works on the clipped name; (2) the "Shall I pick ... for you? [ynaq]" dialog (win/gem) has buttons for y, n and q only; (3) the race and alignment menu titles are cut off at the window's width ("Pick the race of your"); (4) sys/atari/README.tos lists `gem_rsc.rsc`, `TITLE.IMG`, `TITLE2.IMG` and `RIP.IMG` where the package holds `GEM_RSC.RSC`, `title.img`, `title2.img` and `rip.img` (harmless on a file system that ignores case); (5) a wizard-mode game shows no sign of it in the status window; (6) mar_raw_print() and mar_raw_print_bold() (win/gem/wingem1.c) pass `const char *` to xalert(), whose E_GEM prototype has `char *`: three -Wdiscarded-qualifiers warnings, the only warnings of the Atari build | not changed on the branch; no patch cut; LOW |
+| 2026-12-05 | Two paging faults of the GEM message window (win/gem/wingem1.c, vanilla's text at fbe8484a1; SEEN on a branch build that put text into the window before its first display - session 375, the first build of BUG-3545; vanilla itself always opens the window empty, so (1) is latent there and (2) needs a burst in play). (1) mar_display_nhwindow()'s NHW_MESSAGE case computes its redraw area once with `ob_pos(zz_oblist[MSGWIN], MSGLINES, &area)`, measured from an object tree that only mar_draw_window() positions, when a redraw is drawn. On the call that opens the window the tree is not in place, every `redraw_window(..., &area)` of that call misses, and the screen changes only when a More dialog closes: with 11 lines the first page stood under two More boxes and the last page under none. (2) mar_add_message() forces a display when `messages_per_move` reaches the history size (20 by default); the 20th line scrolls the history with `msg_pos` pinned at 0, so the first line of the burst lands in slot 0, which draw_msgline() never draws: with 34 lines the first was never shown and, with (1), four more were skipped | (1) fixed on the branch 2026-12-05 (BUG-3545, commits pending): the tree's ob_x / ob_y are set from the window's work rectangle before `ob_pos()`. (2) avoided, not fixed: the branch's flush pages before the history size is reached; mar_add_message() is unchanged, so a 20-line burst in play, or one message longer than 20 window lines, still loses its first line. Not sent; no patch cut |
+| 2026-12-05 | Lesser candidates from the BUG-3545 batteries (session 375), vanilla text unless said, seen in Hatari on the branch's build: (1) the core, every port: a config line `OPTIONS=nosuchoption` is reported as `Unknown option 'suchoption'` - parseoptions() (src/options.c) strips a leading "no" or "!" as a negation before it reports the name; (2) the alert for `raw_printf("\nUnknown switch: %s")` (sys/share/pcmain.c) shows a bell glyph for the leading newline, the same family as the panic alert's CR LF glyphs; (3) after the GEM session closes the game's menu bar pixels stay on screen, inert, beside console text, and after a start that showed no alert the busy pointer stays up; (4) a message window dragged and dropped where the map window covers it cannot be brought back - neither a new message nor Ctrl-P shows it (seen once, not traced; dragging is press, release, move, click); (5) the More box sits over the first two or three characters of the message window's bottom line, and the last visible line has its bottom pixels cut off; (6) the Ctrl-P history starts with an empty line; (7) every console newline goes out as CR CR LF; (8) the More box title is clipped to "EvilHac" - the branch's own, its name is one letter longer than the slot | not changed on the branch; no patch cut; LOW |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -48058,6 +48157,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-05 | Platform parity slice (e), part 3: CI for the two host-only ports (Phase 4 / session 374; AskUserQuestion x1 with two questions, both as recommended plus one extra; plan approved). (1) MAC IN CI: an ATARI JOB ONLY - the classic Mac needs Apple's Universal Interfaces from the MPW 3.5 image, which Apple's licence does not allow redistributing, so it stays a hand build on this host; not taken: a second job that builds Retro68 (20 to 40 minutes on a cache miss), fetches the image from the Internet Archive and keeps the 2.1 GB toolchain, Apple's headers in it, in the repository's Actions cache. (2) MAC EXTRAS, multi-select: quiet the two PowerPC -Wformat-overflow false alarms in questpgr.c with Snprintf() (recommended; BUG-3541) AND install `sit`, the optional StuffIt archiver, on this host (offered, not recommended either way); not taken: neither. APPROVED WITH THE PLAN: the job shaped like amiga-cross; the six archives fetched and hash-checked in the job before the port's own install-toolchain.sh unpacks them, the script itself (vanilla's) not edited; the hashes are ours, of the copies kept in /opt/toolchain-dist; the tag-only release job left as it is; `sit` cloned into /opt/toolchain-dist/sit, read before building, one binary installed in /usr/local/bin; the job counted as proven only by its first run after the push, fixed forward if red. | maintainer |
 | 2026-12-05 | Platform parity slice (e), part 4: the Atari and classic Mac names (Phase 4 / session 374; AskUserQuestion x2, one question each; plan approved). (1) THE ATARI HANGS (the LOW row of part 1, both seen hanging in part 2): fix them AFTER the names, with a plan of their own (recommended); not taken: leave them on the row, or fold them into the names part. APPROVED WITH THE PLAN (BUG-3542), under the 2026-12-04 ruling for MS-DOS and the Amiga, no new question: the package and what the player sees get EvilHack's names; evilhack.cnf, "EvilHack Defaults" and "EvilHack Preferences" are the only names read; the repo's file names, build intermediates and internal names stay; the GEM resource file is not edited, its three name texts are set at start-up; the Mac's binary 'STR ' 128 replaced by one in nhvers.r; art, credits, the core's welcome / version / help lines and doc/evilhack.6 left. (2) THE FINDER VERSION LINE, asked after the maintainer stopped the work with "why are you changing 68k Macintosh to just Macintosh?": PUT "68k Macintosh" BACK (recommended once asked) - the plan had carried "EvilHack 1.0 for Macintosh" as a bullet, because the file is also built into the PowerPC and fat applications; not taken: keep "for Macintosh", or word it per build. Lesson recorded: a rename changes the name only. NOT ASKED, session calls: two readme sentences I had reworded beyond the swap put back to a plain name-and-version swap; the menu title given one more cell and the later titles and menus moved after the tester showed it filling its slot; the reviewer's census find, the Atari crash banner, renamed; its other finds minted as one LOW row (Recover's help sentence, the readmes' contact lines, doc/evilhack.6 and its stale text file, the Mac About box's copyright line, the art). | maintainer (1-2, the plan); session (rest) |
 | 2026-12-05 | Platform parity slice (e), part 5: the Atari start-up hangs (Phase 4 / session 374; plan approved, no question beyond part 4's timing answer). APPROVED WITH THE PLAN (BUG-3543): `open_rsc() <= 0` as 3.6 had it, with a console line in place of the alert that cannot be shown without GEM; the console key read (tgetch()) for Gem_nhgetch() when the windows are not up; the held-back start-up text written out before the exit prompt and at exit; error() through raw_print(); and the exit pause BACK after the windows close whenever console text follows them - so a panic waits for Return, which part 1 (ruled this morning without a working key read) had given up; a normal end and a save unchanged; four files, one of them shared (sys/share/pcmain.c, inside its Atari-only block); five tester legs in Hatari under the plan's go-ahead. (1) THE nhdat MESSAGE, AskUserQuestion x1 after the premise was corrected: the nhdat leg showed the sentence naming the file cut off; I first logged it as vanilla's and outside the change, the reviewer counted the characters and showed it is the branch's own (EvilHack's longer banner pushes one pline() past 255 on MS-DOS, the Amiga and the Atari); asked with that correction, the maintainer ruled FIX IT NOW (recommended; BUG-3544); not taken: a row. NOT ASKED, session calls: the fix prints a line per banner line rather than windmain.c's two-call form the question named, because that form is itself over the limit on the branch - so windmain.c is edited the same way, a sibling the question did not name (said above the commit lines); it is its own commit; four of the reviewer's LOWs applied; its vanilla find (start-up messages discarded on a successful start, and Return not ending the exit prompt with the windows up) minted as a Phase 4 MED row, not fixed. | maintainer (the plan, 1); session (rest) |
+| 2026-12-05 | Platform parity, after slice (e): the Atari's discarded start-up messages and its exit prompt (Phase 4 / session 375, "resume phase 2"; AskUserQuestion x4 with five questions, all as recommended; plan approved). No slice question: the MED row was first on the platform row's list. (0) UPSTREAM: held with no question - NetHack-5.0 still at ef168375c, seven commits past the base, no crash or gameplay fix. (1) SEE IT FIRST, asked before the plan: BOTH CHECKS in Hatari on HEAD's package (a bad config line; the exit prompt, reached through a .GTP copy from the desktop); not taken: the config line only, or no launch and a plan from reading. Both faults were real and the prompt worse than the row said (no key ends it). (2) THE WAIT, asked in plan mode: SHOW, THEN WAIT - the held lines go in the message window and the port's More box holds the start-up until a key, as tty and the Windows GUI do; not taken: show with no wait (vanilla's intended shape), or one box before the name prompt. APPROVED WITH THE PLAN (BUG-3545): the flush moved to the message window's first display; getreturn() takes a carriage return (in the shared file, not in Gem_nhgetch(), where Return would become Ctrl-J for the whole game); a close of the GEM session in msexit() only if the desktop did not come back usable (it did; not applied); seven tester legs under a go-ahead worded by purpose. (3) THE PROMPT'S HAZARDS, asked after the first battery and review (F2 crashing through a null map pointer and a live menu bar at the prompt, by reading): FIX NOW - on the Atari the usage text closes the windows first; not taken: a row only, or a guard on F2 alone. The tester saw both hazards on the first build before the fix was tested. (4) THE SECOND PASS, same question round, and (5) THE THIRD PASS, after the second review's MED: LAUNCH NOW both times; not taken: wait, skip. NOT ASKED, session calls: the paging repair itself (the object tree put in place before the redraw area is measured; the flush paging the lines) - a fault of my first build, found by the battery; the first review's LOWs folded (the buffer marked empty before the loop, Escape's flag cleared after the flush, a stale comment) and the second's (the page from the window, not the raw `vary_msgcount`; counted in window lines; the tree positioned at every display; a comment moved); not taken: making Gem_flush_preinit_raw() static, since vanilla has it global; two code commits (the messages; the prompt); the cosmetic leftovers recorded on two upstream rows and the name leftovers row, no new open row. WRONG IN MY BRIEFS, corrected by the testers and the reviewer: the game prints `'suchoption'` (the core strips "no"); a cancelled name prompt is not an exit path; the Amiga recipe does not compile pcsys.c. | maintainer (1-5, the plan); session (rest) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
