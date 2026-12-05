@@ -855,18 +855,31 @@ extern boolean status_activefields[MAXBLSTATS];
 extern const char *status_fieldfmt[MAXBLSTATS];
 extern void mar_add_status_line(const char *, const char *, const char *,
                                 short);
+extern short mar_status_width(void);
 
 static short gem_field_colors[MAXBLSTATS];
 static unsigned long gem_cond_bits = 0L;
 static unsigned long *gem_cond_colormasks = (unsigned long *) 0;
 static int gem_hpbar_percent = 0, gem_hpbar_color = NO_COLOR;
 
-static const enum statusfields gem_fieldorder[2][18] = {
+/* line one, then line two in the orders genl_status_update() tries:
+   the default, time last, experience and time last, and the level
+   and gold behind the conditions as well */
+static const enum statusfields gem_fieldorder[5][18] = {
     { BL_TITLE, BL_STR, BL_DX, BL_CO, BL_IN, BL_WI, BL_CH, BL_ALIGN,
       BL_SCORE, BL_FLUSH },
     { BL_LEVELDESC, BL_GOLD, BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_AC,
       BL_MC, BL_TOHIT, BL_XP, BL_EXP, BL_HD, BL_TIME, BL_REALTIME,
       BL_HUNGER, BL_CAP, BL_CONDITION, BL_FLUSH },
+    { BL_LEVELDESC, BL_GOLD, BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_AC,
+      BL_MC, BL_TOHIT, BL_XP, BL_EXP, BL_HD, BL_HUNGER, BL_CAP,
+      BL_CONDITION, BL_TIME, BL_REALTIME, BL_FLUSH },
+    { BL_LEVELDESC, BL_GOLD, BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_AC,
+      BL_MC, BL_TOHIT, BL_HUNGER, BL_CAP, BL_CONDITION, BL_XP, BL_EXP,
+      BL_HD, BL_TIME, BL_REALTIME, BL_FLUSH },
+    { BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_AC, BL_MC, BL_TOHIT,
+      BL_HUNGER, BL_CAP, BL_CONDITION, BL_LEVELDESC, BL_GOLD, BL_XP,
+      BL_EXP, BL_HD, BL_TIME, BL_REALTIME, BL_FLUSH },
 };
 
 static const struct {
@@ -925,27 +938,37 @@ gem_condattr(unsigned long bm, unsigned long *bmarray)
 
 static void
 gem_status_put(char *line, char *colors, char *attrs, int *n,
-               const char *val, int color)
+               const char *val, int color, boolean squeeze)
 {
     int i;
 
-    for (i = 0; val[i] && *n < MAXCO - 1; i++, (*n)++) {
+    for (i = 0; val[i] && *n < MAXCO - 1; i++) {
+        /* no blank at the start of the line and no two in a row */
+        if (squeeze && val[i] == ' ' && (*n == 0 || line[*n - 1] == ' '))
+            continue;
         line[*n] = val[i];
         colors[*n] = (char) (color & 0x00ff);
         attrs[*n] = (char) ((color >> 8) & 0x00ff);
+        (*n)++;
     }
 }
 
+/* lay one status line out in the given field order and leave its
+   length through the conditions in *condend */
 static void
-gem_status_lineout(int lineno)
+gem_status_layout(const enum statusfields *order, char *line, char *colors,
+                  char *attrs, boolean squeeze, int *condend)
 {
-    char line[MAXCO], colors[MAXCO], attrs[MAXCO];
     const char *val;
     int i, k, fld, n = 0;
 
-    for (i = 0; (fld = gem_fieldorder[lineno][i]) != BL_FLUSH; i++) {
-        if (!status_activefields[fld])
+    *condend = 0;
+    for (i = 0; (fld = order[i]) != BL_FLUSH; i++) {
+        if (!status_activefields[fld]) {
+            if (fld == BL_CONDITION)
+                *condend = n;
             continue;
+        }
         if (fld == BL_CONDITION) {
             for (k = 0; k < SIZE(gem_conds); k++)
                 if (gem_cond_bits & gem_conds[k].mask) {
@@ -954,10 +977,12 @@ gem_status_lineout(int lineno)
                         | (gem_condattr(gem_conds[k].mask,
                                         gem_cond_colormasks) << 8);
 
-                    gem_status_put(line, colors, attrs, &n, " ", NO_COLOR);
+                    gem_status_put(line, colors, attrs, &n, " ", NO_COLOR,
+                                   squeeze);
                     gem_status_put(line, colors, attrs, &n,
-                                   gem_conds[k].text, cc);
+                                   gem_conds[k].text, cc, squeeze);
                 }
+            *condend = n;
             continue;
         }
         val = status_vals[fld];
@@ -967,11 +992,18 @@ gem_status_lineout(int lineno)
         case BL_HD:
         case BL_TIME:
         case BL_REALTIME:
-            gem_status_put(line, colors, attrs, &n, " ", NO_COLOR);
+            gem_status_put(line, colors, attrs, &n, " ", NO_COLOR, squeeze);
+            break;
+        case BL_LEVELDESC:
+            /* it brings no blank of its own when it is not first */
+            if (i != 0)
+                gem_status_put(line, colors, attrs, &n, " ", NO_COLOR,
+                               squeeze);
             break;
         case BL_HUNGER:
             if (strcmp(val, " "))
-                gem_status_put(line, colors, attrs, &n, " ", NO_COLOR);
+                gem_status_put(line, colors, attrs, &n, " ", NO_COLOR,
+                               squeeze);
             break;
         case BL_CAP:
             if (!strcmp(val, " "))
@@ -984,7 +1016,7 @@ gem_status_lineout(int lineno)
             int start = n, len, bar_pos;
 
             gem_status_put(line, colors, attrs, &n, val,
-                           gem_field_colors[fld]);
+                           gem_field_colors[fld], squeeze);
             len = n - start;
             bar_pos = (len * gem_hpbar_percent) / 100;
             if (bar_pos < 1 && gem_hpbar_percent > 0)
@@ -997,10 +1029,32 @@ gem_status_lineout(int lineno)
             }
         } else {
             gem_status_put(line, colors, attrs, &n, val,
-                           gem_field_colors[fld]);
+                           gem_field_colors[fld], squeeze);
         }
     }
     line[n] = '\0';
+}
+
+static void
+gem_status_lineout(int lineno)
+{
+    char line[MAXCO], colors[MAXCO], attrs[MAXCO];
+    int pass, condend, width = mar_status_width();
+
+    if (lineno == 0) {
+        gem_status_layout(gem_fieldorder[0], line, colors, attrs, FALSE,
+                          &condend);
+    } else {
+        /* take the first order that shows everything through the
+           conditions; what trails them may be cut. Only the default
+           order keeps its blanks as they are */
+        for (pass = 1; pass < SIZE(gem_fieldorder); pass++) {
+            gem_status_layout(gem_fieldorder[pass], line, colors, attrs,
+                              (boolean) (pass > 1), &condend);
+            if (condend <= width)
+                break;
+        }
+    }
     mar_add_status_line(line, colors, attrs, (short) lineno);
 }
 

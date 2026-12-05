@@ -31,6 +31,8 @@ static void stat_draw_hpbar(short, short);
 static void stat_draw_conds(short, short);
 static int stat_condcolor(unsigned long, unsigned long *);
 static int stat_condattr(unsigned long, unsigned long *);
+static int stat_line2_need(const enum statusfields *);
+static const enum statusfields *stat_line2_order(int);
 
 /* two-line layout matches genl_status_update's default fieldorder;
    three-line follows wintty's threelineorder split (Align to line 2,
@@ -57,6 +59,20 @@ static const enum statusfields threelineorder[3][18] = {
     { BL_LEVELDESC, BL_TIME, BL_REALTIME, BL_CONDITION, BL_FLUSH, blPAD,
       blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD, blPAD,
       blPAD, blPAD },
+};
+/* line two's other orders when statuslines is 2, as genl_status_update()
+   tries them: time last, experience and time last, and the level and
+   gold behind the conditions as well */
+static const enum statusfields line2order[3][18] = {
+    { BL_LEVELDESC, BL_GOLD, BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_AC,
+      BL_MC, BL_TOHIT, BL_XP, BL_EXP, BL_HD, BL_HUNGER, BL_CAP,
+      BL_CONDITION, BL_TIME, BL_REALTIME, BL_FLUSH },
+    { BL_LEVELDESC, BL_GOLD, BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_AC,
+      BL_MC, BL_TOHIT, BL_HUNGER, BL_CAP, BL_CONDITION, BL_XP, BL_EXP,
+      BL_HD, BL_TIME, BL_REALTIME, BL_FLUSH },
+    { BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_AC, BL_MC, BL_TOHIT,
+      BL_HUNGER, BL_CAP, BL_CONDITION, BL_LEVELDESC, BL_GOLD, BL_XP,
+      BL_EXP, BL_HD, BL_TIME, BL_REALTIME, BL_FLUSH },
 };
 #undef blPAD
 
@@ -163,6 +179,9 @@ macstat_redraw(void)
     Rect content;
     short line, ascent, row_h, rows;
     const enum statusfields (*fieldorder)[18];
+    const enum statusfields *order;
+    const char *str;
+    int cols;
 
     if (!macstat_active() || !_mt_window)
         return;
@@ -199,24 +218,39 @@ macstat_redraw(void)
        then spans the full width plus a harmless 1px inset */
     SetRect(&content, 0, 0, content.right, rows * row_h);
     EraseRect(&content);
+    /* the columns line two has; the grow box covers its right end */
+    cols = (fi.widMax > 0)
+               ? (content.right - (small_screen ? 0 : 15)) / fi.widMax
+               : MAXCO;
 
     for (line = 0; line < rows; line++) {
         short top = line * row_h;
         int i;
 
         MoveTo(0, top + ascent);
-        for (i = 0; fieldorder[line][i] != BL_FLUSH; i++) {
-            enum statusfields f = fieldorder[line][i];
+        order = (rows == 2 && line == 1) ? stat_line2_order(cols)
+                                         : fieldorder[line];
+        for (i = 0; order[i] != BL_FLUSH; i++) {
+            enum statusfields f = order[i];
 
             if (!status_activefields[f])
                 continue;
-            if (f == BL_CONDITION)
+            if (f == BL_CONDITION) {
                 stat_draw_conds(top, ascent);
-            else if (f == BL_TITLE && iflags.wc2_hitpointbar
-                     && status_vals[f] && *status_vals[f])
+            } else if (f == BL_TITLE && iflags.wc2_hitpointbar
+                       && status_vals[f] && *status_vals[f]) {
                 stat_draw_hpbar(top, ascent);
-            else if (status_vals[f] && *status_vals[f])
-                stat_draw_str(status_vals[f], stat_colors[f], top, ascent);
+            } else if ((str = status_vals[f]) != 0 && *str) {
+                /* with two lines, a moved level description brings no
+                   blank of its own and line two does not start with
+                   one */
+                if (rows == 2 && f == BL_LEVELDESC && i != 0)
+                    stat_draw_str(" ", NO_COLOR, top, ascent);
+                else if (rows == 2 && line == 1 && i == 0 && *str == ' ')
+                    str++;
+                if (*str)
+                    stat_draw_str(str, stat_colors[f], top, ascent);
+            }
         }
     }
     TextFace(normal);
@@ -241,6 +275,48 @@ macstat_redraw(void)
         }
     }
     SetPort(savePort);
+}
+
+/* the characters line two needs to show everything through its
+   conditions when it is drawn in the given order */
+static int
+stat_line2_need(const enum statusfields *order)
+{
+    enum statusfields f;
+    int i, k, n = 0;
+
+    for (i = 0; (f = order[i]) != BL_FLUSH; i++) {
+        if (f == BL_CONDITION) {
+            for (k = 0; status_activefields[f] && k < CONDITION_COUNT; k++)
+                if (stat_cond_bits & (unsigned long) conditions[k].mask)
+                    n += 1 + (int) strlen(conditions[k].text[0]);
+            break;
+        }
+        if (!status_activefields[f] || !status_vals[f])
+            continue;
+        n += (int) strlen(status_vals[f]);
+        if (f == BL_LEVELDESC && i != 0)
+            n++;
+        else if (i == 0 && *status_vals[f] == ' ')
+            n--;
+    }
+    return n;
+}
+
+/* line two's order when statuslines is 2: the first that fits through
+   the conditions, the last one when none does. What trails the
+   conditions may be cut */
+static const enum statusfields *
+stat_line2_order(int cols)
+{
+    int pass;
+
+    if (stat_line2_need(twolineorder[1]) <= cols)
+        return twolineorder[1];
+    for (pass = 0; pass < SIZE(line2order) - 1; pass++)
+        if (stat_line2_need(line2order[pass]) <= cols)
+            break;
+    return line2order[pass];
 }
 
 /* draw one field at the pen, styled from the packed color/attr.

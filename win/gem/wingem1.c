@@ -2441,6 +2441,13 @@ mar_add_status_str(const char *str, short line)
     mar_add_status_line(str, (char *) 0, (char *) 0, line);
 }
 
+/* how many characters of a status line mar_add_status_line() keeps */
+short
+mar_status_width(void)
+{
+    return (short) (status_w - 2);
+}
+
 /************************* mar_set_menu_title *******************************/
 
 void

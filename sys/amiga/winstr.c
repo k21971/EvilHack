@@ -534,15 +534,28 @@ static void stat_draw_hpbar(struct RastPort *);
 static void stat_draw_conds(struct RastPort *);
 static int stat_condcolor(unsigned long, unsigned long *);
 static int stat_condattr(unsigned long, unsigned long *);
+static int stat_line2_need(const enum statusfields *);
+static const enum statusfields *stat_line2_order(int);
 
-/* same two-line layout as genl_status_update's default fieldorder */
-static const enum statusfields stat_fieldorder[2][18] = {
+/* line one, then line two in the orders genl_status_update() tries:
+   the default, time last, experience and time last, and the level
+   and gold behind the conditions as well */
+static const enum statusfields stat_fieldorder[5][18] = {
     { BL_TITLE, BL_STR, BL_DX, BL_CO, BL_IN, BL_WI, BL_CH, BL_ALIGN,
       BL_SCORE, BL_FLUSH, BL_FLUSH, BL_FLUSH, BL_FLUSH, BL_FLUSH,
       BL_FLUSH, BL_FLUSH, BL_FLUSH, BL_FLUSH },
     { BL_LEVELDESC, BL_GOLD, BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_AC,
       BL_MC, BL_TOHIT, BL_XP, BL_EXP, BL_HD, BL_TIME, BL_REALTIME,
       BL_HUNGER, BL_CAP, BL_CONDITION, BL_FLUSH },
+    { BL_LEVELDESC, BL_GOLD, BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_AC,
+      BL_MC, BL_TOHIT, BL_XP, BL_EXP, BL_HD, BL_HUNGER, BL_CAP,
+      BL_CONDITION, BL_TIME, BL_REALTIME, BL_FLUSH },
+    { BL_LEVELDESC, BL_GOLD, BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_AC,
+      BL_MC, BL_TOHIT, BL_HUNGER, BL_CAP, BL_CONDITION, BL_XP, BL_EXP,
+      BL_HD, BL_TIME, BL_REALTIME, BL_FLUSH },
+    { BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_AC, BL_MC, BL_TOHIT,
+      BL_HUNGER, BL_CAP, BL_CONDITION, BL_LEVELDESC, BL_GOLD, BL_XP,
+      BL_EXP, BL_HD, BL_TIME, BL_REALTIME, BL_FLUSH },
 };
 
 /* NetHack CLR_* to AMIV pen (amiv_init_map order in winami.c) */
@@ -651,7 +664,9 @@ amii_status_redraw(void)
     struct amii_WinDesc *cw;
     struct Window *w;
     struct RastPort *rp;
-    int line, i, right;
+    const enum statusfields *order;
+    const char *str;
+    int line, i, right, cols;
 
     if (!stat_inited || WIN_STATUS == WIN_ERR
         || (cw = amii_wins[WIN_STATUS]) == NULL || (w = cw->win) == NULL)
@@ -659,29 +674,79 @@ amii_status_redraw(void)
 
     rp = w->RPort;
     right = w->Width - w->BorderRight;
+    cols = (rp->TxWidth > 0)
+               ? (right - (w->BorderLeft + 2)) / rp->TxWidth : MAXCO;
     WaitTOF();
     SetDrMd(rp, JAM2);
     for (line = 0; line < 2; line++) {
         Move(rp, w->BorderLeft + 2,
              (line * (rp->TxHeight + 1)) + w->BorderTop + rp->TxBaseline
                  + 1);
-        for (i = 0; stat_fieldorder[line][i] != BL_FLUSH; i++) {
-            enum statusfields f = stat_fieldorder[line][i];
+        order = line ? stat_line2_order(cols) : stat_fieldorder[0];
+        for (i = 0; order[i] != BL_FLUSH; i++) {
+            enum statusfields f = order[i];
 
             if (!status_activefields[f])
                 continue;
-            if (f == BL_CONDITION)
+            if (f == BL_CONDITION) {
                 stat_draw_conds(rp);
-            else if (f == BL_TITLE && iflags.wc2_hitpointbar)
+            } else if (f == BL_TITLE && iflags.wc2_hitpointbar) {
                 stat_draw_hpbar(rp);
-            else if (status_vals[f] && *status_vals[f])
-                stat_draw_str(rp, status_vals[f], stat_colors[f]);
+            } else if ((str = status_vals[f]) != 0 && *str) {
+                /* a moved level description brings no blank of its
+                   own, and line two does not start with one */
+                if (f == BL_LEVELDESC && i != 0)
+                    stat_draw_str(rp, " ", NO_COLOR);
+                else if (line && i == 0 && *str == ' ')
+                    str++;
+                if (*str)
+                    stat_draw_str(rp, str, stat_colors[f]);
+            }
         }
         SetAPen(rp, amii_statAPen);
         SetBPen(rp, amii_statBPen);
         if (rp->cp_x < right)
             TextSpaces(rp, (right - rp->cp_x) / rp->TxWidth + 1);
     }
+}
+
+/* the characters line two needs to show everything through its
+   conditions when it is drawn in the given order */
+static int
+stat_line2_need(const enum statusfields *order)
+{
+    enum statusfields f;
+    int i, k, n = 0;
+
+    for (i = 0; (f = order[i]) != BL_FLUSH; i++) {
+        if (f == BL_CONDITION) {
+            for (k = 0; status_activefields[f] && k < CONDITION_COUNT; k++)
+                if (stat_cond_bits & (unsigned long) conditions[k].mask)
+                    n += 1 + (int) strlen(conditions[k].text[0]);
+            break;
+        }
+        if (!status_activefields[f] || !status_vals[f])
+            continue;
+        n += (int) strlen(status_vals[f]);
+        if (f == BL_LEVELDESC && i != 0)
+            n++;
+        else if (i == 0 && *status_vals[f] == ' ')
+            n--;
+    }
+    return n;
+}
+
+/* line two's order: the first that fits through the conditions, the
+   last one when none does. What trails the conditions may be cut */
+static const enum statusfields *
+stat_line2_order(int cols)
+{
+    int pass;
+
+    for (pass = 1; pass < SIZE(stat_fieldorder) - 1; pass++)
+        if (stat_line2_need(stat_fieldorder[pass]) <= cols)
+            break;
+    return stat_fieldorder[pass];
 }
 
 /* "[title]" with the leading hpbar_percent portion of title drawn in
