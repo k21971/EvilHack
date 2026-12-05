@@ -3209,6 +3209,11 @@ mar_display_nhwindow(winid wind)
         }
 
         if (p_Gw->gw_dirty) {
+            /* the redraw area is measured from the tree, which is
+               otherwise put in place only when a redraw is drawn:
+               not yet when the window has just been opened */
+            zz_oblist[MSGWIN]->ob_x = p_Gw->gw_window->work.g_x;
+            zz_oblist[MSGWIN]->ob_y = p_Gw->gw_window->work.g_y;
             ob_pos(zz_oblist[MSGWIN], MSGLINES, &area);
             while (messages_per_move > msg_vis) {
                 messages_per_move -= msg_vis;

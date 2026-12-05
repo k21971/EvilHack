@@ -172,7 +172,6 @@ Gem_init_nhwindows(int *argcp, char **argv)
     mar_set_msg_align(iflags.wc_align_message - ALIGN_BOTTOM);
     mar_set_status_align(iflags.wc_align_status - ALIGN_BOTTOM);
     {
-        extern void Gem_flush_preinit_raw(void);
         int started = mar_gem_init();
 
         /* below zero there is no GEM session, so no alert either:
@@ -183,8 +182,9 @@ Gem_init_nhwindows(int *argcp, char **argv)
                              : (char *) 0);
             /*NOTREACHED*/
         }
+        /* the lines held so far wait for the message window, which
+           the core makes later: Gem_display_nhwindow() shows them */
         iflags.window_inited = TRUE;
-        Gem_flush_preinit_raw();
     }
     crash_checkpoint("gemok");
     crash_selftest();
@@ -546,6 +546,7 @@ static boolean gem_windows_exited = FALSE;
 /* run_from_desktop as it was when the windows closed */
 static boolean gem_pause_wanted = FALSE;
 static void preinit_raw_dump_console(void);
+void Gem_flush_preinit_raw(void);
 
 void
 Gem_exit_nhwindows(const char *str)
@@ -630,6 +631,11 @@ Gem_display_nhwindow(winid window, boolean blocking)
 {
     if (window == WIN_ERR)
         panic(winpanicstr, window);
+
+    /* the first time the message window is shown it takes the lines
+       printed before the windows were up */
+    if (window == WIN_MESSAGE)
+        Gem_flush_preinit_raw();
 
     mar_display_nhwindow(window);
 
@@ -1205,8 +1211,8 @@ extern void mar_raw_print_bold(const char *);
    the only output channel is stdout, which under MiNT bounces through
    the kernel console device and the AES console host (TosWin2 /
    N.AES console) per character -- noticeably slow on startup.  Stash
-   such messages here and surface them via xalert() once the AES is
-   up; cap the buffer so a runaway pre-init raw_print storm can't pin
+   such messages here and show them in the message window once that
+   exists; cap the buffer so a runaway pre-init raw_print storm can't pin
    the process. */
 #define PREINIT_BUF_SIZE 1024
 static char preinit_raw_buf[PREINIT_BUF_SIZE];
@@ -1300,38 +1306,74 @@ Gem_preinit_console(void)
     preinit_raw_dump_console();
 }
 
-/* Called from Gem_init_nhwindows right after iflags.window_inited
-   becomes TRUE: drop the collected lines into the message window
-   instead of a modal raw_print alert. */
 extern void mar_add_message(const char *); /* wingem1.c */
 extern void mar_display_nhwindow(winid);   /* wingem1.c */
+extern short mar_esc_pressed;              /* wingem1.c */
+extern short msg_vis, messages_per_move;   /* wingem1.c */
+
+/* show the lines added since the last wait, and wait */
+static void
+preinit_raw_page(void)
+{
+    mar_display_nhwindow(WIN_MESSAGE);
+    mar_more();
+}
+
+/* Called from Gem_display_nhwindow when the message window is shown:
+   drop the collected lines into it instead of a modal raw_print
+   alert, a window's worth at a time with a wait for a key after each,
+   so the start-up does not run past them. The window is made well
+   after iflags.window_inited becomes TRUE; until it exists the lines
+   stay held */
 void
 Gem_flush_preinit_raw(void)
 {
     char *p, *eol;
+    int len, page;
+    boolean overflow;
 
     if (preinit_raw_len <= 0)
         return;
+    if (WIN_MESSAGE == WIN_ERR)
+        return;
+
+    /* marked empty first: nothing that runs below shows them again */
+    len = preinit_raw_len;
+    overflow = (preinit_raw_overflow != 0);
+    preinit_raw_len = 0;
+    preinit_raw_overflow = 0;
+
+    /* a page is what the window shows, and always less than the
+       history keeps: a page as long as the history scrolls its own
+       first line away before the wait */
+    page = (int) msg_vis;
+    if (page > (int) mar_get_msg_history() - 1)
+        page = (int) mar_get_msg_history() - 1;
 
     p = preinit_raw_buf;
-    while (p < preinit_raw_buf + preinit_raw_len) {
+    while (p < preinit_raw_buf + len) {
         eol = strchr(p, '\n');
         if (eol)
             *eol = '\0';
-        if (*p)
+        if (*p) {
             mar_add_message(p);
+            /* counted in window lines: a long one takes several */
+            if ((int) messages_per_move >= page)
+                preinit_raw_page();
+        }
         if (!eol)
             break;
         p = eol + 1;
     }
-    if (preinit_raw_overflow)
+    if (overflow)
         mar_add_message("[startup messages truncated]");
-    if (WIN_MESSAGE != WIN_ERR)
-        mar_display_nhwindow(WIN_MESSAGE);
-
-    preinit_raw_len = 0;
-    preinit_raw_overflow = 0;
     preinit_raw_buf[0] = '\0';
+
+    if (messages_per_move > 0)
+        preinit_raw_page();
+    /* Escape at one of these waits skips the rest of them, not the
+       game's own waits that follow */
+    mar_esc_pressed = FALSE;
 }
 
 extern void mar_update_value(void); /* wingem1.c */
