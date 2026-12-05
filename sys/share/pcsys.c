@@ -146,6 +146,8 @@ append_slash(char *name)
 void
 getreturn(const char *str)
 {
+    char c;
+
 #ifdef TOS
     msmsg("Hit <Return> %s.", str);
 #else
@@ -158,8 +160,11 @@ getreturn(const char *str)
 #if defined(PC_EARLY_OPTIONS)
     if (isatty(STDOUT_FILENO))
 #endif
-        while (pgetchar() != '\n')
-            ;
+        /* a key read that goes through a window system can deliver
+           Return as it is, a console read turns it into a newline */
+        do {
+            c = pgetchar();
+        } while (c != '\n' && c != '\r');
     return;
 }
 

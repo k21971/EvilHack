@@ -669,6 +669,13 @@ nhusage(void)
 #ifdef AMIGA
     ADD_USAGE(" [-[lL]]");
 #endif
+#ifdef TOS
+    /* the usage text and the exit prompt that follows are console
+       text: close the windows first, or the text is written over them
+       and the prompt's key is read through the window system */
+    if (iflags.window_inited)
+        exit_nhwindows((char *) 0);
+#endif
     if (!iflags.window_inited)
         raw_printf("%s\n", buf1);
     else
