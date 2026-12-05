@@ -136,6 +136,11 @@ Gem_init_nhwindows(int *argcp, char **argv)
     crash_checkpoint("gemwin");
     colors_changed = TRUE;
 
+    /* the score list goes in a window, as on the other graphical
+       ports: stdout has no reader once the windows are gone */
+    iflags.toptenwin = TRUE;
+    set_option_mod_status("toptenwin", set_in_config);
+
     set_wc_option_mod_status(WC_ALIGN_MESSAGE | WC_ALIGN_STATUS
                                  | WC_TILE_WIDTH | WC_TILE_HEIGHT
                                  | WC_TILE_FILE,
@@ -540,8 +545,8 @@ Gem_exit_nhwindows(const char *str)
     if (str)
         Gem_raw_print(str);
     mar_exit_nhwindows();
-    if (iflags.toptenwin)
-        run_from_desktop = FALSE;
+    /* no pause at exit: it reads its key through the window port */
+    run_from_desktop = FALSE;
     iflags.window_inited = 0;
     gem_windows_exited = TRUE;
     preinit_raw_dump_console();
@@ -1162,8 +1167,8 @@ preinit_raw_append(const char *str)
     preinit_raw_buf[preinit_raw_len] = '\0';
 }
 
-/* after the windows are gone (top-ten list, panic text) fall back to
-   stdout; msexit()'s desktop pause keeps it readable */
+/* after the windows are gone (panic and error text) fall back to
+   stdout; nothing pauses for it, a panic is in paniclog as well */
 void
 Gem_raw_print(const char *str)
 {

@@ -1859,7 +1859,9 @@ mar_exit_nhwindows(void)
     test_free(titel_image.palette);
     test_free(titel_image.addr);
 
-    close_rsc(TRUE, 0);
+    /* close the GEM session but come back: the core still has the
+       panic or error text and its own cleanup to do */
+    close_rsc(FALSE, 0);
 }
 
 /************************* mar_curs *******************************/
