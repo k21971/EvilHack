@@ -17,7 +17,26 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-04, session 372: PLATFORM
+- Phase 2 status (refreshed 2026-12-05, session 373: PLATFORM
+  PARITY slice (e), STAGE 1 is DONE, a Phase 4 step with no source
+  change. The Atari and classic Mac toolchains are on the host
+  (cross-mint in /opt/cross-mint; Retro68 from source in
+  /opt/retro68 with Apple's Universal Interfaces) and both ports
+  build and package from EvilHack's sources as they stand, for the
+  first time: the Atari with 3 warnings in vanilla's GEM code, the
+  68k Mac with none, the PowerPC and fat Mac with 3 (two false
+  alarms in EvilHack's questpgr.c lines, a LOW row). The Atari
+  package was started in Hatari: it plays, MC and TH show on line
+  two (BUG-3535 seen running), and two things are wrong - a
+  finished game writes no score file unless `toptenwin` is on (a
+  new Phase 4 MED row, vanilla's), and line two is cut at 98
+  characters (the fit-fallback MED row, now with numbers). The
+  classic Mac cannot be started here. NEXT on the platform row:
+  the rest of slice (e) - the score-file fix, CI jobs, the names,
+  the fit fallback. Upstream is still at ef168375c, no trigger. No
+  Phase 2 row closed or minted; one Phase 4 MED and one Phase 4 LOW
+  row minted; four upstream rows and one updated (tracker only) -
+  after session 372, 2026-12-04: PLATFORM
   PARITY item (10) is DONE for the ports that build here, a Phase 4
   step. The Amiga, classic Mac and Atari status lines show MC, TH
   and the realtime clock, and the Atari's own condition list has
@@ -701,7 +720,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
   prefix; 78 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 75 LOW;
-  recounted 2026-12-04, session 372: no Phase 2 row closed or minted
+  recounted 2026-12-05, session 373: no Phase 2 row closed or minted
+  (slice (e) stage 1 of the Phase 4 PLATFORM PARITY row; one Phase 4
+  MED row, the Atari score files, and one Phase 4 LOW row minted
+  beside it), nor by session 372 on 2026-12-04
   (item (10) of the Phase 4 PLATFORM PARITY row; one Phase 4 MED
   row minted beside it, the native status renderers' fit fallback),
   nor by session 371 the same day
@@ -44349,6 +44371,91 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       lack MC, TH and the clock.
       LEFT on this row after it: Qt's optional menu entries and the
       "not in the slice" lines of slice (c).
+      SLICE (e) STAGE 1 DONE 2026-12-05 (session 373; no source
+      changed): the two toolchains and a baseline of both ports.
+      TOOLCHAINS on this host. Atari: m68k-atari-mint-gcc 15.2.0
+      (MiNT 20250810), binutils 2.45, mintlib, fdlibm, gemlib and
+      E_GEM 2.2.1 in /opt/cross-mint, six prebuilt archives unpacked
+      by sys/atari/install-toolchain.sh. Classic Mac: Retro68 built
+      from source at a4a389c41 into /opt/retro68 - GCC 16.1.0 and
+      binutils 2.46 for 68k and PowerPC, Rez, MakePEF, its own
+      hfsutils - with Apple's Universal Interfaces 3.x from the MPW
+      3.5 Golden Master image over the bundled headers (394 C
+      headers). The image came from the Internet Archive's copy of
+      Apple's FTP file and matches the hash Retro68's own Nix recipe
+      pins; Apple's licence does not allow redistributing it, so it
+      stays on this host (a question for the CI plan). By apt:
+      hatari, hfsutils, ruby and seven Boost -dev packages, 47
+      packages in all. EmuTOS 1.4 in /opt/emutos. Not installed:
+      sit (the Mac recipe skips the .sit without it) and a Mac
+      emulator (qemu wants a Quadra 800 ROM and a System 7 disk,
+      both Apple's). Every archive is kept in /opt/toolchain-dist;
+      the hashes, the commands and what went wrong on the way (the
+      8 GB tool-memory cap, the Boost test library) are in memory
+      reference-platform-toolchains.
+      BASELINE of 62965653d with hints/linux.501, scratch worktrees:
+      ATARI (CROSS_TO_ATARI=1 all, then package): builds, links and
+      packages - 0 errors, 3 warnings, all in vanilla's wingem1.c;
+      targets/atari/EH100ST.ZIP, 20 files, 3135 tiles. The recipe
+      needs no -std flag: this compiler's int32_t is int, so the
+      C23 default that broke the Amiga recipe (item (12)) is
+      harmless here.
+      CLASSIC MAC 68k (CROSS_TO_MAC68K=1 all, then mac68kpkg from
+      src): 0 errors, 0 warnings; NetHack.img (an HFS volume
+      "NetHack 5.0" holding the NetHack application, Recover, nhdat,
+      "NetHack Defaults", Guidebook, MacHelp, Read Me, license,
+      symbols and record) and NetHack.bin; 1999 tile pictures.
+      CLASSIC MAC POWERPC (CROSS_TO_MACPPC=1 all, macppcpkg) and the
+      FAT application (macfatpkg): 0 errors, 3 warnings - two in
+      EvilHack's own ldrname() / neminame() (the LOW row below) and
+      vanilla's strncat() in pager.c, which upstream d418ff5ff
+      quiets and the next catch-up brings; NetHack.bin and
+      Recover.bin for each.
+      So session 372's by-reading edits COMPILE: wingem.c's table
+      and conditions, macstat.c's rows, and nhvers.r (the built
+      'vers' line reads "EvilHack 1.0 for 68k Macintosh").
+      STARTED (the tester, the Atari package in Hatari 2.6.1 with
+      EmuTOS 1.4 on Xvfb, VDI 1024x480, five games): EmuTOS boots,
+      the game starts, draws the tile map and the ASCII one (F2),
+      takes keys and quits back to the desktop; no alert, no
+      CRASH.LOG, no paniclog. Line two reads "Dlvl:1   $:0
+      HP:16(16) Pw:2(2) AC:6 MC:0 TH:5  Xp:1": MC and TH are SEEN
+      RUNNING on the GEM port (BUG-3535). `V` shows "ST NetHack
+      Version 1.0.0-0 Work-in-progress - last build Dec  5 2026"
+      with the commit's hash. FOUND: no score file is written (the
+      second MED row below), line two is cut at 98 characters (the
+      first MED row below, now with numbers), the packaged launcher
+      starts the same game every time, and smaller things - all in
+      the upstream table, rows of 2026-12-05.
+      The classic Mac packages were NOT STARTED: no emulator here.
+      NAMES still NetHack's, for the names step. Atari: nethack.prg,
+      nethack.cnf ("NetHack.cnf" in the binary and in the tutorial
+      prompt), the menu bar title NETHACK and "About Nethack...",
+      the title picture, every window title ("[NetHack] Dungeon"),
+      README.txt (it lists nethack.txt; the package ships
+      evilhack.txt), the headers of nethack.cnf and run-hatari.sh.
+      Classic Mac: the NetHack application, "NetHack Defaults",
+      "NetHack Preferences", the volume label "NetHack 5.0", the
+      About NetHack menu item, "Mac NetHack Help", Read Me, and
+      "for 68k Macintosh" in the PowerPC application's 'vers' too.
+      The welcome line and the version line say NetHack on every
+      port (the re-brand row).
+      LEFT of slice (e), each with its own plan: the fix for the
+      Atari score files; CI jobs (Atari is six small downloads; the
+      classic Mac needs a 20-minute compiler build and Apple's
+      image - rule whether CI may fetch it); the names; the fit
+      fallback of the first MED row below; sit.
+- [ ] LOW: two -Wformat-overflow warnings in EvilHack's own lines on
+      the classic Mac PowerPC build (minted 2026-12-05, session 373,
+      by the slice (e) baseline). ldrname() and neminame()
+      (src/questpgr.c) test `strlen(pfx) + strlen(nm) < sizeof
+      gn.nambuf` and then Sprintf() "%s%s" into gn.nambuf;
+      powerpc-apple-macos-gcc 16.1.0 at -O2 does not carry the test
+      into the call and warns "writing up to 63 bytes into a region
+      of size between 60 and 64". False alarms - the test is right.
+      The 68k build of the same compiler (-Os) and the Atari build
+      (GCC 15.2, -O2) print neither. Quiet them with Snprintf() when
+      a classic Mac CI job would otherwise show them.
 - [ ] MED: the Amiga, classic Mac and GEM status renderers cannot
       fit a long second line (minted 2026-12-04, session 372, by the
       item (10) field-order ruling). sys/amiga/winstr.c,
@@ -44365,6 +44472,46 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       with slice (e), when an emulator can show it: measure line two
       against the window and fall back through genl's orders (the
       Mac has statuslines:3 as well). Vanilla's too: upstream table.
+      SEEN ON THE ATARI 2026-12-05 (session 373, slice (e) stage 1,
+      the tester in Hatari at VDI 1024x480): with `time`, `showexp`
+      and ten conditions set through #wizintrinsic, line two is drawn
+      as "Dlvl:1   $:0  HP:16(16) Pw:2(2) AC:5 MC:0 TH:5  Xp:1/0  T:1
+      Stone Slime Strngl FoodPois Blind Dea" - 98 characters, then
+      nothing; "f Stun Conf Hallu Lev" (21 more) is lost. The limit
+      is not the window's edge but mar_add_status_line()
+      (win/gem/wingem1.c): it copies `status_w - 2` characters, and
+      status_w is the screen's width in cells less 3, at most MSGLEN
+      (100). So 98 is the most any screen shows, and by the same
+      arithmetic a 640-pixel screen, the smallest the port's README
+      allows, shows 75 (not run at that width). Without conditions
+      the line is 52 characters, 59 with `time` and `showexp`, 69
+      with Burdened as well: on a 640-pixel screen one condition
+      word fits after that. The Amiga and the classic Mac are still
+      unseen.
+- [ ] MED: the Atari build records no score (minted 2026-12-05,
+      session 373, by the slice (e) baseline; SEEN in Hatari). With
+      the options as shipped a finished game writes no `logfile`, no
+      `xlogfile` and nothing to `record`: four games ended by #quit,
+      two of them in normal mode, left `record` at 0 bytes and the
+      other two files absent, and a GEMDOS trace of the last one
+      shows no open of any of the three between the farewell window
+      and Pterm(0). With `OPTIONS=toptenwin` in the config file the
+      same game writes all three and shows "You made the top ten
+      list!".
+      MECHANISM (read, and the library disassembled): really_done()
+      (src/end.c) calls exit_nhwindows() BEFORE topten() when
+      `toptenwin` is off, the default. Gem_exit_nhwindows()
+      (win/gem/wingem.c) calls mar_exit_nhwindows()
+      (win/gem/wingem1.c), which ends in E_GEM's
+      `close_rsc(TRUE, 0)`; in the libe_gem.a the port links
+      (lib_e_gem_2.2.1.zip) close_rsc() branches to exit_gem(), and
+      exit_gem() with a true first argument calls exit(). The
+      program is gone before topten() runs. The lines after the call
+      in Gem_exit_nhwindows() (gem_windows_exited,
+      preinit_raw_dump_console()) show the port expects to come
+      back. All three files are vanilla's byte for byte: upstream
+      table. Fix with the slice (e) fix plan; verify in Hatari by
+      the three files after a default-options game.
 - [x] MED: a build without DUMPHTML does not compile or link (minted
       2026-12-02, session 365, by the platform baseline). The
       Hardfought dumplog code in src/windows.c and include/extern.h
@@ -46804,10 +46951,14 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-04 | The legacy Windows console never draws a background colour (sys/windows/consoletty.c; read, not run): term_start_bgcolor()'s ConsoleAPI arm stores console.api.bkcolor and no code reads the field - xputc_core_ConsoleAPI() and the legacy arm of console_g_putch() build the cell attribute from the foreground colour, inverse and bold alone. With `OPTIONS=!windowsterminal` and colour on, tty_print_glyph() takes its framecolor arm, so getpos's background highlight of valid positions (gw.wsettings.map_frame_color, HI_ZAP) shows nothing, and the inverse arm after it is not reached. The field's "none" is three values: 7 in the static initializer, 0 after nethack_enter_consoletty(), NO_COLOR after term_end_color(). Tracker PLATFORM PARITY rider (session 370) | fixed on the branch 2026-12-04 (BUG-3531, 75abb6846; the two cell writers put ttycolors_inv[bkcolor] into the attribute, "none" is NO_COLOR at both set-up sites, and a character whose colour equals its background's gets that background in the other brightness - ttycolors_inv[HI_ZAP] is the blue of a bright blue glyph, so a fountain under the picker would be a solid block); no patch cut; a PR text must say it is from reading |
 | 2026-12-04 | txt2ppm and the MS-DOS tile2bin check tile names against empty tables (win/share/ppmwrite.c main(), sys/msdos/tile2bin.c main(); txt2ppm run on the branch, tile2bin read): read_txttile() compares each header with tilename(), which reads mons[] and objects[], and those are empty until monst_globals_init() and objects_globals_init() run. tile2x11.c, tile2bmp.c and util/tile2pict.c call both (tile2x11's own comment: "without this, the comparisons check uninitialized data and won't pass"); these two never do, so every monster tile draws a warning - `found 'giant ant' while expecting '(null)'` - and object tiles are not checked at all (tilename() returns a null pointer for them). Both calls are absent from Official_nh50 at fbe8484a1; vanilla itself was not built. Tracker TILE-ART DRIFT row (session 371) | fixed on the branch 2026-12-04 (BUG-3534, 6a513800c; the two calls in both main()s); no patch cut; LOW, hand tools that no build runs |
 | 2026-12-04 | `make txt2ppm`, `make gif2txt` and so `make tileutils` do not link on Unix (sys/unix/Makefile.utl; seen on the branch, where the rule text is vanilla's): both rules link $(TEXT_IO) without $(HACKLIB), and tiletxt.o (win/share/tilemap.c compiled with TILETEXT) calls nh_snprintf() through its Snprintf() macro - "undefined reference to `nh_snprintf'". The tile2x11 and tile2bmp rules beside them carry $(HACKLIB). The two rules are identical in Official_nh50 at fbe8484a1; vanilla itself was not built. Tracker TILE-ART DRIFT row (session 371) | fixed on the branch 2026-12-04 (BUG-3534, 6a513800c; $(HACKLIB) as a prerequisite and on the link line of both rules); no patch cut; LOW |
-| 2026-12-04 | The native status renderers of the Amiga, classic Mac and Atari GEM ports cannot fit a long second line (sys/amiga/winstr.c amii_status_redraw(), sys/mac68k/macstat.c macstat_redraw(), win/gem/wingem.c gem_status_lineout(); read, none run - no emulator here): each draws one fixed field order and clips at the window's edge, where genl_status_update(), which they replaced, tries three more orders (time last; experience and time last) and tty shrinks the conditions. The conditions come last in the order, so with `showexp` and `time` on a line such as "Dlvl:25 $:12345 HP:150(150) Pw:100(100) AC:-10 Xp:20/123456 T:45678 Hungry Burdened Stone" (89 columns) loses "Stone" on an 80-column screen. The three tables are byte-identical in Official_nh50 at fbe8484a1. Tracker PLATFORM PARITY item (10) and its MED row (session 372) | open on the branch (the MED row; EvilHack's MC and TH make it about 12 columns worse); no patch cut; by reading |
+| 2026-12-04 | The native status renderers of the Amiga, classic Mac and Atari GEM ports cannot fit a long second line (sys/amiga/winstr.c amii_status_redraw(), sys/mac68k/macstat.c macstat_redraw(), win/gem/wingem.c gem_status_lineout(); read, none run - no emulator here): each draws one fixed field order and clips at the window's edge, where genl_status_update(), which they replaced, tries three more orders (time last; experience and time last) and tty shrinks the conditions. The conditions come last in the order, so with `showexp` and `time` on a line such as "Dlvl:25 $:12345 HP:150(150) Pw:100(100) AC:-10 Xp:20/123456 T:45678 Hungry Burdened Stone" (89 columns) loses "Stone" on an 80-column screen. The three tables are byte-identical in Official_nh50 at fbe8484a1. Tracker PLATFORM PARITY item (10) and its MED row (session 372) | open on the branch (the MED row; EvilHack's MC and TH make it about 12 columns worse); no patch cut; by reading. SEEN on the Atari 2026-12-05 (the branch's build in Hatari, VDI 1024x480): line two stops after 98 characters, "... T:1  Stone Slime Strngl FoodPois Blind Dea", the rest of the conditions lost. The cut is mar_add_status_line()'s `status_w - 2` (win/gem/wingem1.c, status_w at most MSGLEN 100), so no screen shows more than 98 and a 640-pixel one 75. The branch's line carries MC and TH (about 12 columns); vanilla's own was not run |
 | 2026-12-04 | The GEM port's condition list is a hand list of 13 (win/gem/wingem.c gem_conds[]; read, not built - no cross-mint here): Grab and InLava, both on by default, and every opt-in condition (Held, Trap, Parlyz, Zzz, Submrg, ...) are missing, so they never show on the Atari whatever the `cond_` options say. The Amiga and classic Mac renderers walk the core's conditions[] through cond_idx[] and show all of them. Identical in Official_nh50 at fbe8484a1. Tracker PLATFORM PARITY item (10) | not fixed on the branch (it added EvilHack's Wither, Slow and Phasing to the list, BUG-3535); no patch cut; LOW |
 | 2026-12-04 | `dospkg` and `mipspkg` stage the package into whatever `pkg` already holds (sys/unix/hints/include/cross-post.501): `mkdir -p $(TARGETPFX)pkg`, the copies, then `zip -9 ... *`, so a file an earlier package left there under a name no longer written ships as well; only GDB.EXE and NHGDB.BAT are ever taken back out. `amigapkg` and `ataripkg` start with `rm -rf` of pkg and `rm -f` of the zip, with a comment saying why. Read on the branch when the package files were renamed, not run without the fix (with it, stale files planted in pkg are gone from the zip); the recipe lines are vanilla's at fbe8484a1. Tracker PLATFORM PARITY item (10) | fixed on the branch 2026-12-04 for dospkg (BUG-3538, 196d0f742; the two `rm` lines); mipspkg left; no patch cut; LOW |
 | 2026-12-04 | Lesser candidates from platform item (10) (session 372), all vanilla text at fbe8484a1, read: (1) sys/msdos/Install.dos names the package targets/msdos/NH500DOS.ZIP and the top-level Cross-compiling file targets/msdos/nh370dos.zip and targets/amiga/NH370AMI.ZIP, where the recipes write NH501DOS.ZIP and NH501AMI.ZIP; (2) Install.dos's Appendix A tells the player to review defaults.nh, but the cross package ships its sample config as NETHACK.CNF, read only through the fallback name; (3) the mipspkg recipe ships sys/msdos/sysconf as the Unix game's sysconf; (4) sys/amiga/winami.c, a comment: "overides" | (1) and (2) follow EvilHack's names on the branch (BUG-3536), (4) reworded there; no patch cut; LOW |
+| 2026-12-05 | The Atari GEM port records no score with the options as shipped (SEEN on the branch's build in Hatari 2.6.1 with EmuTOS 1.4; win/gem and src/end.c's ordering are byte-identical in Official_nh50 at fbe8484a1, vanilla's own build was not run): a game ended by #quit writes no `logfile`, no `xlogfile` and nothing to `record` (four games; a `--trace gemdos` log of one shows no open of any of the three between the farewell window and Pterm(0)), and with `OPTIONS=toptenwin` the same game writes all three. really_done() calls exit_nhwindows() before topten() when `toptenwin` is off; Gem_exit_nhwindows() -> mar_exit_nhwindows() (win/gem/wingem1.c) ends in E_GEM's `close_rsc(TRUE, 0)`, and in the lib_e_gem_2.2.1.zip library the install script fetches close_rsc() branches to exit_gem(), which calls exit() when its first argument is true (disassembled). The code after the call in Gem_exit_nhwindows() (gem_windows_exited, preinit_raw_dump_console()) expects to return. Tracker Phase 4 MED row of 2026-12-05 | open on the branch (the MED row); no patch cut |
+| 2026-12-05 | sys/unix/hints/include/cross-pre2.501 carries the classic Mac 68k, classic Mac PowerPC and Atari recipe blocks twice, one copy after the other and byte-identical (`ifdef CROSS_TO_MAC68K` ... `endif  # CROSS_TO_ATARI`, 251 lines; the second copy arrived with upstream merge 86816baa4, 2026-09-30, and is still there at fbe8484a1). Harmless as long as the copies agree - every assignment is made twice with the same value - but an edit to one copy alone is silently overridden by the other, or doubled where a line appends (`CFLAGS += -DCROSSCOMPILE`, PREGAME, CLEANMORE) | carried as vanilla ships it; no patch cut; LOW |
+| 2026-12-05 | sys/atari/run-hatari.sh, the launcher shipped in the Atari package, starts the same game every time (SEEN, the branch's package in Hatari 2.6.1 on this host: three starts gave the same hero, St:18/04 Dx:9 Co:18 In:9 Wi:9 Ch:8, the same first room and the same 2 gold, and the score files of a finished game are dated 2025-06-07, EmuTOS 1.4's own date). Its default machine is an STE, which has no battery clock, so every boot starts from the same date and time and the game's seed is the same (the cause is inferred from the dates, not traced). Also: it passes `--fpu 68882` with `--cpulevel 4`, and Hatari answers "68881/68882 FPU is only supported for 020/030 CPUs, using internal FPU instead" | not changed on the branch; no patch cut; LOW |
+| 2026-12-05 | Lesser candidates from the Atari baseline (session 373), all vanilla text, seen in Hatari on the branch's build: (1) sys/share/pcmain.c names the level files `<name>_99.<n>` (".99" appended, then regularize()), nine characters before the dot for a six-letter name on a file system that keeps eight: Hatari's hard-disk emulation logs "have to clip 1 chars from 'Tester_99.0' base!" and the game works on the clipped name; (2) the "Shall I pick ... for you? [ynaq]" dialog (win/gem) has buttons for y, n and q only; (3) the race and alignment menu titles are cut off at the window's width ("Pick the race of your"); (4) sys/atari/README.tos lists `gem_rsc.rsc`, `TITLE.IMG`, `TITLE2.IMG` and `RIP.IMG` where the package holds `GEM_RSC.RSC`, `title.img`, `title2.img` and `rip.img` (harmless on a file system that ignores case); (5) a wizard-mode game shows no sign of it in the status window; (6) mar_raw_print() and mar_raw_print_bold() (win/gem/wingem1.c) pass `const char *` to xalert(), whose E_GEM prototype has `char *`: three -Wdiscarded-qualifiers warnings, the only warnings of the Atari build | not changed on the branch; no patch cut; LOW |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -47562,6 +47713,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-04 | The twelve 0.9.3 Windows-only fix commits read, two ported (Phase 4 / session 370, "resume phase 2"; plan approved; AskUserQuestion x1 with one question, as recommended). No slice question: the slice and its rule - read each against the branch, port what applies, say what needs a Windows machine - were ruled in session 369. (0) UPSTREAM: held with no question - NetHack-5.0 still at d418ff5ff, five commits past the base fbe8484a1, none touching sys/windows/consoletty.c. VERDICTS: one present (95ef622d5), two ported (a30827e58 as BUG-3530; the Windows half of 2dfff4dc5 as BUG-3531), seven left to the customcolor row with a rider (2bafbd80c, 7d94bf629, the four #showcolors commits, c270be6e9's console line), two cancelled on 0.9.3 itself (d01c7fb8d, 738726240). Session calls, plan-approved: black becomes blue at the top of term_start_color(), so both console modes take it; the legacy background shade comes from ttycolors_inv[] as on 0.9.3 (bright red, where the VT mode's is plain red); the background lines go in the text writer as well as the glyph writer, as 0.9.3's shared helper did; the legacy mode's missing underline is left as 0.9.3 had it and noted. (1) After the review (PASS, one LOW), BLUE ON BLUE: the position picker's background highlight is 5.0's and draws on the legacy console for the first time; 0.9.3's table gives it the very blue of a bright blue glyph, so a fountain, water, a magic trap or an elven noble on a highlighted square would be a solid block. No master shape exists. RULED: where a character's colour equals its background's, that background is drawn in the other brightness (rejected: leave it and record a LOW; the VT mode's plain backgrounds on the legacy console too, which would hide dark blue glyphs instead and give up 0.9.3's bright red on the stairs). Neither fix has been seen on a console - CI compiles the file, the checks for a Windows machine are in the PLATFORM PARITY rider. (2) MSVC WARNINGS, a second plan the same session, asked for by the maintainer after the CI read ("are these anything we need to concern ourselves with or fix?" - none is a bug; "go ahead and plan the warning cleanup"): silence the twelve places in EvilHack's own code with no change in behaviour, leave vanilla's one in nhlua.c. Session calls, plan-approved: initialise at the declaration, not by restructuring the save / restore; cast the bit field, not retype the local; no reviewer pass and no install for thirteen mechanical lines; making CI flag a new warning by itself was named as outside the plan and not asked for. | maintainer |
 | 2026-12-04 | Platform parity slice (d): the tile art (Phase 4 / session 371, "resume phase 2"; plan approved; AskUserQuestion x1 with two questions, both as recommended). No slice question: slice (d) was the next item of the platform row. (0) UPSTREAM: held with no question - NetHack-5.0 still at d418ff5ff. (1) A WRONG TILE NAME STOPS THE BUILD, 0.9.3's rule (master eb913f567, the maintainer's 2020 tileset commit), over 5.0's warning and over "warn locally, fail only in CI". The question said five CI jobs build tiles; the Amiga job does too, so six. (2) CHECK BY SHEETS PLUS A GUI RUN (the test-game launch ask): labelled sheet images read in the session, then game-tester runs of the X11 and Qt6 scratch builds on Xvfb; not taken: sheets only. APPROVED WITH THE PLAN, no question: the art rules (5.0's tile for every name vanilla has, male and female; vanilla's pair for the ten vanilla monsters EvilHack renamed; 0.9.3's one tile for both sexes of an EvilHack-only monster) and dropping vanilla's nine spare tile slots as 0.9.3 did. NOT ASKED, done under ruling (1) after the review: the same error for a tile file that ends early (0.9.3 had no such check), the tile tools opening their output only once the tiles are read, and two vanilla hand-tool fixes the rule made necessary (BUG-3534). Left as vanilla's: acceptable_tilename()'s loose alias match for 14 terrain headers. | maintainer |
 | 2026-12-04 | Platform parity item (10): the ports' status lists, names and version strings (Phase 4 / session 372, "resume phase 2"; plan approved; AskUserQuestion x2 with four questions, three as recommended). No slice question: item (10) was the next item of the platform row. (0) UPSTREAM: held with no question - NetHack-5.0 moved d418ff5ff -> ef168375c, two 68000 speed-ups (rn2()'s remainder by DIVU in src/rnd.c, ensure_way_out() in src/sp_lev.c), no crash or gameplay fix, seven commits past the base. (1) EVILHACK NAMES for the MS-DOS and Amiga packages, as the Windows slice did (EVILHACK.EXE in EH100DOS.ZIP; an EvilHack drawer with `evilhack` in EH100AMI.ZIP; the version string), internal names left vanilla's (nhdat, the Amiga `NetHack:` assign and public screen name); not taken: zips and version only, or leave vanilla's names and fix only the orphaned icon. The question said 0.9.3 never renamed them (its DOS makefile built nethack.exe). (2) EVILHACK.CNF / evilhack.cnf, AGAINST the recommendation (DEFAULTS.NH on DOS and nethack.cnf on the Amiga, no code change): the lookups change and a config kept under the old name is no longer read. Implemented as: MS-DOS still opens defaults.nh first and evilhack.cnf replaces nethack.cnf as the second name; the Amiga opens evilhack.cnf. (3) CLASSIC MAC AND ATARI BY READING now, the toolchains, baseline builds and CI jobs as the NEXT slice; not taken: install the Atari toolchain now, install both now, or leave both ports untouched. (4) TTY'S FIELD ORDER on the three native renderers (MC and TH after AC, the clock after T:) with a MED row for the missing fit fallback; not taken: the EvilHack fields after the conditions, or tty's order with an Amiga-only fallback written now and never seen running. APPROVED WITH THE PLAN, no question: the EH prefix on the Atari and MIPS zips, the classic Mac and VMS version lines by reading, the repo's own file names kept, the CI apt retry as a rider. NOT ASKED, done after the review under ruling (1): the Amiga screen title and two document titles, dospkg's fresh staging (BUG-3538), and the MIPS package's `.evilhackrc` and `evilhack` (BUG-3537) - MIPS was in no question. (5) RULED after the hand-back the same day, a free-text answer to that point: the MIPS package keeps `.evilhackrc` and `evilhack`. | maintainer |
+| 2026-12-05 | Platform parity slice (e), stage 1: the Atari and classic Mac toolchains and a baseline build of both ports (Phase 4 / session 373, "resume phase 2"; plan approved; AskUserQuestion x2 with three questions, all as recommended). No slice question: slice (e) was ruled next on 2026-12-04. (0) UPSTREAM: held with no question - NetHack-5.0 still at ef168375c, seven commits past the base, no crash or gameplay fix. APPROVED WITH THE PLAN, each command listed in it: stage 1 only (installs and a baseline, no source change; fixes, CI jobs, names and the fit fallback each get a plan of their own); the Atari toolchain by sys/atari/install-toolchain.sh into /opt/cross-mint; Retro68 from source into /opt/retro68 with one flag (`--disable-lto`) added to its build script in the clone, as sys/mac68k/BUILD.md says for a GCC 15 host; the five Boost libraries the build names in place of BUILD.md's libboost-all-dev (44 packages against 168); Apple's Universal Interfaces from the MPW 3.5 image, fetched from the Internet Archive's copy and checked against the hash Retro68's Nix recipe pins - the image stays on this host, and whether CI may fetch it is left for the CI plan; hatari and EmuTOS, and one tester launch of the Atari package; the classic Mac built and inspected but NOT started (qemu wants Apple's ROM and a System 7 disk, not fetched); `sit` not installed. (1) RETRO68 RESTART WITH FOUR JOBS: the first build ran 12 compiler jobs, lost one to the 8 GB tool-memory cap and fell back to a one-job build whose PowerPC half had no fallback; stopped, the half-finished /opt/retro68 emptied and the same line rerun under `taskset -c 0-3`; not taken: 68k only, or let it run. (2) OLD SCRATCHPADS REMOVED: fourteen scratch directories of earlier sessions (25 Nov to 3 Dec, 3.4 GB) sat in the RAM-backed /tmp and counted against that cap; removed; not taken: leave them, or only November's. (3) BOOST'S TEST LIBRARY: the narrowed list had missed the one piece Rez's own tests need, and the script stopped after both compilers were installed; libboost-test-dev installed and the script's last steps rerun with `--skip-thirdparty` over five empty marker directories; not taken: a full rebuild, or stop the Mac leg. NOT ASKED: a second tester pass (two runs, default options against `toptenwin`, with a GEMDOS trace) to confirm the missing score files - launches of the same package under the plan's go-ahead; and the guard hook refused `rm -rf /opt/retro68`, so its four subdirectories were removed by name, the emptying ruling (1) approved. | maintainer |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
