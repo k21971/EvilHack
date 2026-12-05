@@ -59,6 +59,9 @@ static char nullstr[] = "", md[] = "EvilHack", strCancel[] = "Cancel",
 static char strMenuName[] = " EVILHACK",
             strAboutEntry[] = "  About EvilHack...";
 
+/* set while open_rsc()'s GEM session is open */
+static short gem_session = FALSE;
+
 extern winid WIN_MESSAGE, WIN_MAP, WIN_STATUS, WIN_INVEN;
 
 #define MAXWIN 20
@@ -1681,12 +1684,13 @@ mar_gem_init(void)
     OBJECT *z_ob;
 
     crash_checkpoint("gemini");
-    if (!open_rsc("gem_rsc.rsc", md, md, md, md, 0, 0, 0)) {
-        graf_mouse(M_OFF, NULL);
-        form_alert(1, "[3][| Fatal Error | File: GEM_RSC.RSC | not "
-                      "found or | GEM init failed. ][ grumble ]");
-        return (0);
-    }
+    /* 0 is GEM not starting; FAIL is a resource file that would not
+       load, after which the library has closed the session again.
+       Either way there is no GEM left to show an alert with: the
+       caller prints the message */
+    if (open_rsc("gem_rsc.rsc", md, md, md, md, 0, 0, 0) <= 0)
+        return (-1);
+    gem_session = TRUE;
     if (planes < 1
         || (planes > 8 && planes != 16 && planes != 24 && planes != 32)) {
         form_alert(
@@ -1893,8 +1897,12 @@ mar_exit_nhwindows(void)
     test_free(titel_image.addr);
 
     /* close the GEM session but come back: the core still has the
-       panic or error text and its own cleanup to do */
-    close_rsc(FALSE, 0);
+       panic or error text and its own cleanup to do. Not when it
+       never opened, or the library closed it already */
+    if (gem_session) {
+        close_rsc(FALSE, 0);
+        gem_session = FALSE;
+    }
 }
 
 /************************* mar_curs *******************************/

@@ -173,8 +173,14 @@ Gem_init_nhwindows(int *argcp, char **argv)
     mar_set_status_align(iflags.wc_align_status - ALIGN_BOTTOM);
     {
         extern void Gem_flush_preinit_raw(void);
-        if (mar_gem_init() == 0) {
-            bail((char *) 0);
+        int started = mar_gem_init();
+
+        /* below zero there is no GEM session, so no alert either:
+           the line goes to the console */
+        if (started <= 0) {
+            bail(started < 0 ? "Fatal Error: file GEM_RSC.RSC not found"
+                               " or GEM init failed."
+                             : (char *) 0);
             /*NOTREACHED*/
         }
         iflags.window_inited = TRUE;
@@ -537,6 +543,8 @@ Gem_resume_nhwindows(void)
 extern void mar_exit_nhwindows(void);
 extern boolean run_from_desktop;
 static boolean gem_windows_exited = FALSE;
+/* run_from_desktop as it was when the windows closed */
+static boolean gem_pause_wanted = FALSE;
 static void preinit_raw_dump_console(void);
 
 void
@@ -545,8 +553,12 @@ Gem_exit_nhwindows(const char *str)
     if (str)
         Gem_raw_print(str);
     mar_exit_nhwindows();
-    /* no pause at exit: it reads its key through the window port */
-    run_from_desktop = FALSE;
+    /* no pause at exit unless something goes to the console from here
+       on: Gem_raw_print() and the pre-init dump switch it back on */
+    if (!gem_windows_exited) {
+        gem_pause_wanted = run_from_desktop;
+        run_from_desktop = FALSE;
+    }
     iflags.window_inited = 0;
     gem_windows_exited = TRUE;
     preinit_raw_dump_console();
@@ -1201,12 +1213,18 @@ static char preinit_raw_buf[PREINIT_BUF_SIZE];
 static int preinit_raw_len = 0;
 static int preinit_raw_overflow = 0;
 
+void Gem_preinit_console(void);
+
 static void
 preinit_raw_append(const char *str)
 {
+    static boolean hooked = FALSE;
     int n, room;
     if (!str)
         return;
+    /* an exit that never opens the windows still shows the lines */
+    if (!hooked && !atexit(Gem_preinit_console))
+        hooked = TRUE;
     n = (int) strlen(str);
     room = PREINIT_BUF_SIZE - 1 - preinit_raw_len;
     if (n + 1 > room) {
@@ -1222,17 +1240,19 @@ preinit_raw_append(const char *str)
 }
 
 /* after the windows are gone (panic and error text) fall back to
-   stdout; nothing pauses for it, a panic is in paniclog as well */
+   stdout, and have msexit() pause for it when started from the desktop */
 void
 Gem_raw_print(const char *str)
 {
     if (str && *str) {
-        if (iflags.window_inited)
+        if (iflags.window_inited) {
             mar_raw_print(str);
-        else if (gem_windows_exited)
+        } else if (gem_windows_exited) {
             printf("%s\n", str);
-        else
+            run_from_desktop = gem_pause_wanted;
+        } else {
             preinit_raw_append(str);
+        }
     }
 }
 
@@ -1240,12 +1260,14 @@ void
 Gem_raw_print_bold(const char *str)
 {
     if (str && *str) {
-        if (iflags.window_inited)
+        if (iflags.window_inited) {
             mar_raw_print_bold(str);
-        else if (gem_windows_exited)
+        } else if (gem_windows_exited) {
             printf("%s\n", str);
-        else
+            run_from_desktop = gem_pause_wanted;
+        } else {
             preinit_raw_append(str);
+        }
     }
 }
 
@@ -1253,11 +1275,29 @@ Gem_raw_print_bold(const char *str)
 static void
 preinit_raw_dump_console(void)
 {
-    if (preinit_raw_len > 0)
+    if (preinit_raw_len > 0) {
         fputs(preinit_raw_buf, stdout);
+        if (preinit_raw_overflow)
+            fputs("[startup messages truncated]\n", stdout);
+        /* console text after the windows closed: pause for it */
+        if (gem_windows_exited)
+            run_from_desktop = gem_pause_wanted;
+    }
     preinit_raw_len = 0;
     preinit_raw_overflow = 0;
     preinit_raw_buf[0] = '\0';
+}
+
+/* the same for an exit that never opens the windows: msmsg() calls it
+   before the exit prompt, and it runs once more as the program ends.
+   A panic from inside the init leaves the GEM session open: close it
+   before the console is used */
+void
+Gem_preinit_console(void)
+{
+    if (!iflags.window_inited)
+        mar_exit_nhwindows();
+    preinit_raw_dump_console();
 }
 
 /* Called from Gem_init_nhwindows right after iflags.window_inited
@@ -1301,6 +1341,11 @@ int
 Gem_nhgetch()
 {
     short i, x, y, mod;
+
+    /* before the windows are up and after they are closed there is no
+       GEM session to deliver a key: the exit prompt reads the console */
+    if (!iflags.window_inited)
+        return tgetch();
 
     mar_update_value();
     i = mar_nh_poskey(&x, &y, &mod);

@@ -346,13 +346,16 @@ void
 error(const char *s, ...)
 {
     va_list the_args;
+    char buf[BUFSZ];
 
     va_start(the_args, s);
     if (iflags.window_inited)
         exit_nhwindows((char *) 0);
-    vprintf(s, the_args);
-    (void) putchar('\n');
+    (void) vsnprintf(buf, sizeof buf, s, the_args);
     va_end(the_args);
+    /* held with the other early lines before the windows are up, on
+       the console after them; an exit prompt comes after it */
+    raw_print(buf);
     nethack_exit(EXIT_FAILURE);
 }
 

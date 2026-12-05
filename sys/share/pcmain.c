@@ -809,10 +809,15 @@ VA_DECL(const char *, fmt)
 }
 #endif
 #ifdef CROSS_TO_ATARI
+extern void Gem_preinit_console(void); /* win/gem/wingem.c */
+
 void
 msmsg(const char *fmt, ...)
 {
     va_list ap;
+
+    /* lines held back until the windows are up come first */
+    Gem_preinit_console();
     va_start(ap, fmt);
     vprintf(fmt, ap);
     va_end(ap);
