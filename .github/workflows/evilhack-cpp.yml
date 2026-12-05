@@ -219,6 +219,92 @@ jobs:
         path: targets/amiga/EH100AMI.ZIP
         retention-days: 30
 
+  # The Atari build: the port's own script unpacks the cross-compiler
+  # and its libraries. The six archives are fetched and checked here
+  # first, because the script takes whatever it downloads.
+  atari-cross:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      MINT_SITE: https://tho-otto.de
+      EGEM_REL: https://github.com/ingpaschke/EGEM_220/releases/download/v2.2.1
+    steps:
+    - uses: actions/checkout@v7
+    # the runner's package mirror sometimes stalls: give up on a dead
+    # connection and try again rather than wait it out
+    - name: install dependencies
+      timeout-minutes: 20
+      env:
+        APT_NET: >-
+          -o Acquire::Retries=3
+          -o Acquire::http::Timeout=30
+          -o Acquire::https::Timeout=30
+      # an update can come back with an empty package index and no
+      # error, and the install then finds no package: try again
+      run: |
+        for try in 1 2 3; do
+          sudo apt-get $APT_NET -qq -y update &&
+          sudo apt-get $APT_NET -qq -y install libncurses-dev pkg-config \
+            groff zip unzip && break
+          [ "$try" = 3 ] && exit 1
+          sleep 20
+        done
+        sudo mkdir -p /opt/cross-mint
+        sudo chown $USER /opt/cross-mint
+    # keyed on the script, which holds the version pins; raise the
+    # number to drop a cache by hand
+    - name: cache the Atari cross-compiler
+      id: atari-gcc
+      uses: actions/cache@v6
+      with:
+        path: /opt/cross-mint
+        key: atari-mint-1-${{ hashFiles('sys/atari/install-toolchain.sh') }}
+    # the names are the ones install-toolchain.sh asks for; it finds
+    # them in its cache directory and only unpacks. A script with
+    # other version pins would fetch its own archives unchecked, so
+    # the script is pinned too: when it changes, update the six names
+    # and hashes with it
+    - name: fetch the cross-compiler
+      if: steps.atari-gcc.outputs.cache-hit != 'true'
+      timeout-minutes: 10
+      run: |
+        sha256sum -c - <<'EOF'
+        9ab2c5c72f84e3d686ad5c61515c9afa36d162116ad8739325b652c8186a86cf  sys/atari/install-toolchain.sh
+        EOF
+        mkdir -p "$RUNNER_TEMP/mint"
+        cd "$RUNNER_TEMP/mint"
+        curl -fsSL --retry 3 --fail-early \
+          -O $MINT_SITE/download/mint/gcc-15.2.0-mint-20250810-bin-linux64.tar.xz \
+          -O $MINT_SITE/download/mint/binutils-2.45-mint-20250812-bin-linux64.tar.xz \
+          -O $MINT_SITE/snapshots/mintlib/mintlib-0.60.1-9d6-mint.tar.bz2 \
+          -O $MINT_SITE/snapshots/fdlibm/fdlibm-5.3-46a-mint.tar.bz2 \
+          -O $MINT_SITE/snapshots/gemlib/gemlib-0.44.0-44d-mint.tar.bz2 \
+          -O $EGEM_REL/lib_e_gem_2.2.1.zip
+        sha256sum -c - <<'EOF'
+        82cce07b1ce3c9f176854e3c5f75ca64ae67d5924da82fc55390d0e59014ae84  gcc-15.2.0-mint-20250810-bin-linux64.tar.xz
+        0f70905ccec202cb6fa7809ce9749c3fa7bda08a80b06e4efed7e5cfd5f58a5e  binutils-2.45-mint-20250812-bin-linux64.tar.xz
+        ec1e5f1a93dc821834f02a536debeefb5553a2db6a2ae8debe03338c4ec6d9bc  mintlib-0.60.1-9d6-mint.tar.bz2
+        ac83a89d598ffcb64a65c09780736546a88251a02b0eafab304df050f16b8dbe  fdlibm-5.3-46a-mint.tar.bz2
+        e17940565587dfbf055f150130e73be40d5a10f2bdec946e065113273556eb19  gemlib-0.44.0-44d-mint.tar.bz2
+        d950baf5a4147210edf1aaeb2db29c8c75c2f3b6271430c09aff6370a31cd0c6  lib_e_gem_2.2.1.zip
+        EOF
+        cd "$GITHUB_WORKSPACE"
+        sh sys/atari/install-toolchain.sh --cache="$RUNNER_TEMP/mint"
+    - name: setup
+      run: cd sys/unix && sh setup.sh hints/linux.501
+    # package alone does not build nhdat; all does
+    - name: make all
+      run: make CROSS_TO_ATARI=1 all
+    - name: make package
+      run: make CROSS_TO_ATARI=1 package
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v6
+      with:
+        name: evilhack-atari
+        path: targets/atari/EH100ST.ZIP
+        if-no-files-found: error
+        retention-days: 30
+
   mac-build:
     runs-on: macos-latest
     timeout-minutes: 45
