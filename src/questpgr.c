@@ -60,7 +60,7 @@ ldrname(void)
         pfx = type_is_pname(&mons[i]) ? "" : "the ";
         nm = mons[i].pmnames[NEUTRAL];
         if (strlen(pfx) + strlen(nm) < sizeof gn.nambuf) {
-            Sprintf(gn.nambuf, "%s%s", pfx, nm);
+            Snprintf(gn.nambuf, sizeof gn.nambuf, "%s%s", pfx, nm);
             return gn.nambuf;
         }
         impossible("quest leader name too long (%s)", nm);
@@ -146,7 +146,7 @@ neminame(void)
         pfx = type_is_pname(&mons[i]) ? "" : "the ";
         nm = mons[i].pmnames[NEUTRAL];
         if (strlen(pfx) + strlen(nm) < sizeof gn.nambuf) {
-            Sprintf(gn.nambuf, "%s%s", pfx, nm);
+            Snprintf(gn.nambuf, sizeof gn.nambuf, "%s%s", pfx, nm);
             return gn.nambuf;
         }
         impossible("quest nemesis name too long (%s)", nm);
