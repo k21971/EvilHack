@@ -38,7 +38,7 @@ Build it from source and put it on `PATH`:
     cd sit && make
     cp sit ~/.local/bin/
 
-Skip this if you only need `NetHack.img` or `NetHack.bin`; the packaging
+Skip this if you only need `EvilHack.img` or `EvilHack.bin`; the packaging
 targets note the missing tool and carry on.
 
 Clone with submodules (GCC and binutils are submodules):
@@ -90,15 +90,15 @@ generated Lua paths break them when invoked from the repository root.
     make CROSS_TO_MAC68K=1 all
     make -C src CROSS_TO_MAC68K=1 mac68kpkg
 
-`targets/mac68k/`: `NetHack.img` (self-mounting SCSI disk, embeds the port's
-`.NHsd` driver), `NetHack.sit` (StuffIt), `NetHack.bin` (MacBinary).
+`targets/mac68k/`: `EvilHack.img` (self-mounting SCSI disk, embeds the port's
+`.NHsd` driver), `EvilHack.sit` (StuffIt), `EvilHack.bin` (MacBinary).
 
 ### PowerPC
 
     make CROSS_TO_MACPPC=1 all
     make -C src CROSS_TO_MACPPC=1 macppcpkg
 
-`targets/macppc/`: `NetHack.sit`, `NetHack.bin`.
+`targets/macppc/`: `EvilHack.sit`, `EvilHack.bin`.
 
 ### Fat (68k + PowerPC)
 
@@ -107,7 +107,7 @@ generated Lua paths break them when invoked from the repository root.
     make CROSS_TO_MACPPC=1 all
     make -C src CROSS_TO_MACPPC=1 macfatpkg
 
-`targets/macfat/`: `NetHack.sit`, `NetHack.bin` (+ `Recover.bin`).
+`targets/macfat/`: `EvilHack.sit`, `EvilHack.bin` (+ `Recover.bin`).
 
 ## Test with QEMU (68k)
 
@@ -115,7 +115,7 @@ generated Lua paths break them when invoked from the repository root.
         -bios <quadra-800-rom> \
         -drive file=pram.img,format=raw,if=mtd \
         -drive file=boot.hda,format=raw,media=disk \
-        -drive file=targets/mac68k/NetHack.img,format=raw,media=disk \
+        -drive file=targets/mac68k/EvilHack.img,format=raw,media=disk \
         -g 800x600x8
 
 `pram.img` (`if=mtd`) persists PRAM. The boot disk needs System 7.x with 32-bit

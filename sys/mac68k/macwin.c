@@ -98,7 +98,7 @@ static winid inSelect = WIN_ERR;
    port treats WIN_INVEN specially everywhere: start_menu doesn't hide
    it, select_menu shows it non-modally and returns at once, the close
    box just hides it.  Its visibility is the whole state: #perminv
-   (bound to 'i' in the shipped NetHack Defaults) opens it, inventory
+   (bound to 'i' in the shipped EvilHack Defaults) opens it, inventory
    changes refresh it only while it's showing, closing it stops the
    updates.  Display-only: clicks don't select (PICK_NONE outside
    inSelect is already inert). */

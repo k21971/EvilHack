@@ -3,9 +3,9 @@
 /* NetHack may be freely redistributed.  See license for details. */
 
 /* Preferences dialog: UI settings (map mode, hitpointbar, statuslines,
- * sound, per-window fonts/sizes) persisted in the "NetHack Preferences" file
+ * sound, per-window fonts/sizes) persisted in the "EvilHack Preferences" file
  * alongside the window positions (maccurs.c).  Applied at startup after
- * initoptions(), so a saved record overrides the NetHack Defaults file;
+ * initoptions(), so a saved record overrides the EvilHack Defaults file;
  * "Forget Settings" clears the record and the config file rules again.
  * All changes take effect at the next launch (one game per launch).
  */

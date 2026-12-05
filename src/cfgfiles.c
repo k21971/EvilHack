@@ -148,9 +148,9 @@ static const char *default_configfile =
     ".evilhackrc";
 #else
 #if defined(MAC68K) || defined(__BEOS__)
-    "NetHack Defaults";
+    "EvilHack Defaults";
 #else
-#if defined(MSDOS) || defined(WIN32) || defined(AMIGA)
+#if defined(MSDOS) || defined(WIN32) || defined(AMIGA) || defined(TOS)
     CONFIG_FILE;
 #else
     "NetHack.cnf";

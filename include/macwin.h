@@ -48,7 +48,7 @@ extern MacFlags macFlags;
 #define TEXT_BLOCK 512L
 
 /* Window constants.  These index the position/size records in the
-   "NetHack Preferences" file (maccurs.c).  kMapTileWindow is a pseudo-kind:
+   "EvilHack Preferences" file (maccurs.c).  kMapTileWindow is a pseudo-kind:
    the map window saves a separate SIZE per display mode (text vs tile),
    while its POSITION always lives in the kMapWindow record. */
 #define kMapWindow 0
@@ -158,10 +158,10 @@ extern void SaveWindowPos(WindowPtr);
 extern void SaveWindowSize(WindowPtr);
 extern void SaveSizeForKind(short kind, short height, short width);
 
-/* UI settings persisted in the "NetHack Preferences" file after the
+/* UI settings persisted in the "EvilHack Preferences" file after the
    window-position records; written by the Preferences dialog (macprefs.c)
    and applied at startup AFTER initoptions(), so they override the
-   NetHack Defaults file.  valid==0 (never saved / "Forget Settings")
+   EvilHack Defaults file.  valid==0 (never saved / "Forget Settings")
    leaves the config-file values alone. */
 /* Bumped whenever UiPrefs or the savePos[] layout changes; a stored
    record with any other version is discarded (maccurs.c InitWinFile),

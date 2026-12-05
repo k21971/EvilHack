@@ -213,7 +213,7 @@ crash_report(void)
     long i;
 
     rlen = 0;
-    outs("\r\n== NETHACK CRASH ==\r\nVEC=");
+    outs("\r\n== EVILHACK CRASH ==\r\nVEC=");
     outhex((unsigned long) crash_vecnum, 2);
     outs(" CKPT=");
     outs(crash_ckpt);

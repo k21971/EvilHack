@@ -47,8 +47,17 @@ typedef struct { int color; int attr; } color_attr;
 
 #include "wingem.h"
 
-static char nullstr[] = "", md[] = "NetHack", strCancel[] = "Cancel",
+static char nullstr[] = "", md[] = "EvilHack", strCancel[] = "Cancel",
             strOk[] = "Ok", strMap[] = "Dungeon", strText[] = "Info";
+
+/* the resource file's own texts name NetHack: the menu bar's first
+   title, the menu's About entry (DOABOUT) and the label under the
+   About box's picture. mar_gem_init() sets them, with one more cell
+   for the title and the label, and the resource file stays as it is */
+#define MENUNAME 3  /* TITLE in tree MENU */
+#define ABOUTNAME 4 /* STRING in tree ABOUT */
+static char strMenuName[] = " EVILHACK",
+            strAboutEntry[] = "  About EvilHack...";
 
 extern winid WIN_MESSAGE, WIN_MAP, WIN_STATUS, WIN_INVEN;
 
@@ -1704,6 +1713,30 @@ mar_gem_init(void)
         mar_get_rsc_tree(i, &zz_oblist[i]);
     crash_checkpoint("trees");
 
+    if (zz_oblist[MENU]) {
+        OBJECT *tree = zz_oblist[MENU];
+        short bar = tree[ROOT].ob_head, titles = tree[bar].ob_head,
+              menus = tree[bar].ob_next;
+
+        ob_set_text(tree, MENUNAME, strMenuName);
+        ob_set_text(tree, DOABOUT, strAboutEntry);
+        /* the title fills its slot now: give it the blank cell the
+           other titles end with, and move the titles and the menus
+           after it one cell right */
+        tree[MENUNAME].ob_width += gr_cw;
+        tree[titles].ob_width += gr_cw;
+        for (i = tree[MENUNAME].ob_next; i != titles; i = tree[i].ob_next)
+            tree[i].ob_x += gr_cw;
+        for (i = tree[tree[menus].ob_head].ob_next; i != menus;
+             i = tree[i].ob_next)
+            tree[i].ob_x += gr_cw;
+    }
+    if (zz_oblist[ABOUT]) {
+        /* one character longer than the label it replaces */
+        ob_set_text(zz_oblist[ABOUT], ABOUTNAME, md);
+        zz_oblist[ABOUT][ABOUTNAME].ob_width += gr_cw;
+    }
+
     /* Force the YN prompt to render in black; the RSC ships a textc that
        maps to a grey shade in MagiC's truecolor AES rendering, which is
        hard to read on the dialog body.  Color word layout: bits 11-8 hold
@@ -3057,7 +3090,7 @@ mar_display_nhwindow(winid wind)
         if ((Inv_dialog = open_dialog(z_ob,
                         (wind == WIN_INVEN)
                             ? "Inventory"
-                            : (Menu_title ? Menu_title : "NetHack"),
+                            : (Menu_title ? Menu_title : md),
                         NULL, NULL, mar_ob_mapcenter(z_ob), FALSE,
                         mar_di_mode, FAIL, NULL, NULL)) != NULL) {
             WIN *ptr_win = Inv_dialog->di_win;

@@ -49,7 +49,7 @@ InitWinFile(void)
         vol = 0;
         dir = 0;
     }
-    C2P("NetHack Preferences", name); /* default; STR 128 overrides */
+    C2P("EvilHack Preferences", name); /* default; STR 128 overrides */
     sh = GetString(128);
     if (sh) {
         if (*sh && **sh < sizeof(name))

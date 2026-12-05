@@ -1132,7 +1132,7 @@ about_redraw(DialogRef dlog, DialogItemIndex item)
             TextSize(36);
             TextFace(bold | shadow);
             {
-                unsigned char *title = P_STRING_CONV("NetHack");
+                unsigned char *title = P_STRING_CONV("EvilHack");
                 short w = StringWidth(title);
 
                 MoveTo((short) (r.left + (r.right - r.left - w) / 2),

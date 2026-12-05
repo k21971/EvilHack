@@ -32,7 +32,7 @@ error(const char *format, ...)
         WindowPtr w;
         Rect r = {80, 40, 200, 472};
 
-        w = NewWindow(NULL, &r, P_STRING_CONV("NetHack Error"), true,
+        w = NewWindow(NULL, &r, P_STRING_CONV("EvilHack Error"), true,
                       dBoxProc, (WindowPtr)-1, false, 0);
         if (w) {
             SetPortWindowPort(w);

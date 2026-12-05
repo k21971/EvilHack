@@ -1098,7 +1098,7 @@ saveRezStrings(void)
 
         case 2:
             rezID = APP_NAME_RES_ID;
-            strHnd = NewString(*(Str255 *) P_STRING_CONV("NetHack"));
+            strHnd = NewString(*(Str255 *) P_STRING_CONV("EvilHack"));
             break;
         }
 

@@ -2,7 +2,7 @@
 # Copyright (c) Ingo Paschke 2026.
 # NetHack may be freely redistributed.  See license for details.
 
-# NetHack 5.0 - Atari ST/TT/Falcon Configuration
+# EvilHack 1.0.0 - Atari ST/TT/Falcon Configuration
 #
 # Directory paths (relative to the game directory)
 HACKDIR=.
@@ -16,7 +16,7 @@ OPTIONS=!ascii_map
 # General options
 OPTIONS=color,hilite_pet,number_pad
 
-# Tutorial: with neither line set, NetHack asks at startup whether to
+# Tutorial: with neither line set, EvilHack asks at startup whether to
 # play the tutorial.  Uncomment 'tutorial' to force-start it; uncomment
 # '!tutorial' to skip the prompt entirely.
 #OPTIONS=tutorial

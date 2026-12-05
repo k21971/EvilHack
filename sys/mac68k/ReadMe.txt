@@ -1,5 +1,5 @@
-                     NetHack 5.0 for 68k Macintosh
-                     =============================
+                    EvilHack 1.0.0 for 68k Macintosh
+                    ================================
 
 Requirements
 ------------
@@ -14,24 +14,24 @@ Installation
 ------------
 The game is distributed two ways; pick one:
 
-NetHack.img -- a complete, ready-to-play SCSI disk image (Apple
-Partition Map + HFS volume "NetHack 5.0").  Attach it as a disk in
+EvilHack.img -- a complete, ready-to-play SCSI disk image (Apple
+Partition Map + HFS volume "EvilHack 1.0").  Attach it as a disk in
 QEMU, or copy it onto a BlueSCSI SD card.  Nothing to install:
-boot, open the volume, double-click NetHack.
+boot, open the volume, double-click EvilHack.
 
-NetHack.sit -- a StuffIt archive for installing onto an existing
+EvilHack.sit -- a StuffIt archive for installing onto an existing
 system.  Expand it ON THE MAC with StuffIt Expander (expanding on
 another machine loses resource forks).  It contains:
 
-    NetHack             the application
+    EvilHack            the application
     Recover             crash-recovery application
     nhdat               packed game data (levels, Lua, text)
-    NetHack Defaults    configuration file (editable TEXT)
-    Guidebook           how to play NetHack
+    EvilHack Defaults   configuration file (editable TEXT)
+    Guidebook           how to play EvilHack
     Read Me             this file
     license, symbols
 
-Keep everything in one folder and double-click NetHack.  Save
+Keep everything in one folder and double-click EvilHack.  Save
 files, level files, and the record (high score) file are created
 in the same folder during play.
 
@@ -44,7 +44,7 @@ between tiles and ASCII.  Black & white screens always use ASCII.
 The map lives in its own window: drag it where you like, resize
 it, and on larger screens use its scrollbars.  "Save Window
 Positions" in the Game menu records the window positions and sizes
-(per display mode) for later games in "NetHack Preferences" in the
+(per display mode) for later games in "EvilHack Preferences" in the
 System Folder's Preferences folder.
 
 You can click on the map to move there, and the message-line
@@ -52,7 +52,7 @@ prompts offer clickable buttons for yes/no questions.
 
 Configuration
 -------------
-Edit "NetHack Defaults" with any text editor (SimpleText works);
+Edit "EvilHack Defaults" with any text editor (SimpleText works);
 the comments in the file describe each option.  Useful entries:
 
     OPTIONS=!tiled_map          start in ASCII even on color screens
@@ -75,8 +75,8 @@ delete those numbered files from the game folder.
 
 Notes
 -----
-Save files and bones files from earlier NetHack versions do not
-work with 5.0.
+Save files and bones files from earlier EvilHack versions do not
+work with 1.0.0.
 
 Source code and build instructions (Retro68 cross-compile):
     https://github.com/ingpaschke/NetHack -- see sys/mac68k/BUILD.md

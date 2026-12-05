@@ -14,10 +14,10 @@
 # Copy the contents of this file into
 # * %USERPROFILE%\EvilHack\.evilhackrc on Windows
 # * ~/.evilhackrc (Unix, linux, macOS)
-# * "NetHack Defaults" on pre-OSX Mac and BeOS
+# * "EvilHack Defaults" on pre-OSX Mac and BeOS
 # * defaults.nh, same folder as evilhack.exe on DOS
-# * evilhack.cnf on Amiga
-# * NetHack.cnf on Atari, OS/2, and VMS
+# * evilhack.cnf on Amiga and Atari
+# * NetHack.cnf on OS/2 and VMS
 #
 # To change the configuration, comment out the unwanted lines, and
 # uncomment the configuration you want.

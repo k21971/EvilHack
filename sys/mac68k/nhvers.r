@@ -38,3 +38,10 @@ resource 'vers' (2, purgeable) {
     NHV_VERSION,
     "EvilHack " NHV_FAMILY " for 68k Macintosh"
 };
+
+/* the preferences file's name (maccurs.c reads 'STR ' 128). NHrsrc.hqx
+   carries one that says NetHack; this file is merged after it and its
+   copy is the one that stays */
+resource 'STR ' (128, purgeable) {
+    "EvilHack Preferences"
+};

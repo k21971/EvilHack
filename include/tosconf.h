@@ -45,7 +45,7 @@
 #define SFSTRUCT_BUFFERING /* buffered stdio writes for structlevel files */
 
 /* Skip the ~9600-entry glyph-id prefill on slow m68k Atari hosts;
-   the shipped nethack.cnf doesn't reference any G_glyph names, so
+   the shipped evilhack.cnf doesn't reference any G_glyph names, so
    a lazy lookup on first use is cheaper than the up-front fill.
 */
 #define DISABLE_GLYPHID_CACHE_PREFILL
@@ -78,8 +78,12 @@
 #include "pcconf.h" /* remainder of stuff is same as the PC */
 #endif
 
+/* the config file beside the program (pcconf.h names one for MS-DOS
+   only); NetHack.cnf is not read */
+#define CONFIG_FILE "evilhack.cnf"
+
 /* Atari TOS is single-user with no system-wide config directory.
-   nethack.cnf in HACKDIR is the only config file. The cross-build's
+   evilhack.cnf in HACKDIR is the only config file. The cross-build's
    -USYSCF in TARGET_CFLAGS is the primary mechanism; this undef is the
    safety net for any native-TOS build scenario. */
 #ifdef SYSCF

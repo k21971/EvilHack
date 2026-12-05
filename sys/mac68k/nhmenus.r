@@ -28,7 +28,7 @@ resource 'MENU' (128) {
     enabled,
     apple,
     {
-        "About NetHack\0xC9", noIcon, noKey, noMark, plain,
+        "About EvilHack\0xC9", noIcon, noKey, noMark, plain,
         "-", noIcon, noKey, noMark, plain
     }
 };
@@ -288,7 +288,7 @@ data 'MNU#' (129, "submenu", locked, preload) {  /* short firstMenuID; short cou
 
 resource 'STR#' (128, "Misc. Strings", purgeable) {
     {
-        "Mac NetHack Help\0xC9/?"
+        "Mac EvilHack Help\0xC9/?"
     }
 };
 
@@ -490,7 +490,7 @@ resource 'DITL' (6100) {
 /* About dialog (macmenu.c aboutNetHack).  Item numbers must match the
  * abtOK..abtRing enum there.  The version StaticText (3) is filled at
  * runtime; the art UserItem (2) draws the big title and a tile row. */
-resource 'DLOG' (6200, "About NetHack") {
+resource 'DLOG' (6200, "About EvilHack") {
     {40, 30, 322, 510},
     movableDBoxProc, /* System 7 movable modal; drag handled in
                         about_filter (ModalDialog won't track it) */
@@ -498,7 +498,7 @@ resource 'DLOG' (6200, "About NetHack") {
     noGoAway,
     0x0,
     6200,
-    "About NetHack",
+    "About EvilHack",
     centerMainScreen
 };
 
@@ -509,7 +509,7 @@ resource 'DLOG' (6200, "About NetHack") {
  * GetNewDialog picks it up by matching resource ID; ignored on 1-bit
  * screens, where the dialog stays white (the PICT isn't drawn there
  * either). */
-data 'dctb' (6200, "About NetHack", purgeable) {
+data 'dctb' (6200, "About EvilHack", purgeable) {
     $"00000000 0000 0000"
     $"0000 4747 6C6C 6C6C"
 };

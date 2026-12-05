@@ -458,7 +458,7 @@ mac68kpkg: $(GAMEBIN) $(TARGETPFX)Recover \
 	@cp $(TARGETPFX)resources/NetHack.rsrc.rsrc $(TARGETPFX)resources/.rsrc/NHrsrc
 	@touch $(TARGETPFX)resources/NHrsrc
 	rm -f $(TARGETPFX)NetHackRsrc $(TARGETPFX).rsrc/NetHackRsrc \
-		$(TARGETPFX)NetHack.bin
+		$(TARGETPFX)EvilHack.bin
 	$(RETRO68)/bin/Rez \
 		--copy $(TARGETPFX)NetHack \
 		--copy $(TARGETPFX)nhmapwind.rsrc \
@@ -470,7 +470,7 @@ mac68kpkg: $(GAMEBIN) $(TARGETPFX)Recover \
 		--copy $(TARGETPFX)nhvers.rsrc \
 		--data $(TARGETPFX)NetHack \
 		-t APPL -c nh50 \
-		-o $(TARGETPFX)NetHack.bin \
+		-o $(TARGETPFX)EvilHack.bin \
 		--cc $(TARGETPFX)NetHackRsrc
 	@echo "=== Merging Recover resources ==="
 	rm -f $(TARGETPFX)RecoverRsrc $(TARGETPFX).rsrc/RecoverRsrc \
@@ -485,10 +485,10 @@ mac68kpkg: $(GAMEBIN) $(TARGETPFX)Recover \
 	@echo "=== Staging package files ==="
 	@rm -rf $(TARGETPFX)pkg
 	@mkdir -p $(TARGETPFX)pkg
-	cp $(TARGETPFX)NetHack $(TARGETPFX)pkg/NetHack
-	cp $(TARGETPFX).rsrc/NetHackRsrc $(TARGETPFX)pkg/NetHack.rsrc
-	python3 ../sys/mac68k/tools/make_info.py NetHack APPL nh50 \
-		$(TARGETPFX)pkg/NetHack.info
+	cp $(TARGETPFX)NetHack $(TARGETPFX)pkg/EvilHack
+	cp $(TARGETPFX).rsrc/NetHackRsrc $(TARGETPFX)pkg/EvilHack.rsrc
+	python3 ../sys/mac68k/tools/make_info.py EvilHack APPL nh50 \
+		$(TARGETPFX)pkg/EvilHack.info
 	cp $(TARGETPFX)Recover $(TARGETPFX)pkg/Recover
 	cp $(TARGETPFX).rsrc/RecoverRsrc $(TARGETPFX)pkg/Recover.rsrc
 	python3 ../sys/mac68k/tools/make_info.py Recover APPL nhRc \
@@ -499,12 +499,12 @@ mac68kpkg: $(GAMEBIN) $(TARGETPFX)Recover \
 	tr '\n' '\r' < ../dat/symbols > $(TARGETPFX)pkg/symbols
 	tr '\n' '\r' < ../sys/mac68k/MacHelp > $(TARGETPFX)pkg/MacHelp
 	tr '\n' '\r' < ../doc/Guidebook.txt > $(TARGETPFX)pkg/Guidebook
-	tr '\n' '\r' < ../sys/mac68k/NHDeflts > "$(TARGETPFX)pkg/NetHack Defaults"
+	tr '\n' '\r' < ../sys/mac68k/NHDeflts > "$(TARGETPFX)pkg/EvilHack Defaults"
 	@echo "=== Building SCSI disk image (emulator/BlueSCSI) ==="
 	dd if=/dev/zero of=$(TARGETPFX)nethack_hfs.img bs=1M count=14 2>/dev/null
-	hformat -l "NetHack 5.0" $(TARGETPFX)nethack_hfs.img
+	hformat -l "EvilHack 1.0" $(TARGETPFX)nethack_hfs.img
 	hmount $(TARGETPFX)nethack_hfs.img
-	hcopy -m $(TARGETPFX)NetHack.bin :
+	hcopy -m $(TARGETPFX)EvilHack.bin :
 	hcopy -m $(TARGETPFX)Recover.bin :
 	hcopy -r $(TARGETPFX)pkg/nhdat :nhdat && hattrib -t DATA -c nh50 nhdat
 	hcopy -r "$(TARGETPFX)pkg/Read Me" ":Read Me" && hattrib -t TEXT -c ttxt "Read Me"
@@ -512,23 +512,23 @@ mac68kpkg: $(GAMEBIN) $(TARGETPFX)Recover \
 	hcopy -r $(TARGETPFX)pkg/symbols :symbols && hattrib -t TEXT -c nh50 symbols
 	hcopy -r $(TARGETPFX)pkg/MacHelp :MacHelp && hattrib -t TEXT -c ttxt MacHelp
 	hcopy -r $(TARGETPFX)pkg/Guidebook :Guidebook && hattrib -t TEXT -c ttxt Guidebook
-	hcopy -r "$(TARGETPFX)pkg/NetHack Defaults" ":NetHack Defaults" && hattrib -t TEXT -c ttxt "NetHack Defaults"
+	hcopy -r "$(TARGETPFX)pkg/EvilHack Defaults" ":EvilHack Defaults" && hattrib -t TEXT -c ttxt "EvilHack Defaults"
 	hcopy -r /dev/null :record && hattrib -t TEXT -c nh50 record
 	humount
 	python3 ../sys/mac68k/tools/make_scsi_image2.py \
 		$(TARGETPFX)nethack_hfs.img \
-		$(TARGETPFX)NetHack.img \
+		$(TARGETPFX)EvilHack.img \
 		--driver ../sys/mac68k/scsidriver.bin
 	rm $(TARGETPFX)nethack_hfs.img
 	@echo "=== Creating StuffIt archive (distribution) ==="
-	@rm -f $(TARGETPFX)NetHack.sit
+	@rm -f $(TARGETPFX)EvilHack.sit
 	@if command -v sit >/dev/null 2>&1; then \
-	  sit -T TEXT -C ttxt -o $(TARGETPFX)NetHack.sit \
-		$(TARGETPFX)pkg/NetHack \
+	  sit -T TEXT -C ttxt -o $(TARGETPFX)EvilHack.sit \
+		$(TARGETPFX)pkg/EvilHack \
 		$(TARGETPFX)pkg/Recover \
 		$(TARGETPFX)pkg/nhdat \
 		$(TARGETPFX)pkg/Guidebook \
-		"$(TARGETPFX)pkg/NetHack Defaults" \
+		"$(TARGETPFX)pkg/EvilHack Defaults" \
 		$(TARGETPFX)pkg/license \
 		$(TARGETPFX)pkg/symbols \
 		$(TARGETPFX)pkg/MacHelp \
@@ -538,9 +538,9 @@ mac68kpkg: $(GAMEBIN) $(TARGETPFX)Recover \
 	fi
 	@rm -rf $(TARGETPFX)pkg
 	@echo "=== Done ==="
-	@echo "SCSI image: $(TARGETPFX)NetHack.img"
-	@test -f $(TARGETPFX)NetHack.sit && \
-	  echo "StuffIt:    $(TARGETPFX)NetHack.sit" || true
+	@echo "SCSI image: $(TARGETPFX)EvilHack.img"
+	@test -f $(TARGETPFX)EvilHack.sit && \
+	  echo "StuffIt:    $(TARGETPFX)EvilHack.sit" || true
 endif  # CROSS_TO_MAC68K
 
 ifdef CROSS_TO_MACPPC
@@ -634,7 +634,7 @@ macppcpkg: $(GAMEBIN) $(TARGETPFX)Recover.xcoff \
 	@mkdir -p $(TARGETPFX)resources/.rsrc
 	@cp $(TARGETPFX)resources/NetHack.rsrc.rsrc $(TARGETPFX)resources/.rsrc/NHrsrc
 	@touch $(TARGETPFX)resources/NHrsrc
-	rm -f $(TARGETPFX)NetHackRsrc $(TARGETPFX).rsrc/NetHackRsrc $(TARGETPFX)NetHack.bin
+	rm -f $(TARGETPFX)NetHackRsrc $(TARGETPFX).rsrc/NetHackRsrc $(TARGETPFX)EvilHack.bin
 	$(RETRO68)/bin/Rez \
 		--copy $(TARGETPFX)nhcfrg.rsrc \
 		--copy $(TARGETPFX)nhmapwind.rsrc \
@@ -646,7 +646,7 @@ macppcpkg: $(GAMEBIN) $(TARGETPFX)Recover.xcoff \
 		--copy $(TARGETPFX)nhvers.rsrc \
 		--data $(TARGETPFX)NetHack.pef \
 		-t APPL -c nh50 \
-		-o $(TARGETPFX)NetHack.bin \
+		-o $(TARGETPFX)EvilHack.bin \
 		--cc $(TARGETPFX)NetHackRsrc
 	@echo "=== Merging Recover resources + PEF ==="
 	rm -f $(TARGETPFX)RecoverRsrc $(TARGETPFX).rsrc/RecoverRsrc $(TARGETPFX)Recover.bin
@@ -660,9 +660,9 @@ macppcpkg: $(GAMEBIN) $(TARGETPFX)Recover.xcoff \
 	@echo "=== Staging package files ==="
 	@rm -rf $(TARGETPFX)pkg
 	@mkdir -p $(TARGETPFX)pkg
-	cp $(TARGETPFX)NetHack.pef $(TARGETPFX)pkg/NetHack
-	cp $(TARGETPFX).rsrc/NetHackRsrc $(TARGETPFX)pkg/NetHack.rsrc
-	python3 ../sys/mac68k/tools/make_info.py NetHack APPL nh50 $(TARGETPFX)pkg/NetHack.info
+	cp $(TARGETPFX)NetHack.pef $(TARGETPFX)pkg/EvilHack
+	cp $(TARGETPFX).rsrc/NetHackRsrc $(TARGETPFX)pkg/EvilHack.rsrc
+	python3 ../sys/mac68k/tools/make_info.py EvilHack APPL nh50 $(TARGETPFX)pkg/EvilHack.info
 	cp $(TARGETPFX)Recover.pef $(TARGETPFX)pkg/Recover
 	cp $(TARGETPFX).rsrc/RecoverRsrc $(TARGETPFX)pkg/Recover.rsrc
 	python3 ../sys/mac68k/tools/make_info.py Recover APPL nhRc $(TARGETPFX)pkg/Recover.info
@@ -672,16 +672,16 @@ macppcpkg: $(GAMEBIN) $(TARGETPFX)Recover.xcoff \
 	tr '\n' '\r' < ../dat/symbols > $(TARGETPFX)pkg/symbols
 	tr '\n' '\r' < ../sys/mac68k/MacHelp > $(TARGETPFX)pkg/MacHelp
 	tr '\n' '\r' < ../doc/Guidebook.txt > $(TARGETPFX)pkg/Guidebook
-	tr '\n' '\r' < ../sys/mac68k/NHDeflts > "$(TARGETPFX)pkg/NetHack Defaults"
+	tr '\n' '\r' < ../sys/mac68k/NHDeflts > "$(TARGETPFX)pkg/EvilHack Defaults"
 	@echo "=== Creating StuffIt archive (distribution) ==="
-	@rm -f $(TARGETPFX)NetHack.sit
+	@rm -f $(TARGETPFX)EvilHack.sit
 	@if command -v sit >/dev/null 2>&1; then \
-	  sit -T TEXT -C ttxt -o $(TARGETPFX)NetHack.sit \
-		$(TARGETPFX)pkg/NetHack \
+	  sit -T TEXT -C ttxt -o $(TARGETPFX)EvilHack.sit \
+		$(TARGETPFX)pkg/EvilHack \
 		$(TARGETPFX)pkg/Recover \
 		$(TARGETPFX)pkg/nhdat \
 		$(TARGETPFX)pkg/Guidebook \
-		"$(TARGETPFX)pkg/NetHack Defaults" \
+		"$(TARGETPFX)pkg/EvilHack Defaults" \
 		$(TARGETPFX)pkg/license \
 		$(TARGETPFX)pkg/symbols \
 		$(TARGETPFX)pkg/MacHelp \
@@ -691,8 +691,8 @@ macppcpkg: $(GAMEBIN) $(TARGETPFX)Recover.xcoff \
 	fi
 	@rm -rf $(TARGETPFX)pkg
 	@echo "=== Done ==="
-	@test -f $(TARGETPFX)NetHack.sit && \
-	  echo "StuffIt: $(TARGETPFX)NetHack.sit" || true
+	@test -f $(TARGETPFX)EvilHack.sit && \
+	  echo "StuffIt: $(TARGETPFX)EvilHack.sit" || true
 
 # === Fat (68k + PowerPC) binary =========================================
 # One app whose resource fork holds the 68k CODE/DATA/RELA + a cfrg + the
@@ -707,13 +707,13 @@ macfatpkg: macppcpkg
 	@test -s ../targets/mac68k/.rsrc/NetHackRsrc || { echo "*** macfatpkg: run 'make CROSS_TO_MAC68K=1 mac68kpkg' first (need the 68k resource fork)"; exit 1; }
 	@echo "=== Merging fat NetHack (68k CODE resources + PPC PEF) ==="
 	@mkdir -p ../targets/macfat
-	rm -f ../targets/macfat/NetHack.bin ../targets/macfat/NetHackFatRsrc ../targets/macfat/.rsrc/NetHackFatRsrc
+	rm -f ../targets/macfat/EvilHack.bin ../targets/macfat/NetHackFatRsrc ../targets/macfat/.rsrc/NetHackFatRsrc
 	$(RETRO68)/bin/Rez \
 		--copy ../targets/mac68k/NetHackRsrc \
 		--copy $(TARGETPFX)nhcfrg.rsrc \
 		--data $(TARGETPFX)NetHack.pef \
 		-t APPL -c nh50 \
-		-o ../targets/macfat/NetHack.bin \
+		-o ../targets/macfat/EvilHack.bin \
 		--cc ../targets/macfat/NetHackFatRsrc
 	@echo "=== Merging fat Recover ==="
 	rm -f ../targets/macfat/Recover.bin ../targets/macfat/RecoverFatRsrc ../targets/macfat/.rsrc/RecoverFatRsrc
@@ -727,9 +727,9 @@ macfatpkg: macppcpkg
 	@echo "=== Staging fat package files ==="
 	@rm -rf ../targets/macfat/pkg
 	@mkdir -p ../targets/macfat/pkg
-	cp $(TARGETPFX)NetHack.pef ../targets/macfat/pkg/NetHack
-	cp ../targets/macfat/.rsrc/NetHackFatRsrc ../targets/macfat/pkg/NetHack.rsrc
-	python3 ../sys/mac68k/tools/make_info.py NetHack APPL nh50 ../targets/macfat/pkg/NetHack.info
+	cp $(TARGETPFX)NetHack.pef ../targets/macfat/pkg/EvilHack
+	cp ../targets/macfat/.rsrc/NetHackFatRsrc ../targets/macfat/pkg/EvilHack.rsrc
+	python3 ../sys/mac68k/tools/make_info.py EvilHack APPL nh50 ../targets/macfat/pkg/EvilHack.info
 	cp $(TARGETPFX)Recover.pef ../targets/macfat/pkg/Recover
 	cp ../targets/macfat/.rsrc/RecoverFatRsrc ../targets/macfat/pkg/Recover.rsrc
 	python3 ../sys/mac68k/tools/make_info.py Recover APPL nhRc ../targets/macfat/pkg/Recover.info
@@ -739,16 +739,16 @@ macfatpkg: macppcpkg
 	tr '\n' '\r' < ../dat/symbols > ../targets/macfat/pkg/symbols
 	tr '\n' '\r' < ../sys/mac68k/MacHelp > ../targets/macfat/pkg/MacHelp
 	tr '\n' '\r' < ../doc/Guidebook.txt > ../targets/macfat/pkg/Guidebook
-	tr '\n' '\r' < ../sys/mac68k/NHDeflts > "../targets/macfat/pkg/NetHack Defaults"
+	tr '\n' '\r' < ../sys/mac68k/NHDeflts > "../targets/macfat/pkg/EvilHack Defaults"
 	@echo "=== Creating fat StuffIt archive ==="
-	@rm -f ../targets/macfat/NetHack.sit
+	@rm -f ../targets/macfat/EvilHack.sit
 	@if command -v sit >/dev/null 2>&1; then \
-	  sit -T TEXT -C ttxt -o ../targets/macfat/NetHack.sit \
-		../targets/macfat/pkg/NetHack \
+	  sit -T TEXT -C ttxt -o ../targets/macfat/EvilHack.sit \
+		../targets/macfat/pkg/EvilHack \
 		../targets/macfat/pkg/Recover \
 		../targets/macfat/pkg/nhdat \
 		../targets/macfat/pkg/Guidebook \
-		"../targets/macfat/pkg/NetHack Defaults" \
+		"../targets/macfat/pkg/EvilHack Defaults" \
 		../targets/macfat/pkg/license \
 		../targets/macfat/pkg/symbols \
 		../targets/macfat/pkg/MacHelp \
@@ -758,8 +758,8 @@ macfatpkg: macppcpkg
 	fi
 	@rm -rf ../targets/macfat/pkg
 	@echo "=== Done ==="
-	@test -f ../targets/macfat/NetHack.sit && \
-	  echo "Fat (68k+PPC) StuffIt: ../targets/macfat/NetHack.sit" || true
+	@test -f ../targets/macfat/EvilHack.sit && \
+	  echo "Fat (68k+PPC) StuffIt: ../targets/macfat/EvilHack.sit" || true
 
 endif  # CROSS_TO_MACPPC
 
@@ -824,13 +824,13 @@ ataripkg: $(GAMEBIN) ../util/uudecode $(ATARITILES) $(ATARIRIPS)
 	rm -rf $(TARGETPFX)pkg
 	rm -f $(TARGETPFX)EH$(NHV)ST.ZIP
 	mkdir -p $(TARGETPFX)pkg
-	cp $(GAMEBIN) $(TARGETPFX)pkg/nethack.prg
+	cp $(GAMEBIN) $(TARGETPFX)pkg/evilhack.prg
 	cp ../dat/nhdat $(TARGETPFX)pkg/nhdat
 	cp ../dat/license $(TARGETPFX)pkg/license
 	cp ../dat/symbols $(TARGETPFX)pkg/symbols
 	cp ../doc/evilhack.txt $(TARGETPFX)pkg/evilhack.txt
 	cp ../sys/atari/README.tos $(TARGETPFX)pkg/README.txt
-	cp ../sys/atari/nethack.cnf $(TARGETPFX)pkg/nethack.cnf
+	cp ../sys/atari/nethack.cnf $(TARGETPFX)pkg/evilhack.cnf
 	cp ../sys/atari/run-hatari.sh $(TARGETPFX)pkg/run-hatari.sh
 	chmod +x $(TARGETPFX)pkg/run-hatari.sh
 	cp $(TARGETPFX)NH2.IMG  $(TARGETPFX)pkg/NH2.IMG

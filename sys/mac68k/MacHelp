@@ -1,4 +1,4 @@
-            Macintosh-specific help for NetHack 5.0
+           Macintosh-specific help for EvilHack 1.0.0
 
 This covers what is specific to the classic Mac OS port.  For
 installation, requirements and crash recovery see the "Read Me"
@@ -76,15 +76,15 @@ of the Help menu.
     Mac interface: tiled map, tiles in menus, hit-point bar, two or
     three status lines, sound, and the font and size of the map,
     status, message, menu and text windows.  Changes take effect the
-    next time NetHack is launched.
+    next time EvilHack is launched.
 
-    These settings are kept in "NetHack Preferences" in the System
+    These settings are kept in "EvilHack Preferences" in the System
     Folder's Preferences folder, together with the saved window
-    positions, and override the same options in "NetHack Defaults".
-    "Forget Settings" removes them so that "NetHack Defaults" applies
+    positions, and override the same options in "EvilHack Defaults".
+    "Forget Settings" removes them so that "EvilHack Defaults" applies
     again.
 
-    All other options are set by editing the "NetHack Defaults" text
+    All other options are set by editing the "EvilHack Defaults" text
     file, for example:
 
         OPTIONS=name:Arnold,time,!autopickup
@@ -93,10 +93,10 @@ of the Help menu.
 
 
 === Files
-    NetHack keeps these in its own folder:
-        nhdat            game data; do not remove.
-        NetHack Defaults option settings (a text file).
-        record           the high-score list.
+    EvilHack keeps these in its own folder:
+        nhdat             game data; do not remove.
+        EvilHack Defaults option settings (a text file).
+        record            the high-score list.
         saved games, bones files of earlier adventurers, and the
         level files of the game in progress ("1Name.0", "1Name.1",
         ...).

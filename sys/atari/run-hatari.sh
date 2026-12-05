@@ -3,13 +3,13 @@
 # Copyright (c) Ingo Paschke, 2026.
 # NetHack may be freely redistributed.  See license for details.
 #
-# Run NetHack/Atari in Hatari from this directory.
+# Run EvilHack/Atari in Hatari from this directory.
 #
 # Defaults: STE with 68040 @ 32 MHz, EmuTOS 1.4 (512k), VGA monitor,
 # VDI 1024x480x4 (16 colours), sound off (no keyclick), auto-launches
-# nethack.prg.
+# evilhack.prg.
 #
-# Place this script alongside nethack.prg (the package's extracted
+# Place this script alongside evilhack.prg (the package's extracted
 # contents).  Auto-downloads EmuTOS 1.4 into $EMUTOS_CACHE if absent.
 #
 # Env overrides:
@@ -24,13 +24,13 @@
 #   SOUND          on|off|<freq> (default: off, kills the keyclick)
 #   ZOOM           window scale 1.0-8.0 (default: auto, ~60% of screen)
 #   FULL           set to 1 for fullscreen
-#   NO_AUTO        set to 1 to skip auto-launching nethack.prg
+#   NO_AUTO        set to 1 to skip auto-launching evilhack.prg
 set -eu
 
 HD_DIR="$(cd "$(dirname "$0")" && pwd)"
-[ -f "$HD_DIR/nethack.prg" ] || {
-    echo "nethack.prg not found in $HD_DIR" >&2
-    echo "Place this script next to nethack.prg (extracted EH100ST.ZIP)." >&2
+[ -f "$HD_DIR/evilhack.prg" ] || {
+    echo "evilhack.prg not found in $HD_DIR" >&2
+    echo "Place this script next to evilhack.prg (extracted EH100ST.ZIP)." >&2
     exit 1
 }
 
@@ -90,7 +90,7 @@ FULL_FLAG=""
 [ -n "${FULL:-}" ] && FULL_FLAG="--fullscreen"
 
 AUTO_FLAG=""
-[ -z "${NO_AUTO:-}" ] && AUTO_FLAG="--auto C:\\nethack.prg"
+[ -z "${NO_AUTO:-}" ] && AUTO_FLAG="--auto C:\\evilhack.prg"
 
 exec "$HATARI" \
     --tos "$EMUTOS" \
