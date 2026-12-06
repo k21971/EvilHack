@@ -2619,7 +2619,7 @@ trapeffect_pit(
             else
                 pline("It's a little early for a dirt nap, isn't it?");
         }
-        if (relevant_spikes && wearing_iron_shoes(mtmp)) {
+        if (!u.usteed && (relevant_spikes && wearing_iron_shoes(mtmp))) {
             pline("%s protects you from the sharp iron spikes.", Yname2(uarmf));
             relevant_spikes = FALSE;
         } else if (relevant_spikes) {
