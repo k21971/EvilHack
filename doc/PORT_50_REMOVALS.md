@@ -23,7 +23,11 @@ all), `[?]` open ruling.
 
 No code has changed for any of these. Each needs its own plan and
 slice. Scopes below were ruled via AskUserQuestion on 2026-10-17;
-1.4, 1.6 and 1.3's food death-drops on 2026-10-18.
+1.4, 1.6 and 1.3's food death-drops on 2026-10-18. Two have landed
+and moved to section 2: 1.6 (section 2.5) and 1.4 (section 2.3).
+
+Order ruled 2026-12-06 (session 378), by weight in play: 1.4 (done),
+then 1.3, 1.2, 1.1, 1.5.
 
 ### 1.1 [ ] Generic-object display (true colors only up close)
 
@@ -112,50 +116,7 @@ slice. Scopes below were ruled via AskUserQuestion on 2026-10-17;
   spellbooks with skill), 6acf5a778 (potions destroyed on very hot
   ground), 4a00b66b3 (oil boiling point).
 
-### 1.4 [ ] HP regeneration -> master's formula
-
-- **5.0 source:** f3408b87b (Alex Smith 2023-12-11, "A new HP
-  regeneration formula"): (XL + Con)% chance of 1 HP each turn;
-  Regeneration adds 1 every turn unconditionally; restful sleep adds
-  1 (91c46ab54, 2020). Stated intent: no mid-fight regeneration,
-  potions needed in the mid and late game.
-- **Master (3.6):** XL 1-9: 1 HP every `42 / (XL + 2) + 1` turns.
-  XL 10+: every 3 turns, 1 HP if Con <= 12, else `rnd(Con)` capped at
-  XL - 9. Regeneration only fills a turn that healed nothing.
-- **Branch today:** 5.0's model, in `regen_hp()` (allmain.c), with
-  master's terms layered on top: drow in light at a third (the
-  `rn2(300)` die, ruled 2026-09-18), Druid near vegetation x1.5,
-  tortle shell, elf / orc metal-contact gates (BUG-1696, 6bd028b4b),
-  Infidel without the Amulet, the Valley, the Wand of Orcus,
-  Withering.
-- **Rates** (HP per turn, unencumbered, no Regeneration):
-
-  | XL | Con | master | 5.0 / branch | 5.0 vs master |
-  |----|-----|--------|--------------|---------------|
-  | 1  | 16  | 0.07   | 0.17         | 2.5x faster   |
-  | 5  | 16  | 0.14   | 0.21         | 1.5x faster   |
-  | 9  | 16  | 0.25   | 0.25         | even          |
-  | 10 | 16  | 0.33   | 0.26         | 0.8x          |
-  | 14 | 16  | 1.46   | 0.30         | 5x slower     |
-  | 20 | 18  | 2.65   | 0.38         | 7x slower     |
-  | 30 | 18  | 3.17   | 0.48         | 6.6x slower   |
-  | 20 | 10  | 0.33   | 0.30         | about even    |
-
-  The gap is master's `rnd(Con)` jump at XL 10 for Con 13+.
-- **Coupled terms to name in any ruling:** Regeneration's +1
-  semantics, restful sleep, the polymorphed `u.mh` arm, and the
-  layered EvilHack terms above, which assume 5.0's die.
-- **Scope ruled 2026-10-18:** master's formula exactly, rejecting 5.0's
-  roll and a slower-of-the-two hybrid. 5.0 paired its roll with
-  commoner healing potions (never landed) and the supply chests
-  (1.3), so the branch was 5-7x slower than 0.9.3 from XL 14 with
-  Con 13+. Regeneration goes back to "at least 1 HP a turn". The
-  drow-in-light (interval x3) and Druid (interval - 1) terms go back
-  to master's forms, which retires the 2026-09-18 `rn2(300)`
-  adaptation. Restful sleep healing (91c46ab54) is dropped too:
-  `U_CAN_REGEN()`'s sleep term and its +1, in both the `u.uhp` and
-  the polymorphed `u.mh` arms. The polymorphed arm is otherwise
-  master's already.
+### 1.4 moved to section 2.3 (landed, session 378)
 
 ### 1.5 [ ] Hitpointbar blink and dashes at critical HP
 
@@ -862,6 +823,36 @@ tracker; sNNN = port session.
   0.9.3. The other half of that commit is kept: the #name item list
   offers such an artifact like any other item (ruled s367, the
   catch-up 5 merge, be9f6e2cc).
+- [x] Hit point regeneration (planned item 1.4): 5.0's roll (upstream
+  f3408b87b: an (XL + Con)% chance of 1 HP every turn, Regeneration
+  adding 1 on top) -> master's interval formula exactly. XL 1-9: 1 HP
+  every `42 / (XL + 2) + 1` turns. XL 10+: every 3 turns, 1 HP at Con
+  12 or less, else `rnd(Con)` capped at XL - 9. Regeneration only
+  fills a turn that healed nothing. The drow-in-light term (interval
+  x3) and the Druid near-vegetation term (interval - 1) are master's
+  forms again, which retires the 2026-09-18 `rn2(300)` adaptation.
+  Restful sleep healing (upstream 91c46ab54) is gone from both the
+  `u.uhp` and the polymorphed `u.mh` arms. 5.0 had paired its roll
+  with commoner healing potions (never landed) and the supply chests
+  (planned item 1.3). HP per turn, unencumbered, no Regeneration:
+
+  | XL | Con | master, now the branch | 5.0 | 5.0 vs master |
+  |----|-----|------------------------|------|---------------|
+  | 1  | 16  | 0.07                   | 0.17 | 2.5x faster   |
+  | 5  | 16  | 0.14                   | 0.21 | 1.5x faster   |
+  | 9  | 16  | 0.25                   | 0.25 | even          |
+  | 10 | 16  | 0.33                   | 0.26 | 0.8x          |
+  | 14 | 16  | 1.46                   | 0.30 | 5x slower     |
+  | 20 | 18  | 2.65                   | 0.38 | 7x slower     |
+  | 30 | 18  | 3.17                   | 0.48 | 6.6x slower   |
+  | 20 | 10  | 0.33                   | 0.30 | about even    |
+
+  regen_hp() is master's text again, the tortle's shell line
+  included (1 turn in 5 it sets the turn's healing to 1; ruled s378
+  after a first ruling for the branch's `!heal` form was made on
+  wrong numbers of mine - a tortle has Regeneration from XL 12, so
+  the two forms differ at XL 11 with Con 13+ only). Ruled 2026-10-18
+  and s378, BUG-3553 / 3554, commit pending.
 
 ### 2.4 Text and logs
 
@@ -1203,6 +1194,11 @@ tracker; sNNN = port session.
   material: the branch passes direct contact ("mouth contact"), its
   own choice since the materials port; 0.9.3 9168f7856 passes
   `!uarmg` (ruled s362, as suggested).
+- [r] "You yawn." four turns' warning before restful sleep puts the
+  hero to sleep (upstream 5b5e54779); 0.9.3 gives no warning. Kept,
+  and fixed so that a hero who is already asleep or fainted does not
+  yawn (ruled s378, against the recommendation to remove it;
+  BUG-3555, commit pending).
 
 ## 4. Open
 

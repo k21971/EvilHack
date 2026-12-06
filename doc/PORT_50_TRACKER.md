@@ -17,7 +17,33 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-06, session 377: THE PLATFORM
+- Phase 2 status (refreshed 2026-12-06, session 378: PLANNED
+  REMOVAL 1.4 IS DONE - HIT POINTS REGENERATE BY 0.9.3'S FORMULA
+  AGAIN (BUG-3553 / 3554). The session began as a walk through the
+  four open items outside the phase rows, and each got a ruling:
+  the five planned removals go 1.4, 1.3, 1.2, 1.1, 1.5; the three
+  cut upstream patches are held for the next 5.0-fixes session; the
+  statement census of EvilHack's own functions gets a pilot of 32
+  first; the upstream catch-up stays held (8f616090e, 15 past the
+  base, no trigger). Then 1.4: regen_hp() is 0.9.3's text - 1 HP
+  every 42 / (XL + 2) + 1 turns below XL 10, every third turn 1 or
+  rnd(Con) capped at XL - 9 from XL 10, Regeneration filling a turn
+  that healed nothing, the drow and Druid terms as intervals, no
+  restful-sleep healing. Two batteries, fourteen legs, every heal
+  logged by turn: all passed. I asked the tortle shell line twice,
+  the second time after the tester showed my first numbers could
+  not occur (a tortle has Regeneration from XL 12); it is 0.9.3's
+  exact line. The battery also met 5.0's "You yawn." warning before
+  restful sleep, never ruled on: kept, and no longer printed for a
+  hero who is already asleep or fainted (BUG-3555, vanilla's; on
+  the upstream table). The second reviewer found a bug both trees
+  have, by reading: a polymorphed hero whose tortle form ends
+  inside the shell stays in it in natural form, blind and unable
+  to move or come out, for up to 199 turns - a new MED row, ruled
+  NEXT, before removal 1.3. One count in the first battery is
+  unexplained and treated as chance (the archive entry has it).
+  No Phase 2 row closed, one MED minted; one upstream row added -
+  after session 377 the same day: THE PLATFORM
   ROW'S THREE LEFTOVER ITEMS ARE TAKEN (BUG-3548..3552). The Qt
   menus have entries for EvilHack's seven own commands (ruled: all
   seven), seen working on Xvfb in a normal and a wizard-mode game.
@@ -822,8 +848,11 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
-  prefix; 78 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 75 LOW;
-  recounted 2026-12-06, session 377: no Phase 2 row closed or minted
+  prefix; 79 = 0 HIGH + 3 MED + 0 SWEEP + 1 untagged + 75 LOW;
+  recounted 2026-12-06, session 378: no Phase 2 row closed and one
+  MED minted (a tortle shell that outlasts its form; planned removal
+  1.4 has no row, it lives in doc/PORT_50_REMOVALS.md); session 377
+  the same day closed or minted no Phase 2 row
   (three leftover items of the Phase 4 PLATFORM PARITY row; no
   Phase 4 row closed or minted), nor by session 376 the same day
   (the Phase 4 LOW row of the name leftovers closed, none minted),
@@ -858,7 +887,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  852 rows closed, 78 open
+  852 rows closed, 79 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -868,9 +897,11 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
     leaves the scroll of consecration, the Sword, the Armor or a
     Rider corpse where it was - at the carrier's feet for a carried
     one - and the bag of devouring refuses a bag holding one).
-  - 2 MED: door-material colors (an unported master feature; it
-    stays with Phase 4) and doorless doorways that never draw dark
-    (minted 2026-11-28, session 362, the old doorway thread). The
+  - 3 MED: door-material colors (an unported master feature; it
+    stays with Phase 4), doorless doorways that never draw dark
+    (minted 2026-11-28, session 362, the old doorway thread) and a
+    tortle shell that outlasts the form that has it (minted
+    2026-12-06, session 378; both trees; ruled next). The
     hero knocked through the air who dropped into the first water
     square (minted the same day) was closed by session 363
     (BUG-3489..3492). The long worm that never shrank when
@@ -27466,6 +27497,12 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       the DARK rate (20, 45); the same blind setup pre-fix gave 20.
       Human control unchanged (20 energy, 45 hp per 100 in a lit
       room).
+      SUPERSEDED for hit points 2026-12-06 (session 378, planned
+      removal 1.4, BUG-3553): regen_hp() runs master's interval
+      formula again, so the term is master's `rate *= 3` and the
+      `rn2(300)` die is gone. A drow at XL 14 heals every 9th turn
+      lit and every 3rd dark, at XL 5 every 21st and 7th (battery).
+      The energy arm is unchanged.
 - [x] LOW: mondata.c same_race() lacks master's EvilHack race arms
       PORTED 2026-09-18 (session 129, commit `Fix: same_race() and
       genus() lost EvilHack's race arms.` = d0907ec62, tracker
@@ -39582,6 +39619,30 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       and GRASS only. Port with the ultravision row below (tracker
       "LOW: ultravision's dark squares draw as lit"), which shares
       newsym()'s arm. Display only.
+- [ ] MED: a tortle shell outlasts the form that has it (minted
+      2026-12-06, session 378, by the second reviewer of the HP
+      regeneration slice; by reading, not run; 0.9.3 has it too). A
+      hero who is not a tortle polymorphs into a sea tortle or a
+      tortle shaman, retreats into the shell with #monster
+      (u.uinshell = 200), and the form ends - by its timer, or by
+      u.mh falling below 1 under attack, which is when a shell is in
+      use. polymon(), polyself() and druid_wildshape() call
+      toggleshell() first ("a tortle's shell doesn't come along to a
+      new form"); rehumanize() and polyman() do not, and nothing else
+      writes u.uinshell but nh_timeout()'s countdown. The hero is
+      back in natural form with Hidinshell set: blind, unable to walk
+      ("Your movement is constrained by your shell"), taking half
+      physical damage, and unable to come out, because #monster
+      answers "You don't have a special ability in your normal form!"
+      - for up to 199 turns. regen_hp()'s shell line then runs for a
+      hero above XL 11 as well. Variant: doenshelling()'s delayed path
+      sets `ga.afternmv = toggleshell`, which still fires if the form
+      changes during the 2 to 8 turns. FIX SHAPE to plan: end the
+      shell where the form ends, as the three siblings do, and a
+      frozen-unfixed archive entry for 0.9.3. RULED 2026-12-06: fix
+      it next session, BEFORE planned removal 1.3, with its own plan
+      and battery; reproduce it first (offered: after the removals;
+      now).
 - [ ] LOW, record: session 362 residue (minted 2026-11-28, the worm
       slice and the statement census's last two waves: what was seen
       and NOT changed). RULED not restored (REMOVALS section 3): (a)
@@ -46273,6 +46334,14 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       row (the hero knocked over water); three ruled NOT restored
       (REMOVALS section 3). Still UNRULED and outside the frame: the
       155 EvilHack-own functions (`stmtbatch.py --own`) - ask.
+      RULED 2026-12-06 (session 378): a PILOT OF 32 FIRST - one
+      seeded batch with two new blind calibration functions, about
+      0.5M reader tokens - then the maintainer rules on the rest with
+      the measured yield (offered: all at once, about 2.5M; close it
+      unread). Not run yet. Recount that day with `--own --skip
+      read-so-far.tsv`: 158 functions, 157 of EvilHack's own and the
+      vanilla droppables(), which has entered the frame since, 411
+      statements; mon.c 18, mcastu.c 12, muse.c 8, weapon.c 7.
 - [ ] LOW: NON_PM lookup hardening, own slice (minted 2026-11-19,
       session 348, the site census; third concrete instance of the
       archive-pass row above). 0.9.3 guards every lookup of a corpse's
@@ -47586,6 +47655,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-06 | Lesser candidates from the name-leftovers slice (session 376, the reviewer's read), vanilla text, not run: (1) win/win32/NetHackW.c's WinMain turns a save file given on the command line into `-u <name>` by looking for the first `-`, then a `.`, then the suffix "NetHack-saved-game"; set_savefile_name()'s WIN32 arm writes `<plname>.NetHack-saved-game` with no `username-` prefix, so the first `-` is the one inside the suffix and the block matches only a hero name that itself holds a `-`, and then passes the part after it ("Jean-Luc" gives `-u Luc`); (2) trapeffect_pit() and trapeffect_bear_trap() print "<Yname2(uarmf)> protects you" with a fixed singular verb (fine for "Your pair of dwarvish boots" on the branch) | (1) the literal follows the branch's suffix (BUG-3547), the logic is not changed; (2) not changed; not sent; minor, do not join the send queue on their own |
 | 2026-12-06 | A Qt menu entry that is sent by command name can open the empty command popup instead of running its command (win/Qt/qt_main.cpp, win/Qt/qt_xcmd.cpp NetHackQtExtCmdRequestor::get(); both files byte-identical in Official_nh50 at fbe8484a1, and get()'s lines are the same at upstream d811e8f36; SEEN on a Qt6 build of the branch before the fix, session 377): an entry whose command has no usable key queues `#` plus cmdname_from_func(fn, buf, FALSE), the shortest prefix unique among the commands of the current play mode; get() matches the queued letters with strncmp() against every entry of extcmdlist[], wizard-mode ones included, stops at the second match and lets the popup open with a bare `#`. Game > Compilation sends "version", which also starts "versionshort": it always opens the popup (vanilla has both commands, `#version` on M-v). In a normal game a prefix that is unique only without the wizard-mode commands does the same - "ti" for `#tip` against "timeout", "pa" for `#pay` against "panic" - but no vanilla menu entry sends one of those today (Pay has a key, Tip has no entry); EvilHack's new Steal entry ("st" against "stats") would have. Fix on the branch: get() returns at once when the queued text is a whole name and no longer stops scanning at the second partial match; the menu builder and FuncAsCommand() pass TRUE, the whole name, which get() reads in one piece. Side effect to state in a PR: keyboard type-ahead that spells a whole name with a longer sibling (`#drop`, `#save`, `#run`) now runs it at once, where it used to open the empty popup; the popup's own typed rule is unchanged | branch: fixed (BUG-3548, 6d012f726); two files, about a dozen lines; not sent; no patch cut; triage pending |
 | 2026-12-06 | Lesser candidates from the platform leftovers slice (session 377; vanilla text checked in Official_nh50 at fbe8484a1; (1) seen by the tester, the rest read, not run): (1) Qt's command popup runs a command as soon as the typed text is unique among the commands its filter shows: in a normal game ("Traditional extended commands") a single `q` picks quit, and the rest of a typed "quit" lands in the next prompt's text field. (2) The Qt menus hard-code `#` for entries sent by name (qt_main.cpp, the menu builder and FuncAsCommand()), so with `#` rebound the letters of the name run as commands. (3) win/win32/mhstatus.h's fieldorder2 and sys/libnh/libnhmain.c's STATUS_FIELD list have no BL_WEAPON, BL_ARMOR, BL_TERRAIN or BL_VERS (tty's orders have them; the branch's HTML dump tables, the fork's code, lack them as well). (4) sys/msdos/Makefile.GCC's dlb list has no keyhelp or usagehlp, and sys/vms/install.com's help_files no optmenu or usagehlp. (5) sys/vms/Makefile_top.vms's `dlb` rule hands dlb shell wildcards (`???-goal.lua`, `bigrm-*.lua`), which dlb does not expand, and its `check-dlb` is disabled: by the reviewer's read the rule cannot build a complete nhdat as written | not changed on the branch but for the Guidebook lines added to (4)'s and (5)'s files (BUG-3549); not sent; minor, do not join the send queue on their own |
+| 2026-12-06 | A hero who is already asleep or fainted "yawns" (session 378; SEEN by the tester on the branch, three lines in one 70-turn sleep; vanilla text checked at upstream 8f616090e): sleep_dialogue() (timeout.c, 5b5e54779) prints "You yawn." when the sleepiness timer reads 4 without looking at the hero's state, while the SLEEPY arm of nh_timeout() only re-rolls the timer `if (unconscious() \|\| Sleep_resistance)`. A hero put down by a trap, a ray, a potion or hunger while wearing an amulet of restful sleep yawns at every re-roll. Lesser, by the reviewer's read: a sleep-resistant hero yawns each cycle and never sleeps; potionbreathe()'s and the pan flute's "You yawn." can print for an unconscious hero too | fixed on the branch 2026-12-06 (BUG-3555; `i == 4 && !unconscious()`); not sent; no patch cut; minor (text), a one-line patch; triage pending |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -48349,6 +48419,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-05 | Platform parity, after slice (e): the Atari's discarded start-up messages and its exit prompt (Phase 4 / session 375, "resume phase 2"; AskUserQuestion x4 with five questions, all as recommended; plan approved). No slice question: the MED row was first on the platform row's list. (0) UPSTREAM: held with no question - NetHack-5.0 still at ef168375c, seven commits past the base, no crash or gameplay fix. (1) SEE IT FIRST, asked before the plan: BOTH CHECKS in Hatari on HEAD's package (a bad config line; the exit prompt, reached through a .GTP copy from the desktop); not taken: the config line only, or no launch and a plan from reading. Both faults were real and the prompt worse than the row said (no key ends it). (2) THE WAIT, asked in plan mode: SHOW, THEN WAIT - the held lines go in the message window and the port's More box holds the start-up until a key, as tty and the Windows GUI do; not taken: show with no wait (vanilla's intended shape), or one box before the name prompt. APPROVED WITH THE PLAN (BUG-3545): the flush moved to the message window's first display; getreturn() takes a carriage return (in the shared file, not in Gem_nhgetch(), where Return would become Ctrl-J for the whole game); a close of the GEM session in msexit() only if the desktop did not come back usable (it did; not applied); seven tester legs under a go-ahead worded by purpose. (3) THE PROMPT'S HAZARDS, asked after the first battery and review (F2 crashing through a null map pointer and a live menu bar at the prompt, by reading): FIX NOW - on the Atari the usage text closes the windows first; not taken: a row only, or a guard on F2 alone. The tester saw both hazards on the first build before the fix was tested. (4) THE SECOND PASS, same question round, and (5) THE THIRD PASS, after the second review's MED: LAUNCH NOW both times; not taken: wait, skip. NOT ASKED, session calls: the paging repair itself (the object tree put in place before the redraw area is measured; the flush paging the lines) - a fault of my first build, found by the battery; the first review's LOWs folded (the buffer marked empty before the loop, Escape's flag cleared after the flush, a stale comment) and the second's (the page from the window, not the raw `vary_msgcount`; counted in window lines; the tree positioned at every display; a comment moved); not taken: making Gem_flush_preinit_raw() static, since vanilla has it global; two code commits (the messages; the prompt); the cosmetic leftovers recorded on two upstream rows and the name leftovers row, no new open row. WRONG IN MY BRIEFS, corrected by the testers and the reviewer: the game prints `'suchoption'` (the core strips "no"); a cancelled name prompt is not an exit path; the Amiga recipe does not compile pcsys.c. | maintainer (1-5, the plan); session (rest) |
 | 2026-12-06 | The name leftovers and one upstream hand-port (Phase 4 / session 376, "resume phase 2"; AskUserQuestion x5 with ten questions; plan approved). No slice question: the LOW row was first on the platform row's list and its items were the maintainer's calls. (0) UPSTREAM at d811e8f36, 14 past the base, one gameplay fix the branch lacked (73e1214e4, a rider's boots credited for a spiked pit's spikes): HOLD AND HAND-PORT with upstream's text (recommended; not taken: catch-up 6 now, or hold without porting). ASKED AGAIN the same day, because the first question did not say that planned removal 1.2 deletes the whole iron-footwear trap package: KEEP THE LINE UNTIL 1.2 LANDS (recommended; not taken: drop the hand-port, or do removal 1.2 next). (1) THE READMES: EvilHack's GitHub for bug reports and source AND a line naming the port's origin (over my pick, the addresses only). (2) THE MAN PAGE: the title, NAME and SYNOPSIS say evilhack, "possibly evilhack.cnf", evilhack.txt regenerated (recommended); then, asked with the exact lines, the example command, the FILES entry and the playground path (evilhackdir) too - all three ticked. Prose "NetHack" stays. (3) THE MAC ABOUT CREDIT: EvilHack's credit added before NetHack's (over my pick, vanilla's line with the year range restored); then, shown three layouts, ONE LINE PER CREDIT with the box a line taller (recommended). (4) FOUR ONE-LINERS, all ticked: the usage text and macOS's "EvilHack Defaults" (both recommended), the Windows save suffix and Recover's Help dialog (both over my "not recommended" - slice (d) had left the suffix, and the dialog cannot be seen here). (5) BATTERY: two short wizard-mode legs (recommended). (6) FOUR MORE GROUPS the reviewer saw in passing, all ticked: the three port start-up messages (recommended), the Unix tty error prefixes, the Amiga requester title, the classic Mac's "Mac Hack" program name. Session calls, plan-approved: one BUG id for the hand-port (BUG-3546) and one for all the names (BUG-3547); the Recover text as a resource added after mrecover.hqx's, the binary not edited; the year ranges read from the banners, not typed; the NH_DATESUB template comment, the hints' comment lines and Recover's `vers` strings left; the reviewer's two in-scope notes folded in without a question (the NetHackW.c suffix site, a third `--copy` line for the fat Recover). WRONG IN MY QUESTIONS AND BRIEFS: the first boots question left out removal 1.2 (re-asked); the battery question said a hero on foot takes no damage - the plain fall still costs 1 to 6, only the spikes are blocked (the brief had it right); the steed line reads "The poor pony lands ...", not "Poor <steed> lands ..."; the brief wished for "iron shoes", which is leather low boots on this branch (the tester used dwarvish boots); my first save-suffix census was a `git grep` cut off by `head` at ten lines and missed win/win32/NetHackW.c. | maintainer (0-6, the plan); session (rest) |
 | 2026-12-06 | The platform row's leftovers (Phase 4 / session 377, "resume phase 2"; AskUserQuestion x2 with four questions; plan approved). No slice question: the three items were next on the platform row's list, in its order. (1) QT MENUS: ALL SEVEN entries for EvilHack's own commands, placed by kind and shown to every hero as vanilla shows Turn undead (recommended; not taken: only the three any hero can use, or none as 0.9.3 and vanilla). (2) SLICE (c)'S LINES, a multi-select of three with the first two recommended: TAKEN the Guidebook on VMS and native DJGPP, and the macOS bundle and package targets; NOT TAKEN the Xcode project. (3) ITEM (10)'S ONE-LINERS, a multi-select of four with the first two recommended: ALL FOUR TAKEN - the source archive targets, libnh's status constants, the realtime clock in the dump and the Windows GUI list, the VMS install documents. (4) ASKED AGAIN after the dump tester corrected my premise (the .txt dump's status lines are 0.9.3's two do_statusline lines and never came from the table the change touched; only the .html gained the clock): LEAVE THE .TXT AS IT IS (recommended; not taken: add the clock to do_statusline2(), or take it out of the .html again). APPROVED WITH THE PLAN, each flagged there as the session's own pick: the bundle identifiers `org.evilhack.macos` and `org.evilhack.term` (0.9.3 kept `org.nethack.term`), the two condition constants folded into the libnh change, the vanilla Qt fix found on the way as its own commit (BUG-3548), and `make bundle` plus `make build_package_root` in the mac-build job. Session calls: a second wrong premise, said in the plan before approval - libnh's table is WebAssembly-only, so nothing here compiles it; the sentence under Install501.vms's title put back to vanilla's after the review, the plan had changed it; `"Guidebook"` quoted in the VMS list and its clean line, and libnh's second condition list, from the review; #removeimarkers left off the menus; install.com left alone; no upstream patch cut. | maintainer (1-4, the plan); session (rest) |
+| 2026-12-06 | The open items outside the phase rows, and planned removal 1.4 (Phase 2 / session 378, "lets go over what you need here"; AskUserQuestion x4 with eight questions: five as recommended, one free-text, one re-asked after I corrected my own premise; two plans approved). (0) UPSTREAM: held with no question - NetHack-5.0 at 8f616090e, 15 commits past the base fbe8484a1; the one new commit only touches sys/windows/Makefile.nmake. (1) REMOVAL ORDER: by weight in play - 1.4, 1.3, 1.2, 1.1, 1.5 (offered: iron boots first; smallest first; keep them parked). (2) THE THREE CUT UPSTREAM PATCHES (Windows sysconf GDBPATH, Amiga gcc 15+, the Amiga notes): HOLD ALL THREE until the next 5.0-fixes session - against my pick to send them now; all three passed `git apply --check` at 8f616090e. (3) STATEMENT CENSUS OF EVILHACK'S OWN FUNCTIONS: a pilot of 32 first, then re-rule (offered: all 158 at once; close it unread). (4) NEXT SLICE: a planned removal (offered: a 5.0-fixes session; the census read). (5) TORTLE SHELL LINE of regen_hp(), asked twice. First answer: keep the branch's `!heal` test, "the shell never slows healing" - given on rates I had quoted for a hiding tortle at XL 14 to 30 without Regeneration, which no real tortle is (Regeneration at XL 12 on both trees; the tester found it). Re-asked with the premise corrected: 0.9.3'S EXACT LINE. Still not the whole truth, found by the second reviewer afterwards: a non-tortle hero stuck in a shell in natural form (the new MED row) meets the line above XL 11. (6) THE YAWN, a 5.0 rule never ruled on (upstream 5b5e54779, "You yawn." before restful sleep strikes; 0.9.3 has no warning): KEEP IT AND FIX IT FOR A HERO WHO IS ALREADY ASLEEP - free text, against my pick to remove it as 0.9.3; implemented as `!unconscious()`, which covers a faint as well; the 2% of naps that now come unwarned right after another nap are accepted by reading. (7) THE SHELL THAT OUTLASTS ITS FORM (new MED row, both trees): fix it next session, before removal 1.3 (offered: after the removals; now). Each plan's approval covered its battery launch. Not asked: the unexplained count of 1s in the first battery's shell windows, treated as chance (BUG-3553's entry). | maintainer (1-7); session (0, the last line) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
