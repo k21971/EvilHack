@@ -304,7 +304,9 @@ sleep_dialogue(void)
 {
     long i = (HSleepy & TIMEOUT);
 
-    if (i == 4)
+    /* a hero who is already out does not yawn; one still out when the
+       timer runs out gets it re-rolled instead of a sleep */
+    if (i == 4 && !unconscious())
         You("yawn.");
 }
 
