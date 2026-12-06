@@ -102,6 +102,8 @@ sys/amiga/regex/
 __pycache__/
 nethack-???-src.tar.gz
 nethack-???-src.zip
+evilhack-???-src.tar.gz
+evilhack-???-src.zip
 
 #misc
 CLAUDE.md
