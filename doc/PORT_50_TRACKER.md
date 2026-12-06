@@ -37,7 +37,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   Two premises of mine were wrong and are corrected in the row:
   libnh's table cannot be compiled here, and the .txt dump's status
   lines never came from the table - ruled: the .txt stays 0.9.3's.
-  The macOS steps have never run anywhere: read the first CI run.
+  The macOS steps, which nothing had ever run, passed at their
+  first CI run (47699151405, all nine jobs green).
   NEXT: nothing plannable is left on the platform row on this
   host. No Phase 2 or Phase 4 row closed or minted; two upstream
   rows added -
@@ -44654,9 +44655,10 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       optional menu entries, the lines slice (c)'s note leaves,
       item (10)'s one-liners.
       2026-12-06 (session 377): THE THREE LEFTOVER ITEMS ARE TAKEN
-      (BUG-3548..3552, commits pending; RULED, AskUserQuestion x2
-      with four questions, decisions log; the reviewer PASS, six
-      LOW, three folded in).
+      (BUG-3548..3552; 6d012f726, cd3e6feac, 750dd6c78, 6aa7c72e4,
+      64bcfffc2, 7d3e16077, 85a50e8da, ea47eb2af; RULED,
+      AskUserQuestion x2 with four questions, decisions log; the
+      reviewer PASS, six LOW, three folded in).
       QT MENUS (RULED: all seven). Gear > Toggle shield use; Action >
       Forge, Order pet, Steal; Magic > Telekinesis, Vampire
       shapechange, Druid wildshape - shown to every hero, each
@@ -44705,10 +44707,24 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       dump's tables, mhstatus.h and libnh also lack 5.0's weapon,
       armor, terrain and version fields, which tty has (vanilla's;
       upstream table).
+      CI RUN 47699151405 (on 1290481bc, the nine commits in one
+      push) IS GREEN on all nine jobs, and THE MACOS STEPS PASSED AT
+      THEIR FIRST RUN. `make bundle` built bundle/EvilHackTerm.app
+      with Contents/MacOS/EvilHack, the launcher and
+      EvilHackTerm.icns; plutil finds the plist OK and the bundled
+      binary prints its version. `make build_package_root` staged
+      PKGROOT with the game, recover, both man pages, the Guidebook,
+      nhdat, sysconf and the data files. Seen in that log: `make
+      bundle` re-points the installed ~/bin/evilhack launcher at the
+      bundle inside the build tree (vanilla's updatescript). Windows:
+      nmake at its one `warning C` line (nhlua.c C4324), the solution
+      and MinGW none, so mhstatus.h compiles; MS-DOS, the Amiga and
+      the Atari at their 8, 7 and 3 compiler warnings.
       LEFT on this row: nothing more that can be planned on this
       host. Open are the Xcode project (not taken), the checks that
       need a Windows machine or an emulator (listed above), and the
-      first CI run of the macOS bundle steps.
+      rest of the macOS package target (osacompile, the Guidebook
+      pdf, pkgbuild), which is by reading.
 - [x] LOW: NetHack's name where the slice (e) rename did not reach
       (minted 2026-12-05, session 374, from the reviewer's census of
       BUG-3542). Each one line, none blocks a package: (1) Recover's
@@ -47568,7 +47584,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-06 | NOTE, nothing to send: upstream 73e1214e4 ("shouldn't have iron shoe spike protection while riding", src/trap.c trapeffect_pit(): the boots line and its relevant_spikes reset gain `!u.usteed &&`) was HAND-PORTED with upstream's text unchanged (BUG-3546; session 376, held merge, upstream head d811e8f36, 14 past the base fbe8484a1). At the catch-up merge it should merge clean. Its doc/fixes5-0-1.txt line (d811e8f36) was NOT taken and arrives with the merge. Also not taken, all arriving with the merge: 5c510cab0 (README), 814067324 and b10d74c12 (a rewrite of sys/windows/Makefile.nmake, which conflicts with the branch's EvilHack names - a trial at d811e8f36 shows five conflicted files: Files, src/options.c, sys/windows/Makefile.nmake, sys/windows/vs/NetHack/afternethack.proj, util/sfctool.c), 77063dc17 (the row below), b61533511 (build-nmake.txt), and the seven that were already waiting on 2026-12-05 (the menu-key rewrite 881a9f291 with db4edc4f3 and 4d83b18f6, 877133dd0, d418ff5ff, 1ba132eef, ef168375c). Lesser candidates beside the fix, read on the branch and by the reviewer in upstream at 73e1214e4, not run: the same rider question stands at trapeffect_poly_trap() (a rider's metal boots absorb the trap, which is deleted before steedintrap() is reached, so the steed is spared as well), trapeffect_anti_magic() (the rider's boots take the drain) and trapeffect_landmine() (the rider's boots quarter the rider's damage; the steed's own rnd(16) is not reduced) | branch: the pit line fixed (cb6afb765); the three sibling arms not changed - planned removal 1.2 deletes the whole iron-footwear package; nothing to send |
 | 2026-12-06 | util/sfctool.c at upstream d811e8f36 (77063dc17, "Windows: util build fix") calls `get_plname_from_file(nhfp[srcidx], plname, TRUE, TRUE)`: the third parameter is `size_t bufsz` since 4406d4965 / 3cb4992e9, and get_plname_from_file() (src/restore.c) starts with `if (bufsz != PL_NSIZ_PLUS) return -1;`, before it reads anything. TRUE is 1, so the call returns -1 without consuming the plname-size int and the name bytes, sfctool ignores the result, and the getlev() that follows reads from the wrong place in the save file: by reading, no conversion can get past the header. Before 77063dc17 the call had three arguments and the tool did not compile. Read at d811e8f36, not run (the branch never built vanilla's sfctool at that head) | branch unaffected: its call passes `sizeof plname` and aborts on a negative result (catch-up 3's fix). KEEP THE BRANCH'S CALL at the merge - util/sfctool.c conflicts there. Not sent; a one-line patch (`sizeof plname`) is the candidate |
 | 2026-12-06 | Lesser candidates from the name-leftovers slice (session 376, the reviewer's read), vanilla text, not run: (1) win/win32/NetHackW.c's WinMain turns a save file given on the command line into `-u <name>` by looking for the first `-`, then a `.`, then the suffix "NetHack-saved-game"; set_savefile_name()'s WIN32 arm writes `<plname>.NetHack-saved-game` with no `username-` prefix, so the first `-` is the one inside the suffix and the block matches only a hero name that itself holds a `-`, and then passes the part after it ("Jean-Luc" gives `-u Luc`); (2) trapeffect_pit() and trapeffect_bear_trap() print "<Yname2(uarmf)> protects you" with a fixed singular verb (fine for "Your pair of dwarvish boots" on the branch) | (1) the literal follows the branch's suffix (BUG-3547), the logic is not changed; (2) not changed; not sent; minor, do not join the send queue on their own |
-| 2026-12-06 | A Qt menu entry that is sent by command name can open the empty command popup instead of running its command (win/Qt/qt_main.cpp, win/Qt/qt_xcmd.cpp NetHackQtExtCmdRequestor::get(); both files byte-identical in Official_nh50 at fbe8484a1, and get()'s lines are the same at upstream d811e8f36; SEEN on a Qt6 build of the branch before the fix, session 377): an entry whose command has no usable key queues `#` plus cmdname_from_func(fn, buf, FALSE), the shortest prefix unique among the commands of the current play mode; get() matches the queued letters with strncmp() against every entry of extcmdlist[], wizard-mode ones included, stops at the second match and lets the popup open with a bare `#`. Game > Compilation sends "version", which also starts "versionshort": it always opens the popup (vanilla has both commands, `#version` on M-v). In a normal game a prefix that is unique only without the wizard-mode commands does the same - "ti" for `#tip` against "timeout", "pa" for `#pay` against "panic" - but no vanilla menu entry sends one of those today (Pay has a key, Tip has no entry); EvilHack's new Steal entry ("st" against "stats") would have. Fix on the branch: get() returns at once when the queued text is a whole name and no longer stops scanning at the second partial match; the menu builder and FuncAsCommand() pass TRUE, the whole name, which get() reads in one piece. Side effect to state in a PR: keyboard type-ahead that spells a whole name with a longer sibling (`#drop`, `#save`, `#run`) now runs it at once, where it used to open the empty popup; the popup's own typed rule is unchanged | branch: fixed (BUG-3548, commit pending); two files, about a dozen lines; not sent; no patch cut; triage pending |
+| 2026-12-06 | A Qt menu entry that is sent by command name can open the empty command popup instead of running its command (win/Qt/qt_main.cpp, win/Qt/qt_xcmd.cpp NetHackQtExtCmdRequestor::get(); both files byte-identical in Official_nh50 at fbe8484a1, and get()'s lines are the same at upstream d811e8f36; SEEN on a Qt6 build of the branch before the fix, session 377): an entry whose command has no usable key queues `#` plus cmdname_from_func(fn, buf, FALSE), the shortest prefix unique among the commands of the current play mode; get() matches the queued letters with strncmp() against every entry of extcmdlist[], wizard-mode ones included, stops at the second match and lets the popup open with a bare `#`. Game > Compilation sends "version", which also starts "versionshort": it always opens the popup (vanilla has both commands, `#version` on M-v). In a normal game a prefix that is unique only without the wizard-mode commands does the same - "ti" for `#tip` against "timeout", "pa" for `#pay` against "panic" - but no vanilla menu entry sends one of those today (Pay has a key, Tip has no entry); EvilHack's new Steal entry ("st" against "stats") would have. Fix on the branch: get() returns at once when the queued text is a whole name and no longer stops scanning at the second partial match; the menu builder and FuncAsCommand() pass TRUE, the whole name, which get() reads in one piece. Side effect to state in a PR: keyboard type-ahead that spells a whole name with a longer sibling (`#drop`, `#save`, `#run`) now runs it at once, where it used to open the empty popup; the popup's own typed rule is unchanged | branch: fixed (BUG-3548, 6d012f726); two files, about a dozen lines; not sent; no patch cut; triage pending |
 | 2026-12-06 | Lesser candidates from the platform leftovers slice (session 377; vanilla text checked in Official_nh50 at fbe8484a1; (1) seen by the tester, the rest read, not run): (1) Qt's command popup runs a command as soon as the typed text is unique among the commands its filter shows: in a normal game ("Traditional extended commands") a single `q` picks quit, and the rest of a typed "quit" lands in the next prompt's text field. (2) The Qt menus hard-code `#` for entries sent by name (qt_main.cpp, the menu builder and FuncAsCommand()), so with `#` rebound the letters of the name run as commands. (3) win/win32/mhstatus.h's fieldorder2 and sys/libnh/libnhmain.c's STATUS_FIELD list have no BL_WEAPON, BL_ARMOR, BL_TERRAIN or BL_VERS (tty's orders have them; the branch's HTML dump tables, the fork's code, lack them as well). (4) sys/msdos/Makefile.GCC's dlb list has no keyhelp or usagehlp, and sys/vms/install.com's help_files no optmenu or usagehlp. (5) sys/vms/Makefile_top.vms's `dlb` rule hands dlb shell wildcards (`???-goal.lua`, `bigrm-*.lua`), which dlb does not expand, and its `check-dlb` is disabled: by the reviewer's read the rule cannot build a complete nhdat as written | not changed on the branch but for the Guidebook lines added to (4)'s and (5)'s files (BUG-3549); not sent; minor, do not join the send queue on their own |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)

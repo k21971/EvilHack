@@ -914,7 +914,8 @@ tracker; sNNN = port session.
   NetHack's; `make archives` writes evilhack-100-src.tar.gz / .zip
   under EvilHack-1.0.0/, not nethack-501-src.* under NetHack-5.0.1/;
   the two VMS install documents are titled EvilHack 1.0.0 (s377,
-  BUG-3550, BUG-3551; RULED 2026-12-06; 0.9.3 kept vanilla's names
+  BUG-3550, BUG-3551; 64bcfffc2, 6aa7c72e4, ea47eb2af; RULED
+  2026-12-06; 0.9.3 kept vanilla's names
   for the package files and the VMS document and had no archives
   target).
 - [x] "Boom!" before every explosion the hero sees (s258, BUG-2560,
