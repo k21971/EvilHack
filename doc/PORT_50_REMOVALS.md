@@ -852,7 +852,7 @@ tracker; sNNN = port session.
   after a first ruling for the branch's `!heal` form was made on
   wrong numbers of mine - a tortle has Regeneration from XL 12, so
   the two forms differ at XL 11 with Con 13+ only). Ruled 2026-10-18
-  and s378, BUG-3553 / 3554, commit pending.
+  and s378, BUG-3553 / 3554, 23192aab4.
 
 ### 2.4 Text and logs
 
@@ -1198,7 +1198,7 @@ tracker; sNNN = port session.
   hero to sleep (upstream 5b5e54779); 0.9.3 gives no warning. Kept,
   and fixed so that a hero who is already asleep or fainted does not
   yawn (ruled s378, against the recommendation to remove it;
-  BUG-3555, commit pending).
+  BUG-3555, 548f6f302).
 
 ## 4. Open
 
