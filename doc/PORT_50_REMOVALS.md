@@ -66,6 +66,9 @@ slice. Scopes below were ruled via AskUserQuestion on 2026-10-17;
   2. `trapeffect_bear_trap()`: "<boots> protects your leg.", no
      wound; a trapped monster skips its d(2,4).
   3. `trapeffect_pit()`: spiked-pit spikes blocked, hero and monster.
+     Since s376 (BUG-3546, upstream 73e1214e4 hand-ported) the hero's
+     boots line is skipped for a rider; RULED 2026-12-06 to keep that
+     condition only until this removal lands - it goes with the arm.
   4. `trapeffect_anti_magic()`: positively enchanted iron boots lose
      enchantment instead of the wearer being drained.
   5. `trapeffect_landmine()`: damage `(rnd(16) + 3) / 4`.
@@ -895,6 +898,15 @@ tracker; sNNN = port session.
   files each package ships or writes (s374, BUG-3542,
   319ea1d52; under the 2026-12-04 ruling). VMS still reads
   NetHack.cnf.
+- [x] macOS no longer falls back to vanilla's
+  "Library/Preferences/NetHack Defaults" (or that name with .txt)
+  when there is no ~/.evilhackrc: the names are "EvilHack Defaults"
+  and "EvilHack Defaults.txt". Windows save files end in
+  ".EvilHack-saved-game", not ".NetHack-saved-game". The MS-DOS and
+  Atari usage text and the man page's title, synopsis, example and
+  playground path name the program EvilHack / evilhack (s376,
+  BUG-3547; RULED 2026-12-06; 0.9.3 had vanilla's names in all of
+  them).
 - [x] "Boom!" before every explosion the hero sees (s258, BUG-2560,
   81f2eaeef; master never printed it; an unseen blast still reads
   "You hear a blast.").
