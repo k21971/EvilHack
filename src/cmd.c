@@ -99,8 +99,6 @@ staticfn void cmdbind_add(uchar, const struct ext_func_tab *, boolean);
 staticfn void cmdbind_remove(uchar);
 staticfn void cmdbind_swapkeys(uchar, uchar);
 staticfn int doenshelling(void);
-staticfn int dodruidwildshape(void);
-staticfn int dovampireshapechange(void);
 staticfn int dosuspend_core(void);
 staticfn int dosh_core(void);
 staticfn int doherecmdmenu(void);
@@ -5692,7 +5690,7 @@ yn_func_menu_opt(winid win, char key, const char *text, char def)
 }
 
 /* #wildshape command - change druid's form */
-staticfn int
+int
 dodruidwildshape(void)
 {
     if (!Role_if(PM_DRUID)) {
@@ -5743,7 +5741,7 @@ dodruidwildshape(void)
 }
 
 /* #shapechange command - change vampire's form */
-staticfn int
+int
 dovampireshapechange(void)
 {
     if (!Race_if(PM_VAMPIRE)) {
