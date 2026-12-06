@@ -905,8 +905,18 @@ tracker; sNNN = port session.
   ".EvilHack-saved-game", not ".NetHack-saved-game". The MS-DOS and
   Atari usage text and the man page's title, synopsis, example and
   playground path name the program EvilHack / evilhack (s376,
-  BUG-3547; RULED 2026-12-06; 0.9.3 had vanilla's names in all of
-  them).
+  BUG-3547, 797285720; RULED 2026-12-06; 0.9.3 had vanilla's names
+  in all of them).
+- [x] The macOS bundle is EvilHackTerm.app (identifier
+  org.evilhack.macos, not org.nethack.macos) and the package files
+  and helper applications are EvilHack-...-mac-Term.pkg / .dmg,
+  EvilHackTerm, EvilHackRecover and EvilHackGuidebook, not
+  NetHack's; `make archives` writes evilhack-100-src.tar.gz / .zip
+  under EvilHack-1.0.0/, not nethack-501-src.* under NetHack-5.0.1/;
+  the two VMS install documents are titled EvilHack 1.0.0 (s377,
+  BUG-3550, BUG-3551; RULED 2026-12-06; 0.9.3 kept vanilla's names
+  for the package files and the VMS document and had no archives
+  target).
 - [x] "Boom!" before every explosion the hero sees (s258, BUG-2560,
   81f2eaeef; master never printed it; an unseen blast still reads
   "You hear a blast.").
