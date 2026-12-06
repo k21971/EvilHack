@@ -1345,8 +1345,6 @@ regen_pw(int wtcap)
     }
 }
 
-#define U_CAN_REGEN() (Regeneration || (Sleepy && u.usleep))
-
 /* maybe recover some lost health (or lose some when an eel out of water) */
 staticfn void
 regen_hp(int wtcap)
@@ -1382,7 +1380,7 @@ regen_hp(int wtcap)
                of the Dead */
             if ((!Is_valley(&u.uz) || is_undead(gy.youmonst.data))
                 && !wielding_artifact(ART_WAND_OF_ORCUS)
-                && (U_CAN_REGEN()
+                && (Regeneration
                     || (encumbrance_ok
                         && !(svm.moves % ((druid_form || vampire_form)
                                           ? 9L : 20L)))))
@@ -1417,30 +1415,53 @@ regen_hp(int wtcap)
            points while located in the Valley of the Dead, except for
            Draugr/Vampires */
         if (u.uhp < u.uhpmax && elf_can_regen() && orc_can_regen()
-            && (encumbrance_ok || U_CAN_REGEN())
+            && (encumbrance_ok || Regeneration)
             && (!Is_valley(&u.uz)
                 || Race_if(PM_DRAUGR) || Race_if(PM_VAMPIRE))
             && !infidel_no_amulet
             && !wielding_artifact(ART_WAND_OF_ORCUS)) {
-            /* the near-vegetation multiplier mirrors master's shortened
-               moves-modulo interval (3 -> 2), a 1.5x healing rate; a
-               Drow in the light rolls against a die three times the
-               size, master's tripled interval as an exact third */
-            int chance = (u.ulevel + (int) ACURR(A_CON))
-                         * (druid_near_veg ? 3 : 2) / 2;
+            if (u.ulevel > 9) {
+                long rate = 3L;
 
-            heal = chance > rn2(drow_in_light
-                                ? 100 * (int) LIT_DROW_HREGEN_MULTI : 100);
+                if (drow_in_light)
+                    rate *= LIT_DROW_HREGEN_MULTI;
+
+                if (druid_near_veg)
+                    rate -= 1L;
+
+                if (!(svm.moves % rate)) {
+                    int Con = (int) ACURR(A_CON);
+
+                    if (Con <= 12) {
+                        heal = 1;
+                    } else {
+                        heal = rnd(Con);
+                        if (heal > u.ulevel - 9)
+                            heal = u.ulevel - 9;
+                    }
+                }
+            } else { /* u.ulevel <= 9 */
+                long rate = (long) ((MAXULEV + 12) / (u.ulevel + 2) + 1);
+
+                if (drow_in_light)
+                    rate *= LIT_DROW_HREGEN_MULTI;
+
+                if (druid_near_veg)
+                    rate -= 1L;
+
+                if (!(svm.moves % rate))
+                    heal = 1;
+            }
 
             /* tortles gain some accelerated regeneration while
                inside their shell */
-            if (Hidinshell && !Regeneration && !heal && !rn2(5))
-                heal = 1;
+            if (Hidinshell && !Regeneration) {
+                if (!rn2(5))
+                    heal = 1;
+            }
 
-            if (U_CAN_REGEN())
-                heal += 1;
-            if (Sleepy && u.usleep)
-                heal++;
+            if (Regeneration && !heal)
+                heal = 1;
 
             if (heal && !(Withering && heal > 0)) {
                 disp.botl = TRUE;
@@ -1457,7 +1478,6 @@ regen_hp(int wtcap)
         interrupt_multi("You are in full health.");
 }
 
-#undef U_CAN_REGEN
 #undef LIT_DROW_EREGEN_MULTI
 #undef LIT_DROW_HREGEN_MULTI
 
