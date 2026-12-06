@@ -145,7 +145,7 @@ quest_levs:
 	$(TOUCH) quest_levs
 
 clean:
-	-delete/log spec_levs.;*,quest_levs.;*,gitinfo.txt;*
+	-delete/log spec_levs.;*,quest_levs.;*,gitinfo.txt;*,Guidebook.;*
 
 spotless: clean
 	-delete/log nhdat,$(addsuffix ;*$(comma),$(VARDAT) \

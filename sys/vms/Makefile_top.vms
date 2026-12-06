@@ -130,7 +130,10 @@ VARDAT = $(VARDATD) $(VARDATND)
 # end of configuration
 #
 
-DATHELP = help hh cmdhelp keyhelp history opthelp optmenu usagehlp wizhelp
+# Guidebook is quoted so that the name keeps its capital letter on its
+# way to dlb; the game asks nhdat for it by that exact name
+DATHELP = help hh cmdhelp keyhelp history opthelp optmenu usagehlp wizhelp \
+	"Guidebook"
 
 SPEC_LEVS = bigrm-*.lua castle-?.lua forest.lua goblintown*.lua hdgn.lua \
 	hella-?.lua hellb-?.lua hellc-?.lua icequeen-?.lua \
@@ -245,8 +248,11 @@ check-dlb: options
 	echo "disabled $@"
 #	@if egrep -s librarian dat/options ; then $(MAKE) dlb ; else true ; fi
 
+# the doc rules are disabled here, so the Guidebook that goes into
+# nhdat is the formatted copy that comes with the sources
 dlb:
 	pipe set def $(UTIL) && $(MAKE) dlb && set def [-]
+	copy $(DOC)Guidebook.txt $(DAT)Guidebook.
 	pipe set def $(DAT) && LC_ALL=C && mcr [-.util]dlb cf nhdat $(DATDLB) \
 		&& set def [-]
 
