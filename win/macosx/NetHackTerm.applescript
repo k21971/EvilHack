@@ -15,7 +15,7 @@ set debug to false
 set needshutdown to false
 
 tell application "Finder"
-	set bundleAppPath to POSIX path of (application file id "org.nethack.macos" as text)
+	set bundleAppPath to POSIX path of (application file id "org.evilhack.macos" as text)
 end tell
 
 tell application "Terminal"
@@ -26,12 +26,12 @@ tell application "Terminal"
 	
 	activate
 	#open new window and run NetHack in it
-	do script with command "clear;sleep 1;pwd;" & bundleAppPath & "/Contents/MacOS/nethack;echo '(press RETURN to exit)';awk '{exit}';exit"
+	do script with command "clear;sleep 1;pwd;" & bundleAppPath & "/Contents/MacOS/EvilHack;echo '(press RETURN to exit)';awk '{exit}';exit"
 	set nhresult to result -- class is tab
 	set nhresrec to result as record
 	set nhreslist to result as list
 	set nhwin to item 4 of nhreslist
-	set custom title of nhwin to "NH"
+	set custom title of nhwin to "EH"
 	#set title displays custom title of nhresult to true
 	set title displays device name of nhresult to false
 	set title displays shell path of nhresult to false
@@ -47,7 +47,7 @@ tell application "Terminal"
 	
 	# main loop - wait for all nethack processes to exit
 	set hit to true
-	set nhname to "nethack" as text
+	set nhname to "evilhack" as text
 	delay 4
 	repeat while hit
 		set hit to false

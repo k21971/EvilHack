@@ -499,8 +499,8 @@ ifdef WANT_BUNDLE
 #                 Resources/
 #                 SharedFrameWorks/
 #
-BUNDLE_NAME = NetHackTerm
-BUNDLE_GAMENAME = NetHack
+BUNDLE_NAME = EvilHackTerm
+BUNDLE_GAMENAME = EvilHack
 BUNDLE_PARENTDIR = $(ABSBUNDLEPATH)bundle
 BUNDLE_TOP = $(BUNDLE_PARENTDIR)/$(BUNDLE_NAME).app
 BUNDLE_CONTENTSDIR   = $(BUNDLE_TOP)/Contents
@@ -646,8 +646,8 @@ $(BUNDLE_RESOURCESDIR): $(BUNDLE_CONTENTSDIR)
 $(BUNDLE_SHAREDFRAMEWORKSDIR): $(BUNDLE_CONTENTSDIR)
 		mkdir -p $@
 
-$(BUNDLE_GAME): nethack
-	cp nethack $@
+$(BUNDLE_GAME): $(GAME)
+	cp $(GAME) $@
 
 #FIXME: replace hardcoded information with actual values derived from NetHack build
 $(BUNDLE_INFOPLIST):
@@ -662,9 +662,9 @@ $(BUNDLE_INFOPLIST):
 	@echo '<key>CFBundlePackageType</key>' >>$@
 	@echo '<string>APPL</string>' >>$@
 	@echo '<key>CFBundleGetInfoString</key>' >>$@
-	@echo '<string>$(BUNDLE_GAMENAME) 5.0 for MacOS</string>' >>$@
+	@echo '<string>$(BUNDLE_GAMENAME) 1.0 for MacOS</string>' >>$@
 	@echo '<key>CFBundleIdentifier</key>' >>$@
-	@echo '<string>org.nethack.macos</string>' >>$@
+	@echo '<string>org.evilhack.macos</string>' >>$@
 	@echo '<key>CFBundleExecutable</key>' >>$@
 	@echo '<string>$(BUNDLE_NAME)</string>' >>$@
 	@echo '<key>CFBundleIconFile</key>' >>$@
@@ -674,11 +674,11 @@ $(BUNDLE_INFOPLIST):
 	@echo '<key>CFBundleName</key>' >>$@
 	@echo '<string>$(BUNDLE_NAME)</string>' >>$@
 	@echo '<key>CFBundleVersion</key>' >>$@
-	@echo '<string>NetHack 5.0.1b73</string>' >>$@
+	@echo '<string>EvilHack 1.0.0</string>' >>$@
 	@echo '<key>CFBundleShortVersionString</key>' >>$@
-	@echo '<string>NetHack 5.0.1</string>' >>$@
+	@echo '<string>EvilHack 1.0.0</string>' >>$@
 	@echo '<key>NSHumanReadableCopyright</key>' >>$@
-	@echo '<string>©By Stichting Mathematisch Centrum and M. Stephenson 1985-2026</string>' >>$@
+	@echo '<string>Copyright (C) 2018 - 2026 by Keith Simpson - a NetHack 5.0.x variant, copyright (C) 1985 - 2026.  By Stichting Mathematisch Centrum and M. Stephenson.  See license for details.</string>' >>$@
 	@echo '<key>LSApplicationCategoryType</key>' >>$@
 	@echo '<string>public.app-category.adventure-games</string>' >>$@
 	@echo '</dict>' >>$@
@@ -807,14 +807,14 @@ spotless::
 	rm -rf PKGROOT
 	rm -f Info.plist
 	rm -f Distribution.xml
-	rm -f NetHack-*-mac-Term*
+	rm -f EvilHack-*-mac-Term*
 
 build_tty_pkg:
 ifneq (,$(WANT_WIN_X11)$(WANT_WIN_QT))
 	-echo build_tty_pkg only works for a tty-only build
 	exit 1
 else
-	rm -rf NetHack-$(SVS)-mac-Term.pkg NetHack-$(SVS)-mac-Term.dmg
+	rm -rf EvilHack-$(SVS)-mac-Term.pkg EvilHack-$(SVS)-mac-Term.dmg
 	$(MAKE) build_package_root
 	rm -rf RESOURCES
 	mkdir RESOURCES
@@ -826,28 +826,28 @@ else
 	#osacompile -o NetHackQt/NetHackQt.app/nethackdir/NetHackRecover.app \
 	#	 win/macosx/NetHackRecover.applescript
 	#cp win/macosx/recover.pl NetHackQt/NetHackQt.app/nethackdir
-	osacompile -o PKGROOT/Applications/NetHackRecover.app \
+	osacompile -o PKGROOT/Applications/EvilHackRecover.app \
 		 win/macosx/NetHackRecover.applescript
 	cp win/macosx/recover.pl $(PKGROOT_UGLN)
 
-	osacompile -o PKGROOT/Applications/NetHackTerm.app \
+	osacompile -o PKGROOT/Applications/EvilHackTerm.app \
 		 win/macosx/NetHackTerm.applescript
 
 	# XXX integrate into Makefile.doc
 	(cd doc; cat Guidebook.mn | ../util/makedefs --grep --input - --output - \
 	| tbl tmac.n - | groff | pstopdf -i -o Guidebook.pdf)
-	cp doc/Guidebook.pdf $(PKGROOT_UG)/doc/NetHackGuidebook.pdf
+	cp doc/Guidebook.pdf $(PKGROOT_UG)/doc/EvilHackGuidebook.pdf
 
-	osacompile -o PKGROOT/Applications/NetHackGuidebook.app \
+	osacompile -o PKGROOT/Applications/EvilHackGuidebook.app \
 		 win/macosx/NetHackGuidebook.applescript
 
 	mkdir -p PKG
-	pkgbuild --root PKGROOT --identifier org.nethack.term --scripts PKGSCRIPTS PKG/NH-Term.pkg
-	productbuild --synthesize --product Info.plist --package PKG/NH-Term.pkg Distribution.xml
-	productbuild --distribution Distribution.xml --resources RESOURCES --package-path PKG NetHack-$(SVS)-mac-Term-unsigned.pkg
+	pkgbuild --root PKGROOT --identifier org.evilhack.term --scripts PKGSCRIPTS PKG/EH-Term.pkg
+	productbuild --synthesize --product Info.plist --package PKG/EH-Term.pkg Distribution.xml
+	productbuild --distribution Distribution.xml --resources RESOURCES --package-path PKG EvilHack-$(SVS)-mac-Term-unsigned.pkg
 ifeq ($(DEVELOPER_CERT),NONE)
-	cp NetHack-$(SVS)-mac-Term-unsigned.pkg NetHack-$(SVS)-mac-Term.pkg
-	hdiutil create -verbose -srcfolder NetHack-$(SVS)-mac-Term-unsigned.pkg NetHack-$(SVS)-mac-Term-unsigned.dmg
+	cp EvilHack-$(SVS)-mac-Term-unsigned.pkg EvilHack-$(SVS)-mac-Term.pkg
+	hdiutil create -verbose -srcfolder EvilHack-$(SVS)-mac-Term-unsigned.pkg EvilHack-$(SVS)-mac-Term-unsigned.dmg
 	@echo -------------------------------------------
 	@echo PACKAGE IS NOT SIGNED FOR DISTRIBUTION!!!!!
 	@echo ===========================================
@@ -856,15 +856,15 @@ else
 endif
 
 sign_tty_pkg:
-	productsign --timestamp=none --sign "$(DEVELOPER_CERT)" NetHack-$(SVS)-mac-Term-unsigned.pkg NetHack-$(SVS)-mac-Term.pkg || (echo "Package signing failed"; exit 1)
-	spctl -a -v --type install NetHack-$(SVS)-mac-Term.pkg || (echo "Package not signed properly"; exit 1)
-	hdiutil create -verbose -srcfolder NetHack-$(SVS)-mac-Term.pkg NetHack-$(SVS)-mac-Term.dmg
+	productsign --timestamp=none --sign "$(DEVELOPER_CERT)" EvilHack-$(SVS)-mac-Term-unsigned.pkg EvilHack-$(SVS)-mac-Term.pkg || (echo "Package signing failed"; exit 1)
+	spctl -a -v --type install EvilHack-$(SVS)-mac-Term.pkg || (echo "Package not signed properly"; exit 1)
+	hdiutil create -verbose -srcfolder EvilHack-$(SVS)-mac-Term.pkg EvilHack-$(SVS)-mac-Term.dmg
 
 build_package_root:
 	cd src/..       # make sure we are at TOP
 	rm -rf PKGROOT
 	mkdir -p $(PKGROOT_UG)/lib $(PKGROOT_BIN) $(PKGROOT_UG)/man/man6 $(PKGROOT_UG)/doc $(PKGROOT_UGLN)
-	install -p src/nethack $(PKGROOT_BIN)
+	install -p src/$(GAME) $(PKGROOT_BIN)
 	# XXX should this be called nethackrecover?
 	install -p util/recover $(PKGROOT_BIN)
 	install -p doc/evilhack.6 $(PKGROOT_UG)/man/man6
@@ -885,8 +885,8 @@ build_package_root:
 	echo $(CHOWN) $(GAMEUID) $(HACKDIR)/*        >> PKGSCRIPTS/postinstall
 	echo $(CHGRP) $(GAMEGRP) $(HACKDIR)        >> PKGSCRIPTS/postinstall
 	echo $(CHGRP) $(GAMEGRP) $(HACKDIR)/*        >> PKGSCRIPTS/postinstall
-	echo $(CHOWN) $(GAMEUID) $(SHELLDIR)/nethack  >> PKGSCRIPTS/postinstall
-	echo $(CHGRP) $(GAMEGRP) $(SHELLDIR)/nethack  >> PKGSCRIPTS/postinstall
+	echo $(CHOWN) $(GAMEUID) $(SHELLDIR)/$(GAME)  >> PKGSCRIPTS/postinstall
+	echo $(CHGRP) $(GAMEGRP) $(SHELLDIR)/$(GAME)  >> PKGSCRIPTS/postinstall
 	echo $(CHOWN) $(GAMEUID) $(SHELLDIR)/recover  >> PKGSCRIPTS/postinstall
 	echo $(CHGRP) $(GAMEGRP) $(SHELLDIR)/recover  >> PKGSCRIPTS/postinstall
 	echo chmod $(VARDIRPERM)  $(HACKDIR)          >> PKGSCRIPTS/postinstall
@@ -901,7 +901,7 @@ build_package_root:
 	echo chmod $(VARFILEPERM) $(HACKDIR)/livelog  >> PKGSCRIPTS/postinstall
 	echo chmod $(VARFILEPERM) $(HACKDIR)/wishtracker >> PKGSCRIPTS/postinstall
 	echo chmod $(VARFILEPERM) $(HACKDIR)/sysconf  >> PKGSCRIPTS/postinstall
-	echo chmod $(GAMEPERM)   $(SHELLDIR)/nethack  >> PKGSCRIPTS/postinstall
+	echo chmod $(GAMEPERM)   $(SHELLDIR)/$(GAME)  >> PKGSCRIPTS/postinstall
 	echo chmod $(EXEPERM)    $(SHELLDIR)/recover  >> PKGSCRIPTS/postinstall
 	chmod 0775 PKGSCRIPTS/postinstall
 
@@ -916,22 +916,22 @@ ifneq (,$(WANT_WIN_X11)$(WANT_WIN_TTY))
 	exit 1
 else
 	$(MAKE) build_package_root
-	rm -rf NetHackQt
-	mkdir -p NetHackQt/NetHackQt.app/nethackdir/save
-	mkdir NetHackQt/Documentation
-	cp doc/Guidebook.txt doc/evilhack.txt doc/recover.txt NetHackQt/Documentation
+	rm -rf EvilHackQt
+	mkdir -p EvilHackQt/EvilHackQt.app/nethackdir/save
+	mkdir EvilHackQt/Documentation
+	cp doc/Guidebook.txt doc/evilhack.txt doc/recover.txt EvilHackQt/Documentation
 
-	osacompile -o NetHackQt/NetHackQt.app/nethackdir/NetHackRecover.app \
+	osacompile -o EvilHackQt/EvilHackQt.app/nethackdir/EvilHackRecover.app \
 		 win/macosx/NetHackRecover.applescript
-	cp win/macosx/recover.pl NetHackQt/NetHackQt.app/nethackdir
+	cp win/macosx/recover.pl EvilHackQt/EvilHackQt.app/nethackdir
 
-	mkdir -p NetHackQt/NetHackQt.app/Contents/Frameworks
-	cp $(QTDIR)/libqt-mt.3.dylib NetHackQt/NetHackQt.app/Contents/Frameworks
+	mkdir -p EvilHackQt/EvilHackQt.app/Contents/Frameworks
+	cp $(QTDIR)/libqt-mt.3.dylib EvilHackQt/EvilHackQt.app/Contents/Frameworks
 
-	mkdir NetHackQt/NetHackQt.app/Contents/MacOS
-	mv PKGROOT/nethack NetHackQt/NetHackQt.app/Contents/MacOS
+	mkdir EvilHackQt/EvilHackQt.app/Contents/MacOS
+	mv PKGROOT/$(GAME) EvilHackQt/EvilHackQt.app/Contents/MacOS
 
-	mv PKGROOT/lib/nethackdir NetHackQt/NetHackQt.app/nethackdir
+	mv PKGROOT/lib/nethackdir EvilHackQt/EvilHackQt.app/nethackdir
 
 # XXX still missing:
 #NetHackQt/NetHackQt.app
@@ -943,7 +943,7 @@ else
 #NetHack Defaults.txt
 #changes.patch XXX is this still needed?  why isn't it part of the tree?
 #  doesn't go here
-	hdiutil create -verbose -srcfolder NetHackQt NetHack-$(SVS)-macosx-qt.dmg
+	hdiutil create -verbose -srcfolder EvilHackQt EvilHack-$(SVS)-macosx-qt.dmg
 endif	# end of build_qt_pkg
 endif	# WANT_WIN_QT for packaging
 endif	# MAKEFILE_TOP

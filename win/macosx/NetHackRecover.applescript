@@ -7,7 +7,7 @@
 
 set canceled to false
 try
-	display dialog "Welcome to the NetHack recover program.  Please make sure NetHack is not running before continuing.  Ready?" with title "NetHackRecover"
+	display dialog "Welcome to the EvilHack recover program.  Please make sure EvilHack is not running before continuing.  Ready?" with title "EvilHackRecover"
 on error number -128
 	set canceled to true
 end try
@@ -19,8 +19,8 @@ if not canceled then
 		--set lastpos to lastpos + (length of "/nethackdir")
 		--set rawpath to (get text 1 through lastpos of mpath) & "/recover.pl"
 		--set safepath to the quoted form of rawpath
-		set safepath to the quoted form of "/Library/Nethack/nethackdir/recover.pl"
+		set safepath to the quoted form of "/Library/Nethack/evilhack50dir/recover.pl"
 	end considering
 	do shell script safepath
-	display dialog result with title "NetHackRecover Output"
+	display dialog result with title "EvilHackRecover Output"
 end if

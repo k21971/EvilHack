@@ -332,6 +332,19 @@ jobs:
         name: evilhack-macos
         path: ~/evilhack50dir/
         retention-days: 30
+    # the application bundle, and the half of the package target that
+    # needs none of Apple's script and signing tools
+    - name: bundle
+      run: |
+        make $WINPORTS bundle
+        plutil -lint bundle/EvilHackTerm.app/Contents/Info.plist
+        test -x bundle/EvilHackTerm.app/Contents/MacOS/EvilHackTerm
+        bundle/EvilHackTerm.app/Contents/MacOS/EvilHack --version
+    - name: package root
+      run: |
+        make $WINPORTS build_package_root
+        test -x "PKGROOT$HOME/bin/evilhack"
+        test -f "PKGROOT$HOME/evilhack50dir/nhdat"
 
   # Windows, Microsoft compiler from the command line. This is the job
   # whose package is uploaded and, for a tag, released.
