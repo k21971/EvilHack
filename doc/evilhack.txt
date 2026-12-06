@@ -1,12 +1,12 @@
-NETHACK(6)                       Games Manual                       NETHACK(6)
+EVILHACK(6)                      Games Manual                      EVILHACK(6)
 
 NAME
-       nethack - Exploring The Mazes of Menace
+       evilhack - Exploring The Mazes of Menace
 
 SYNOPSIS
 
 
-       nethack [role-option] [-d|--directory directory] [-w|--window-
+       evilhack [role-option] [-d|--directory directory] [-w|--window-
               type interface] [--evilhackrc:rc-file|--no-evilhackrc] [-n]
               [-dec|-ibm] [-u player-name] [-X|-D] [-p profession] [-r race]
               [-@]
@@ -28,14 +28,16 @@ SYNOPSIS
               -W|-Wiz
 
 
-       nethack {-s|--scores} [-d|--directory directory] [-v] [-p profession]
+       evilhack {-s|--scores} [-d|--directory directory] [-v] [-p profession]
               [-r race] [player-name ...]
 
-       nethack {--usage|--help}
+       evilhack {--usage|--help}
 
-       nethack --showpaths
+       evilhack --showpaths
 
-       nethack --version[:copy|:dump|:show]
+       evilhack --listroles
+
+       evilhack --version[:copy|:dump|:show]
 
 DESCRIPTION
        NetHack  is  a fantasy-themed game of survival, exploration, and combat
@@ -79,7 +81,7 @@ DESCRIPTION
        and  named  .evilhackrc  on UNIX systems (including descendants such as
        linux, NetBSD, and macOS).  On Windows, the name  is  also  .evilhackrc
        but  the  location can vary (see --showpaths below).  On other systems,
-       the default may be different, possibly  NetHack.cnf.   On  MS-DOS,  the
+       the default may be different, possibly evilhack.cnf.   On  MS-DOS,  the
        name is defaults.nh in NetHack's directory (folder), while on VMS|Open-
        VMS  it  is nethack.ini in your home directory.  The default configura-
        tion file may be overridden via the --evilhackrc:rc-file  command  line
@@ -140,89 +142,93 @@ DESCRIPTION
        appears,  supplies a directory which is to serve as the playground.  It
        overrides the value from NETHACKDIR, HACKDIR, or the  directory  speci-
        fied  by the game administrator during compilation (usually /usr/games/
-       lib/nethackdir).  This option is usually only useful to the game admin-
-       istrator.  The playground must contain several auxiliary files such  as
-       help  files,  the  list  of  top scorers, and a subdirectory save where
-       games are saved.
+       lib/evilhackdir).  This option is  usually  only  useful  to  the  game
+       administrator.   The  playground  must  contain several auxiliary files
+       such as help files, the list of top scorers, and  a  subdirectory  save
+       where games are saved.
 
-       The -w or --windowtype interface option can be used  to  specify  which
-       interface  to  use  if the program has been built with support for more
-       than one.  Specifying a value on the command line overrides  any  value
-       specified  in the run-time configuration file.  NetHack's #version com-
+       The  -w  or  --windowtype interface option can be used to specify which
+       interface to use if the program has been built with  support  for  more
+       than  one.   Specifying a value on the command line overrides any value
+       specified in the run-time configuration file.  NetHack's #version  com-
        mand shows available interfaces.
 
        The --evilhackrc:rc-file option will use rc-file instead of the default
-       run-time  configuration  file   (typically   ~/.evilhackrc)   and   the
-       --no-evilhackrc  option  can be used to skip any run-time configuration
+       run-time   configuration   file   (typically   ~/.evilhackrc)  and  the
+       --no-evilhackrc option can be used to skip any  run-time  configuration
        file.
 
        Some options provide feedback and then exit rather than play the game:
 
-       The -s or --scores option alone will print out the list of your  scores
-       on  the  current  version.   An immediately following -v reports on all
+       The  -s or --scores option alone will print out the list of your scores
+       on the current version.  An immediately following  -v  reports  on  all
        versions present in the score file.  `-s|-s -v' may also be followed by
-       arguments -p profession and -r race to print the scores  of  particular
-       roles  and  races  only.   Either  can  be  specified multiple times to
+       arguments  -p  profession and -r race to print the scores of particular
+       roles and races only.   Either  can  be  specified  multiple  times  to
        include more than one role or more than one race.  When both are speci-
-       fied, score entries which match either the role or the race  (or  both)
-       are  printed rather than just entries which match both.  `-s|-s -v' may
-       be followed by one or more player names to  print  the  scores  of  the
-       players  mentioned, by 'all' to print out all scores, or by a number to
-       print that many top scores.  Combining names with role or race or  both
-       will  report entries which match any of those rather than just the ones
+       fied,  score  entries which match either the role or the race (or both)
+       are printed rather than just entries which match both.  `-s|-s -v'  may
+       be  followed  by  one  or  more player names to print the scores of the
+       players mentioned, by 'all' to print out all scores, or by a number  to
+       print  that many top scores.  Combining names with role or race or both
+       will report entries which match any of those rather than just the  ones
        which match all.
 
-       --version or --version:show can be used to cause NetHack  to  show  the
-       version  number,  the date and time that the program was built from its
-       source code, and possibly some auxiliary information about that  source
+       --version  or  --version:show  can be used to cause NetHack to show the
+       version number, the date and time that the program was built  from  its
+       source  code, and possibly some auxiliary information about that source
        code, then exit.  The optional auxiliary information is git commit hash
-       (reflecting  the  source code's most recent modification when extracted
-       from the git version control system, if that is in  use)  if  available
-       when  the  program  was  built.   On some platforms such as Windows and
-       macOS, a variation, --version:copy, can be used  to  cause  NetHack  to
-       show  the  version information, then exit, while also leaving a copy of
-       that information in the paste buffer or clipboard for potential  inser-
+       (reflecting the source code's most recent modification  when  extracted
+       from  the  git  version control system, if that is in use) if available
+       when the program was built.  On some  platforms  such  as  Windows  and
+       macOS,  a  variation,  --version:copy,  can be used to cause NetHack to
+       show the version information, then exit, while also leaving a  copy  of
+       that  information in the paste buffer or clipboard for potential inser-
        tion into things like bug reports.  On any platform, --version:dump can
        be used to show most of the data used when checking whether a save file
        or bones file is compatible with the program.  The program will display
        a line containing five numbers expressed in hexadecimal, then exit.
 
-       --showpaths  can be used to cause NetHack to show where it is expecting
-       to find various files.  Among other things it shows  the  path  to  and
-       name  for  the  player's run-time configuration file, a text file which
+       --showpaths can be used to cause NetHack to show where it is  expecting
+       to  find  various  files.   Among other things it shows the path to and
+       name for the player's run-time configuration file, a  text  file  which
        can be edited to customize aspects of how the game operates.
 
+       --listroles  lists  every  valid  combination of role, race, gender and
+       alignment, one to a line as three-letter codes joined by hyphens,  then
+       exits.  It is meant for scoreboards and other outside tools.
+
        --usage or --help will display information similar to this manual page,
-       then exit.  Use `nethack --usage | more' to read it a page at a time.
+       then exit.  Use `evilhack --usage | more' to read it a page at a time.
 
 AUTHORS
-       Jay Fenlason (+ Kenny Woodland, Mike Thome and  Jon  Payne)  wrote  the
+       Jay  Fenlason  (+  Kenny  Woodland, Mike Thome and Jon Payne) wrote the
        original hack, very much like rogue (but full of bugs).
 
-       Andries  Brouwer  continuously  deformed their sources into an entirely
+       Andries Brouwer continuously deformed their sources  into  an  entirely
        different game.
 
        Mike Stephenson has continued the perversion of sources, adding various
-       warped character classes and sadistic  traps  with  the  help  of  many
-       strange  people who reside in that place between the worlds, the Usenet
-       Zone.  A number of these miscreants are immortalized in the  historical
+       warped  character  classes  and  sadistic  traps  with the help of many
+       strange people who reside in that place between the worlds, the  Usenet
+       Zone.   A number of these miscreants are immortalized in the historical
        roll of dishonor and various other places.
 
-       The  resulting mess is now called NetHack, to denote its development by
+       The resulting mess is now called NetHack, to denote its development  by
        the Usenet.  Andries Brouwer has made this request for the distinction,
        as he may eventually release a new version of his own.
 
 FILES
-       Run-time configuration options were discussed above and use a  platform
-       specific  name  for  a file in a platform specific location.  For Unix,
+       Run-time  configuration options were discussed above and use a platform
+       specific name for a file in a platform specific  location.   For  Unix,
        the name is .evilhackrc in the user's home directory.
 
-       All other files are in the playground directory,  normally  /usr/games/
-       lib/nethackdir.   If DLB was defined during the compile, the data files
+       All  other  files are in the playground directory, normally /usr/games/
+       lib/evilhackdir.  If DLB was defined during the compile, the data files
        and special levels will  be  inside  a  larger  file,  normally  nhdat,
        instead of being separate files.
 
-       nethack
+       evilhack
               The program itself.
 
        Guidebook
@@ -358,4 +364,4 @@ COPYRIGHT
        NetHack-5.0:1.68.   NetHack  may  be freely redistributed.  See license
        for details.
 
-NETHACK                           7 May 2026                        NETHACK(6)
+EVILHACK                          7 May 2026                       EVILHACK(6)

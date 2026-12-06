@@ -3,7 +3,7 @@
 .\" NetHack may be freely redistributed.  See license for details.
 .\"
 .\"DO NOT REMOVE NH_DATESUB .TH NETHACK 6 "Date(%-d %B %Y)" Project(uc)
-.TH NETHACK 6 "7 May 2026" NETHACK
+.TH EVILHACK 6 "7 May 2026" EVILHACK
 .\"DO NOT REMOVE NH_DATESUB .ds Nd Date(%Y)
 .ds Nd 2026
 .de NB
@@ -53,12 +53,12 @@
 ..
 .%%
 .SH NAME
-nethack \- Exploring The Mazes of Menace
+evilhack \- Exploring The Mazes of Menace
 .SH SYNOPSIS
 .HP
 .nr sA \n(.j \" Save the adjustment mode.
 .na
-.B nethack
+.B evilhack
 .RI [ role-option ]
 .RB [ \-d | \-\-directory\*_\c
 .IR directory ]
@@ -101,7 +101,7 @@ can be any of the following.
 .fi
 .RE
 .HP
-.B nethack
+.B evilhack
 .RB { \-s | \-\-scores }
 .RB [ \-d | \-\-directory\*_\c
 .IR directory ]
@@ -113,21 +113,21 @@ can be any of the following.
 .RI [ player-name\*_\c
 \&.\|.\|.]
 .PP
-.B nethack
+.B evilhack
 .RB { \-\-usage | \-\-help }
 .PP
-.B nethack
+.B evilhack
 .B \-\-showpaths
 .PP
-.B nethack
+.B evilhack
 .B \-\-listroles
 .PP
-.B nethack
+.B evilhack
 .BR \-\-version [ :copy | :dump\c
 .RB | :show ]
 .ad \n(sA \" Restore the adjustment mode.
 .\" Make sure path is not hyphenated below
-.hw nethackdir
+.hw evilhackdir
 .SH DESCRIPTION
 .I NetHack
 is a fantasy-themed game of survival,
@@ -195,7 +195,7 @@ On Windows, the name is also .evilhackrc but the location can vary
 (see
 .B \-\-showpaths
 below).
-On other systems, the default may be different, possibly NetHack.cnf.
+On other systems, the default may be different, possibly evilhack.cnf.
 On MS-DOS, the name is defaults.nh in NetHack's directory (folder),
 while
 .\" on the Macintosh or BeOS, it is \*(lqNetHack Defaults\*(rq, and
@@ -329,7 +329,7 @@ supplies a directory which is to serve as the playground.
 It overrides the value from NETHACKDIR, HACKDIR,
 or the directory specified by the game administrator during compilation
 (usually
-.IR /usr/\*:games/\*:lib/\*:nethackdir ).
+.IR /usr/\*:games/\*:lib/\*:evilhackdir ).
 This option is usually only useful to the game administrator.
 The playground must contain several auxiliary files such as help files,
 the list of top scorers, and a subdirectory
@@ -420,7 +420,7 @@ It is meant for scoreboards and other outside tools.
 .BR \-\-usage " or " \-\-help
 will display information similar to this manual page, then exit.
 Use
-.RB \*(oq "nethack \-\-usage | more" \*(cq
+.RB \*(oq "evilhack \-\-usage | more" \*(cq
 to read it a page at a time.
 .SH AUTHORS
 Jay Fenlason (+ Kenny Woodland, Mike Thome and Jon Payne) wrote the
@@ -449,14 +449,14 @@ in the user's home directory.
 .PP
 All other files are in the playground directory,
 normally
-.IR /usr/\*:games/\*:lib/\*:nethackdir .
+.IR /usr/\*:games/\*:lib/\*:evilhackdir .
 If DLB was defined during the compile,
 the data files and special levels will be inside a larger file,
 normally
 .IR nhdat ,
 instead of being separate files.
 .TP
-.I nethack
+.I evilhack
 The program itself.
 .TP
 .I Guidebook
