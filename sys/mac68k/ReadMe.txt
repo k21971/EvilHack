@@ -79,11 +79,13 @@ Save files and bones files from earlier EvilHack versions do not
 work with 1.0.0.
 
 Source code and build instructions (Retro68 cross-compile):
-    https://github.com/ingpaschke/NetHack -- see sys/mac68k/BUILD.md
+    https://github.com/k21971/EvilHack -- see sys/mac68k/BUILD.md
 
 Based on the classic Macintosh port by Dean Luick, Kevin Hugo,
 Mark Modrall, Jon W{tte, David Hairston, and Michael Hamel.
-Revived for NetHack 5.0 by Ingo Paschke.
+Revived for NetHack 5.0 by Ingo Paschke
+(https://github.com/ingpaschke/NetHack).
 
 This is not an official NetHack port; please send bug
-reports, suggestions, and comments to ipaschke@lpclabs.de.
+reports, suggestions, and comments to
+https://github.com/k21971/EvilHack/issues.

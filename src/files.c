@@ -109,7 +109,7 @@ static volatile sig_atomic_t whereis_signalled = 0;
 #define SAVE_EXTENSION ".sav"
 #endif
 #ifdef WIN32
-#define SAVE_EXTENSION ".NetHack-saved-game"
+#define SAVE_EXTENSION ".EvilHack-saved-game"
 #endif
 #endif
 
@@ -3731,11 +3731,11 @@ reveal_paths(int code)
             /* read access to default failed; might be protected excessively
                but more likely it doesn't exist; try first alternate:
                "$HOME/Library/Pref..."; 'endp' points past '/' */
-            copynchars(endp, "Library/Preferences/NetHack Defaults",
+            copynchars(endp, "Library/Preferences/EvilHack Defaults",
                        (int) (sizeof buf - 1 - strlen(buf)));
             if (access(buf, 4) == -1) {
                 /* first alternate failed, try second:
-                   ".../NetHack Defaults.txt"; no 'endp', just append */
+                   ".../EvilHack Defaults.txt"; no 'endp', just append */
                 copynchars(eos(buf), ".txt",
                            (int) (sizeof buf - 1 - strlen(buf)));
                 if (access(buf, 4) == -1) {

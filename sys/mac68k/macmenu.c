@@ -1182,6 +1182,24 @@ about_filter(DialogRef wind, EventRecord *event, DialogItemIndex *item)
     return FALSE;
 }
 
+/* copy the year range that starts with 'first' out of a copyright
+   banner ("1985-2026"); just 'first' when the banner has no such text */
+static void
+about_years(const char *banner, const char *first, char *buf, size_t bufsz)
+{
+    const char *yrs = strstr(banner, first);
+    size_t len = yrs ? strspn(yrs, "0123456789-") : 0;
+
+    if (!len || len >= bufsz) {
+        yrs = first;
+        len = strlen(first);
+    }
+    if (len >= bufsz)
+        len = bufsz - 1;
+    (void) memcpy(buf, yrs, len);
+    buf[len] = '\0';
+}
+
 static void
 aboutNetHack(void)
 {
@@ -1217,16 +1235,19 @@ aboutNetHack(void)
     SetDialogItemText(h, vers);
 
     {
-        char big[128];
-        /* years from the authoritative banner ("NetHack, Copyright
-           1985-20xx"), so this line tracks upstream updates;
-           \251 = Mac Roman copyright sign */
-        const char *yrs = strstr(COPYRIGHT_BANNER_A, "1985");
+        char big[128], eh_yrs[16], nh_yrs[16];
 
+        /* years from the authoritative banners (EvilHack's in line A,
+           NetHack's in line B), so this text tracks their updates;
+           \251 = Mac Roman copyright sign, and \r puts NetHack's
+           credit on a line of its own */
+        about_years(COPYRIGHT_BANNER_A, "2018", eh_yrs, sizeof eh_yrs);
+        about_years(COPYRIGHT_BANNER_B, "1985", nh_yrs, sizeof nh_yrs);
         snprintf(big, sizeof big,
-                 "\251 %s Stichting Mathematisch Centrum, Amsterdam,"
-                 " and the NetHack DevTeam.",
-                 yrs ? yrs : "1985");
+                 "\251 %s Keith Simpson\r"
+                 "NetHack \251 %s Stichting Mathematisch Centrum,"
+                 " Amsterdam, and the NetHack DevTeam.",
+                 eh_yrs, nh_yrs);
         C2P(big, vers);
         GetDialogItem(dlog, abtCredits, &type, &h, &r);
         SetDialogItemText(h, vers);

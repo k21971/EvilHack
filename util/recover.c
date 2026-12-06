@@ -63,7 +63,7 @@ static void nhce_message(FILE *, const char *, ...);
 #define SAVESIZE (PL_NSIZ + 22) /* [.save]<uid>player.e;1 */
 #else
 #ifdef WIN32
-#define SAVESIZE (PL_NSIZ + 40) /* username-player.NetHack-saved-game */
+#define SAVESIZE (PL_NSIZ + 40) /* username-player.EvilHack-saved-game */
 #else
 #define SAVESIZE FILENAME /* from macconf.h or pcconf.h */
 #endif
@@ -95,7 +95,7 @@ static void nhce_message(FILE *, const char *, ...);
 #define SAVE_EXTENSION ".svh"
 #endif
 #ifdef WIN32
-#define SAVE_EXTENSION ".NetHack-saved-game"
+#define SAVE_EXTENSION ".EvilHack-saved-game"
 #endif
 #endif /* !SAVE_EXTENSION */
 #endif /* WIN32 || MICRO */

@@ -126,7 +126,7 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
         run_from_desktop = FALSE;
     } else
 #endif
-        gh.hname = "NetHack"; /* used for syntax messages */
+        gh.hname = "EvilHack"; /* used for syntax messages */
 
     choose_windows(DEFAULT_WINDOW_SYS);
 
@@ -135,7 +135,7 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
      * the game is exited.
      */
     if (getcwd(orgdir, sizeof orgdir) == (char *) 0)
-        error("NetHack: current directory path too long");
+        error("EvilHack: current directory path too long");
 #ifndef NO_SIGNAL
     signal(SIGINT,
            (SIG_RET_TYPE) nethack_exit); /* restore original directory */
@@ -355,7 +355,7 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
         pline("%s", copyright_banner_line(2));
         pline("%s", copyright_banner_line(3));
         pline("%s\n", copyright_banner_line(4));
-        pline("NetHack was unable to open the required file \"%s\".",
+        pline("EvilHack was unable to open the required file \"%s\".",
               DLBFILE);
         error("dlb_init failure.");
     }

@@ -103,7 +103,9 @@ Contact
 -------
 Bug reports, feedback, and patches:
 
-    Ingo Paschke <ipaschke@lpclabs.de>
+    https://github.com/k21971/EvilHack/issues
+
+The Atari port itself comes from
     https://github.com/ingpaschke/NetHack
 
 /* $NHDT-Header: NetHack 5.0 README.Crosscompiling 2026/09/30_13:29:51 NetHack-5.0:1.2 $ */

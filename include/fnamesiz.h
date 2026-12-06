@@ -59,7 +59,7 @@
 #define SAVE_EXTENSION ".svh"
 #endif
 #ifdef WIN32
-#define SAVE_EXTENSION ".NetHack-saved-game"
+#define SAVE_EXTENSION ".EvilHack-saved-game"
 #endif
 #endif /* !SAVE_EXTENSION */
 #endif /* WIN32 || MICRO */

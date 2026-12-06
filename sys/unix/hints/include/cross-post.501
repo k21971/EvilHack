@@ -425,11 +425,18 @@ $(TARGETPFX)nhmenus.rsrc : ../sys/mac68k/nhmenus.r ../sys/mac68k/nhtitle.r
 	@mkdir -p $(dir $@)
 	$(RETRO68)/bin/Rez ../sys/mac68k/nhmenus.r ../sys/mac68k/nhtitle.r \
 		-I $(RETRO68)/multiversal/RIncludes -o $@
+# Recover's Help text with EvilHack's name; merged after mrecover.hqx's
+# resources, whose DITL 129 it replaces
+$(TARGETPFX)mrechelp.rsrc : ../sys/mac68k/mrechelp.r
+	@mkdir -p $(dir $@)
+	$(RETRO68)/bin/Rez ../sys/mac68k/mrechelp.r \
+		-I $(RETRO68)/multiversal/RIncludes -o $@
 #
 .PHONY: mac68kpkg
 mac68kpkg: $(GAMEBIN) $(TARGETPFX)Recover \
 		$(TARGETPFX)nhvers.rsrc $(TARGETPFX)nhsize.rsrc \
 		$(TARGETPFX)nhmapwind.rsrc $(TARGETPFX)nhmenus.rsrc \
+		$(TARGETPFX)mrechelp.rsrc \
 		../util/tile2pict
 	@echo "=== Decoding UI resources ==="
 	python3 ../sys/mac68k/tools/decode_hqx.py \
@@ -478,6 +485,7 @@ mac68kpkg: $(GAMEBIN) $(TARGETPFX)Recover \
 	$(RETRO68)/bin/Rez \
 		--copy $(TARGETPFX)Recover \
 		--copy $(TARGETPFX)recrsrc/mrecover \
+		--copy $(TARGETPFX)mrechelp.rsrc \
 		--data $(TARGETPFX)Recover \
 		-t APPL -c nhRc \
 		-o $(TARGETPFX)Recover.bin \
@@ -600,6 +608,9 @@ $(TARGETPFX)nhmenus.rsrc : ../sys/mac68k/nhmenus.r ../sys/mac68k/nhtitle.r
 $(TARGETPFX)nhcfrg.rsrc : ../sys/mac68k/nhcfrg.r
 	@mkdir -p $(dir $@)
 	$(RETRO68)/bin/Rez ../sys/mac68k/nhcfrg.r -I $(RETRO68)/multiversal/RIncludes -o $@
+$(TARGETPFX)mrechelp.rsrc : ../sys/mac68k/mrechelp.r
+	@mkdir -p $(dir $@)
+	$(RETRO68)/bin/Rez ../sys/mac68k/mrechelp.r -I $(RETRO68)/multiversal/RIncludes -o $@
 # === Recover helper (PPC): link XCOFF; MakePEF happens in the pkg recipe ===
 $(TARGETPFX)mrecover.o: ../sys/mac68k/mrecover.c
 	$(TARGET_CC) $(TARGET_CFLAGS) -o $@ ../sys/mac68k/mrecover.c
@@ -610,7 +621,7 @@ $(TARGETPFX)Recover.xcoff: $(TARGETPFX)mrecover.o
 macppcpkg: $(GAMEBIN) $(TARGETPFX)Recover.xcoff \
 		$(TARGETPFX)nhvers.rsrc $(TARGETPFX)nhsize.rsrc \
 		$(TARGETPFX)nhmapwind.rsrc $(TARGETPFX)nhmenus.rsrc \
-		$(TARGETPFX)nhcfrg.rsrc \
+		$(TARGETPFX)nhcfrg.rsrc $(TARGETPFX)mrechelp.rsrc \
 		../util/tile2pict
 	@echo "=== Converting executables to PEF ==="
 	$(RETRO68)/bin/MakePEF $(TARGETPFX)NetHack.xcoff -o $(TARGETPFX)NetHack.pef
@@ -653,6 +664,7 @@ macppcpkg: $(GAMEBIN) $(TARGETPFX)Recover.xcoff \
 	$(RETRO68)/bin/Rez \
 		--copy $(TARGETPFX)nhcfrg.rsrc \
 		--copy $(TARGETPFX)recrsrc/mrecover \
+		--copy $(TARGETPFX)mrechelp.rsrc \
 		--data $(TARGETPFX)Recover.pef \
 		-t APPL -c nhRc \
 		-o $(TARGETPFX)Recover.bin \
@@ -720,6 +732,7 @@ macfatpkg: macppcpkg
 	$(RETRO68)/bin/Rez \
 		--copy ../targets/mac68k/RecoverRsrc \
 		--copy $(TARGETPFX)nhcfrg.rsrc \
+		--copy $(TARGETPFX)mrechelp.rsrc \
 		--data $(TARGETPFX)Recover.pef \
 		-t APPL -c nhRc \
 		-o ../targets/macfat/Recover.bin \

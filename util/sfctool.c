@@ -172,7 +172,7 @@ main(int argc, char *argv[])
     boolean add_folder = TRUE, add_extension = FALSE;
 
 #ifdef WIN32
-    const char *default_extension = ".NetHack-saved-game";
+    const char *default_extension = ".EvilHack-saved-game";
     size_t sz;
 #else
     const char *default_extension = "";

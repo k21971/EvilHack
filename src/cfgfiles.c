@@ -362,13 +362,13 @@ fopen_config_file(const char *filename, int src)
 
         /* OSX-style configuration settings */
         Snprintf(alt_config, sizeof alt_config, "%s/%s", envp,
-                 "Library/Preferences/NetHack Defaults");
+                 "Library/Preferences/EvilHack Defaults");
         set_configfile_name(alt_config);
         if ((fp = fopen(configfile, "r")) != (FILE *) 0)
             return fp;
         /* may be easier for user to edit if filename has '.txt' suffix */
         Snprintf(alt_config, sizeof alt_config, "%s/%s", envp,
-                 "Library/Preferences/NetHack Defaults.txt");
+                 "Library/Preferences/EvilHack Defaults.txt");
         set_configfile_name(alt_config);
         if ((fp = fopen(configfile, "r")) != (FILE *) 0)
             return fp;

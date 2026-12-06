@@ -74,7 +74,7 @@ dosh(void)
     if ((comspec = getcomspec())) {
 #ifndef TOS /* TOS has a variety of shells */
         suspend_nhwindows(
-            "To return to NetHack, enter \"exit\" at the system prompt.\n");
+            "To return to EvilHack, enter \"exit\" at the system prompt.\n");
 #else
 #if defined(MSDOS) && defined(NO_TERMS)
         grmode = iflags.grmode;

@@ -381,10 +381,11 @@ macmap.c            macmap.h            macmenu.c
 macprefs.c          macstat.c           mactile.c
 mactile.h           mactopl.c           mactty.c
 macunix.c           macwin.c            mgetline.c
-mmodal.c            mrecover.c          mrecover.hqx
-mttymain.c          nhcfrg.r            nhmapwind.r
-nhmenus.r           nhsize.r            nhtiles_template.r
-nhtitle.r           nhvers.r            scsidriver.bin
+mmodal.c            mrechelp.r          mrecover.c
+mrecover.hqx        mttymain.c          nhcfrg.r
+nhmapwind.r         nhmenus.r           nhsize.r
+nhtiles_template.r  nhtitle.r           nhvers.r
+scsidriver.bin
 
 sys/mac68k/tools:
 (files for 68K Macintosh versions)

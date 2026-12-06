@@ -714,11 +714,11 @@ DispCol(struct Window *w, int idx, UWORD *colors)
 void
 amii_setpens(int count)
 {
-    struct EasyStruct ea = { sizeof(struct EasyStruct), 0l, "NetHack Request",
+    struct EasyStruct ea = { sizeof(struct EasyStruct), 0l, "EvilHack Request",
                              "Number of pens requested(%ld) not correct",
                              "Use default pens|Use requested pens" };
     struct EasyStruct ea2 = { sizeof(struct EasyStruct), 0l,
-                              "NetHack Request",
+                              "EvilHack Request",
                               "Number of pens requested(%ld) not\ncompatible "
                               "with game configuration(%ld)",
                               "Use default pens|Use requested pens" };

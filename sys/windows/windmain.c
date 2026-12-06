@@ -340,7 +340,7 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
         pline("%s", copyright_banner_line(2));
         pline("%s", copyright_banner_line(3));
         pline("%s\n\n", copyright_banner_line(4));
-        pline("NetHack was unable to open the required file \"%s\"", DLBFILE);
+        pline("EvilHack was unable to open the required file \"%s\"", DLBFILE);
         if (file_exists(DLBFILE))
             pline("\nAre you perhaps trying to run EvilHack within a zip "
                   "utility?");

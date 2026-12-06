@@ -45,7 +45,7 @@ main(void)
     InitMac();
     macalloc_stats("boot");   /* baseline; ignore its dt */
 
-    gh.hname = "Mac Hack";
+    gh.hname = "EvilHack";
     svh.hackpid = getpid();
     init_nhwindows(&argc, (char **) &gh.hname);
 
