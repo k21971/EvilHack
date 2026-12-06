@@ -617,8 +617,13 @@ int NetHackQtExtCmdRequestor::get()
         for (i = 0; len > 0 && extcmdlist[i].ef_txt; ++i) {
             if (!strncmp(cmdbuf, extcmdlist[i].ef_txt, len)) {
                 matchindx = i;
-                if (++matches > 1)
+                // a name given in full wins over longer names that
+                // start with it ("version" versus "versionshort")
+                if (!extcmdlist[i].ef_txt[len]) {
+                    matches = 1;
                     break;
+                }
+                ++matches;
             }
         }
         if (matches == 1)

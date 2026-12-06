@@ -758,9 +758,11 @@ NetHackQtMainWindow::NetHackQtMainWindow(NetHackQtKeyBuffer& ks) :
                     Sprintf(menuitem, "%s", item[i].name);
 
                 if (item[i].funct && !actchar[0]) {
+                    /* the whole name: a shortened one is only unique
+                       among the commands of the current play mode */
                     actchar[0] = '#';
                     (void) cmdname_from_func(item[i].funct,
-                                             &actchar[1], FALSE);
+                                             &actchar[1], TRUE);
                 }
                 if (actchar[0]) {
                     QString name = menuitem;
@@ -1031,9 +1033,8 @@ void NetHackQtMainWindow::doMenuItem(QAction *action)
     /* this converts meta characters to '?'; menu processing has been
        changed to send multi-character "#abc" instead (already needed
        for commands that didn't have either a regular keystroke or a
-       meta shortcut); it must send just enough to disambiguate from
-       other extended command names, otherwise the remainder would be
-       left in the queue for subsequent handling as additional commands */
+       meta shortcut); it sends the whole command name, which the
+       extended command requestor takes from the queue in one piece */
     doKeys(action->data().toString());
 }
 
@@ -1120,7 +1121,7 @@ void NetHackQtMainWindow::FuncAsCommand(int (*func)(void))
 {
     char cmdbuf[32];
     Strcpy(cmdbuf, "#");
-    (void) cmdname_from_func(func, &cmdbuf[1], FALSE);
+    (void) cmdname_from_func(func, &cmdbuf[1], TRUE);
     doKeys(cmdbuf);
 }
 
