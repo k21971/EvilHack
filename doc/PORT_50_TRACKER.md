@@ -17,7 +17,45 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-07, session 381: PLANNED
+- Phase 2 status (refreshed 2026-12-07, session 382: PLANNED
+  REMOVAL 1.1 IS DONE - POTIONS, GEMS AND SPELLBOOKS SHOW THEIR OWN
+  LOOK AT ANY DISTANCE (BUG-3566). 5.0 drew one that had not been
+  seen up close as a grey placeholder for its class and gave it its
+  own glyph and colour only within about two squares; every object
+  now shows its own, as on 0.9.3 - on the map, on a pile top, under
+  object detection, and when a monster poses as one. Two questions
+  settled the scope. The 17 placeholder entries stay in the object
+  table with their glyph numbers and tiles, unused, so object, glyph
+  and tile numbers remain vanilla's and no save breaks (as
+  recommended). 5.0's walk-by marking stays, against my pick: coming
+  within about two squares of an object in view still marks it as
+  seen, so a later farlook from afar gives its description and its
+  type joins the discoveries list; only the redraw went. The mimic
+  bit the removals entry wanted gone is 0.9.3's own and stays; only
+  the lines BUG-1862 added for the placeholder glyph went. The
+  reviewer passed the diff with four LOW notes, and three of them
+  became a fix in the same commit (BUG-3567, vanilla's): a monster
+  posing as an object is now marked the way a real object is, by a
+  walk-by or by a farlook from within two squares, whatever it
+  poses as - before, a walked-past wand mimic kept reading "a wand"
+  from afar where a real one read "a copper wand". One tester, PRE
+  against POST, twelve legs, every one passed and the paniclog was
+  never created: an unseen ruby, potion and spellbook far away were
+  glyphs 5063 / 5058 / 5060 with no colour before and 5592 / 5429 /
+  5512 in their own colours now; a pile top 11528 before and 11910
+  now; farlook from afar says "a gem", "a potion", "a spellbook" on
+  both until the walk, then "a red gem" and the rest; a cursed
+  potion of object detection showed a ruby-look mimic as a grey gem
+  before and as a ruby now; a wand-look mimic stayed unmarked after
+  the walk before and is marked now, and comes back unmarked from a
+  bones file. One difference in timing: a potion, gem or spellbook
+  first drawn near a hero who is standing still (dropped there, or
+  seen again when a blindfold comes off) is marked on the next
+  step, like every other class, where 5.0 marked those three at
+  once. No Phase 2 row closed or minted; one upstream row (the
+  marking of a monster's look, vanilla's). NEXT: planned removal
+  1.5 (the hitpointbar blink and dashes), the last one -
+  after session 381 the same day: PLANNED
   REMOVAL 1.2 IS DONE - METAL BOOTS NO LONGER PROTECT FROM TRAPS
   (BUG-3565). 5.0's iron footwear rule is out whole, all six arms:
   a bear trap wounds the leg and does its damage, a spiked pit's
@@ -49,8 +87,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   and up to 10 now, never chose a polymorph trap before and jumps
   onto one now. A rider's spiked pit reads the same on both. No
   Phase 2 row closed or minted; one upstream row (a wizard-mode
-  #ride prompt, vanilla's). NEXT: planned removal 1.1 (the
-  generic-object display) -
+  #ride prompt, vanilla's) -
   after session 380 the same day: PLANNED
   REMOVAL 1.3 IS DONE - NO SUPPLY CHESTS, NO FREE FOOD AT THE MINES
   STAIRS, AND KILLS DROP FOOD AGAIN (BUG-3561 / 3562). 5.0's
@@ -929,9 +966,11 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
   prefix; 79 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 76 LOW;
-  recounted 2026-12-07, session 381: no Phase 2 row closed or
-  minted (planned removal 1.2 has no row, it lives in
-  doc/PORT_50_REMOVALS.md); session 380 the same day: none closed
+  recounted 2026-12-07, session 382: no Phase 2 row closed or
+  minted (planned removal 1.1 has no row, it lives in
+  doc/PORT_50_REMOVALS.md); session 381 the same day: none closed
+  or minted either (planned removal 1.2, likewise); session 380
+  the same day: none closed
   or minted either (planned removal 1.3, likewise); session 379
   the same day closed the
   tortle shell MED and minted
@@ -22298,6 +22337,13 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       ~/nh50-mimic-generic-object-glyph.patch (display.c + detect.c +
       bones.c; apply --check clean vs Official_nh50 f41f1aa09 and
       NetHack50 a0b9e59d8), not yet sent.
+      SESSION 382 (2026-12-07, planned removal 1.1, BUG-3566): the
+      generic display is gone from the branch, and with it this
+      row's lines in display_monster() and map_mimic_object() - both
+      fake objects are vanilla's shape again. The savebones() mask
+      stays. see_nearby_objects() marks a posing monster's look
+      directly (BUG-3567). The artifact is still right for vanilla,
+      which keeps the display.
 - [x] Passive AD_COLD arms - KEPT 5.0'S (ruled 2026-10-01, session
       168 second follow-up, decisions log, over my recommended
       master's restriction; no code change). Original text:
@@ -47811,6 +47857,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-06 | Lesser candidates from the platform leftovers slice (session 377; vanilla text checked in Official_nh50 at fbe8484a1; (1) seen by the tester, the rest read, not run): (1) Qt's command popup runs a command as soon as the typed text is unique among the commands its filter shows: in a normal game ("Traditional extended commands") a single `q` picks quit, and the rest of a typed "quit" lands in the next prompt's text field. (2) The Qt menus hard-code `#` for entries sent by name (qt_main.cpp, the menu builder and FuncAsCommand()), so with `#` rebound the letters of the name run as commands. (3) win/win32/mhstatus.h's fieldorder2 and sys/libnh/libnhmain.c's STATUS_FIELD list have no BL_WEAPON, BL_ARMOR, BL_TERRAIN or BL_VERS (tty's orders have them; the branch's HTML dump tables, the fork's code, lack them as well). (4) sys/msdos/Makefile.GCC's dlb list has no keyhelp or usagehlp, and sys/vms/install.com's help_files no optmenu or usagehlp. (5) sys/vms/Makefile_top.vms's `dlb` rule hands dlb shell wildcards (`???-goal.lua`, `bigrm-*.lua`), which dlb does not expand, and its `check-dlb` is disabled: by the reviewer's read the rule cannot build a complete nhdat as written | not changed on the branch but for the Guidebook lines added to (4)'s and (5)'s files (BUG-3549); not sent; minor, do not join the send queue on their own |
 | 2026-12-06 | A hero who is already asleep or fainted "yawns" (session 378; SEEN by the tester on the branch, three lines in one 70-turn sleep; vanilla text checked at upstream 8f616090e): sleep_dialogue() (timeout.c, 5b5e54779) prints "You yawn." when the sleepiness timer reads 4 without looking at the hero's state, while the SLEEPY arm of nh_timeout() only re-rolls the timer `if (unconscious() \|\| Sleep_resistance)`. A hero put down by a trap, a ray, a potion or hunger while wearing an amulet of restful sleep yawns at every re-roll. Lesser, by the reviewer's read: a sleep-resistant hero yawns each cycle and never sleeps; potionbreathe()'s and the pan flute's "You yawn." can print for an unconscious hero too | fixed on the branch 2026-12-06 (BUG-3555, 548f6f302; `i == 4 && !unconscious()`); not sent; no patch cut; minor (text), a one-line patch; triage pending |
 | 2026-12-07 | The wizard-mode #ride prompt for a hero with both legs wounded says "Heal your leg?" (session 381; SEEN by the tester on the branch, old build and new, after a land mine wounded both legs; the text is vanilla's, the same at upstream b91f92443): mount_steed() (steed.c) picks the plural with `(HWounded_legs & BOTH_SIDES) == BOTH_SIDES`, but set_wounded_legs() keeps the sides in EWounded_legs and only the timeout in HWounded_legs, so the plural shows only if the timeout's own bits happen to cover both side bits (0x60000 - never in play). 0.9.3 always says "Heal your legs?". Wizard mode only (`force && wizard`) | branch: not changed; not sent; no patch cut; minor (text, wizard mode only), a one-word patch; triage pending |
+| 2026-12-07 | A monster posing as an object is not marked "seen up close" the way a real object is, so its farlook from afar gives it away (session 382; SEEN on the branch's old build with a wand look, where the monster's side was vanilla's for every look but a potion, gem or spellbook; vanilla read at upstream b91f92443, not run): see_nearby_objects() (display.c) marks the top object of each nearby pile on every hero step and distant_name() (objnam.c) marks an object named from within `neardist`, but a mimic's mark, M_AP_F_DKNOWN, is set only by object_from_map() (pager.c) for an ADJACENT farlook. Walk within two squares of a real wand and of a small mimic posing as one, step back and farlook both: "a copper wand" and "a wand"; the real wand's type is in the discoveries list and the look's is not. Farlook the look from two squares away: it reads "an ebony wand", and from afar "a wand" again. For potion, gem and spellbook looks vanilla has the strange-object glyph of BUG-1862 on top | branch: fixed with planned removal 1.1 (BUG-3567: see_nearby_objects() marks a posing monster whose look is on the screen, look_at_object() stores the mark after a close farlook), commit pending s382-A; not sent; no patch cut - the branch's lines sit where vanilla still has the generic display, so a vanilla patch would be written on top of ~/nh50-mimic-generic-object-glyph.patch; minor (a mimic tell); triage pending |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -48578,6 +48625,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-07 | The tortle shell that outlasts its form (Phase 2 / session 379, "resume phase 2"; AskUserQuestion x3 with six questions, all as recommended; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 still at 8f616090e, 15 commits past the base, nothing new since session 378. (1) THE REPRODUCTION LAUNCH: both checks, on the branch only (offered: both and again on a scratch 0.9.3 build; the timer check only; no launch and a plan from reading) - so 0.9.3's entry (BUG-3560) is read, not run. (2) A CUT-OFF RETREAT OR EMERGENCE FREES THE HERO AT ONCE, as cancel_don() does for armor (offered: sit out the 2 to 8 turns). (3) THE SHELL ENDS FOR EVERY HERO when a form ends, a tortle hero in a tortle-monster form included, with the usual 300 to 399 turn wait (offered: a tortle hero stays hidden, as on 0.9.3). (4) THE WIZARD-MODE ^X "(0)": fold the one-condition fix (offered: a LOW row; leave it). (5) #WILDSHAPE: drop the shell call before the menu, so a Druid who backs out stays hidden (the reviewer's LOW; offered: keep 0.9.3's behavior and record it). (6) DELTA LEGS on the final binary after the reviewer's MEDIUM was folded: launch now (offered: wait for the first two testers; skip). The plan's approval covered the first battery's launches. Not asked: the reviewer's MEDIUM (the helper also ended a sleep or paralysis that had landed on the delay) was folded under ruling 2's own reason; a shell that ends with a form prints nothing, like the three older call sites; the countdown site was folded as the same fault; the residue row's items stay as they are. | maintainer (1-6); session (0, the last line) |
 | 2026-12-07 | Planned removal 1.3 and its series census (Phase 2 / session 380, "resume phase 2"; AskUserQuestion x2 with three questions, two as recommended; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 at 0a7b30fb3, 20 commits past the base fbe8484a1; the five new ones are Windows MSYS build files. (1) THE WIZARD'S SPELLBOOKS (upstream 319dfbdaa + 495a1a9b0, found live by the census): 0.9.3'S WIZARD - nothing recognized by skill, and the Wizard's `rnl(5)` for an unknown spellbook as for a scroll (offered: keep 5.0's rule - every level-1 book known from the start, a school's books up to level 3 / 5 / 7 by rank, and `rnl(15)` for any other unknown book). (2) POTIONS ON HOT GROUND (upstream 6acf5a778 + 4a00b66b3, found live by the census): KEEP 5.0'S RULE - against my pick to remove it as 0.9.3; my case was that upstream paired it with commoner healing potions the branch never took, so Gehennom yields fewer potions than either tree. A landing potion on room or corridor floor in Gehennom or on the Plane of Fire shatters half the time, 30% if blessed; oil never. (3) THE CLASS OF A RANDOM OBJECT (the mkobj.c half of upstream 26fd5e7d7, the reviewer's find after the plan): 0.9.3'S 10 / 8 for armor and gems (offered: keep 5.0's 11 / 7). The option named the two-number edit and its own commit, so no second plan was written. Not asked: the Monk quest rations (87f3b4809), kept as content by the 2026-08-07 ruling though upstream's reason for them, the death-drop ban, is now gone; the shape of the mklev.c cut (the whole mechanism, in the approved plan); the battery launch (the plan's approval covered it). | maintainer (1-3); session (0, the last line) |
 | 2026-12-07 | Planned removal 1.2 and four rules found beside it (Phase 2 / session 381, "resume phase 2"; AskUserQuestion x1 with four questions, none as recommended - three against my pick, one offered without one; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 at b91f92443, 24 commits past the base fbe8484a1; the four new ones are two message fixes (a shopkeeper named in the third person, snuffing several oil potions at once), a revert in sys/windows/GNUmakefile and comment typos. (1) THE ANTI-MAGIC FIELD (upstream 5ad45fc69 + 5c7c9d10a, fixed up by 14d003c4b + bbd76562b; the reviewer's find): KEEP 5.0'S - every hero loses 2 to 12 energy and up to half of it comes off the maximum when the maximum is above the roll, a magic-resistant hero takes the damage as well, and drain_en()'s throttle stays, so an energy vortex drains more from a large pool (my pick: 0.9.3's `rnd(XL) + 1` without magic resistance, the damage alone with it, and 0.9.3's throttle; also offered: 0.9.3's field with 5.0's vortex). The question said that 5.0's is the harsher side. (2) THE MILD BUZZ (the eat.c part of 5ad45fc69, found by reading that commit whole): KEEP 5.0'S - any spellcaster's corpse gives the newt's buzz (my pick: newts only, as 0.9.3). (3) MONSTERS AND LAND MINES (upstream 141b56894; the reviewer's find): KEEP 5.0'S weight roll - never under 400, a hill orc 60%, a human 72%, a dragon 91% (my pick: 0.9.3's 1 in 3). (4) THE POLYMORPH TRAP'S LINE (upstream 041a07468; the reviewer's find): KEEP 5.0'S "turns into" line for a seen monster (offered without a recommendation, as it changes no number; 0.9.3 prints nothing there). All four are in doc/PORT_50_REMOVALS.md section 3; none changed code. Not asked: the removal's scope (ruled 2026-10-17: the whole package) and BUG-3546's `!u.usteed` test going with the pit arm (ruled 2026-12-06); the wounded leg back above the howl in the bear trap arm and the land mine's roll back at 0.9.3's place (the approved plan); the battery launch (the plan's approval covered it). | maintainer (1-4); session (0, the last line) |
+| 2026-12-07 | Planned removal 1.1 (Phase 2 / session 382, "resume phase 2"; AskUserQuestion x3 with three questions, two as recommended, one against my pick; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 still at b91f92443, 24 commits past the base fbe8484a1, nothing new since session 381. (1) THE 17 PLACEHOLDER OBJECTS ("generic potion" and the rest, objects[1..17], with their glyph numbers and tiles): KEEP THEM, UNUSED (recommended; offered: remove them too - 0.9.3's object numbering with the arrow as object 1, 17 tiles out of objects.txt, 34 glyph numbers gone, about a dozen more sites where vanilla assumes the placeholders, every save broken and more to resolve at each catch-up, for nothing a player could see). (2) THE WALK-BY MARKING of see_nearby_objects(): KEEP 5.0'S - coming within about two squares of an object in view marks it as seen up close, so a later farlook from afar gives its description and its type joins the discoveries list (my pick: 0.9.3's rule, the function deleted whole as the removals entry had scoped it, an object marked only when stepped on or looked at from close by). Only the redraw went. (3) THE BATTERY: launch after the review, its folds covered by the same run (recommended; offered: show the review first; skip the battery). Not asked: the removal itself (ruled 2026-10-17: the display whole); M_AP_F_DKNOWN staying - the removals entry called it the branch's bit, but it is 0.9.3's and vanilla's and farlook reads it, so only BUG-1862's uses in display.c and detect.c went (the approved plan); the bones mask staying (the plan); the two folds made after the review - the monster arm reading the screen glyph, and a close farlook marking a monster's look as it marks a real object (BUG-3567), both reported at the hand-off. Both kept parts are in doc/PORT_50_REMOVALS.md section 3. | maintainer (1-3); session (0, the last lines) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 

@@ -23,39 +23,19 @@ all), `[?]` open ruling.
 
 No code has changed for any of these. Each needs its own plan and
 slice. Scopes below were ruled via AskUserQuestion on 2026-10-17;
-1.4, 1.6 and 1.3's food death-drops on 2026-10-18. Four have landed
+1.4, 1.6 and 1.3's food death-drops on 2026-10-18. Five have landed
 and moved to section 2: 1.6 (section 2.5), 1.4 (section 2.3), 1.3
-(sections 2.5 and 2.3) and 1.2 (section 2.3).
+(sections 2.5 and 2.3), 1.2 (section 2.3) and 1.1 (section 2.1).
 
 Order ruled 2026-12-06 (session 378), by weight in play: 1.4 (done),
-1.3 (done), 1.2 (done), then 1.1, 1.5.
+1.3 (done), 1.2 (done), 1.1 (done), then 1.5.
 
-### 1.1 [ ] Generic-object display (true colors only up close)
+### 1.1 moved to section 2.1 (landed, session 382)
 
-- **5.0 source:** 85c908cb0 (PatR 2023-01-10, "displaying generic
-  objects") + 52a44b325 (github #967, "nearby objects").
-- **What it does:** a potion, a real or glass gem, or a spellbook
-  (blank included; not the novel or the Book of the Dead) whose
-  `dknown` is unset maps to a per-class generic glyph with no
-  description color. It becomes specific only when in sight within
-  `neardist` (`r * r * 2 - r`, `r = max(xray_range, 2)`, about two
-  squares).
-- **Branch sites:** `obj_is_generic()`, `generic_obj_to_glyph()` and
-  the `glyph_is_*generic*` family in include/display.h;
-  `map_object()` and `see_nearby_objects()` in display.c; the
-  "generic object" lookup text in display.c; the generic glyph range
-  in glyphs.c and the tile mapping; `display_monster()`'s
-  `M_AP_OBJECT` arm and the branch's `M_AP_F_DKNOWN` mimic bit
-  (Decisions log 2026-09-18), which exists only to serve this
-  mechanism.
-- **Master:** no generic glyphs; objects show their own glyph and
-  color at any distance. `distant_name()` (the "a potion" vs "a ruby
-  potion" naming at range) is in master/3.6 too, so it stays.
-- **Scope ruled:** the whole mechanism. The maintainer also mentioned
-  terrain and monsters; the trace found no terrain or real-monster
-  equivalent, only mimics disguised as these items, which follow the
-  object rule automatically. Re-check if a terrain or monster case
-  turns up in play.
+The maintainer also mentioned terrain and monsters when asking for
+this one; the trace found no terrain or real-monster equivalent, only
+monsters posing as these items. Re-check if a terrain or monster case
+turns up in play.
 
 ### 1.2 moved to section 2.3 (landed, session 381)
 
@@ -182,6 +162,26 @@ tracker; sNNN = port session.
   jabberwock, vampire mage, Charon, Goblin King, shimmering dragon
   scales): all nine are real in EvilHack (ruled s371, BUG-3532 /
   3533, 843aaa4ba, 6a513800c).
+- [x] **Generic-object display** (planned item 1.1; upstream
+  85c908cb0 + 52a44b325): a potion, a gem or a spellbook not yet seen
+  up close was drawn as a grey per-class placeholder and took its own
+  look and colour only within about two squares. Every object now
+  shows its own glyph and colour at any distance, as on 0.9.3: on the
+  map, on a pile top, under object detection, and when a monster
+  poses as one. `obj_is_generic()` and `generic_obj_to_glyph()` are
+  gone; `map_object()` and the two fake mimic objects are vanilla's
+  shape again (BUG-1862's lines in display.c and detect.c went with
+  the glyph). Two parts stayed by ruling and are in section 3: the 17
+  placeholder entries, unused, and the walk-by marking.
+  `M_AP_F_DKNOWN` stayed as well: it is 0.9.3's and vanilla's bit,
+  read by farlook, not something the display added. A monster's look
+  is now marked the way a real object is, by a walk-by or a close
+  farlook, whatever it poses as (BUG-3567). `distant_name()` is
+  untouched: from afar farlook says "potion" until the object has
+  been seen up close. A new upstream user of either deleted macro
+  fails to build at a catch-up; upstream edits to the removed hunks
+  conflict - keep the branch's side (ruled 2026-10-17 and
+  2026-12-07, s382, BUG-3566, commit pending s382-A).
 
 ### 2.2 Monster AI
 
@@ -1253,6 +1253,20 @@ tracker; sNNN = port session.
   reviewer of 1.2); 0.9.3 prints the line for a zapped wand and
   nothing for the trap. Kept (ruled s381; offered without a
   recommendation; no code change).
+- [r] The 17 placeholder objects of the generic-object display
+  ("generic potion" and the rest, `objects[1..17]`), their glyph
+  numbers and their tiles in win/share/objects.txt: kept, never
+  mapped. Object, glyph and tile numbers stay vanilla's, and the
+  vanilla code that expects real objects to start at `FIRST_OBJECT`
+  is untouched (ruled s382, as recommended; offered: remove them and
+  take 0.9.3's object numbering; no code change).
+- [r] The walk-by marking of `see_nearby_objects()` (the other half
+  of 85c908cb0): coming within about two squares of an object in
+  view marks it as seen up close, so a farlook from afar then gives
+  its description and its type joins the discoveries list. 0.9.3
+  marks an object only when it is stepped on or looked at from close
+  by. Kept (ruled s382, against the recommendation); only the redraw
+  went (2.1).
 
 ## 4. Open
 
