@@ -23,12 +23,12 @@ all), `[?]` open ruling.
 
 No code has changed for any of these. Each needs its own plan and
 slice. Scopes below were ruled via AskUserQuestion on 2026-10-17;
-1.4, 1.6 and 1.3's food death-drops on 2026-10-18. Three have landed
-and moved to section 2: 1.6 (section 2.5), 1.4 (section 2.3) and 1.3
-(sections 2.5 and 2.3).
+1.4, 1.6 and 1.3's food death-drops on 2026-10-18. Four have landed
+and moved to section 2: 1.6 (section 2.5), 1.4 (section 2.3), 1.3
+(sections 2.5 and 2.3) and 1.2 (section 2.3).
 
 Order ruled 2026-12-06 (session 378), by weight in play: 1.4 (done),
-1.3 (done), then 1.2, 1.1, 1.5.
+1.3 (done), 1.2 (done), then 1.1, 1.5.
 
 ### 1.1 [ ] Generic-object display (true colors only up close)
 
@@ -57,33 +57,7 @@ Order ruled 2026-12-06 (session 378), by weight in play: 1.4 (done),
   object rule automatically. Re-check if a terrain or monster case
   turns up in play.
 
-### 1.2 [ ] Iron footwear vs traps (polymorph trap boot swap)
-
-- **5.0 source:** b6df17f34 (2026-03-17, "Iron shoes protect /
-  partially protect against certain trap types") + 89473216a
-  (2026-04-14, "Iron footwear and traps balance fixes").
-  `wearing_iron_shoes()` in trap.c tests the base `oc_material`.
-- **Branch behaviors, all six to go:**
-  1. `trapeffect_poly_trap()`: a hero or monster in iron boots does
-     not polymorph; the trap is used up, "<boots> warps strangely."
-     and the boots `poly_obj()` between DWARVISH_BOOTS and
-     KICKING_BOOTS (the branch's adaptation of 5.0's IRON_SHOES).
-  2. `trapeffect_bear_trap()`: "<boots> protects your leg.", no
-     wound; a trapped monster skips its d(2,4).
-  3. `trapeffect_pit()`: spiked-pit spikes blocked, hero and monster.
-     Since s376 (BUG-3546, upstream 73e1214e4 hand-ported) the hero's
-     boots line is skipped for a rider; RULED 2026-12-06 to keep that
-     condition only until this removal lands - it goes with the arm.
-  4. `trapeffect_anti_magic()`: positively enchanted iron boots lose
-     enchantment instead of the wearer being drained.
-  5. `trapeffect_landmine()`: damage `(rnd(16) + 3) / 4`.
-  6. `find_misc()` (muse.c): a monster in iron boots will not pick
-     MUSE_POLY_TRAP.
-- **Master:** none of it. A polymorph trap polymorphs you (magic
-  resistance and Unchanging excepted) and boots give no trap
-  protection.
-- **Scope ruled:** the whole package, not just the polymorph trap
-  (see memory feedback-evilhack-not-easyhack).
+### 1.2 moved to section 2.3 (landed, session 381)
 
 ### 1.3 moved to sections 2.5 and 2.3 (landed, session 380)
 
@@ -857,6 +831,26 @@ tracker; sNNN = port session.
   diluted-stack mix yield, ruled 2026-10-10); 62fb87593 never landed
   (the objects table is master's); 9d910773d has nothing to act on
   (neither tree gives a starting magic marker).
+- [x] Metal boots against traps (planned item 1.2): upstream
+  b6df17f34 + 89473216a let iron footwear (on the branch since
+  BUG-2826: boots of any metal) protect the wearer from floor traps
+  -> no boots rule at all, as 0.9.3. All six arms went. A bear trap
+  wounds the leg and does its d(2,4), to hero and monster. A spiked
+  pit's spikes land on the hero (poison included) and do a monster
+  rnd(10). An anti-magic field acts on the wearer, not on the boots'
+  enchantment (BUG-3387's Charisma line went with the arm). A
+  polymorph trap polymorphs the wearer, magic resistance and
+  Unchanging excepted, where it used to swap dwarvish boots and
+  kicking boots. A land mine does its full rnd(16). A monster in
+  metal boots picks a polymorph trap in `find_misc()` again.
+  `wearing_iron_shoes()` is gone. Upstream's later 73e1214e4 (no
+  spike protection for a rider, hand-ported as BUG-3546) went with
+  the pit arm: at the next catch-up its one-line hunk in
+  `trapeffect_pit()` conflicts - keep the branch's side - and a new
+  upstream caller of `wearing_iron_shoes()` would merge clean and
+  fail to build (ruled 2026-10-17 and 2026-12-06, s381, BUG-3565,
+  commit pending s381-A). Four 5.0 rules found beside the arms were
+  ruled kept the same day and are in section 3.
 
 ### 2.4 Text and logs
 
@@ -1231,6 +1225,34 @@ tracker; sNNN = port session.
   content by the 2026-08-07 Monk quest scope ruling. 1.3's census
   did not reopen it, though upstream's reason for the rations was the
   food death-drop ban that s380 removed.
+- [r] The anti-magic field (upstream 5ad45fc69 + 5c7c9d10a, fixed up
+  by 14d003c4b + bbd76562b; found by the reviewer of 1.2): every hero
+  who steps on one loses 2 to 12 energy, and when maximum energy is
+  above the roll up to half of it comes off the maximum for good; a
+  hero with magic resistance takes the 1-4 damage as well. With it
+  stays `drain_en()`'s throttle, so an energy vortex drains more from
+  a hero with a large pool. 0.9.3: without magic resistance
+  `rnd(XL) + 1` energy and the maximum only when the current runs
+  out, with it the damage alone, and any drain above the hero's
+  level rolled again. Kept (ruled s381, against the recommendation;
+  5.0's is the harsher side; no code change).
+- [r] The mild buzz from a spellcaster's corpse (the eat.c part of
+  5ad45fc69, upstream's makeweight for the field above): the corpse
+  of any monster with a spell attack gives the newt's "You feel a
+  mild buzz." (1 to 3 energy, now and then a point of maximum).
+  0.9.3: newts only. Kept (ruled s381, against the recommendation;
+  no code change).
+- [r] Monsters and land mines (upstream 141b56894, found by the
+  reviewer of 1.2): a monster sets a mine off by body weight -
+  never under 400 (newts, jackals, kittens), a gnome 39%, a dwarf
+  56%, a hill orc 60%, a human 72%, a hill giant 82%, a dragon 91%.
+  0.9.3: 1 time in 3 whatever the monster. Kept (ruled s381, against
+  the recommendation; no code change).
+- [r] "<Monster> turns into <a monster>!" when a monster the hero can
+  see steps on a polymorph trap (upstream 041a07468, found by the
+  reviewer of 1.2); 0.9.3 prints the line for a zapped wand and
+  nothing for the trap. Kept (ruled s381; offered without a
+  recommendation; no code change).
 
 ## 4. Open
 
