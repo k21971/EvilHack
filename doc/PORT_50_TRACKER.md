@@ -17,7 +17,33 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-07, session 379: THE TORTLE
+- Phase 2 status (refreshed 2026-12-07, session 380: PLANNED
+  REMOVAL 1.3 IS DONE - NO SUPPLY CHESTS, NO FREE FOOD AT THE MINES
+  STAIRS, AND KILLS DROP FOOD AGAIN (BUG-3561 / 3562). 5.0's
+  `bonus_items` mechanism is out of fill_ordinary_room() and
+  makelevel() whole, and xkilled() keeps a food item in the 1-in-6
+  treasure drop whatever died. The entry's census of the rest of
+  upstream's 2023-12-02 series found two more rules live and never
+  ruled on, and both were asked: the Wizard's spellbook rule
+  (recognize books by skill, no Luck bonus for writing an unknown
+  book) goes back to 0.9.3's (BUG-3563); potions that shatter on
+  hot ground in Gehennom and on the Plane of Fire are KEPT, against
+  my recommendation. The Monk quest rations of the same series were
+  already kept by the 2026-08-07 ruling and were not reopened. The
+  reviewer passed the diff and found, outside it, half of another
+  upstream tweak: random objects were armor 11 in 100 and gems 7,
+  where 0.9.3 has 10 and 8 and the armor table that went with the
+  change never landed - ruled back to 0.9.3's (BUG-3564). Two
+  testers, PRE against POST, every leg passed and no claim of the
+  briefs was wrong: 300 newts left no food before and 12 food items
+  now; the Mines stairs level had its ration in 8 makes of 8 before
+  and 1 of 8 now; a box with a supply item on 9 of 15 makes of
+  level 2 before and 1 of 15 now; a new Wizard knew 18 spellbooks
+  before and the kit's 2 now; an unknown book at Luck 13 was written
+  3 times in 12 before and 12 in 12 now, with rnl()'s argument read
+  as 15 and 5. No Phase 2 row closed or minted; no upstream row.
+  NEXT: planned removal 1.2 (iron footwear against traps) -
+  after session 379 the same day: THE TORTLE
   SHELL NO LONGER OUTLASTS ITS FORM (BUG-3556..3560). Reproduced
   first, as ruled: a human in sea tortle form who is hidden when the
   form ends stayed hidden in human form - blind, AC -36, the weapon
@@ -37,8 +63,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   #wildshape menu ended the shell, ruled: fix) were folded and
   tested on the final binary. Three testers, 18 legs, all passed.
   0.9.3 has every one of these and stays as it is (BUG-3560). One
-  MED closed, one LOW residue row minted; no upstream row. NEXT:
-  planned removal 1.3 -
+  MED closed, one LOW residue row minted; no upstream row -
   after session 378 on 2026-12-06: PLANNED
   REMOVAL 1.4 IS DONE - HIT POINTS REGENERATE BY 0.9.3'S FORMULA
   AGAIN (BUG-3553 / 3554). The session began as a walk through the
@@ -871,8 +896,11 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
   prefix; 79 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 76 LOW;
-  recounted 2026-12-07, session 379: the tortle shell MED closed and
-  its residue LOW row minted; session 378 on 2026-12-06 closed no
+  recounted 2026-12-07, session 380: no Phase 2 row closed or
+  minted (planned removal 1.3 has no row, it lives in
+  doc/PORT_50_REMOVALS.md); session 379 the same day closed the
+  tortle shell MED and minted
+  its residue LOW row; session 378 on 2026-12-06 closed no
   Phase 2 row and minted that
   MED (a tortle shell that outlasts its form; planned removal
   1.4 has no row, it lives in doc/PORT_50_REMOVALS.md); session 377
@@ -48512,6 +48540,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-06 | The platform row's leftovers (Phase 4 / session 377, "resume phase 2"; AskUserQuestion x2 with four questions; plan approved). No slice question: the three items were next on the platform row's list, in its order. (1) QT MENUS: ALL SEVEN entries for EvilHack's own commands, placed by kind and shown to every hero as vanilla shows Turn undead (recommended; not taken: only the three any hero can use, or none as 0.9.3 and vanilla). (2) SLICE (c)'S LINES, a multi-select of three with the first two recommended: TAKEN the Guidebook on VMS and native DJGPP, and the macOS bundle and package targets; NOT TAKEN the Xcode project. (3) ITEM (10)'S ONE-LINERS, a multi-select of four with the first two recommended: ALL FOUR TAKEN - the source archive targets, libnh's status constants, the realtime clock in the dump and the Windows GUI list, the VMS install documents. (4) ASKED AGAIN after the dump tester corrected my premise (the .txt dump's status lines are 0.9.3's two do_statusline lines and never came from the table the change touched; only the .html gained the clock): LEAVE THE .TXT AS IT IS (recommended; not taken: add the clock to do_statusline2(), or take it out of the .html again). APPROVED WITH THE PLAN, each flagged there as the session's own pick: the bundle identifiers `org.evilhack.macos` and `org.evilhack.term` (0.9.3 kept `org.nethack.term`), the two condition constants folded into the libnh change, the vanilla Qt fix found on the way as its own commit (BUG-3548), and `make bundle` plus `make build_package_root` in the mac-build job. Session calls: a second wrong premise, said in the plan before approval - libnh's table is WebAssembly-only, so nothing here compiles it; the sentence under Install501.vms's title put back to vanilla's after the review, the plan had changed it; `"Guidebook"` quoted in the VMS list and its clean line, and libnh's second condition list, from the review; #removeimarkers left off the menus; install.com left alone; no upstream patch cut. | maintainer (1-4, the plan); session (rest) |
 | 2026-12-06 | The open items outside the phase rows, and planned removal 1.4 (Phase 2 / session 378, "lets go over what you need here"; AskUserQuestion x4 with eight questions: five as recommended, one free-text, one re-asked after I corrected my own premise; two plans approved). (0) UPSTREAM: held with no question - NetHack-5.0 at 8f616090e, 15 commits past the base fbe8484a1; the one new commit only touches sys/windows/Makefile.nmake. (1) REMOVAL ORDER: by weight in play - 1.4, 1.3, 1.2, 1.1, 1.5 (offered: iron boots first; smallest first; keep them parked). (2) THE THREE CUT UPSTREAM PATCHES (Windows sysconf GDBPATH, Amiga gcc 15+, the Amiga notes): HOLD ALL THREE until the next 5.0-fixes session - against my pick to send them now; all three passed `git apply --check` at 8f616090e. (3) STATEMENT CENSUS OF EVILHACK'S OWN FUNCTIONS: a pilot of 32 first, then re-rule (offered: all 158 at once; close it unread). (4) NEXT SLICE: a planned removal (offered: a 5.0-fixes session; the census read). (5) TORTLE SHELL LINE of regen_hp(), asked twice. First answer: keep the branch's `!heal` test, "the shell never slows healing" - given on rates I had quoted for a hiding tortle at XL 14 to 30 without Regeneration, which no real tortle is (Regeneration at XL 12 on both trees; the tester found it). Re-asked with the premise corrected: 0.9.3'S EXACT LINE. Still not the whole truth, found by the second reviewer afterwards: a non-tortle hero stuck in a shell in natural form (the new MED row) meets the line above XL 11. (6) THE YAWN, a 5.0 rule never ruled on (upstream 5b5e54779, "You yawn." before restful sleep strikes; 0.9.3 has no warning): KEEP IT AND FIX IT FOR A HERO WHO IS ALREADY ASLEEP - free text, against my pick to remove it as 0.9.3; implemented as `!unconscious()`, which covers a faint as well; the 2% of naps that now come unwarned right after another nap are accepted by reading. (7) THE SHELL THAT OUTLASTS ITS FORM (new MED row, both trees): fix it next session, before removal 1.3 (offered: after the removals; now). Each plan's approval covered its battery launch. Not asked: the unexplained count of 1s in the first battery's shell windows, treated as chance (BUG-3553's entry). | maintainer (1-7); session (0, the last line) |
 | 2026-12-07 | The tortle shell that outlasts its form (Phase 2 / session 379, "resume phase 2"; AskUserQuestion x3 with six questions, all as recommended; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 still at 8f616090e, 15 commits past the base, nothing new since session 378. (1) THE REPRODUCTION LAUNCH: both checks, on the branch only (offered: both and again on a scratch 0.9.3 build; the timer check only; no launch and a plan from reading) - so 0.9.3's entry (BUG-3560) is read, not run. (2) A CUT-OFF RETREAT OR EMERGENCE FREES THE HERO AT ONCE, as cancel_don() does for armor (offered: sit out the 2 to 8 turns). (3) THE SHELL ENDS FOR EVERY HERO when a form ends, a tortle hero in a tortle-monster form included, with the usual 300 to 399 turn wait (offered: a tortle hero stays hidden, as on 0.9.3). (4) THE WIZARD-MODE ^X "(0)": fold the one-condition fix (offered: a LOW row; leave it). (5) #WILDSHAPE: drop the shell call before the menu, so a Druid who backs out stays hidden (the reviewer's LOW; offered: keep 0.9.3's behavior and record it). (6) DELTA LEGS on the final binary after the reviewer's MEDIUM was folded: launch now (offered: wait for the first two testers; skip). The plan's approval covered the first battery's launches. Not asked: the reviewer's MEDIUM (the helper also ended a sleep or paralysis that had landed on the delay) was folded under ruling 2's own reason; a shell that ends with a form prints nothing, like the three older call sites; the countdown site was folded as the same fault; the residue row's items stay as they are. | maintainer (1-6); session (0, the last line) |
+| 2026-12-07 | Planned removal 1.3 and its series census (Phase 2 / session 380, "resume phase 2"; AskUserQuestion x2 with three questions, two as recommended; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 at 0a7b30fb3, 20 commits past the base fbe8484a1; the five new ones are Windows MSYS build files. (1) THE WIZARD'S SPELLBOOKS (upstream 319dfbdaa + 495a1a9b0, found live by the census): 0.9.3'S WIZARD - nothing recognized by skill, and the Wizard's `rnl(5)` for an unknown spellbook as for a scroll (offered: keep 5.0's rule - every level-1 book known from the start, a school's books up to level 3 / 5 / 7 by rank, and `rnl(15)` for any other unknown book). (2) POTIONS ON HOT GROUND (upstream 6acf5a778 + 4a00b66b3, found live by the census): KEEP 5.0'S RULE - against my pick to remove it as 0.9.3; my case was that upstream paired it with commoner healing potions the branch never took, so Gehennom yields fewer potions than either tree. A landing potion on room or corridor floor in Gehennom or on the Plane of Fire shatters half the time, 30% if blessed; oil never. (3) THE CLASS OF A RANDOM OBJECT (the mkobj.c half of upstream 26fd5e7d7, the reviewer's find after the plan): 0.9.3'S 10 / 8 for armor and gems (offered: keep 5.0's 11 / 7). The option named the two-number edit and its own commit, so no second plan was written. Not asked: the Monk quest rations (87f3b4809), kept as content by the 2026-08-07 ruling though upstream's reason for them, the death-drop ban, is now gone; the shape of the mklev.c cut (the whole mechanism, in the approved plan); the battery launch (the plan's approval covered it). | maintainer (1-3); session (0, the last line) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 

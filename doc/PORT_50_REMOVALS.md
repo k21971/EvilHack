@@ -23,11 +23,12 @@ all), `[?]` open ruling.
 
 No code has changed for any of these. Each needs its own plan and
 slice. Scopes below were ruled via AskUserQuestion on 2026-10-17;
-1.4, 1.6 and 1.3's food death-drops on 2026-10-18. Two have landed
-and moved to section 2: 1.6 (section 2.5) and 1.4 (section 2.3).
+1.4, 1.6 and 1.3's food death-drops on 2026-10-18. Three have landed
+and moved to section 2: 1.6 (section 2.5), 1.4 (section 2.3) and 1.3
+(sections 2.5 and 2.3).
 
 Order ruled 2026-12-06 (session 378), by weight in play: 1.4 (done),
-then 1.3, 1.2, 1.1, 1.5.
+1.3 (done), then 1.2, 1.1, 1.5.
 
 ### 1.1 [ ] Generic-object display (true colors only up close)
 
@@ -84,37 +85,11 @@ then 1.3, 1.2, 1.1, 1.5.
 - **Scope ruled:** the whole package, not just the polymorph trap
   (see memory feedback-evilhack-not-easyhack).
 
-### 1.3 [ ] Early-game supply chests and Mines-level food
+### 1.3 moved to sections 2.5 and 2.3 (landed, session 380)
 
-- **5.0 source:** ae3e5d281 (Alex Smith 2023-12-02, "Add bonus items
-  to some early-game Dungeons levels"), part of the same early-game
-  series as 62fb87593 (healing potions much more common).
-- **Branch sites:** `fill_ordinary_room()`'s `bonus_items` arm and
-  `makelevel()`'s `bonus_item_room_countdown` room pick (mklev.c).
-  - Mines branch level: a guaranteed food ration (3 in 5), cram
-    ration or lembas wafer.
-  - Dungeons levels above the Oracle: 2 in 3 chance of a supply
-    chest (chest 2 in 3, else large box; locked 5 in 6). Half the
-    time it holds a potion of healing (half of those quantity 2);
-    otherwise one of extra healing, speed, gain energy, enchant
-    weapon, enchant armor, confuse monster, scare monster, wand of
-    digging or spellbook of healing, rerolled to noncursed, plus
-    maybe one random extra item.
-- **Already master's:** potion probabilities and price. 62fb87593's
-  healing 115 / base price 20 never landed; the branch uses master's
-  objects table (healing 57 / price 100, extra healing 47).
-- **Scope ruled:** remove the supply chests AND the Mines food.
-- **Ruled 2026-10-18 into this removal:** 39a7dc1c5 (same series):
-  most monsters no longer death-drop newly created food in `xkilled()`
-  (only M2_COLLECT monsters keep it, which in EvilHack covers most
-  humanoids, so beasts and dragons drop none). Live on the branch;
-  master death-drops food. Remove the delete-food arm with the
-  chests: keeping it without them leaves less food than either tree.
-  Census the rest of the series at slice time: 87f3b4809 (Monk
-  quest home extra rations), 9d910773d (starting magic markers),
-  e8ca614e5 (multi-step alchemy yields), 319dfbdaa (Wizards learn
-  spellbooks with skill), 6acf5a778 (potions destroyed on very hot
-  ground), 4a00b66b3 (oil boiling point).
+The census of the rest of upstream's 2023-12-02 early-game series,
+which this item asked for at slice time, is under 2.3 with the
+food death-drops.
 
 ### 1.4 moved to section 2.3 (landed, session 378)
 
@@ -853,6 +828,35 @@ tracker; sNNN = port session.
   wrong numbers of mine - a tortle has Regeneration from XL 12, so
   the two forms differ at XL 11 with Con 13+ only). Ruled 2026-10-18
   and s378, BUG-3553 / 3554, 23192aab4.
+- [x] Food in a kill's treasure drop (planned item 1.3): upstream
+  39a7dc1c5 deleted the 1-in-6 random object of `xkilled()` when it
+  was food, unless the dead monster's species is M2_COLLECT -> food
+  drops from any monster, as 0.9.3 (ruled 2026-10-18, s380, BUG-3562,
+  commit pending). The supply chests and the Mines food that 5.0 set
+  against it are under 2.5.
+- [x] Wizards and spellbooks (found by 1.3's series census): upstream
+  319dfbdaa + 495a1a9b0 let a Wizard recognize every level-1 spellbook
+  from the start and a school's books up to level 3 / 5 / 7 at Basic /
+  Skilled / Expert, and took away the Wizard's `rnl(5)` when writing
+  an unknown spellbook by name (`rnl(15)`, as other roles) ->
+  `skill_based_spellbook_id()` and its two calls are gone and
+  `dowrite()` gives a Wizard `rnl(5)` for books and scrolls alike, as
+  0.9.3. 5.0's route by the hero's own memory of the spell (upstream
+  72213bf48) is not part of that series and stays (ruled s380,
+  BUG-3563, commit pending). Upstream's later edits to the removed
+  function went with it: 8c29b2001 (the four-argument
+  `discover_object()` call), 96787441e (the pauper gate in
+  `skill_init()`), ceec9fda4 (the spell-skill gate in
+  `skill_advance()`), cfdee2749 (the pauper tier). A new upstream
+  caller of `skill_based_spellbook_id()` would merge clean and fail
+  at link.
+- 1.3's census of the series (upstream 2023-12-02), for the record:
+  ae3e5d281 + fe2d8faed and 39a7dc1c5 removed (2.5 and above);
+  319dfbdaa + 495a1a9b0 removed (above); 6acf5a778 + 4a00b66b3 kept
+  (section 3); 87f3b4809 kept (section 3); e8ca614e5 kept (the
+  diluted-stack mix yield, ruled 2026-10-10); 62fb87593 never landed
+  (the objects table is master's); 9d910773d has nothing to act on
+  (neither tree gives a starting magic marker).
 
 ### 2.4 Text and logs
 
@@ -1066,6 +1070,23 @@ tracker; sNNN = port session.
 - [x] The themed room "Temple of the gods" (three altars, one of
   each alignment, at any depth) -> removed; 0.9.3 has no such room
   (ruled s360, BUG-3441, c8fd3ebe2).
+- [x] Early-game supply chests and Mines food (planned item 1.3;
+  upstream ae3e5d281 with its fix fe2d8faed): on 2 of 3 Dungeons
+  levels above the Oracle a chest or large box holding a potion of
+  healing half the time, else one of nine other survival items; on
+  the level with the Mines stairs a food ration, cram ration or
+  lembas wafer -> neither. `fill_ordinary_room()` lost its
+  `bonus_items` parameter and `makelevel()` its room countdown;
+  boxes come at 0.9.3's rate (ruled 2026-10-17, s380, BUG-3561,
+  commit pending). Upstream's later edits inside the removed text
+  went with it (5dc94f3d8, f2671fd1a, 267daeaa0, 1d165f20e and the
+  c41cb1a7f reformat); a catch-up hunk on those lines is dropped.
+- [x] The class of a random object outside Gehennom: armor 11 in
+  100 and gems 7 (upstream 26fd5e7d7, 2026-03-21, "Armor probability
+  tweaks") -> 10 and 8, `mkobjprobs[]` as 0.9.3. The commit's other
+  half, new odds for each armor piece, never landed: the armor table
+  is master's. Found by the reviewer of s380 (ruled s380, BUG-3564,
+  commit pending).
 
 ## 3. Reversed (5.0 kept after a removal was ruled or proposed)
 
@@ -1199,6 +1220,17 @@ tracker; sNNN = port session.
   and fixed so that a hero who is already asleep or fainted does not
   yawn (ruled s378, against the recommendation to remove it;
   BUG-3555, 548f6f302).
+- [r] Potions on hot ground (upstream 6acf5a778 + 4a00b66b3, found by
+  1.3's series census): a potion that lands on room or corridor floor
+  in Gehennom or on the Plane of Fire shatters half the time (30% if
+  blessed, Luck-adjusted for one the hero has carried; oil never).
+  0.9.3 has no such rule. Kept (ruled s380, against the
+  recommendation to remove it; no code change).
+- [r] Monk quest home level: the 4 food rations (upstream 87f3b4809,
+  same series) and the spinach tins of c2894a422 stay, kept as
+  content by the 2026-08-07 Monk quest scope ruling. 1.3's census
+  did not reopen it, though upstream's reason for the rations was the
+  food death-drop ban that s380 removed.
 
 ## 4. Open
 
