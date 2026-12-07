@@ -994,53 +994,6 @@ spell_skilltype(int booktype)
     return objects[booktype].oc_skill;
 }
 
-/* Wizards learn what spellbooks look like based on their skill in the
-   spell's school */
-void
-skill_based_spellbook_id(void)
-{
-    if (!Role_if(PM_WIZARD))
-        return;
-
-    int booktype;
-    const uchar spbook_class = (uchar) SPBOOK_CLASS;
-
-    for (booktype = svb.bases[spbook_class];
-         booktype < svb.bases[spbook_class + 1];
-         booktype++) {
-        int known_up_to_level;
-        int skill = spell_skilltype(booktype);
-
-        if (skill == P_NONE)
-            continue;
-
-        switch (P_SKILL(skill)) {
-        case P_BASIC:
-            known_up_to_level = 3;
-            break;
-        case P_SKILLED:
-            known_up_to_level = 5;
-            break;
-        case P_EXPERT:
-        case P_MASTER:
-        case P_GRAND_MASTER:
-            known_up_to_level = 7;
-            break;
-        case P_UNSKILLED:
-        default:
-            /* paupers need more skill than this to ID books, but most wizards
-               know the basics */
-            known_up_to_level = u.uroleplay.pauper ? 0 : 1;
-            break;
-        }
-
-        if (objects[booktype].oc_level <= known_up_to_level)
-            /* makeknown(booktype) but don't exercise Wisdom or mark as
-               encountered */
-            discover_object(booktype, TRUE, FALSE, FALSE);
-    }
-}
-
 /* Limit the total area chain lightning can cover; this is both for
    technical reasons (making it possible to limit the size of arrays
    here and in the display code) and for gameplay balance reasons;

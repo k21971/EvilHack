@@ -2504,12 +2504,6 @@ skill_advance(int skill)
     You("are now %s skilled in %s.",
         P_SKILL(skill) >= P_MAX_SKILL(skill) ? "most" : "more",
         P_NAME(skill));
-
-    /* wizards discover spellbook IDs depending on spell 'school' skill limits;
-       this allows them to successfully write books for unknown spells without
-       the Luck bias they used to have over other roles */
-    if (skill >= P_FIRST_SPELL && skill <= P_LAST_SPELL)
-        skill_based_spellbook_id();
 }
 
 static const struct skill_range {
@@ -3293,9 +3287,6 @@ skill_init(const struct def_skill *class_skill)
     /* each role has a special spell; allow at least basic for its type
        (despite the function name, this works for spell skills too) */
     unrestrict_weapon_skill(spell_skilltype(gu.urole.spelspec));
-
-    if (!u.uroleplay.pauper) /* paupers lack advanced access to books */
-        skill_based_spellbook_id();
 }
 
 void
