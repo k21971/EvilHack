@@ -1692,7 +1692,7 @@ u_on_newpos(coordxy x, coordxy y)
         iflags.terrain_typ = MAX_TYPE; /* "none of the above" value */
     } else {
         /* still on same level; might have come close enough to
-           generic object(s) to redisplay them as specific objects */
+           object(s) to mark them as seen up close */
         if (!Blind && !Hallucination && !u.uswallow)
             see_nearby_objects();
     }

@@ -417,11 +417,10 @@ enum glyphmap_change_triggers { gm_nochange, gm_newgame, gm_levelchange,
  *                  'strange object', the next 1..MAXOCLASSES-1 entries
  *                  are generic (one for each class, including one for
  *                  strange object's 'illobj class'), the rest are
- *                  regular objects.  Some members of the generic
- *                  subset are used to prevent color of potions, gems,
- *                  and spellbooks from being revealed when obj->dknown
- *                  hasn't been set, avoiding a bug which had been
- *                  present since day one of color support.
+ *                  regular objects. EvilHack never maps the generic
+ *                  subset: a potion, gem or spellbook shows its own
+ *                  look and color at any distance, whatever
+ *                  obj->dknown says
  *                  Count: NUM_OBJECTS
  *
  * Stone            Stone
@@ -847,16 +846,6 @@ enum glyph_offsets {
      && ((go.otg_otmp = svl.level.objects[(obj)->ox][(obj)->oy]->nexthere) \
          != 0)                                                             \
      && ((obj)->otyp != BOULDER || go.otg_otmp->otyp == BOULDER))
-/* used to hide info such as potion and gem color when not seen yet;
-   stones and rock are excluded for gem class; LAST_SPELL includes blank
-   spellbook but excludes novel and the Book of the Dead */
-#define obj_is_generic(obj) \
-    (!(obj)->dknown                                             \
-     && ((obj)->oclass == POTION_CLASS                          \
-         || ((obj)->otyp >= FIRST_REAL_GEM                      \
-             && ((obj)->otyp <= LAST_GLASS_GEM))                \
-         || ((obj)->otyp >= FIRST_SPELL                         \
-             && ((obj)->otyp <= LAST_SPELL))))
 
 #define glyph_is_body_piletop(glyph) \
     (((glyph) >= GLYPH_BODY_PILETOP_OFF)                        \
@@ -984,9 +973,6 @@ enum glyph_offsets {
 #define corpse_to_glyph(obj) \
     ((int) ((obj)->corpsenm                             \
           + (obj_is_piletop(obj) ? GLYPH_BODY_PILETOP_OFF : GLYPH_BODY_OFF)))
-#define generic_obj_to_glyph(obj) \
-    ((int) ((obj)->oclass                               \
-            + (obj_is_piletop(obj) ? GLYPH_OBJ_PILETOP_OFF : GLYPH_OBJ_OFF)))
 #define normal_obj_to_glyph(obj) \
     ((int) ((obj)->otyp                                 \
             + (obj_is_piletop(obj) ? GLYPH_OBJ_PILETOP_OFF : GLYPH_OBJ_OFF)))
@@ -1013,8 +999,7 @@ enum glyph_offsets {
     (((obj)->otyp == STATUE) ? statue_to_glyph(obj, rng)            \
      : (Hallucination) ? random_obj_to_glyph(rng)                   \
        : ((obj)->otyp == CORPSE) ? corpse_to_glyph(obj)             \
-         : obj_is_generic(obj) ? generic_obj_to_glyph(obj)          \
-           : normal_obj_to_glyph(obj))
+         : normal_obj_to_glyph(obj))
 
 #define GLYPH_TRAP_OFF \
     (GLYPH_CMAP_B_OFF + (S_arrow_trap - S_grave))

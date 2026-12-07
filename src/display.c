@@ -337,22 +337,6 @@ map_object(struct obj *obj, int show)
     coordxy x = obj->ox, y = obj->oy;
     int glyph = obj_to_glyph(obj, newsym_rn2);
 
-    /* if this object is already displayed as a generic object, it might
-       become a specific one now */
-    if (glyph_is_generic_object(glyph) && cansee(x, y) && !Hallucination) {
-        /* these 'r' and 'neardist' calculations match distant_name(objnam.c)
-           and see_nearby_objects(below); we assume that this is a lone
-           object or a pile-top, not something below the top of a pile */
-        int r = (u.xray_range > 2) ? u.xray_range : 2,
-            /* neardist produces a small square with rounded corners */
-            neardist = (r * r) * 2 - r; /* same as r*r + r*(r-1) */
-
-        if (distu(x, y) <= neardist) {
-            observe_object(obj);
-            glyph = obj_to_glyph(obj, newsym_rn2);
-        }
-    }
-
     if (svl.level.flags.hero_memory) {
         /* MRKR: While hallucinating, statues are seen as random monsters */
         /*       but remembered as random objects.                        */
@@ -578,18 +562,9 @@ display_monster(
             obj.ox = x;
             obj.oy = y;
             obj.otyp = mon->mappearance;
-            /* a potion, gem or spellbook look is drawn as its class
-               until seen up close, and that needs the class */
-            obj.oclass = objects[obj.otyp].oc_class;
-            /* the fake object is rebuilt for every draw, so the monster
-               remembers whether its look has been seen up close */
-            obj.dknown = (M_AP_FLAG(mon) & M_AP_F_DKNOWN) ? 1 : 0;
             /* might be mimicking a corpse or statue */
             obj.corpsenm = has_mcorpsenm(mon) ? MCORPSENM(mon) : PM_TENGU;
             map_object(&obj, !sensed);
-            /* map_object() observes a generic look that is close enough */
-            if (obj.dknown)
-                mon->m_ap_type |= M_AP_F_DKNOWN;
             break;
         }
 
@@ -1692,8 +1667,8 @@ see_objects(void)
     update_inventory();
 }
 
-/* mark the top object of nearby stacks as having been seen, and if
-   that object was being displayed as generic, redisplay it as specific */
+/* mark the top object of nearby stacks as having been seen up close;
+   the map already shows each object's own look, so nothing is redrawn */
 void
 see_nearby_objects(void)
 {
@@ -1712,7 +1687,7 @@ see_nearby_objects(void)
             if (!isok(ix, iy))
                 continue;
             /* a monster posing as an object whose look has not been seen
-               up close stands in for one; redrawing it does the observing */
+               up close stands in for one */
             mtmp = m_at(ix, iy);
             if (mtmp && (M_AP_TYPE(mtmp) != M_AP_OBJECT
                          || (M_AP_FLAG(mtmp) & M_AP_F_DKNOWN) != 0))
@@ -1729,10 +1704,17 @@ see_nearby_objects(void)
 
             if (obj)
                 observe_object(obj);
-            /* operate on remembered glyph rather than current one */
-            glyph = levl[ix][iy].glyph;
-            if (glyph_is_generic_object(glyph))
-                newsym_force(ix, iy);
+            /* the monster's look is marked the same way, but only while
+               the screen shows that look and not the monster */
+            if (mtmp) {
+                glyph = glyph_at(ix, iy);
+                if (glyph_is_object(glyph)
+                    && is_obj_mappear(mtmp, (unsigned) glyph_to_obj(glyph))) {
+                    mtmp->m_ap_type |= M_AP_F_DKNOWN;
+                    discover_object((int) mtmp->mappearance,
+                                    FALSE, TRUE, FALSE);
+                }
+            }
         }
 }
 

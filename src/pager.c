@@ -452,6 +452,13 @@ look_at_object(
                                                        : doname_vague_quan)
                      : obj_descr[STRANGE_OBJECT].oc_name);
         if (fakeobj) {
+            struct monst *mtmp = m_at(x, y);
+
+            /* a real object named from close by has just been marked
+               as seen; a monster posing as one keeps the mark itself */
+            if (otmp->dknown && mtmp
+                && is_obj_mappear(mtmp, (unsigned) otmp->otyp))
+                mtmp->m_ap_type |= M_AP_F_DKNOWN;
             otmp->where = OBJ_FREE; /* object_from_map set it to OBJ_FLOOR */
             dealloc_obj(otmp), otmp = NULL; /* has no contents */
         }
