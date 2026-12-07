@@ -22,7 +22,7 @@ staticfn void mkinvpos(coordxy, coordxy, int);
 staticfn int mkinvk_check_wall(coordxy x, coordxy y);
 staticfn void mk_knox_portal(coordxy, coordxy);
 staticfn void makevtele(void);
-staticfn void fill_ordinary_room(struct mkroom *, boolean) NONNULLARG1;
+staticfn void fill_ordinary_room(struct mkroom *) NONNULLARG1;
 staticfn void themerooms_post_level_generate(void);
 staticfn boolean chk_okdoor(coordxy, coordxy);
 staticfn void mklev_sanity_check(void);
@@ -1010,25 +1010,15 @@ clear_level_structures(void)
     }
 }
 
-#define ROOM_IS_FILLABLE(croom) \
-    ((croom->rtype == OROOM || croom->rtype == THEMEROOM)       \
-     && croom->needfill == FILL_NORMAL)
-
 /* Fill a "random" room (i.e. a typical non-special room in the Dungeons of
-   Doom) with random monsters, objects, and dungeon features.
-
-   If bonus_items is TRUE, there may be an additional special item
-   generated, depending on depth. */
+   Doom) with random monsters, objects, and dungeon features */
 staticfn void
-fill_ordinary_room(
-    struct mkroom *croom,
-    boolean bonus_items)
+fill_ordinary_room(struct mkroom *croom)
 {
     int trycnt = 0;
     coord pos;
     struct monst *tmonst; /* always put a web with a spider */
     coordxy x, y;
-    boolean skip_chests = FALSE;
 
     if (croom->rtype != OROOM && croom->rtype != THEMEROOM)
         return;
@@ -1043,7 +1033,7 @@ fill_ordinary_room(
             impossible("fill_ordinary_room: Null subroom");
             return;
         }
-        fill_ordinary_room(subroom, FALSE);
+        fill_ordinary_room(subroom);
     }
 
     if (croom->needfill != FILL_NORMAL)
@@ -1108,128 +1098,6 @@ fill_ordinary_room(
                             (struct permonst *) 0, pos.x,
                             pos.y, CORPSTAT_INIT);
 
-    /*
-     * bonus_items means that this is the room where the bonus item
-     * should be placed, if there is one; but there might not be a
-     * bonus item on any given level.
-     *
-     * Bonus items are currently as follows:
-     * a) on the Mines branch level, 100% chance of a fairly filling
-     *    comestible;
-     * b) on other levels above the Oracle, 2/3 chance of a "supply
-     *    chest" that contains an early-game survivability item
-     *    (there are therefore more of these when Sokoban is deep,
-     *    which is intentional as those games are harder).
-     * This mechanism could be expanded in the future to place
-     * near-guaranteed items on particular levels (but, it is possible
-     * that no room will be given a bonus item if there is no suitable
-     * room to place it in, so it should not be used for plot-critical
-     * items).
-     */
-    if (bonus_items && somexyspace(croom, &pos)) {
-        branch *uz_branch = Is_branchlev(&u.uz);
-
-        if (uz_branch && u.uz.dnum != mines_dnum
-            && (uz_branch->end1.dnum == mines_dnum
-                || uz_branch->end2.dnum == mines_dnum)) {
-            (void) mksobj_at((rn2(5) < 3) ? FOOD_RATION
-                             : rn2(2) ? CRAM_RATION
-                               : LEMBAS_WAFER,
-                             pos.x, pos.y, TRUE, FALSE);
-        } else if (u.uz.dnum == oracle_level.dnum
-                   && u.uz.dlevel < oracle_level.dlevel && rn2(3)) {
-            struct obj *otmp;
-            int otyp, tryct = 0;
-            boolean cursed;
-            /* reverse probabilities compared to non-supply chests;
-               these are twice as likely to be chests than large
-               boxes, rather than vice versa */
-            struct obj *supply_chest = mksobj_at(rn2(3) ? CHEST : LARGE_BOX,
-                                                 pos.x, pos.y, FALSE, FALSE);
-
-            supply_chest->olocked = !!(rn2(6));
-
-            do {
-                static const int supply_items[] = {
-                    POT_EXTRA_HEALING,
-                    POT_SPEED,
-                    POT_GAIN_ENERGY,
-                    SCR_ENCHANT_WEAPON,
-                    SCR_ENCHANT_ARMOR,
-                    SCR_CONFUSE_MONSTER,
-                    SCR_SCARE_MONSTER,
-                    WAN_DIGGING,
-                    SPE_HEALING,
-                };
-
-                /* 50% this is a potion of healing */
-                otyp = rn2(2) ? POT_HEALING : ROLL_FROM(supply_items);
-                otmp = mksobj(otyp, TRUE, FALSE);
-                if (otyp == POT_HEALING && rn2(2)) {
-                    otmp->quan = 2;
-                    otmp->owt = weight(otmp);
-                }
-                cursed = otmp->cursed;
-                add_to_container(supply_chest, otmp); /* owt updated below */
-
-                ++tryct;
-                if (tryct == 50) {
-                    impossible("couldn't generate supply chest item");
-                    break;
-                }
-                /* guarantee at least one noncursed item, with a small
-                   probability of more; if we generate a cursed item, it's
-                   added to the supply chest but we reroll for a noncursed
-                   item and add that too */
-            } while (cursed || !rn2(5));
-
-            /* maybe put a random item into the supply chest, biased
-               slightly towards low-level spellbooks; avoid tools
-               because chests don't fit into other chests */
-            if (rn2(3)) {
-                static const int extra_classes[] = {
-                    FOOD_CLASS,
-                    WEAPON_CLASS,
-                    ARMOR_CLASS,
-                    GEM_CLASS,
-                    SCROLL_CLASS,
-                    POTION_CLASS,
-                    RING_CLASS,
-                    SPBOOK_no_NOVEL,
-                    SPBOOK_no_NOVEL,
-                    SPBOOK_no_NOVEL
-                };
-                int oclass = ROLL_FROM(extra_classes);
-
-                otmp = mkobj(oclass, FALSE);
-                if (oclass == SPBOOK_no_NOVEL) {
-                    int pass, maxpass = (depth(&u.uz) > 2) ? 2 : 3;
-
-                    /* bias towards lower level by generating again
-                       and taking the lower-level book; do that three
-                       times if on level 1 or 2, twice when deeper */
-                    for (pass = 1; pass <= maxpass; ++pass) {
-                        struct obj *otmp2 = mkobj(oclass, FALSE);
-
-                        if (objects[otmp->otyp].oc_level
-                            <= objects[otmp2->otyp].oc_level) {
-                            dealloc_obj(otmp2);
-                        } else {
-                            dealloc_obj(otmp);
-                            otmp = otmp2;
-                        }
-                    }
-                }
-                add_to_container(supply_chest, otmp); /* owt updated below */
-            }
-
-            /* add_to_container() doesn't update the container's weight */
-            supply_chest->owt = weight(supply_chest);
-
-            skip_chests = TRUE; /* don't want a second chest in this room */
-        }
-    }
-
     /* put box/chest/safe inside;
      *  40% chance for at least 1 box, regardless of number
      *  of rooms; about 5 - 7.5% for 2 boxes, least likely
@@ -1239,7 +1107,7 @@ fill_ordinary_room(
      *  open one.
      */
     /*assert(svn.nroom > 0); // must be true because we're filling a room*/
-    if (!skip_chests && !rn2(svn.nroom * 5 / 2) && somexyspace(croom, &pos)) {
+    if (!rn2(svn.nroom * 5 / 2) && somexyspace(croom, &pos)) {
         int i = rn2(5), boxtype;
 
         if (!i && depth(&u.uz) > 15)
@@ -1526,29 +1394,9 @@ makelevel(void)
         if (u.uz.dnum == 0 && u.uz.dlevel == 1 && gs.stairs != prevstairs)
             gs.stairs->u_traversed = TRUE;
 
-        /* some levels have specially generated items in ordinary
-           rooms (intended to be indistinguishable from the normally
-           generated items); work out which room these will be placed in */
-        int fillable_room_count = 0;
-        for (croom = svr.rooms; croom->hx > 0; croom++) {
-            if (ROOM_IS_FILLABLE(croom))
-                fillable_room_count++;
-        }
-        /* choose a random fillable room to be the one that gets the
-           bonus items, if there are any; if there aren't any we don't
-           generate the bonus items (but levels with no fillable rooms
-           typically don't have any bonus items to generate anyway) */
-        int bonus_item_room_countdown = fillable_room_count
-                                        ? rn2(fillable_room_count) : -1;
-
         /* for each room: put things inside */
         for (croom = svr.rooms; croom->hx > 0; croom++) {
-            boolean fillable = ROOM_IS_FILLABLE(croom);
-
-            fill_ordinary_room(croom,
-                               fillable && bonus_item_room_countdown == 0);
-            if (fillable)
-                --bonus_item_room_countdown;
+            fill_ordinary_room(croom);
         }
     }
     /* Fill all special rooms now, regardless of whether this is a special

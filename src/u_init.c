@@ -1487,8 +1487,7 @@ pauper_reinit(void)
 
     /* paupers don't know any spells yet, but several roles will recognize
        the spellbook for a key spell (not necessarily that role's special
-       spell); "supply chests" on the first few levels provide a fairly
-       high chance to find the book; some other roles know a non-book item */
+       spell); some other roles know a non-book item */
     switch (Role_switch) {
     case PM_HEALER:
         preknown = SPE_HEALING;
