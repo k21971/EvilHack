@@ -849,7 +849,7 @@ tracker; sNNN = port session.
   `trapeffect_pit()` conflicts - keep the branch's side - and a new
   upstream caller of `wearing_iron_shoes()` would merge clean and
   fail to build (ruled 2026-10-17 and 2026-12-06, s381, BUG-3565,
-  commit pending s381-A). Four 5.0 rules found beside the arms were
+  503fdad97). Four 5.0 rules found beside the arms were
   ruled kept the same day and are in section 3.
 
 ### 2.4 Text and logs
