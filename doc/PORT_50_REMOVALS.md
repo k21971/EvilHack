@@ -181,7 +181,7 @@ tracker; sNNN = port session.
   been seen up close. A new upstream user of either deleted macro
   fails to build at a catch-up; upstream edits to the removed hunks
   conflict - keep the branch's side (ruled 2026-10-17 and
-  2026-12-07, s382, BUG-3566, commit pending s382-A).
+  2026-12-07, s382, BUG-3566, dbe8f4f18).
 
 ### 2.2 Monster AI
 
