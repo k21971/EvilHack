@@ -477,6 +477,7 @@ extern int do_repeat(void);
 extern char randomkey(void);
 extern void random_response(char *, int);
 extern int rnd_extcmd_idx(void);
+extern void leave_shell(void);
 extern int domonability(void);
 extern int dodruidwildshape(void);
 extern int dovampireshapechange(void);

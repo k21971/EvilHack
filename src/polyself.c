@@ -786,9 +786,8 @@ druid_wildshape(void)
         return;
     }
 
-    if (Hidinshell)
-        (void) toggleshell();
-
+    /* polymon() ends a tortle's shell once a form is picked; backing
+       out of the menu leaves a hidden hero hidden */
     win = create_nhwindow(NHW_MENU);
     start_menu(win, MENU_BEHAVE_STANDARD);
     any = cg.zeroany;
@@ -954,8 +953,7 @@ polyself(int psflags)
     mntmp = NON_PM;
 
     /* a tortle's shell doesn't come along to a new form */
-    if (Hidinshell)
-        (void) toggleshell();
+    leave_shell();
 
     if (formrevert) {
         mntmp = gy.youmonst.cham;
@@ -1257,8 +1255,7 @@ polymon(int mntmp)
     }
 
     /* a tortle's shell doesn't come along to a new form */
-    if (Hidinshell)
-        (void) toggleshell();
+    leave_shell();
 
     /* exercise used to be at the very end but only Wis was affected
        there since the polymorph was always in effect by then */
@@ -2227,6 +2224,10 @@ rehumanize(void)
     /* same for vampires */
     if (u.uvampireshape && u.mh < 1)
         u.uvampireshape += 1000;
+
+    /* the form's shell ends with the form, before polyman() and
+       drop_weapon() judge a hero who is still inside it */
+    leave_shell();
 
     polyman("You return to %s form!", gu.urace.adj);
     /* reset FROMHUNGER conditions in case player was polyd

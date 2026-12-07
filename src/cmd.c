@@ -917,6 +917,10 @@ RESTORE_WARNING_FORMAT_NONLITERAL
 
 #endif /* TTY_GRAPHICS */
 
+/* why the hero is busy during doenshelling()'s delay; leave_shell()
+   tells that delay from a sleep or a paralysis that replaced it by this */
+static char shelling_reason[26]; /* "retreating into his shell" */
+
 /* #monster for an unpolymorphed tortle: withdraw into (or emerge
    from) the protective shell */
 staticfn int
@@ -956,8 +960,6 @@ doenshelling(void)
         Hidinshell ? "emerge from" : "retreat into");
 
     if (delay) {
-        static char shelling_reason[26]; /* "retreating into his shell" */
-
         ga.afternmv = toggleshell;
         nomul(-delay);
         if (Hidinshell) {
@@ -972,6 +974,23 @@ doenshelling(void)
         (void) toggleshell();
     }
     return ECMD_TIME;
+}
+
+/* a tortle's shell doesn't come along to a new form: give up a retreat
+   or an emergence that is still under way, and come out of the shell */
+void
+leave_shell(void)
+{
+    if (ga.afternmv == toggleshell) {
+        /* doenshelling()'s delay; there is nothing left to finish */
+        ga.afternmv = (int (*)(void)) 0;
+        /* free the hero, unless a sleep or a paralysis has taken the
+           delay over since */
+        if (gm.multi < 0 && gm.multi_reason == shelling_reason)
+            unmul("");
+    }
+    if (Hidinshell)
+        (void) toggleshell();
 }
 
 /* #monster command - use special monster ability while polymorphed */

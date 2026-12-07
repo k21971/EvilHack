@@ -796,7 +796,9 @@ nh_timeout(void)
     /* tortle shell time: positive counts down to a forced emergence,
        negative counts up until hiding is permitted again */
     if (Hidinshell && --u.uinshell == 1) {
-        (void) toggleshell();
+        /* also drops an emergence still under way, which would
+           otherwise put the hero back in */
+        leave_shell();
         nomul(0);
     } else if (u.uinshell < 0) {
         u.uinshell++;
