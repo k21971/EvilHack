@@ -39668,8 +39668,9 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       it next session, BEFORE planned removal 1.3, with its own plan
       and battery; reproduce it first (offered: after the removals;
       now).
-      CLOSED 2026-12-07, session 379 (BUG-3556..3560; commit
-      pending). REPRODUCED FIRST on 9ce968be7, one tester: the timer
+      CLOSED 2026-12-07, session 379 (BUG-3556..3560; d31e7b436,
+      the ^X line 179d808d1). REPRODUCED FIRST on 9ce968be7, one
+      tester: the timer
       case as written above, plus "You find you must drop your
       spear!" at the revert and AC -36 in human form; and the delayed
       case - "You begin to retreat into your shell.  You return to
