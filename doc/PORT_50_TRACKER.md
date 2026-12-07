@@ -17,7 +17,29 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-06, session 378: PLANNED
+- Phase 2 status (refreshed 2026-12-07, session 379: THE TORTLE
+  SHELL NO LONGER OUTLASTS ITS FORM (BUG-3556..3560). Reproduced
+  first, as ruled: a human in sea tortle form who is hidden when the
+  form ends stayed hidden in human form - blind, AC -36, the weapon
+  dropped, no way out - and one whose form ended during a
+  hard-helmet retreat finished hiding as a human. Reading for the
+  plan found the delayed toggle wider than the row: it also outlived
+  a polymorph into a form and the shell's own countdown, both then
+  seen on the unfixed binary (a natural tortle left a hidden blue
+  dragon; an emergence that put the hero back in). One helper,
+  leave_shell(), now drops an unfinished retreat and ends a closed
+  shell wherever a form changes or ends and at the countdown. Three
+  rulings, all as recommended: a cut-off retreat frees the hero at
+  once; the shell ends for every hero, a tortle in a tortle-monster
+  form included; the wizard-mode ^X "(0)" is fixed in the same
+  slice. The reviewer's MEDIUM (the helper also woke a hero whom a
+  sleep ray had caught mid-retreat) and one LOW (backing out of the
+  #wildshape menu ended the shell, ruled: fix) were folded and
+  tested on the final binary. Three testers, 18 legs, all passed.
+  0.9.3 has every one of these and stays as it is (BUG-3560). One
+  MED closed, one LOW residue row minted; no upstream row. NEXT:
+  planned removal 1.3 -
+  after session 378 on 2026-12-06: PLANNED
   REMOVAL 1.4 IS DONE - HIT POINTS REGENERATE BY 0.9.3'S FORMULA
   AGAIN (BUG-3553 / 3554). The session began as a walk through the
   four open items outside the phase rows, and each got a ruling:
@@ -848,9 +870,11 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
-  prefix; 79 = 0 HIGH + 3 MED + 0 SWEEP + 1 untagged + 75 LOW;
-  recounted 2026-12-06, session 378: no Phase 2 row closed and one
-  MED minted (a tortle shell that outlasts its form; planned removal
+  prefix; 79 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 76 LOW;
+  recounted 2026-12-07, session 379: the tortle shell MED closed and
+  its residue LOW row minted; session 378 on 2026-12-06 closed no
+  Phase 2 row and minted that
+  MED (a tortle shell that outlasts its form; planned removal
   1.4 has no row, it lives in doc/PORT_50_REMOVALS.md); session 377
   the same day closed or minted no Phase 2 row
   (three leftover items of the Phase 4 PLATFORM PARITY row; no
@@ -887,7 +911,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  852 rows closed, 79 open
+  853 rows closed, 79 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -897,11 +921,12 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
     leaves the scroll of consecration, the Sword, the Armor or a
     Rider corpse where it was - at the carrier's feet for a carried
     one - and the bag of devouring refuses a bag holding one).
-  - 3 MED: door-material colors (an unported master feature; it
-    stays with Phase 4), doorless doorways that never draw dark
-    (minted 2026-11-28, session 362, the old doorway thread) and a
-    tortle shell that outlasts the form that has it (minted
-    2026-12-06, session 378; both trees; ruled next). The
+  - 2 MED: door-material colors (an unported master feature; it
+    stays with Phase 4) and doorless doorways that never draw dark
+    (minted 2026-11-28, session 362, the old doorway thread). The
+    tortle shell that outlasted the form that had it (minted
+    2026-12-06, session 378) was closed by session 379
+    (BUG-3556..3560). The
     hero knocked through the air who dropped into the first water
     square (minted the same day) was closed by session 363
     (BUG-3489..3492). The long worm that never shrank when
@@ -39619,7 +39644,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       and GRASS only. Port with the ultravision row below (tracker
       "LOW: ultravision's dark squares draw as lit"), which shares
       newsym()'s arm. Display only.
-- [ ] MED: a tortle shell outlasts the form that has it (minted
+- [x] MED: a tortle shell outlasts the form that has it (minted
       2026-12-06, session 378, by the second reviewer of the HP
       regeneration slice; by reading, not run; 0.9.3 has it too). A
       hero who is not a tortle polymorphs into a sea tortle or a
@@ -39643,6 +39668,71 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       it next session, BEFORE planned removal 1.3, with its own plan
       and battery; reproduce it first (offered: after the removals;
       now).
+      CLOSED 2026-12-07, session 379 (BUG-3556..3560; commit
+      pending). REPRODUCED FIRST on 9ce968be7, one tester: the timer
+      case as written above, plus "You find you must drop your
+      spear!" at the revert and AC -36 in human form; and the delayed
+      case - "You begin to retreat into your shell.  You return to
+      human form!  You finish hiding in your shell.", a human hidden
+      at u.uinshell 200. The reading before the plan widened the
+      delayed case: the pending toggleshell() is a blind toggle that
+      also outlives a polymorph INTO a form (polymon() only ended a
+      shell already closed) and the shell's own countdown. Both SEEN
+      on the unfixed binary by the PRE tester: a natural tortle hit
+      by a genetic engineer mid-retreat ended up a hidden blue
+      dragon, and an emergence begun in the shell's last turns put
+      the hero back in for a fresh 200 under "You finish emerging
+      from your shell.". FIX: leave_shell() (src/cmd.c) drops a
+      pending toggle, frees the hero while the helplessness is still
+      the shell's own, and ends a closed shell; called from
+      polymon(), polyself(), rehumanize() (after its Unchanging
+      return) and nh_timeout()'s countdown. RULED that session
+      (AskUserQuestion x3, six questions, all as recommended;
+      Decisions log): a cut-off retreat frees the hero at once, as
+      cancel_don() does; the shell ends for every hero when a form
+      ends, a tortle hero in a tortle-monster form included; the
+      wizard-mode ^X "(0)" folded (BUG-3559, branch only); the
+      #wildshape menu no longer ends the shell when the Druid backs
+      out (BUG-3558, the reviewer's LOW). Reviewer CONDITIONAL PASS:
+      one MEDIUM folded - the first build's unconditional unmul("")
+      also woke a hero from a sleep or paralysis that had landed on
+      the delay, seen on that build, gone on the final one - and four
+      LOW, one folded, the rest in the residue row below. Battery:
+      a PRE tester on the unfixed binary, a POST tester on the first
+      fixed build and a delta tester on the final binary, 18 legs,
+      every one PASS, paniclog absent in all three copies; four
+      brief errors, none a code defect (a
+      hidden hero cannot zap, the human AC, #polyself "sea tortle" on
+      a tortle is newman(), the wildshape cooldown is 2600 to 2800
+      for a clean alignment). 0.9.3: BUG-3560, frozen-unfixed, read
+      and not run.
+- [ ] LOW, record: session 379 residue (minted 2026-12-07, the tortle
+      shell slice: what was seen or read and NOT changed). 0.9.3 THE
+      SAME: (a) polymon() takes `was_blind` before the shell ends, so
+      the routes that call it directly (#wildshape, a were change,
+      stoning into a golem, sliming, rising from the grave) print
+      "You can see again." for a hero who was hidden, while
+      polyself() and rehumanize() print nothing; SEEN (wolf form);
+      a true line, left. (b) polyself() ends the shell before its
+      prompts, because newman() needs it: a wizard-mode "Never
+      mind", a declined "Become ...?" or a refused form leaves the
+      hero out of the shell with no change of form. (c) cantwield()
+      reads Hidinshell and set_uasmon() calls drop_weapon(1), so a
+      hero who stays hidden through a set_uasmon() (set_ulycn(),
+      moveloop's were_changes) drops the wielded weapon; by reading.
+      VANILLA'S SHAPE, by reading: (d) hurtle_step() into a wall of
+      water zeroes gm.multi directly, and so does the branch's own
+      slip arm in hurtle(): a pending afternmv of any kind (armor,
+      the shell toggle) survives with the hero free and fires at the
+      next unrelated unmul(); leave_shell() clears it only at a form
+      change. (e) savelife() sets u.uhp to its revival value even
+      for a polymorphed hero whose own hit points were untouched
+      (218 -> 150 seen at a declined death in sea tortle form), and
+      "You survived that attempt on your life." stays in
+      gn.nomovemsg after a declined death while gm.multi is 0.
+      SMALL: (f) a cooldown started by rehumanize() inside
+      nh_timeout() is counted up once in the same call, one turn
+      short of the other arm's.
 - [ ] LOW, record: session 362 residue (minted 2026-11-28, the worm
       slice and the statement census's last two waves: what was seen
       and NOT changed). RULED not restored (REMOVALS section 3): (a)
@@ -48420,6 +48510,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-06 | The name leftovers and one upstream hand-port (Phase 4 / session 376, "resume phase 2"; AskUserQuestion x5 with ten questions; plan approved). No slice question: the LOW row was first on the platform row's list and its items were the maintainer's calls. (0) UPSTREAM at d811e8f36, 14 past the base, one gameplay fix the branch lacked (73e1214e4, a rider's boots credited for a spiked pit's spikes): HOLD AND HAND-PORT with upstream's text (recommended; not taken: catch-up 6 now, or hold without porting). ASKED AGAIN the same day, because the first question did not say that planned removal 1.2 deletes the whole iron-footwear trap package: KEEP THE LINE UNTIL 1.2 LANDS (recommended; not taken: drop the hand-port, or do removal 1.2 next). (1) THE READMES: EvilHack's GitHub for bug reports and source AND a line naming the port's origin (over my pick, the addresses only). (2) THE MAN PAGE: the title, NAME and SYNOPSIS say evilhack, "possibly evilhack.cnf", evilhack.txt regenerated (recommended); then, asked with the exact lines, the example command, the FILES entry and the playground path (evilhackdir) too - all three ticked. Prose "NetHack" stays. (3) THE MAC ABOUT CREDIT: EvilHack's credit added before NetHack's (over my pick, vanilla's line with the year range restored); then, shown three layouts, ONE LINE PER CREDIT with the box a line taller (recommended). (4) FOUR ONE-LINERS, all ticked: the usage text and macOS's "EvilHack Defaults" (both recommended), the Windows save suffix and Recover's Help dialog (both over my "not recommended" - slice (d) had left the suffix, and the dialog cannot be seen here). (5) BATTERY: two short wizard-mode legs (recommended). (6) FOUR MORE GROUPS the reviewer saw in passing, all ticked: the three port start-up messages (recommended), the Unix tty error prefixes, the Amiga requester title, the classic Mac's "Mac Hack" program name. Session calls, plan-approved: one BUG id for the hand-port (BUG-3546) and one for all the names (BUG-3547); the Recover text as a resource added after mrecover.hqx's, the binary not edited; the year ranges read from the banners, not typed; the NH_DATESUB template comment, the hints' comment lines and Recover's `vers` strings left; the reviewer's two in-scope notes folded in without a question (the NetHackW.c suffix site, a third `--copy` line for the fat Recover). WRONG IN MY QUESTIONS AND BRIEFS: the first boots question left out removal 1.2 (re-asked); the battery question said a hero on foot takes no damage - the plain fall still costs 1 to 6, only the spikes are blocked (the brief had it right); the steed line reads "The poor pony lands ...", not "Poor <steed> lands ..."; the brief wished for "iron shoes", which is leather low boots on this branch (the tester used dwarvish boots); my first save-suffix census was a `git grep` cut off by `head` at ten lines and missed win/win32/NetHackW.c. | maintainer (0-6, the plan); session (rest) |
 | 2026-12-06 | The platform row's leftovers (Phase 4 / session 377, "resume phase 2"; AskUserQuestion x2 with four questions; plan approved). No slice question: the three items were next on the platform row's list, in its order. (1) QT MENUS: ALL SEVEN entries for EvilHack's own commands, placed by kind and shown to every hero as vanilla shows Turn undead (recommended; not taken: only the three any hero can use, or none as 0.9.3 and vanilla). (2) SLICE (c)'S LINES, a multi-select of three with the first two recommended: TAKEN the Guidebook on VMS and native DJGPP, and the macOS bundle and package targets; NOT TAKEN the Xcode project. (3) ITEM (10)'S ONE-LINERS, a multi-select of four with the first two recommended: ALL FOUR TAKEN - the source archive targets, libnh's status constants, the realtime clock in the dump and the Windows GUI list, the VMS install documents. (4) ASKED AGAIN after the dump tester corrected my premise (the .txt dump's status lines are 0.9.3's two do_statusline lines and never came from the table the change touched; only the .html gained the clock): LEAVE THE .TXT AS IT IS (recommended; not taken: add the clock to do_statusline2(), or take it out of the .html again). APPROVED WITH THE PLAN, each flagged there as the session's own pick: the bundle identifiers `org.evilhack.macos` and `org.evilhack.term` (0.9.3 kept `org.nethack.term`), the two condition constants folded into the libnh change, the vanilla Qt fix found on the way as its own commit (BUG-3548), and `make bundle` plus `make build_package_root` in the mac-build job. Session calls: a second wrong premise, said in the plan before approval - libnh's table is WebAssembly-only, so nothing here compiles it; the sentence under Install501.vms's title put back to vanilla's after the review, the plan had changed it; `"Guidebook"` quoted in the VMS list and its clean line, and libnh's second condition list, from the review; #removeimarkers left off the menus; install.com left alone; no upstream patch cut. | maintainer (1-4, the plan); session (rest) |
 | 2026-12-06 | The open items outside the phase rows, and planned removal 1.4 (Phase 2 / session 378, "lets go over what you need here"; AskUserQuestion x4 with eight questions: five as recommended, one free-text, one re-asked after I corrected my own premise; two plans approved). (0) UPSTREAM: held with no question - NetHack-5.0 at 8f616090e, 15 commits past the base fbe8484a1; the one new commit only touches sys/windows/Makefile.nmake. (1) REMOVAL ORDER: by weight in play - 1.4, 1.3, 1.2, 1.1, 1.5 (offered: iron boots first; smallest first; keep them parked). (2) THE THREE CUT UPSTREAM PATCHES (Windows sysconf GDBPATH, Amiga gcc 15+, the Amiga notes): HOLD ALL THREE until the next 5.0-fixes session - against my pick to send them now; all three passed `git apply --check` at 8f616090e. (3) STATEMENT CENSUS OF EVILHACK'S OWN FUNCTIONS: a pilot of 32 first, then re-rule (offered: all 158 at once; close it unread). (4) NEXT SLICE: a planned removal (offered: a 5.0-fixes session; the census read). (5) TORTLE SHELL LINE of regen_hp(), asked twice. First answer: keep the branch's `!heal` test, "the shell never slows healing" - given on rates I had quoted for a hiding tortle at XL 14 to 30 without Regeneration, which no real tortle is (Regeneration at XL 12 on both trees; the tester found it). Re-asked with the premise corrected: 0.9.3'S EXACT LINE. Still not the whole truth, found by the second reviewer afterwards: a non-tortle hero stuck in a shell in natural form (the new MED row) meets the line above XL 11. (6) THE YAWN, a 5.0 rule never ruled on (upstream 5b5e54779, "You yawn." before restful sleep strikes; 0.9.3 has no warning): KEEP IT AND FIX IT FOR A HERO WHO IS ALREADY ASLEEP - free text, against my pick to remove it as 0.9.3; implemented as `!unconscious()`, which covers a faint as well; the 2% of naps that now come unwarned right after another nap are accepted by reading. (7) THE SHELL THAT OUTLASTS ITS FORM (new MED row, both trees): fix it next session, before removal 1.3 (offered: after the removals; now). Each plan's approval covered its battery launch. Not asked: the unexplained count of 1s in the first battery's shell windows, treated as chance (BUG-3553's entry). | maintainer (1-7); session (0, the last line) |
+| 2026-12-07 | The tortle shell that outlasts its form (Phase 2 / session 379, "resume phase 2"; AskUserQuestion x3 with six questions, all as recommended; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 still at 8f616090e, 15 commits past the base, nothing new since session 378. (1) THE REPRODUCTION LAUNCH: both checks, on the branch only (offered: both and again on a scratch 0.9.3 build; the timer check only; no launch and a plan from reading) - so 0.9.3's entry (BUG-3560) is read, not run. (2) A CUT-OFF RETREAT OR EMERGENCE FREES THE HERO AT ONCE, as cancel_don() does for armor (offered: sit out the 2 to 8 turns). (3) THE SHELL ENDS FOR EVERY HERO when a form ends, a tortle hero in a tortle-monster form included, with the usual 300 to 399 turn wait (offered: a tortle hero stays hidden, as on 0.9.3). (4) THE WIZARD-MODE ^X "(0)": fold the one-condition fix (offered: a LOW row; leave it). (5) #WILDSHAPE: drop the shell call before the menu, so a Druid who backs out stays hidden (the reviewer's LOW; offered: keep 0.9.3's behavior and record it). (6) DELTA LEGS on the final binary after the reviewer's MEDIUM was folded: launch now (offered: wait for the first two testers; skip). The plan's approval covered the first battery's launches. Not asked: the reviewer's MEDIUM (the helper also ended a sleep or paralysis that had landed on the delay) was folded under ruling 2's own reason; a shell that ends with a form prints nothing, like the three older call sites; the countdown site was folded as the same fault; the residue row's items stay as they are. | maintainer (1-6); session (0, the last line) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
