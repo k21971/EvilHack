@@ -1444,16 +1444,6 @@ check_in_air(struct monst *mtmp, unsigned trflags)
                 && !plunged));
 }
 
-/* return TRUE if mtmp is wearing boots made of any metal; judged by
-   the boots' own material, so bone orcish boots don't count */
-boolean
-wearing_iron_shoes(struct monst *mtmp)
-{
-    struct obj *armf = which_armor(mtmp, W_ARMF);
-
-    return armf && is_metallic(armf);
-}
-
 /* is trap ttmp harmless to monster mtmp? */
 boolean
 m_harmless_trap(struct monst *mtmp, struct trap *ttmp)
@@ -1881,16 +1871,13 @@ trapeffect_bear_trap(
         } else {
             pline("%s bear trap closes on your %s!", A_Your[trap->madeby_u],
                   body_part(FOOT));
+            set_wounded_legs(rn2(2) ? RIGHT_SIDE : LEFT_SIDE, rn1(10, 10));
             if (u.umonnum == PM_OWLBEAR || u.umonnum == PM_BUGBEAR
                 || u.umonnum == PM_GRIZZLY_BEAR
                 || u.umonnum == PM_CAVE_BEAR)
                 You("howl in anger!");
-            if (wearing_iron_shoes(mtmp))
-                pline("%s protects your leg.", Yname2(uarmf));
-            else {
-                set_wounded_legs(rn2(2) ? RIGHT_SIDE : LEFT_SIDE, rn1(10, 10));
-                losehp(Maybe_Adjust_Phys(dmg, BEARTRAP), "bear trap", KILLED_BY_AN);
-            }
+            losehp(Maybe_Adjust_Phys(dmg, BEARTRAP), "bear trap",
+                   KILLED_BY_AN);
         }
         exercise(A_DEX, FALSE);
     } else {
@@ -1923,7 +1910,7 @@ trapeffect_bear_trap(
                 seetrap(trap);
             }
         }
-        if (mtmp->mtrapped && !wearing_iron_shoes(mtmp))
+        if (mtmp->mtrapped)
             trapkilled = thitm(0, mtmp, (struct obj *) 0, d(2, 4), FALSE,
                                trap->madeby_u ? TRUE : FALSE);
 
@@ -2527,9 +2514,6 @@ trapeffect_pit(
     unsigned int trflags)
 {
     int ttype = trap->ttyp;
-    /* relevant_spikes is initially always true for spiked pits, but
-       set to false if the spikes are found to not be relevant */
-    boolean relevant_spikes = ttype == SPIKED_PIT;
 
     if (mtmp == &gy.youmonst) {
         boolean plunged = (trflags & TOOKPLUNGE) != 0;
@@ -2619,10 +2603,7 @@ trapeffect_pit(
             else
                 pline("It's a little early for a dirt nap, isn't it?");
         }
-        if (!u.usteed && (relevant_spikes && wearing_iron_shoes(mtmp))) {
-            pline("%s protects you from the sharp iron spikes.", Yname2(uarmf));
-            relevant_spikes = FALSE;
-        } else if (relevant_spikes) {
+        if (ttype == SPIKED_PIT) {
             const char *predicament = "on a set of sharp iron spikes";
 
             if (u.usteed) {
@@ -2641,7 +2622,7 @@ trapeffect_pit(
          */
         set_utrap((unsigned) rn1(6, 2), TT_PIT);
         if (!steedintrap(trap, (struct obj *) 0)) {
-            if (relevant_spikes) {
+            if (ttype == SPIKED_PIT) {
                 int oldumort = u.umortality;
 
                 losehp(Maybe_Adjust_Phys(rnd(conj_pit ? 4 : adj_pit ? 6 : 10),
@@ -2725,9 +2706,8 @@ trapeffect_pit(
             seetrap(trap);
         }
         mselftouch(mtmp, "Falling, ", FALSE);
-        if (wearing_iron_shoes(mtmp)) relevant_spikes = FALSE;
         if (DEADMONSTER(mtmp) || thitm(0, mtmp, (struct obj *) 0,
-                                       rnd(relevant_spikes ? 10 : 6), FALSE,
+                                       rnd((ttype == PIT) ? 6 : 10), FALSE,
                                        trap->madeby_u ? TRUE : FALSE))
             trapkilled = TRUE;
 
@@ -3123,27 +3103,6 @@ trapeffect_anti_magic(
     struct trap *trap,  /* trap->ttyp == ANTI_MAGIC */
     unsigned int trflags UNUSED)
 {
-    if (wearing_iron_shoes(mtmp)) {
-        struct obj *shoes = which_armor(mtmp, W_ARMF);
-        /* metal boots protect against antimagic traps only if
-           positively enchanted; the trap drains the enchantment
-           rather than the wearer */
-        if (shoes->spe > 0) {
-            /* no message if a monster does this, it isn't visible enough */
-            if (mtmp == &gy.youmonst) {
-                seetrap(trap);
-                pline("A lethargic aura surrounds %s.", yname(shoes));
-                costly_alteration(shoes, COST_DECHNT);
-            }
-            shoes->spe -= 1;
-            /* boots of excellence give back that point of charisma */
-            if (mtmp == &gy.youmonst)
-                adj_abon(shoes, -1);
-            update_inventory();
-            return Trap_Effect_Finished;
-        }
-    }
-
     if (mtmp == &gy.youmonst) {
         int drain, halfd;
         boolean exclaim_it = FALSE;
@@ -3284,15 +3243,7 @@ trapeffect_poly_trap(
         else
             Sprintf(verbbuf, "%s onto", u_locomotion("step"));
         You("%s a polymorph trap!", verbbuf);
-        if (wearing_iron_shoes(mtmp)) {
-            deltrap_with_ammo(trap, DELTRAP_DESTROY_AMMO);
-            pline("%s warps strangely.", Yname2(uarmf));
-            poly_obj(
-                uarmf, uarmf->otyp == DWARVISH_BOOTS ? KICKING_BOOTS : DWARVISH_BOOTS);
-            update_inventory();
-            if (uarmf)
-                prinv(NULL, uarmf, 0);
-        } else if (Antimagic || Unchanging) {
+        if (Antimagic || Unchanging) {
             shieldeff(u.ux, u.uy);
             You_feel("momentarily different.");
             /* Trap did nothing; don't remove it --KAA */
@@ -3308,23 +3259,7 @@ trapeffect_poly_trap(
     } else {
         boolean in_sight = canseemon(mtmp) || (mtmp == u.usteed);
 
-        if (wearing_iron_shoes(mtmp)) {
-            /* remove and readd the shoes to forcibly unwear them */
-            struct obj *shoes = which_armor(mtmp, W_ARMF);
-            extract_from_minvent(mtmp, shoes, TRUE, TRUE);
-            if (mpickobj(mtmp, shoes)) {
-                impossible("re-equipping iron shoes destroyed them?");
-                return Trap_Effect_Finished;
-            }
-            shoes = poly_obj(
-                shoes, shoes->otyp == DWARVISH_BOOTS ? KICKING_BOOTS : DWARVISH_BOOTS);
-            /* now equip them again */
-            if (shoes) {
-                mtmp->misc_worn_check |= W_ARMF;
-                shoes->owornmask = W_ARMF;
-                update_mon_extrinsics(mtmp, shoes, TRUE, TRUE);
-            }
-        } else if (resists_magm(mtmp) || defended(mtmp, AD_MAGM)) {
+        if (resists_magm(mtmp) || defended(mtmp, AD_MAGM)) {
             shieldeff_mon(mtmp);
         } else if (!resist(mtmp, WAND_CLASS, 0, NOTELL)) {
             (void) newcham(mtmp, (struct permonst *) 0, NC_SHOW_MSG);
@@ -3360,13 +3295,6 @@ trapeffect_landmine(
     struct trap *trap,
     unsigned int trflags)
 {
-    int damage = rnd(16);
-    /* metal boots protect against much of the damage from the
-       explosion, but you still take some damage (and wound legs)
-       because they can't fully block the blast */
-    if (wearing_iron_shoes(mtmp))
-        damage = (damage + 3) / 4;
-
     if (mtmp == &gy.youmonst) {
         boolean already_seen = trap->tseen;
         boolean forcetrap = ((trflags & FORCETRAP) != 0
@@ -3423,7 +3351,7 @@ trapeffect_landmine(
         set_trap_ammo(trap, (struct obj *) 0);
         trap->ttyp = PIT;
         trap->madeby_u = FALSE;
-        losehp(Maybe_Adjust_Phys(damage, STRANGE_OBJECT), "land mine",
+        losehp(Maybe_Adjust_Phys(rnd(16), STRANGE_OBJECT), "land mine",
                KILLED_BY_AN);
         blow_up_landmine(trap);
         /* fetch surviving floor tack AFTER the explosion -- scatter()
@@ -3501,7 +3429,7 @@ trapeffect_landmine(
             trapkilled = TRUE;
         } else if (mon_lost_in_rloc(mtmp)) {
             ; /* off the level; the recursive fall is not for it either */
-        } else if (thitm(0, mtmp, (struct obj *) 0, damage, FALSE,
+        } else if (thitm(0, mtmp, (struct obj *) 0, rnd(16), FALSE,
                          youmade)) {
             trapkilled = TRUE;
         } else if (mtmp->mx == tx && mtmp->my == ty) {

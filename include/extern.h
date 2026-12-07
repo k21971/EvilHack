@@ -3774,7 +3774,6 @@ extern boolean floor_trigger(int);
 extern boolean landing_trigger(int);
 extern boolean u_met_trap_here(void);
 extern void release_over_drop(boolean);
-extern boolean wearing_iron_shoes(struct monst *);
 extern boolean m_harmless_trap(struct monst *, struct trap *) NONNULLPTRS;
 extern void dotrap(struct trap *, unsigned) NONNULLARG1;
 extern void seetrap(struct trap *) NONNULLARG1;
