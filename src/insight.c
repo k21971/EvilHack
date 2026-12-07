@@ -1131,7 +1131,9 @@ status_enlightenment(int mode, int final)
                   : Blindfolded_only ? "deliberately"
                     /* timed, possibly combined with blindfold */
                     : "temporarily");
-        if (wizard && (HBlinded == BlindedTimeout && !Blindfolded))
+        /* a hero blind only from hiding in a shell has no timer */
+        if (wizard && BlindedTimeout
+            && (HBlinded == BlindedTimeout && !Blindfolded))
             Sprintf(eos(buf), " (%ld)", BlindedTimeout);
         /* !haseyes: avoid "you are innately blind innately" */
         you_are(buf, !haseyes(gy.youmonst.data) ? "" : from_what(BLINDED));
