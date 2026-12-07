@@ -832,7 +832,7 @@ tracker; sNNN = port session.
   39a7dc1c5 deleted the 1-in-6 random object of `xkilled()` when it
   was food, unless the dead monster's species is M2_COLLECT -> food
   drops from any monster, as 0.9.3 (ruled 2026-10-18, s380, BUG-3562,
-  commit pending). The supply chests and the Mines food that 5.0 set
+  39f681378). The supply chests and the Mines food that 5.0 set
   against it are under 2.5.
 - [x] Wizards and spellbooks (found by 1.3's series census): upstream
   319dfbdaa + 495a1a9b0 let a Wizard recognize every level-1 spellbook
@@ -843,7 +843,7 @@ tracker; sNNN = port session.
   `dowrite()` gives a Wizard `rnl(5)` for books and scrolls alike, as
   0.9.3. 5.0's route by the hero's own memory of the spell (upstream
   72213bf48) is not part of that series and stays (ruled s380,
-  BUG-3563, commit pending). Upstream's later edits to the removed
+  BUG-3563, 3aa9233ed). Upstream's later edits to the removed
   function went with it: 8c29b2001 (the four-argument
   `discover_object()` call), 96787441e (the pauper gate in
   `skill_init()`), ceec9fda4 (the spell-skill gate in
@@ -1078,7 +1078,7 @@ tracker; sNNN = port session.
   lembas wafer -> neither. `fill_ordinary_room()` lost its
   `bonus_items` parameter and `makelevel()` its room countdown;
   boxes come at 0.9.3's rate (ruled 2026-10-17, s380, BUG-3561,
-  commit pending). Upstream's later edits inside the removed text
+  39f681378). Upstream's later edits inside the removed text
   went with it (5dc94f3d8, f2671fd1a, 267daeaa0, 1d165f20e and the
   c41cb1a7f reformat); a catch-up hunk on those lines is dropped.
 - [x] The class of a random object outside Gehennom: armor 11 in
@@ -1086,7 +1086,7 @@ tracker; sNNN = port session.
   tweaks") -> 10 and 8, `mkobjprobs[]` as 0.9.3. The commit's other
   half, new odds for each armor piece, never landed: the armor table
   is master's. Found by the reviewer of s380 (ruled s380, BUG-3564,
-  commit pending).
+  975f5939c).
 
 ## 3. Reversed (5.0 kept after a removal was ruled or proposed)
 
