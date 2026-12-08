@@ -1150,11 +1150,6 @@ find_defensive(struct monst *mtmp, boolean tryescape)
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_POT_EXTRA_HEALING;
             }
-            nomore(MUSE_WAN_CREATE_MONSTER);
-            if (obj->otyp == WAN_CREATE_MONSTER && obj->spe > 0) {
-                gm.m.defensive = obj;
-                gm.m.has_defense = MUSE_WAN_CREATE_MONSTER;
-            }
             nomore(MUSE_POT_HEALING);
             if (obj->otyp == POT_HEALING) {
                 gm.m.defensive = obj;
@@ -1180,16 +1175,18 @@ find_defensive(struct monst *mtmp, boolean tryescape)
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_POT_FULL_HEALING;
             }
-            nomore(MUSE_WAN_CREATE_MONSTER);
-            if (obj->otyp == WAN_CREATE_MONSTER && obj->spe > 0) {
-                gm.m.defensive = obj;
-                gm.m.has_defense = MUSE_WAN_CREATE_MONSTER;
-            }
         }
         nomore(MUSE_BAG_OF_TRICKS);
         if (obj->otyp == BAG_OF_TRICKS && obj->spe > 0) {
             gm.m.defensive = obj;
             gm.m.has_defense = MUSE_BAG_OF_TRICKS;
+        }
+        /* any source of healing, and the bag, come before summoning
+           help with a wand */
+        nomore(MUSE_WAN_CREATE_MONSTER);
+        if (obj->otyp == WAN_CREATE_MONSTER && obj->spe > 0) {
+            gm.m.defensive = obj;
+            gm.m.has_defense = MUSE_WAN_CREATE_MONSTER;
         }
         nomore(MUSE_SCR_CREATE_MONSTER);
         if (obj->otyp == SCR_CREATE_MONSTER) {
@@ -1291,10 +1288,6 @@ check_defensive_item(
         if (obj->otyp == POT_EXTRA_HEALING)
             return MUSE_POT_EXTRA_HEALING;
 
-        nomore(MUSE_WAN_CREATE_MONSTER);
-        if (obj->otyp == WAN_CREATE_MONSTER && obj->spe > 0)
-            return MUSE_WAN_CREATE_MONSTER;
-
         nomore(MUSE_POT_HEALING);
         if (obj->otyp == POT_HEALING)
             return MUSE_POT_HEALING;
@@ -1311,10 +1304,6 @@ check_defensive_item(
         nomore(MUSE_POT_FULL_HEALING);
         if (obj->otyp == POT_SICKNESS)
             return MUSE_POT_FULL_HEALING;
-
-        nomore(MUSE_WAN_CREATE_MONSTER);
-        if (obj->otyp == WAN_CREATE_MONSTER && obj->spe > 0)
-            return MUSE_WAN_CREATE_MONSTER;
     }
 
     /* a potion in a carried container; a loose one returned early */
@@ -1325,6 +1314,12 @@ check_defensive_item(
     nomore(MUSE_BAG_OF_TRICKS);
     if (obj->otyp == BAG_OF_TRICKS && obj->spe > 0)
         return MUSE_BAG_OF_TRICKS;
+
+    /* ranked below every source of healing and the bag, as in
+       find_defensive() */
+    nomore(MUSE_WAN_CREATE_MONSTER);
+    if (obj->otyp == WAN_CREATE_MONSTER && obj->spe > 0)
+        return MUSE_WAN_CREATE_MONSTER;
 
     nomore(MUSE_SCR_CREATE_MONSTER);
     if (obj->otyp == SCR_CREATE_MONSTER)
