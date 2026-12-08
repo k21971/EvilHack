@@ -2514,9 +2514,11 @@ meatjelly(struct monst *mtmp)
 
         /* heal-by-weight is handled inside m_consume_obj() */
         m_consume_obj(mtmp, otmp);
-        /* in case it polymorphed or died */
+        /* in case it died or polymorphed */
+        if (DEADMONSTER(mtmp))
+            return 2;
         if (mtmp->data != original_ptr)
-            return !mtmp->data ? 2 : 1;
+            return 1;
 
         newsym(x, y);
         return 1;
@@ -2826,10 +2828,14 @@ meatcorpse(
         }
 
         m_consume_obj(mtmp, otmp);
-        /* in case it polymorphed or died */
+        /* in case it died (growing up into a genocided form) or
+           polymorphed; a dead monster's data pointer is never null,
+           so death needs its own test */
+        if (DEADMONSTER(mtmp))
+            return 2;
         ptr = mtmp->data;
         if (ptr != original_ptr)
-            return !ptr ? 2 : 1;
+            return 1;
 
         /* Engulf & devour is instant, so don't set meating */
         if (mtmp->minvis)
@@ -2876,9 +2882,11 @@ gollum_eat(struct monst *mtmp)
         /* heal-by-weight and any corpse side effects are handled
            inside m_consume_obj() */
         m_consume_obj(mtmp, otmp);
-        /* in case it polymorphed or died */
+        /* in case it died or polymorphed */
+        if (DEADMONSTER(mtmp))
+            return 2;
         if (mtmp->data != original_ptr)
-            return !mtmp->data ? 2 : 1;
+            return 1;
 
         newsym(x, y);
         return 1;
