@@ -4276,6 +4276,12 @@ dotip(void)
         if (!check_capacity(buf) && able_to_loot(cc.x, cc.y, FALSE)) {
             if (boxes > 1) {
                 int res;
+
+                /* a menu that queued this command for the box on top
+                   also queued a 'y' for the question this menu replaces;
+                   an inventory letter queued behind the m prefix stays */
+                if (!iflags.menu_requested)
+                    cmdq_clear(CQ_CANNED);
                 /* pick one container via menu or ... */
                 if ((res = choose_tip_container_menu()) != ECMD_OK)
                     return res;
@@ -4325,6 +4331,10 @@ dotip(void)
                     return ECMD_TIME;
                 }
             }
+        } else if (!iflags.menu_requested) {
+            /* likewise when the question is not asked at all: the queued
+               'y' would be read below as an inventory letter */
+            cmdq_clear(CQ_CANNED);
         }
     }
 
@@ -4400,6 +4410,11 @@ tipcontainer(struct obj *box) /* or bag */
     boolean srcheld = FALSE, dstheld = FALSE, maybeshopgoods;
     struct obj *targetbox = (struct obj *) 0;
     boolean cancelled = FALSE;
+
+    /* whatever a menu queued as an answer for this command has been
+       read by now; a key left over would answer a later question or
+       run as the next command */
+    cmdq_clear(CQ_CANNED);
 
     /* magic chests are too heavy to tip; also, they don't have a
        location, so return before anyone notices */
