@@ -188,7 +188,7 @@ tracker; sNNN = port session.
   edits to the removed hunks or to tty's bar code conflict - keep
   the branch's side (ruled 2026-10-17 for tty and curses,
   2026-12-07 for the Amiga and the classic Mac, s383, BUG-3568,
-  commit pending).
+  1f030be6f).
 
 ### 2.2 Monster AI
 
