@@ -17,7 +17,37 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-08, session 384: THE STATEMENT
+- Phase 2 status (refreshed 2026-12-08, session 385: #TIP POURS
+  INTO A CONTAINER ON THE FLOOR, AS ON 0.9.3 (BUG-3578 to
+  BUG-3583). Once the container to tip is picked the game asks
+  about the containers on the hero's square - one question for a
+  single box, one each under menustyle Traditional, a menu for two
+  or more - and the magic chest is asked about there, no longer a
+  line in the carried menu. 0.9.3 had only the question: nothing
+  behind it knew the target could lie on the floor. The port adds
+  what was missing, each by ruling: the hero needs to reach the
+  floor and a free hand; q or ESC cancels, where 0.9.3 spilled
+  everything; and in a shop each item is settled as it goes in -
+  unpaid goods off the bill, gold to credit, the hero's own things
+  sold as if tipped onto the shop's floor, or marked as his when
+  the box is his too. A Plan agent's stress test of the plan found
+  that the here-menu's Tip entry leaves its queued 'y' unread when
+  two boxes lie on the square (vanilla 5.0's: the hero then steps
+  northwest, or the item at inventory letter y is tipped); it
+  would have answered the new question unasked, so it was fixed
+  first, as its own commit. The reviewer passed the diff. Three
+  testers at once - the prompts with the old build beside the new,
+  the special bags, a Minetown shop read from the bill - and every
+  leg passed with empty paniclogs. Their timing showed that
+  backing out of the target question spent a move, as ESC at the
+  carried menu does on 0.9.3 and 5.0; asked, ruled free, and
+  sixteen delta legs on the final build passed. Three rounds of
+  rulings, six questions, all as recommended. The MED row closed
+  and its LOW residue row minted; two upstream rows (the queued
+  key, the cancel's move). NEXT: no slice has a ruling behind it -
+  the dark doorways MED row with the ultravision row, or one of
+  the LOW hardening rows, by the maintainer's pick -
+  after session 384 the same day: THE STATEMENT
   CENSUS HAS READ EVILHACK'S OWN FUNCTIONS, ITS LAST UNREAD FRAME,
   AND EIGHT OF 0.9.3'S RULES ARE BACK (BUG-3570 to BUG-3577). A
   pilot of 32 functions found one gap; asked, and the other 124
@@ -1029,8 +1059,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
-  prefix; 80 = 0 HIGH + 3 MED + 0 SWEEP + 1 untagged + 76 LOW;
-  recounted 2026-12-08, session 384: none closed, one MED minted
+  prefix; 80 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 77 LOW;
+  recounted 2026-12-08, session 385: the #tip MED closed, one LOW
+  minted (its residue row); session 384 the same day: none closed,
+  one MED minted
   (#tip into a container on the floor; the census's eight fixes
   are recorded in the Phase 5 census row, which has no Phase 2
   row); session 383 on 2026-12-07: no Phase 2 row closed or
@@ -1082,7 +1114,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  853 rows closed, 80 open
+  854 rows closed, 80 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -1092,11 +1124,12 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
     leaves the scroll of consecration, the Sword, the Armor or a
     Rider corpse where it was - at the carrier's feet for a carried
     one - and the bag of devouring refuses a bag holding one).
-  - 3 MED: door-material colors (an unported master feature; it
-    stays with Phase 4), doorless doorways that never draw dark
-    (minted 2026-11-28, session 362, the old doorway thread) and
-    #tip that cannot pour into a container on the floor (minted
-    2026-12-08, session 384; ruled its own slice). The
+  - 2 MED: door-material colors (an unported master feature; it
+    stays with Phase 4) and doorless doorways that never draw dark
+    (minted 2026-11-28, session 362, the old doorway thread). #tip
+    that could not pour into a container on the floor (minted
+    2026-12-08, session 384) was closed by session 385
+    (BUG-3578..3583). The
     tortle shell that outlasted the form that had it (minted
     2026-12-06, session 378) was closed by session 379
     (BUG-3556..3560). The
@@ -5780,7 +5813,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       chest as the sole floor-side target (master offered all
       floor containers; revisit only if players miss it).
       [RULED 2026-12-08, session 384: its own slice - the MED row
-      "#tip cannot pour into a container lying on the floor".]
+      "#tip cannot pour into a container lying on the floor".
+      CLOSED the same day, session 385: 0.9.3's floor question is
+      ported and the magic chest is asked about there
+      (BUG-3578..3583).]
       COMMITTED as 366e7ac34 (45 files +802/-154; bundle
       evilhack-50_2026-07-15e cut+verified). WIZMODE BATTERY RUN
       2026-07-15 + PASSED WITH TWO REAL CATCHES (both fixed same
@@ -39826,7 +39862,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       and GRASS only. Port with the ultravision row below (tracker
       "LOW: ultravision's dark squares draw as lit"), which shares
       newsym()'s arm. Display only.
-- [ ] MED: #tip cannot pour into a container lying on the floor
+- [x] MED: #tip cannot pour into a container lying on the floor
       (minted 2026-12-08, session 384, and RULED that day: its own
       slice. Two session notes had held it as "revisit only if
       players miss it" since the magic chest slice; the statement
@@ -39845,6 +39881,93 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       Battery: a chest, a locked box, a bag of holding into a bag of
       holding, a cursed one, the magic chest, a shop floor, both menu
       styles.
+      CLOSED 2026-12-08, session 385 (BUG-3578..3583; three commits
+      pending: the queued here-menu key, the port, the free cancel).
+      READING FIRST: 0.9.3's floor half is only the question. It
+      tests neither reach nor hands (BUG-3579), its `q` returns "no
+      target" without the cancel flag and so spills on the floor
+      (BUG-3580), and its loop ends in a bare add_to_container()
+      whatever the target, so in a shop nothing is settled
+      (BUG-3581); all three frozen-unfixed on master. RULED
+      (AskUserQuestion x3, six questions, all as recommended;
+      Decisions log): 0.9.3's two questions, the magic chest moved
+      into the floor question, the m prefix skips it; reach and
+      hands needed, a known-locked box not offered; q and ESC
+      cancel; the hero's own things going into the SHOP's box are
+      sold at once as when tipped onto its floor, and only marked
+      when the box is his; after the battery, backing out of either
+      target question takes no move (BUG-3583: 0.9.3, vanilla and
+      the branch all charged one). PORT: tip_floor_candidate(),
+      tip_floor_next(), tip_floor_target() and a count in pass 0 of
+      tipcontainer_gettarget(); tip_reaches_floor() shared with
+      dotip()'s cockatrice test; tip_floor_settle() in
+      tipcontainer() and hornoplenty(); the blast arm as
+      in_container()'s floor arm; a stop when a floor target leaves
+      the square; a shop's floor bag of tricks billed while it is
+      used. NAMED DIFFERENCES from 0.9.3's text: menu or question by
+      the number of candidates, not container_at(); the menu's last
+      line is "on the floor" when nothing carried can take the
+      contents; no second cockatrice test; default `q` under
+      query_menu; the item menu's Tip entry (always m) offers no
+      floor target, the magic chest included. STRESS TEST (one Plan
+      agent): the here-menu's queued 'y' (BUG-3582, vanilla 5.0's,
+      fixed first: cmdq_clear() before the box menu and after failed
+      reach tests without the m prefix, and at the top of
+      tipcontainer()), the query_menu ESC, the stale Guidebook
+      sentence, bill-based shop legs. REVIEWER PASS, three LOW (the
+      cancel's move, asked; two recorded). BATTERY: three testers at
+      once, PRE 04a478de / POST 9eb4ad11, 33 + 10 + 18 legs and 8
+      on PRE, then 16 delta legs on e81513aa; every leg PASS, every
+      paniclog empty.
+      Prompts: y / n / q / ESC, query_menu, both menus, Traditional,
+      a floor box into a floor box, nothing asked behind m, from the
+      item menu, levitating, with no free hand, as a jackal,
+      Overtaxed; an unknown lock offered once, a bag of tricks
+      acting once, a trapped box firing; ^A replays; the magic
+      chest. Bags: a floor bag of holding filled, and blown up by a
+      wand of cancellation and by a second bag; a cursed source; a
+      bag of treasure and a bag of devouring; a bag of treasure
+      falling down a hole mid-tip (two items stayed in the sack); an
+      ice box; a horn of plenty. Shop (Minetown, read from the bill
+      and the object flags): own goods sold or marked, unpaid goods
+      off the bill, stock in the hero's own box billed at pickup,
+      gold to credit and back, a keeper with no cash, an angry one,
+      a full bill, a shop's bag of tricks ("Usage fee, 26
+      zorkmids."), a shop's bag of holding owed once (133), a horn,
+      and out of the door with nothing owed. PRE: the here-menu's
+      Tip with two boxes moved the hero northwest, and with a food
+      ration at letter y gave "Some crumbs spill onto the floor."
+      unasked. The installed binary db1946d7 is the committed code.
+- [ ] LOW: session 385 residue (#tip into a floor container;
+      minted 2026-12-08, record only, nothing ruled open). (a) "The
+      remaining items fall to the floor." is printed before the
+      loop and overstates when the tip stops early (a bag of
+      treasure that falls down a hole), and a line can name an
+      unidentified bag by its appearance one message before its
+      type ("devoured by the bag!", then "by the bag of
+      devouring!"); carried targets do the same. (b) "Objects
+      tumble into the bag of holding." precedes a blast even when
+      the first object is the trigger. (c) hornoplenty()'s "only
+      holds gold and gems." still names a floor bag of treasure
+      that has fallen down a hole, for each later charge (the
+      reviewer's LOW, cosmetic; stopping the loop would waste the
+      horn's remaining charges, since the caller zeroes them). (d)
+      With one sack and one floor box, a hero with no free hand
+      reads "You have no free hand." twice in a plain #tip: 5.0's
+      target count for the source question prints it (PRE too) and
+      the floor pass prints it again; that source question also
+      reads "tip it onto the floor?" then. (e) Under menustyle
+      Traditional the SOURCE choice is 5.0's menu while the target
+      is 0.9.3's question per box (as ruled). (f)
+      tipcontainer_checks()'s source arm takes an already-unpaid
+      floor bag of tricks or horn off the bill after use (vanilla's
+      temporary bill; the bag is back on the shelf, no free route).
+      (g) A tester's line, not read: selling a box with things in
+      it says "You sold the contents of your unlocked large box
+      for 9 gold pieces." though the box was sold with them. (h)
+      The count path's `+ nfloor` in tipcontainer_gettarget() is
+      always 0 today (dotip() counts only with one container on
+      the square); kept so the count stays true by construction.
 - [x] MED: a tortle shell outlasts the form that has it (minted
       2026-12-06, session 378, by the second reviewer of the HP
       regeneration slice; by reading, not run; 0.9.3 has it too). A
@@ -47983,6 +48106,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-07 | A monster posing as an object is not marked "seen up close" the way a real object is, so its farlook from afar gives it away (session 382; SEEN on the branch's old build with a wand look, where the monster's side was vanilla's for every look but a potion, gem or spellbook; vanilla read at upstream b91f92443, not run): see_nearby_objects() (display.c) marks the top object of each nearby pile on every hero step and distant_name() (objnam.c) marks an object named from within `neardist`, but a mimic's mark, M_AP_F_DKNOWN, is set only by object_from_map() (pager.c) for an ADJACENT farlook. Walk within two squares of a real wand and of a small mimic posing as one, step back and farlook both: "a copper wand" and "a wand"; the real wand's type is in the discoveries list and the look's is not. Farlook the look from two squares away: it reads "an ebony wand", and from afar "a wand" again. For potion, gem and spellbook looks vanilla has the strange-object glyph of BUG-1862 on top | branch: fixed with planned removal 1.1 (BUG-3567: see_nearby_objects() marks a posing monster whose look is on the screen, look_at_object() stores the mark after a close farlook), dbe8f4f18; not sent; no patch cut - the branch's lines sit where vanilla still has the generic display, so a vanilla patch would be written on top of ~/nh50-mimic-generic-object-glyph.patch; minor (a mimic tell); triage pending |
 | 2026-12-07 | The tty hitpointbar goes plain when the title alone is updated, and stays plain until hit points next change (session 383; SEEN on the branch's old build, whose bar code was vanilla's: a male Priest at experience level 10 and full hit points puts on an amulet of change, the title becomes "Priestess" and the bar loses its inverse; a logging breakpoint showed the title sent without the HP field; vanilla read at the base fbe8484a1 and at upstream b91f92443, not run): since 7da370d74 tty_status_update() (wintty.c) keeps the bar's colour and HL_INVERSE in `tty_status[NOW][BL_TITLE].color` / `.attr`, written from the BL_HP arm, and render_status() reads them back - but a BL_TITLE update goes through the default arm, which writes the title's own highlight into the same slot, and the core sends a field only when it changed. Before that commit the bar had its own `hpbar_color` and a fixed inverse. The Amiga's status code (sys/amiga/winstr.c, e9c21a560) has the same shape with `stat_colors[BL_TITLE]`; curses, the classic Mac and GEM keep the bar's colour apart. By reading only: a `title` highlight rule whose "changed" highlight times out re-sends the title alone too | fixed on the branch 2026-12-07 (BUG-3569, 1f030be6f; tty back to its own `hpbar_color` and `term_start_attr(ATR_INVERSE)`, the Amiga given `stat_hpbar_color`); not sent; no patch cut - the branch's tty lines sit where vanilla has the blink at critical HP, which the branch removed, so a vanilla patch is written against vanilla's lines; minor (display); the Amiga half compiled only; triage pending |
 | 2026-12-08 | A floor meal that kills the eater is reported as "ate", and m_move() goes on with the dead monster (session 384; found by reading, then the death SEEN on the branch's new build; vanilla read at the base fbe8484a1, not run): meatcorpse() (mon.c) ends `ptr = mtmp->data; if (ptr != original_ptr) return !ptr ? 2 : 1;`, but nothing nulls a dead monster's `data`, so the 2 is unreachable. m_consume_obj() can kill: a baby purple worm that eats a wraith corpse gains a level, and at level 15 grow_up() finds purple worms genocided, sets the new data and calls mondied() ("As the baby purple worm grows up into a purple worm, it dies!"). meatcorpse() answers 1 and m_move() (monmove.c) calls mpickstuff() and the hide-under code for the dead monster and returns "moved"; dochug() is saved from an attack only by mattacku()'s own dead-attacker test. No wrong outcome found for a worm; the same shape in meatobj() was a real one (its upstream row, BUG-3287). Fix shape: `if (DEADMONSTER(mtmp)) return 2;` after m_consume_obj() | fixed on the branch (BUG-3574, 45cbdc727: the test added in meatcorpse() and in EvilHack's own meatjelly() and gollum_eat()); not sent; no patch cut; minor (hardening); triage pending |
+| 2026-12-08 | The here-menu's "Tip <box>" entry leaves its queued 'y' unread, and it runs as the next command or is read as an inventory letter (session 385; found by a Plan agent's stress test, then SEEN on the branch's old build, whose dotip() is vanilla's in these lines; vanilla read at the base fbe8484a1 and at 702db4613, not run): cmd.c's MCMD_TIP does `cmdq_add_ec(CQ_CANNED, dotip); cmdq_add_key(CQ_CANNED, 'y');` for "There is foo here; tip it?". dotip() asks that only with ONE container on the square. With two (or more) it calls choose_tip_container_menu() and nothing pops the key: after the tip rhack() runs it as a command - with number_pad off the hero steps northwest. Picking "tip something being carried" in that menu, or failing check_capacity() / able_to_loot() (a levitating hero: "You can't reach the floor."), reaches getobj(), which takes the 'y' as inventory letter y: a food ration there gives "Some crumbs spill onto the floor." with no prompt, a container there is emptied. Fix shape: cmdq_clear(CQ_CANNED) before the menu and when the floor question is skipped, both only without the m prefix (the item-action entry queues do_reqmenu, dotip and the item's letter and still needs it), and at the top of tipcontainer() | fixed on the branch (BUG-3582, commit pending); not sent; no patch cut; minor (a wrong move or a wrong item tipped, here-menu users only); triage pending |
+| 2026-12-08 | Backing out of #tip's "Where to tip the contents of X" menu with ESC tips nothing and still uses the move (session 385; the reviewer's LOW, then timed in play on the branch: u.umovement 24 -> 12; vanilla read at the base fbe8484a1, not run): tipcontainer() is void and returns early when tipcontainer_gettarget() reports the cancel, and all four callers (dotip() three times, choose_tip_container_menu()) then `return ECMD_TIME;`. Backing out of the source question or the source menu is free (ECMD_OK / ECMD_CANCEL). Fix shape: tipcontainer() returns whether the player backed out and the callers return ECMD_CANCEL for it | fixed on the branch (BUG-3583, commit pending; RULED free 2026-12-08); not sent; no patch cut; minor (a design nicety more than a bug - upstream may not want it); triage pending |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -48753,6 +48878,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-07 | Planned removal 1.1 (Phase 2 / session 382, "resume phase 2"; AskUserQuestion x3 with three questions, two as recommended, one against my pick; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 still at b91f92443, 24 commits past the base fbe8484a1, nothing new since session 381. (1) THE 17 PLACEHOLDER OBJECTS ("generic potion" and the rest, objects[1..17], with their glyph numbers and tiles): KEEP THEM, UNUSED (recommended; offered: remove them too - 0.9.3's object numbering with the arrow as object 1, 17 tiles out of objects.txt, 34 glyph numbers gone, about a dozen more sites where vanilla assumes the placeholders, every save broken and more to resolve at each catch-up, for nothing a player could see). (2) THE WALK-BY MARKING of see_nearby_objects(): KEEP 5.0'S - coming within about two squares of an object in view marks it as seen up close, so a later farlook from afar gives its description and its type joins the discoveries list (my pick: 0.9.3's rule, the function deleted whole as the removals entry had scoped it, an object marked only when stepped on or looked at from close by). Only the redraw went. (3) THE BATTERY: launch after the review, its folds covered by the same run (recommended; offered: show the review first; skip the battery). Not asked: the removal itself (ruled 2026-10-17: the display whole); M_AP_F_DKNOWN staying - the removals entry called it the branch's bit, but it is 0.9.3's and vanilla's and farlook reads it, so only BUG-1862's uses in display.c and detect.c went (the approved plan); the bones mask staying (the plan); the two folds made after the review - the monster arm reading the screen glyph, and a close farlook marking a monster's look as it marks a real object (BUG-3567), both reported at the hand-off. Both kept parts are in doc/PORT_50_REMOVALS.md section 3. | maintainer (1-3); session (0, the last lines) |
 | 2026-12-07 | Planned removal 1.5, the last one (Phase 2 / session 383, "resume phase 2"; AskUserQuestion x2 with three questions, all as recommended; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 still at b91f92443, 24 commits past the base fbe8484a1, nothing new since session 382. (1) THE AMIGA AND THE CLASSIC MAC, which draw the dashes at critical HP since the 2026-10-29 catch-up (they cannot blink): THE DASHES GO THERE TOO, so no port blinks or draws dashes and repad_with_dashes() is deleted (recommended; offered: tty and curses only, as the 2026-10-17 ruling was worded, the two ports keeping vanilla's dashes and the function staying for them). (2) THE BAR THAT GOES PLAIN after an update of the title alone (the reviewer's LOW; vanilla's, from the same upstream commit; BUG-3569): FIX TTY AND THE AMIGA IN THIS COMMIT - tty takes 0.9.3's own lines, the Amiga its own bar colour variable (recommended; offered: tty only, the Amiga left vanilla's with a LOW row; leave both as vanilla's with a LOW row and an upstream row). (3) A SECOND TESTER PASS on the final binary, asked with (2): RUN IT (recommended; offered: skip, the fix resting on the build, the reviewer's reading and CI). Not asked: the removal itself (ruled 2026-10-17, the criticalhp rule kept); the Guidebook's "video attributes ... ignored in favor of inverse" sentence staying - the planned entry wanted it gone as no longer true of curses, but 0.9.3's curses bar draws with a fixed inverse too (the approved plan); the first battery, named in the approved plan; the rerun of a cancelled macOS job of the previous push (run 47921466383, green afterwards). | maintainer (1-3); session (0, the last lines) |
 | 2026-12-08 | The statement census's read of EvilHack's own functions, and its fix slice (Phase 2 and 5 / session 384, "resume phase 2"; AskUserQuestion x4 with eight questions; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 at 5a3e8f076, 25 commits past the base fbe8484a1; the one new commit updates the NetHackW.exe manifest. (1) THE SESSION'S PICK, nothing being ruled first: THE CENSUS PILOT OF 32 (recommended; offered: the dark doorways MED row, a slice of small LOW rows, the upstream catch-up merge). (2) THE REST OF THE FRAME, after the pilot's one gap in 32 functions for 731k reader tokens: READ THE REMAINING 124 NOW, then one fix slice (recommended; offered: fix the pilot's finds first; close it unread). (3) ACHIEVEMENTS IN #conduct (5.0 shows them only at game end or in wizard mode): 0.9.3's - SHOWN DURING PLAY, in 5.0's order and wording with EvilHack's own lines (recommended; offered: keep 5.0's). (4) FOUR SMALL DIFFERENCES, one multi-select, the first two recommended. TAKEN: an UNLOCKED iron safe or crystal chest is a goal like any box (a RE-ASK on a corrected premise - BUG-2782's "never a goal" was ruled on text saying 0.9.3 never targets them, and 0.9.3 refuses only locked ones); " You have no achievements." for a hero with none. NOT TAKEN: the pet intrinsic line, where 5.0 prints for a resistance the pet already has from worn gear and 0.9.3 is silent (against my pick); the two Oracle achievement lines of 0.9.3 (5.0's one stays). (5) FOUR MORE after the full read, one multi-select, the first three recommended: ALL FOUR TAKEN - healing before summoning (0.9.3 ac8db733f); the forge dip destroys the item whatever is wielded (b2c59d9b5); the avalanche's item loss goes by the full roll like its sibling spells; the wizard-mode ^S and autocomplete, on 5.0's #wizcast. (6) TIPPING INTO A CONTAINER ON THE FLOOR (0.9.3 1699ce532), held as a session note since the magic chest slice: ITS OWN SLICE, A MED ROW (recommended; offered: port it in this slice; keep 5.0's carried-only picker). (7) THE #conduct DESCRIPTION, a hunk of c7c9b5679 the reviewer found missing from the first cut: THE SHORTER "list voluntary challenges and completed achievements" (recommended; offered: 0.9.3's 72-character text, which the 80-column `#?` list cuts after "completed"; keep 5.0's). (8) THREE WORDING POINTS, one multi-select, the first recommended. TAKEN: the past tense at game end, " You had no achievements.". NOT TAKEN: the end-of-game question always naming achievements; #chronicle showing the two prize events during play. Not asked: the shopkeeper's `!mtmp->isshk`, the death test after a floor meal and the two hand riders beside the avalanche, each named in the approved plan; the batteries, named in the plan; the short confirm pass on the final binary after the text edits. | maintainer (1-8); session (0, the last lines) |
+| 2026-12-08 | #tip into a container on the floor (Phase 2 / session 385, "resume phase 2"; AskUserQuestion x3 with six questions, all as recommended; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 at 702db4613, 26 commits past the base fbe8484a1; the one new commit is Windows argument parsing ("'wizard' isn't a role ID if it follows -u", src/earlyarg.c). (1) THE SESSION'S PICK: THE #TIP MED ROW (recommended, the port state's NEXT; offered: the dark doorways MED row, a LOW hardening row, reading the unverified leads). (2) PROMPT SHAPE: 0.9.3'S TWO QUESTIONS - the floor first ("There is a chest here; tip into it?" for one box or under menustyle Traditional, a "Tip into which container?" menu for two or more), then the carried menu; the magic chest moves into the floor question; the m prefix skips it, and so the inventory item menu's Tip entry offers no floor target (rejected: one combined menu, whose automatic letters clash with carried containers' inventory letters). (3) REACH AND HANDS: a floor target is offered only to a hero who could tip a floor box (reach, capacity, no water or lava, limbs) and has a free hand, a box known to be locked is not offered, the magic chest follows the same rule (rejected: hands only; 0.9.3's no tests). (4) q / ESC AT "tip into it?" CANCELS (rejected: 0.9.3's spill onto the floor, read as a slip - the line is the source question's, where the same return means cancel). (5) IN A SHOP the hero's own things tipped into a box the SHOP owns are SOLD AT ONCE, as when tipped onto its floor; into his own box nothing is sold (rejected: asked item by item, as #loot's put-in). sellobj()'s own arms follow as for a dropped item: an angry keeper takes the goods unpaid, into the hero's own box too; gold becomes credit in either box; a keeper without cash gives credit; an item he does not buy, or a full bill, is "uninterested" and stays the hero's. (6) AFTER THE BATTERY, the cancel's move: FREE AT BOTH TARGET QUESTIONS - the new floor question and ESC at the existing carried menu, which costs a move on 0.9.3 and vanilla 5.0 (rejected: leave it; free at the new question only). Not asked, named in the approved plan: menu or question by the number of candidates; "on the floor" as the menu's last line when nothing carried can take the contents; default `q` under query_menu; the shop's bag of tricks charged its usage fee; the blast arm brought in line with in_container()'s; the stop when a floor target leaves the square; the queued here-menu key (the stress test's MUST-FIX), where one clear before the box menu went beyond the plan's wording and was named in the hand-back; the Guidebook sentence; the battery of three testers. | maintainer (1-6); session (0, the last lines) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 

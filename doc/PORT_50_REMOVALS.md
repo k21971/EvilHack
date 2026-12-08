@@ -866,6 +866,17 @@ tracker; sNNN = port session.
   fail to build (ruled 2026-10-17 and 2026-12-06, s381, BUG-3565,
   503fdad97). Four 5.0 rules found beside the arms were
   ruled kept the same day and are in section 3.
+- [x] #tip offering only carried containers as the place to pour into
+  -> 0.9.3's question about the containers on the hero's square first
+  ("There is a chest here; tip into it?", or a "Tip into which
+  container?" menu), the magic chest among them; the m prefix skips
+  it. Beyond 0.9.3, by ruling: reach and a free hand are needed, q
+  cancels, and in a shop each item is settled as it goes in (ruled
+  s385, BUG-3578..3581, commit pending).
+- [x] Backing out of #tip's "Where to tip the contents" menu using up
+  the move -> free, like backing out of the first question. Not
+  0.9.3's either, which charges the move too (ruled s385, BUG-3583,
+  commit pending).
 
 ### 2.4 Text and logs
 
@@ -1036,6 +1047,10 @@ tracker; sNNN = port session.
   heading and " You have no achievements." for a hero with none
   (" You had ..." at game end); 0.9.3's c7c9b5679. 5.0's list, order
   and wording stay (ruled s384, BUG-3570, 3c2104d11).
+- [x] The Guidebook's "(As of this writing, the other container must
+  be carried rather than on the floor.)" about #tip -> "The other
+  container can be one you are carrying or one on the floor where you
+  stand." (s385, BUG-3578, commit pending).
 
 ### 2.5 Levels and content
 
