@@ -24,7 +24,6 @@ static unsigned long stat_cond_bits = 0UL;
 static unsigned long *stat_colormasks = (unsigned long *) 0;
 static int stat_hpbar_percent = 0;      /* captured from BL_HP updates */
 static int stat_hpbar_color = NO_COLOR; /* packed like stat_colors[] */
-static int stat_hpbar_crit = 0;
 
 static void stat_draw_str(const char *, int, short, short);
 static void stat_draw_hpbar(short, short);
@@ -103,7 +102,7 @@ mac_status_init(void)
         stat_colors[i] = NO_COLOR;
     stat_cond_bits = 0UL;
     stat_colormasks = (unsigned long *) 0;
-    stat_hpbar_percent = stat_hpbar_crit = 0;
+    stat_hpbar_percent = 0;
     stat_hpbar_color = NO_COLOR;
     /* genl_status_init allocates the field tables and creates+displays
        WIN_STATUS (the mac create path binds it to _mt_window) */
@@ -162,7 +161,6 @@ mac_status_update(
                  text ? text : "");
         if (idx == BL_HP && iflags.wc2_hitpointbar) {
             stat_hpbar_percent = percent;
-            stat_hpbar_crit = critically_low_hp(TRUE) ? 1 : 0;
             stat_hpbar_color = (color & 0x00FF) | (HL_INVERSE << 8);
         }
     }
@@ -386,9 +384,6 @@ stat_draw_hpbar(short top, short ascent)
         bar_len = 30;
     (void) strncpy(bar, status_vals[BL_TITLE], bar_len);
     bar[bar_len] = '\0';
-    if (stat_hpbar_crit)
-        repad_with_dashes(bar); /* HL_BLINK isn't renderable here; dashes
-                                   flag critically low HP instead */
 
     bar_pos = (bar_len * stat_hpbar_percent) / 100;
     if (bar_pos < 1 && stat_hpbar_percent > 0)

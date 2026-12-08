@@ -62,7 +62,7 @@
 .ds f0 \*(vr
 .ds f1 \" empty
 .\"DO NOT REMOVE NH_DATESUB .ds f2 Date(%B %-d, %Y)
-.ds f2 December 4, 2026
+.ds f2 December 7, 2026
 .
 .\" A note on some special characters:
 .\" \(lq = left double quote
@@ -4382,8 +4382,6 @@ If there is one for hitpoints in effect and it specifies color, that
 color will be used for the bar.
 However if it specifies video attributes, they will be ignored in
 favor of \fIinverse\fP.
-For tty and curses, \fIblink\fP will also be used if the current
-hitpoint value is at or below the \fIcritical HP\fP threshold.
 .lp ""
 The \(lqQt\(rq interface also supports hitpointbar, by drawing
 a solid bar above the name and title with a hard-coded color scheme.

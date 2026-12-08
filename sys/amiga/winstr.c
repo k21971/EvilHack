@@ -526,7 +526,8 @@ static int stat_inited = 0;
 static int stat_colors[MAXBLSTATS];
 static unsigned long stat_cond_bits = 0UL;
 static unsigned long *stat_colormasks = (unsigned long *) 0;
-static int stat_hpbar_percent = 0, stat_hpbar_crit = 0;
+static int stat_hpbar_percent = 0;
+static int stat_hpbar_color = NO_COLOR; /* packed like stat_colors[] */
 
 static void amii_status_redraw(void);
 static void stat_draw_str(struct RastPort *, const char *, int);
@@ -601,6 +602,7 @@ amii_status_init(void)
 
     for (i = 0; i < MAXBLSTATS; ++i)
         stat_colors[i] = NO_COLOR;
+    stat_hpbar_color = NO_COLOR;
     stat_cond_bits = 0UL;
     stat_colormasks = (unsigned long *) 0;
     genl_status_init();
@@ -638,11 +640,7 @@ amii_status_update(
     stat_colors[idx] = color;
     if (idx == BL_HP && iflags.wc2_hitpointbar) {
         stat_hpbar_percent = percent;
-        stat_hpbar_crit = critically_low_hp(TRUE) ? 1 : 0;
-        stat_colors[BL_TITLE] = (color & 0x00ff)
-                                | ((HL_INVERSE
-                                    | (stat_hpbar_crit ? HL_BLINK : 0))
-                                   << 8);
+        stat_hpbar_color = (color & 0x00ff) | (HL_INVERSE << 8);
     }
     if (idx == BL_CONDITION) {
         stat_cond_bits = ptr ? *(unsigned long *) ptr : 0UL;
@@ -750,7 +748,8 @@ stat_line2_order(int cols)
 }
 
 /* "[title]" with the leading hpbar_percent portion of title drawn in
-   BL_TITLE's packed color/HL_INVERSE, per the tty hitpointbar layout */
+   the HP field's color and HL_INVERSE, per the tty hitpointbar layout;
+   the bar keeps its own color so a title update cannot clear it */
 static void
 stat_draw_hpbar(struct RastPort *rp)
 {
@@ -759,8 +758,6 @@ stat_draw_hpbar(struct RastPort *rp)
 
     Sprintf(bar, "%-30.30s",
             status_vals[BL_TITLE] ? status_vals[BL_TITLE] : "");
-    if (stat_hpbar_crit)
-        repad_with_dashes(bar);
     bar_len = (int) strlen(bar);
     if (stat_hpbar_percent < 100) {
         bar_pos = (bar_len * stat_hpbar_percent) / 100;
@@ -774,7 +771,7 @@ stat_draw_hpbar(struct RastPort *rp)
     }
     stat_draw_str(rp, "[", NO_COLOR);
     if (*bar)
-        stat_draw_str(rp, bar, stat_colors[BL_TITLE]);
+        stat_draw_str(rp, bar, stat_hpbar_color);
     if (bar2) {
         *bar2 = savedch;
         stat_draw_str(rp, bar2, NO_COLOR);
