@@ -43,6 +43,7 @@ staticfn void boxlock_invent(struct obj *) NONNULLARG1;
 staticfn int spell_hit_bonus(int, boolean);
 staticfn int maybe_destroy_item(struct monst *, struct obj *, int) NONNULLPTRS;
 staticfn boolean destroyable(struct obj *, int);
+staticfn boolean artifact_shields_item(struct obj *, int);
 staticfn int clerical_spell_dice(void);
 staticfn int force_bolt_dice(void);
 staticfn int force_bolt_tohit(void);
@@ -7939,34 +7940,6 @@ destroyable(struct obj *obj, int adtyp)
         /* not available for destroying */
         return FALSE;
     }
-    /* a wielded elemental artifact shields kindred items in the
-       bearer's open inventory */
-    if (adtyp == AD_ELEC
-        && (carried(obj)
-                ? wielding_artifact(ART_TEMPEST)
-                : (mcarried(obj)
-                   && mon_wielding_artifact(obj->ocarry, ART_TEMPEST)))) {
-        /* Tempest grants shock resistance to objects in open inventory */
-        return FALSE;
-    }
-    if ((adtyp == AD_FIRE || adtyp == AD_COLD)
-        && (carried(obj)
-                ? wielding_artifact(ART_DICHOTOMY)
-                : (mcarried(obj)
-                   && mon_wielding_artifact(obj->ocarry, ART_DICHOTOMY)))) {
-        /* Dichotomy grants fire and cold resistance to objects in
-           open inventory */
-        return FALSE;
-    }
-    if (adtyp == AD_ACID
-        && (carried(obj)
-                ? wielding_artifact(ART_HARBINGER)
-                : (mcarried(obj)
-                   && mon_wielding_artifact(obj->ocarry, ART_HARBINGER)))) {
-        /* Harbinger grants acid resistance to objects in open
-           inventory */
-        return FALSE;
-    }
     if (adtyp == AD_FIRE) {
         /* fire-magic items are immune, as is the scroll of
            consecration */
@@ -8004,6 +7977,41 @@ destroyable(struct obj *obj, int adtyp)
             || obj->oclass == TOOL_CLASS || obj->oclass == WAND_CLASS) {
             return TRUE;
         }
+    }
+    return FALSE;
+}
+
+/* Return TRUE if a wielded elemental artifact shields obj, an item in
+   its bearer's open inventory, from this kind of damage; an item the
+   hero dips into a forge gets no such cover */
+staticfn boolean
+artifact_shields_item(struct obj *obj, int adtyp)
+{
+    if (adtyp == AD_ELEC
+        && (carried(obj)
+                ? wielding_artifact(ART_TEMPEST)
+                : (mcarried(obj)
+                   && mon_wielding_artifact(obj->ocarry, ART_TEMPEST)))) {
+        /* Tempest grants shock resistance to objects in open inventory */
+        return TRUE;
+    }
+    if ((adtyp == AD_FIRE || adtyp == AD_COLD)
+        && (carried(obj)
+                ? wielding_artifact(ART_DICHOTOMY)
+                : (mcarried(obj)
+                   && mon_wielding_artifact(obj->ocarry, ART_DICHOTOMY)))) {
+        /* Dichotomy grants fire and cold resistance to objects in
+           open inventory */
+        return TRUE;
+    }
+    if (adtyp == AD_ACID
+        && (carried(obj)
+                ? wielding_artifact(ART_HARBINGER)
+                : (mcarried(obj)
+                   && mon_wielding_artifact(obj->ocarry, ART_HARBINGER)))) {
+        /* Harbinger grants acid resistance to objects in open
+           inventory */
+        return TRUE;
     }
     return FALSE;
 }
@@ -8297,7 +8305,7 @@ maybe_destroy_item(
 /* scaling factor; dmg/5 stacks will be subjected to destroy_items() */
 /* destroy a single item or stack of the hero's subjected to elemental
    damage; used for objects dipped into a forge which are not handled
-   by lava_damage() */
+   by lava_damage(); no wielded artifact shields the dipped item */
 void
 destroy_one_item(struct obj *obj, int dmgtyp)
 {
@@ -8389,7 +8397,8 @@ destroy_items(
     bypass_objlist(*objchn, FALSE); /* clear bypass bit for invent */
 
     while ((obj = nxt_unbypassed_obj(*objchn)) != 0) {
-        if (!destroyable(obj, dmgtyp))
+        if (!destroyable(obj, dmgtyp)
+            || artifact_shields_item(obj, dmgtyp))
             continue; /* this dmg type can't destroy this obj */
 
         /* obj is eligible; maybe add it to items_to_destroy */
