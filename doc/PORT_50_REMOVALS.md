@@ -21,14 +21,14 @@ all), `[?]` open ruling.
 
 ## 1. Planned removals (maintainer requests, 2026-10-17)
 
-No code has changed for any of these. Each needs its own plan and
-slice. Scopes below were ruled via AskUserQuestion on 2026-10-17;
-1.4, 1.6 and 1.3's food death-drops on 2026-10-18. Five have landed
-and moved to section 2: 1.6 (section 2.5), 1.4 (section 2.3), 1.3
-(sections 2.5 and 2.3), 1.2 (section 2.3) and 1.1 (section 2.1).
+Nothing is planned at present. The six items asked for on 2026-10-17
+(scopes ruled via AskUserQuestion that day; 1.4, 1.6 and 1.3's food
+death-drops on 2026-10-18) have all landed and moved to section 2:
+1.6 (section 2.5), 1.4 (section 2.3), 1.3 (sections 2.5 and 2.3),
+1.2 (section 2.3), 1.1 (section 2.1) and 1.5 (section 2.1).
 
-Order ruled 2026-12-06 (session 378), by weight in play: 1.4 (done),
-1.3 (done), 1.2 (done), 1.1 (done), then 1.5.
+Order ruled 2026-12-06 (session 378), by weight in play: 1.4, 1.3,
+1.2, 1.1, 1.5 (all done).
 
 ### 1.1 moved to section 2.1 (landed, session 382)
 
@@ -47,32 +47,7 @@ food death-drops.
 
 ### 1.4 moved to section 2.3 (landed, session 378)
 
-### 1.5 [ ] Hitpointbar blink and dashes at critical HP
-
-- **5.0 source:** 7da370d74 (PatR 2024-04-11, "experimental
-  hitpointbar change").
-- **What it does:** when `critically_low_hp(TRUE)` holds, the tty and
-  curses hitpointbar blinks and `repad_with_dashes()` turns the
-  title's trailing space pairs into " -". Curses also stopped honoring
-  the HP highlight's attribute for the bar and forces inverse, as tty
-  does.
-- **Branch sites:** wintty.c's `hpbar_crit_hp` (set in the BL_HP arm
-  of the status update, read in the hitpointbar render, which also
-  blinks the second part); cursstat.c's `hpbar_crit_hp` and its
-  `HL_BLINK` / forced `HL_INVERSE` in `hpbar_color`, read in
-  `curs_HPbar()`; `repad_with_dashes()` in botl.c and its extern.h
-  prototype (no other caller). Qt and the Windows GUI do not have the
-  blink. Guidebook.mn / .tex: the "For tty and curses, blink will also
-  be used..." sentence, and the "video attributes ... ignored in favor
-  of inverse" sentence, which no longer holds for curses.
-- **Master:** tty draws the filled part in inverse plus the HP color
-  and the rest plain; curses uses the HP highlight's color and
-  attribute (`hpbar_color = color_and_attr`). No blink, no dashes.
-- **Scope ruled 2026-10-17:** the bar goes back to master's shape in
-  both tty and curses. KEEP 5.0's opt-in `criticalhp` status-hilite
-  rule (df2799faf, not on master; e.g.
-  `hilite_status:hitpoints/criticalhp/red&bold`). It only acts when a
-  player configures it, and the bar still takes its color.
+### 1.5 moved to section 2.1 (landed, session 383)
 
 ## 2. Removed so far (landed)
 
@@ -182,6 +157,38 @@ tracker; sNNN = port session.
   fails to build at a catch-up; upstream edits to the removed hunks
   conflict - keep the branch's side (ruled 2026-10-17 and
   2026-12-07, s382, BUG-3566, dbe8f4f18).
+- [x] **Hitpointbar blink and dashes at critical HP** (planned item
+  1.5; upstream 7da370d74, and e9c21a560 for the Amiga and the
+  classic Mac): at critical HP the tty and curses bar blinked and
+  the title's trailing space pairs turned into " -"; the Amiga and
+  the classic Mac, which cannot blink, drew the dashes. The bar is
+  0.9.3's again in all four: the filled part inverse in the HP
+  colour, the rest plain, at any HP. `repad_with_dashes()` and the
+  four critical-HP flags are gone, and nothing calls
+  `critically_low_hp(TRUE)` any more (the function is vanilla's and
+  stays for prayer and for the rule that follows). Kept by ruling:
+  5.0's opt-in `criticalhp` status-hilite rule (df2799faf, e.g.
+  `hilite_status:hitpoints/criticalhp/red&bold`), which still gives
+  the bar its colour. The planned entry had two things wrong.
+  0.9.3's curses bar never used the HP rule's attribute:
+  `curs_HPbar()` draws with a fixed inverse there too, so the
+  Guidebook's "video attributes ... ignored in favor of inverse"
+  sentence holds and stays, and only the blink sentence went. And
+  `repad_with_dashes()` had two more callers by the time of the
+  slice: the Amiga and classic Mac status code came with the
+  2026-10-29 catch-up (37559c359), after the entry was written.
+  The same upstream commit had also moved the bar's colour and
+  inverse into the title field's own slot, in tty and later the
+  Amiga, so a status update of the title alone (a Priest putting on
+  an amulet of change) left the bar plain until HP next changed.
+  tty's bar code is 0.9.3's lines again, with its own `hpbar_color`
+  and a fixed inverse, and the Amiga has its own `stat_hpbar_color`
+  (BUG-3569, vanilla's, ruled 2026-12-07). A new upstream caller of
+  `repad_with_dashes()` fails to build at a catch-up; upstream
+  edits to the removed hunks or to tty's bar code conflict - keep
+  the branch's side (ruled 2026-10-17 for tty and curses,
+  2026-12-07 for the Amiga and the classic Mac, s383, BUG-3568,
+  commit pending).
 
 ### 2.2 Monster AI
 

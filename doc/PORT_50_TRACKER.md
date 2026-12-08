@@ -17,7 +17,46 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-07, session 382: PLANNED
+- Phase 2 status (refreshed 2026-12-07, session 383: PLANNED
+  REMOVAL 1.5 IS DONE, THE LAST OF THE SIX - THE HITPOINTBAR NO
+  LONGER BLINKS OR DRAWS DASHES AT CRITICAL HP (BUG-3568). 5.0
+  made the bar blink in tty and curses once hit points were
+  critically low and turned the padding after the hero's name into
+  " -" pairs; the bar is 0.9.3's again - the filled part inverse in
+  the HP colour, the rest plain, at any HP. 5.0's opt-in criticalhp
+  highlight rule stays, as ruled, and still colours the bar.
+  Checking the planned entry against master and the tree changed
+  it twice. 0.9.3's curses bar never used the HP rule's attribute
+  either, so the Guidebook's sentence about attributes being
+  ignored in favor of inverse holds and stays; only the blink
+  sentence went. And the Amiga and the classic Mac had got the
+  dashes from the 2026-10-29 catch-up, after the entry was written:
+  asked, and they go too (as recommended), so repad_with_dashes()
+  is deleted. The reviewer passed the diff with one LOW note,
+  which became a second fix in the same commit (BUG-3569,
+  vanilla's): the same upstream commit had moved the bar's colour
+  and inverse into the title field's own slot, in tty and later
+  the Amiga, so an update of the title alone left the bar plain
+  until HP next changed. Asked, and fixed in both (as
+  recommended): tty's bar code is 0.9.3's lines again and the
+  Amiga keeps the bar's colour apart, as the classic Mac does. One
+  tester, two passes, every check passed and the paniclog was
+  never created. At 3 of 16 hit points the old build's bar was
+  `[Wizar|d the Stripling - - - - -]` with blink on both parts, in
+  tty and in curses; the new build's is `[Wizar|d the Stripling]`
+  padded with spaces, the first five columns inverse and nothing
+  blinking. At full and at injured HP old and new are the same
+  bytes. With the criticalhp rule set to red and bold, `HP:3` is
+  red and bold and the bar's filled part red and inverse on both.
+  A Priest at full HP who put on an amulet of change became a
+  Priestess with a plain bar on the old build and on the first
+  cut, and kept an inverse bar on the final one. The Amiga, the
+  classic Mac 68k and PowerPC builds compile with no new warning;
+  none can be run here. No Phase 2 row closed or minted; one
+  upstream row (the bar going plain, vanilla's). NEXT: section 1
+  of the removals file is empty; the statement census's pilot of
+  32 (ruled 2026-12-06) is the next ruled item -
+  after session 382 the same day: PLANNED
   REMOVAL 1.1 IS DONE - POTIONS, GEMS AND SPELLBOOKS SHOW THEIR OWN
   LOOK AT ANY DISTANCE (BUG-3566). 5.0 drew one that had not been
   seen up close as a grey placeholder for its class and gave it its
@@ -53,8 +92,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   seen again when a blindfold comes off) is marked on the next
   step, like every other class, where 5.0 marked those three at
   once. No Phase 2 row closed or minted; one upstream row (the
-  marking of a monster's look, vanilla's). NEXT: planned removal
-  1.5 (the hitpointbar blink and dashes), the last one -
+  marking of a monster's look, vanilla's) -
   after session 381 the same day: PLANNED
   REMOVAL 1.2 IS DONE - METAL BOOTS NO LONGER PROTECT FROM TRAPS
   (BUG-3565). 5.0's iron footwear rule is out whole, all six arms:
@@ -966,9 +1004,11 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
   prefix; 79 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 76 LOW;
-  recounted 2026-12-07, session 382: no Phase 2 row closed or
-  minted (planned removal 1.1 has no row, it lives in
-  doc/PORT_50_REMOVALS.md); session 381 the same day: none closed
+  recounted 2026-12-07, session 383: no Phase 2 row closed or
+  minted (planned removal 1.5 has no row, it lives in
+  doc/PORT_50_REMOVALS.md); session 382 the same day: none closed
+  or minted either (planned removal 1.1, likewise); session 381
+  the same day: none closed
   or minted either (planned removal 1.2, likewise); session 380
   the same day: none closed
   or minted either (planned removal 1.3, likewise); session 379
@@ -47858,6 +47898,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-06 | A hero who is already asleep or fainted "yawns" (session 378; SEEN by the tester on the branch, three lines in one 70-turn sleep; vanilla text checked at upstream 8f616090e): sleep_dialogue() (timeout.c, 5b5e54779) prints "You yawn." when the sleepiness timer reads 4 without looking at the hero's state, while the SLEEPY arm of nh_timeout() only re-rolls the timer `if (unconscious() \|\| Sleep_resistance)`. A hero put down by a trap, a ray, a potion or hunger while wearing an amulet of restful sleep yawns at every re-roll. Lesser, by the reviewer's read: a sleep-resistant hero yawns each cycle and never sleeps; potionbreathe()'s and the pan flute's "You yawn." can print for an unconscious hero too | fixed on the branch 2026-12-06 (BUG-3555, 548f6f302; `i == 4 && !unconscious()`); not sent; no patch cut; minor (text), a one-line patch; triage pending |
 | 2026-12-07 | The wizard-mode #ride prompt for a hero with both legs wounded says "Heal your leg?" (session 381; SEEN by the tester on the branch, old build and new, after a land mine wounded both legs; the text is vanilla's, the same at upstream b91f92443): mount_steed() (steed.c) picks the plural with `(HWounded_legs & BOTH_SIDES) == BOTH_SIDES`, but set_wounded_legs() keeps the sides in EWounded_legs and only the timeout in HWounded_legs, so the plural shows only if the timeout's own bits happen to cover both side bits (0x60000 - never in play). 0.9.3 always says "Heal your legs?". Wizard mode only (`force && wizard`) | branch: not changed; not sent; no patch cut; minor (text, wizard mode only), a one-word patch; triage pending |
 | 2026-12-07 | A monster posing as an object is not marked "seen up close" the way a real object is, so its farlook from afar gives it away (session 382; SEEN on the branch's old build with a wand look, where the monster's side was vanilla's for every look but a potion, gem or spellbook; vanilla read at upstream b91f92443, not run): see_nearby_objects() (display.c) marks the top object of each nearby pile on every hero step and distant_name() (objnam.c) marks an object named from within `neardist`, but a mimic's mark, M_AP_F_DKNOWN, is set only by object_from_map() (pager.c) for an ADJACENT farlook. Walk within two squares of a real wand and of a small mimic posing as one, step back and farlook both: "a copper wand" and "a wand"; the real wand's type is in the discoveries list and the look's is not. Farlook the look from two squares away: it reads "an ebony wand", and from afar "a wand" again. For potion, gem and spellbook looks vanilla has the strange-object glyph of BUG-1862 on top | branch: fixed with planned removal 1.1 (BUG-3567: see_nearby_objects() marks a posing monster whose look is on the screen, look_at_object() stores the mark after a close farlook), dbe8f4f18; not sent; no patch cut - the branch's lines sit where vanilla still has the generic display, so a vanilla patch would be written on top of ~/nh50-mimic-generic-object-glyph.patch; minor (a mimic tell); triage pending |
+| 2026-12-07 | The tty hitpointbar goes plain when the title alone is updated, and stays plain until hit points next change (session 383; SEEN on the branch's old build, whose bar code was vanilla's: a male Priest at experience level 10 and full hit points puts on an amulet of change, the title becomes "Priestess" and the bar loses its inverse; a logging breakpoint showed the title sent without the HP field; vanilla read at the base fbe8484a1 and at upstream b91f92443, not run): since 7da370d74 tty_status_update() (wintty.c) keeps the bar's colour and HL_INVERSE in `tty_status[NOW][BL_TITLE].color` / `.attr`, written from the BL_HP arm, and render_status() reads them back - but a BL_TITLE update goes through the default arm, which writes the title's own highlight into the same slot, and the core sends a field only when it changed. Before that commit the bar had its own `hpbar_color` and a fixed inverse. The Amiga's status code (sys/amiga/winstr.c, e9c21a560) has the same shape with `stat_colors[BL_TITLE]`; curses, the classic Mac and GEM keep the bar's colour apart. By reading only: a `title` highlight rule whose "changed" highlight times out re-sends the title alone too | fixed on the branch 2026-12-07 (BUG-3569, commit pending; tty back to its own `hpbar_color` and `term_start_attr(ATR_INVERSE)`, the Amiga given `stat_hpbar_color`); not sent; no patch cut - the branch's tty lines sit where vanilla has the blink at critical HP, which the branch removed, so a vanilla patch is written against vanilla's lines; minor (display); the Amiga half compiled only; triage pending |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -48626,6 +48667,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-07 | Planned removal 1.3 and its series census (Phase 2 / session 380, "resume phase 2"; AskUserQuestion x2 with three questions, two as recommended; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 at 0a7b30fb3, 20 commits past the base fbe8484a1; the five new ones are Windows MSYS build files. (1) THE WIZARD'S SPELLBOOKS (upstream 319dfbdaa + 495a1a9b0, found live by the census): 0.9.3'S WIZARD - nothing recognized by skill, and the Wizard's `rnl(5)` for an unknown spellbook as for a scroll (offered: keep 5.0's rule - every level-1 book known from the start, a school's books up to level 3 / 5 / 7 by rank, and `rnl(15)` for any other unknown book). (2) POTIONS ON HOT GROUND (upstream 6acf5a778 + 4a00b66b3, found live by the census): KEEP 5.0'S RULE - against my pick to remove it as 0.9.3; my case was that upstream paired it with commoner healing potions the branch never took, so Gehennom yields fewer potions than either tree. A landing potion on room or corridor floor in Gehennom or on the Plane of Fire shatters half the time, 30% if blessed; oil never. (3) THE CLASS OF A RANDOM OBJECT (the mkobj.c half of upstream 26fd5e7d7, the reviewer's find after the plan): 0.9.3'S 10 / 8 for armor and gems (offered: keep 5.0's 11 / 7). The option named the two-number edit and its own commit, so no second plan was written. Not asked: the Monk quest rations (87f3b4809), kept as content by the 2026-08-07 ruling though upstream's reason for them, the death-drop ban, is now gone; the shape of the mklev.c cut (the whole mechanism, in the approved plan); the battery launch (the plan's approval covered it). | maintainer (1-3); session (0, the last line) |
 | 2026-12-07 | Planned removal 1.2 and four rules found beside it (Phase 2 / session 381, "resume phase 2"; AskUserQuestion x1 with four questions, none as recommended - three against my pick, one offered without one; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 at b91f92443, 24 commits past the base fbe8484a1; the four new ones are two message fixes (a shopkeeper named in the third person, snuffing several oil potions at once), a revert in sys/windows/GNUmakefile and comment typos. (1) THE ANTI-MAGIC FIELD (upstream 5ad45fc69 + 5c7c9d10a, fixed up by 14d003c4b + bbd76562b; the reviewer's find): KEEP 5.0'S - every hero loses 2 to 12 energy and up to half of it comes off the maximum when the maximum is above the roll, a magic-resistant hero takes the damage as well, and drain_en()'s throttle stays, so an energy vortex drains more from a large pool (my pick: 0.9.3's `rnd(XL) + 1` without magic resistance, the damage alone with it, and 0.9.3's throttle; also offered: 0.9.3's field with 5.0's vortex). The question said that 5.0's is the harsher side. (2) THE MILD BUZZ (the eat.c part of 5ad45fc69, found by reading that commit whole): KEEP 5.0'S - any spellcaster's corpse gives the newt's buzz (my pick: newts only, as 0.9.3). (3) MONSTERS AND LAND MINES (upstream 141b56894; the reviewer's find): KEEP 5.0'S weight roll - never under 400, a hill orc 60%, a human 72%, a dragon 91% (my pick: 0.9.3's 1 in 3). (4) THE POLYMORPH TRAP'S LINE (upstream 041a07468; the reviewer's find): KEEP 5.0'S "turns into" line for a seen monster (offered without a recommendation, as it changes no number; 0.9.3 prints nothing there). All four are in doc/PORT_50_REMOVALS.md section 3; none changed code. Not asked: the removal's scope (ruled 2026-10-17: the whole package) and BUG-3546's `!u.usteed` test going with the pit arm (ruled 2026-12-06); the wounded leg back above the howl in the bear trap arm and the land mine's roll back at 0.9.3's place (the approved plan); the battery launch (the plan's approval covered it). | maintainer (1-4); session (0, the last line) |
 | 2026-12-07 | Planned removal 1.1 (Phase 2 / session 382, "resume phase 2"; AskUserQuestion x3 with three questions, two as recommended, one against my pick; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 still at b91f92443, 24 commits past the base fbe8484a1, nothing new since session 381. (1) THE 17 PLACEHOLDER OBJECTS ("generic potion" and the rest, objects[1..17], with their glyph numbers and tiles): KEEP THEM, UNUSED (recommended; offered: remove them too - 0.9.3's object numbering with the arrow as object 1, 17 tiles out of objects.txt, 34 glyph numbers gone, about a dozen more sites where vanilla assumes the placeholders, every save broken and more to resolve at each catch-up, for nothing a player could see). (2) THE WALK-BY MARKING of see_nearby_objects(): KEEP 5.0'S - coming within about two squares of an object in view marks it as seen up close, so a later farlook from afar gives its description and its type joins the discoveries list (my pick: 0.9.3's rule, the function deleted whole as the removals entry had scoped it, an object marked only when stepped on or looked at from close by). Only the redraw went. (3) THE BATTERY: launch after the review, its folds covered by the same run (recommended; offered: show the review first; skip the battery). Not asked: the removal itself (ruled 2026-10-17: the display whole); M_AP_F_DKNOWN staying - the removals entry called it the branch's bit, but it is 0.9.3's and vanilla's and farlook reads it, so only BUG-1862's uses in display.c and detect.c went (the approved plan); the bones mask staying (the plan); the two folds made after the review - the monster arm reading the screen glyph, and a close farlook marking a monster's look as it marks a real object (BUG-3567), both reported at the hand-off. Both kept parts are in doc/PORT_50_REMOVALS.md section 3. | maintainer (1-3); session (0, the last lines) |
+| 2026-12-07 | Planned removal 1.5, the last one (Phase 2 / session 383, "resume phase 2"; AskUserQuestion x2 with three questions, all as recommended; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 still at b91f92443, 24 commits past the base fbe8484a1, nothing new since session 382. (1) THE AMIGA AND THE CLASSIC MAC, which draw the dashes at critical HP since the 2026-10-29 catch-up (they cannot blink): THE DASHES GO THERE TOO, so no port blinks or draws dashes and repad_with_dashes() is deleted (recommended; offered: tty and curses only, as the 2026-10-17 ruling was worded, the two ports keeping vanilla's dashes and the function staying for them). (2) THE BAR THAT GOES PLAIN after an update of the title alone (the reviewer's LOW; vanilla's, from the same upstream commit; BUG-3569): FIX TTY AND THE AMIGA IN THIS COMMIT - tty takes 0.9.3's own lines, the Amiga its own bar colour variable (recommended; offered: tty only, the Amiga left vanilla's with a LOW row; leave both as vanilla's with a LOW row and an upstream row). (3) A SECOND TESTER PASS on the final binary, asked with (2): RUN IT (recommended; offered: skip, the fix resting on the build, the reviewer's reading and CI). Not asked: the removal itself (ruled 2026-10-17, the criticalhp rule kept); the Guidebook's "video attributes ... ignored in favor of inverse" sentence staying - the planned entry wanted it gone as no longer true of curses, but 0.9.3's curses bar draws with a fixed inverse too (the approved plan); the first battery, named in the approved plan; the rerun of a cancelled macOS job of the previous push (run 47921466383, green afterwards). | maintainer (1-3); session (0, the last lines) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
