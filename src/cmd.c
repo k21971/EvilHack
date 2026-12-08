@@ -2092,8 +2092,8 @@ struct ext_func_tab extcmdlist[] = {
               wiz_debug_cmd_bury, IFBURIED | AUTOCOMPLETE | WIZMODECMD,
               NULL },
 #endif
-    { '\0',   "wizcast", "cast any spell",
-              dowizcast, IFBURIED | WIZMODECMD, NULL },
+    { C('s'), "wizcast", "cast any spell",
+              dowizcast, IFBURIED | AUTOCOMPLETE | WIZMODECMD, NULL },
     { '\0',   "wizcrown", "become crowned",
               wiz_crown, IFBURIED | AUTOCOMPLETE | WIZMODECMD, NULL },
     { '\0',   "wizcustom", "show customized glyphs",
