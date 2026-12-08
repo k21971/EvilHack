@@ -1899,9 +1899,9 @@ mon_wanted_content(struct monst *mtmp, struct obj *container)
     return (struct obj *) 0;
 }
 
-/* is a container at x,y worth going to for what is in it?  Never an iron
-   safe or a crystal chest, though an unlocked one mtmp happens to be
-   standing on may be looted */
+/* is a container at x,y worth going to for what is in it? A locked
+   iron safe or crystal chest never is (mon_opens_container() refuses
+   it); an unlocked one is a box like any other */
 staticfn boolean
 likes_contents(
     struct monst *mtmp,
@@ -1910,8 +1910,6 @@ likes_contents(
 {
     boolean unlocking;
 
-    if (container->otyp == IRON_SAFE || container->otyp == CRYSTAL_CHEST)
-        return FALSE;
     return (mon_opens_container(mtmp, container, x, y, &unlocking) > 0
             && mon_wanted_content(mtmp, container) != 0);
 }
@@ -2290,8 +2288,9 @@ m_search_items(
                    in it, with the same tests mpickstuff() opens it by,
                    so the monster doesn't stand on one it won't open */
                 if ((otmp != gm.mchest
-                     /* never goes after an iron safe or a crystal chest,
-                        though a cube engulfs anything */
+                     /* never wants an iron safe or a crystal chest for
+                        itself, though a cube engulfs anything; an
+                        unlocked one is still a goal for what it holds */
                      && ((otmp->otyp != IRON_SAFE
                           && otmp->otyp != CRYSTAL_CHEST)
                          || ptr == &mons[PM_GELATINOUS_CUBE])
