@@ -1973,7 +1973,8 @@ hitmu(struct monst *mtmp, struct attack *mattk)
     if (!DEADMONSTER(mtmp) && mtmp->mburnhands && !MON_WEP(mtmp) && !parted
         && (mattk->aatyp == AT_CLAW || mattk->aatyp == AT_TUCH
             || mattk->aatyp == AT_WEAP)) {
-        int firedmg = rnd(6) + 2;
+        int firedmg = rnd(6) + 2,
+            orig_dmg = firedmg; /* for passing to destroy_items() */
 
         if (how_resistant(FIRE_RES) == 100) {
             shieldeff(u.ux, u.uy);
@@ -1991,7 +1992,7 @@ hitmu(struct monst *mtmp, struct attack *mattk)
             mhm.damage += firedmg;
             handdmg += firedmg;
             if ((int) mtmp->m_lev > rn2(20))
-                (void) destroy_items(&gy.youmonst, AD_FIRE, firedmg);
+                (void) destroy_items(&gy.youmonst, AD_FIRE, orig_dmg);
             burn_away_slime();
         }
         mtmp->mburnhands--;
@@ -2004,7 +2005,8 @@ hitmu(struct monst *mtmp, struct attack *mattk)
     if (!DEADMONSTER(mtmp) && mtmp->mshockgrasp && !MON_WEP(mtmp) && !parted
         && (mattk->aatyp == AT_CLAW || mattk->aatyp == AT_TUCH
             || mattk->aatyp == AT_WEAP)) {
-        int elecdmg = rnd(6) + 2;
+        int elecdmg = rnd(6) + 2,
+            orig_dmg = elecdmg; /* for passing to destroy_items() */
 
         if (how_resistant(SHOCK_RES) == 100) {
             shieldeff(u.ux, u.uy);
@@ -2021,7 +2023,7 @@ hitmu(struct monst *mtmp, struct attack *mattk)
             mhm.damage += elecdmg;
             handdmg += elecdmg;
             if ((int) mtmp->m_lev > rn2(20))
-                (void) destroy_items(&gy.youmonst, AD_ELEC, elecdmg);
+                (void) destroy_items(&gy.youmonst, AD_ELEC, orig_dmg);
         }
         mtmp->mshockgrasp--;
         if (!mtmp->mshockgrasp && canseemon(mtmp))

@@ -1356,12 +1356,16 @@ mcast_geyser(struct monst *mtmp, struct monst *mdef, int dmg)
         if (mtmp->data == &mons[PM_KATHRYN_THE_ICE_QUEEN]
             || mtmp->data == &mons[PM_ASMODEUS]
             || mtmp->data == &mons[PM_VECNA]) {
+            int orig_dmg;
+
             /* cold-aligned casters bury the hero instead */
             pline("An avalanche of ice and snow slams into you from nowhere!");
-            dmg = d(8, 8);
+            orig_dmg = dmg = d(8, 8);
             if (Half_physical_damage)
                 dmg = (dmg + 1) / 2;
-            (void) destroy_items(&gy.youmonst, AD_COLD, dmg);
+            /* item destruction goes by the full roll, as for the
+               fire pillar and the lightning bolt */
+            (void) destroy_items(&gy.youmonst, AD_COLD, orig_dmg);
             return dmg;
         }
         pline("A sudden geyser slams into you from nowhere!");
