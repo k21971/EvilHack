@@ -56,7 +56,7 @@ staticfn boolean reverse_loot(void);
 staticfn boolean mon_beside(coordxy, coordxy);
 staticfn int do_loot_cont(struct obj **, int, int);
 staticfn int doloot_core(void);
-staticfn void tipcontainer(struct obj *);
+staticfn boolean tipcontainer(struct obj *);
 
 /* define for query_objlist() and autopickup() */
 #define FOLLOW(curr, flags) \
@@ -4160,6 +4160,7 @@ tip_reaches_floor(coordxy x, coordxy y)
    and one extra entry for choosing an inventory.
    returns ECMD_CANCEL if menu was canceled,
    ECMD_TIME if a container was picked,
+   (ECMD_CANCEL if tipping it was then backed out of)
    otherwise returns ECMD_OK. */
 staticfn int
 choose_tip_container_menu(void)
@@ -4220,10 +4221,8 @@ choose_tip_container_menu(void)
         otmp = pick_list[1].item.a_obj;
     if (pick_list)
         free((genericptr_t) pick_list);
-    if (otmp && otmp != &dummyobj) {
-        tipcontainer(otmp);
-        return ECMD_TIME;
-    }
+    if (otmp && otmp != &dummyobj)
+        return tipcontainer(otmp) ? ECMD_TIME : ECMD_CANCEL;
     if (n == -1)
         return ECMD_CANCEL;
     return ECMD_OK;
@@ -4308,9 +4307,9 @@ dotip(void)
                     if (c == 'q')
                         return ECMD_OK;
                     if (c != 'n') {
-                        tipcontainer(gm.mchest);
                         /* can only tip one container at a time */
-                        return ECMD_TIME;
+                        return tipcontainer(gm.mchest) ? ECMD_TIME
+                                                       : ECMD_CANCEL;
                     }
                 }
                 for (cobj = svl.level.objects[cc.x][cc.y]; cobj;
@@ -4340,9 +4339,8 @@ dotip(void)
                         return ECMD_OK;
                     if (c == 'n')
                         continue;
-                    tipcontainer(cobj);
                     /* can only tip one container at a time */
-                    return ECMD_TIME;
+                    return tipcontainer(cobj) ? ECMD_TIME : ECMD_CANCEL;
                 }
             }
         } else if (!iflags.menu_requested) {
@@ -4359,10 +4357,8 @@ dotip(void)
         return ECMD_CANCEL;
 
     /* normal case */
-    if (Is_nonprize_container(cobj) || cobj->otyp == HORN_OF_PLENTY) {
-        tipcontainer(cobj);
-        return ECMD_TIME;
-    }
+    if (Is_nonprize_container(cobj) || cobj->otyp == HORN_OF_PLENTY)
+        return tipcontainer(cobj) ? ECMD_TIME : ECMD_CANCEL;
     /* assorted other cases */
     if (Is_candle(cobj) && cobj->lamplit) {
         /* note "wax" even for tallow candles to avoid giving away info */
@@ -4432,7 +4428,9 @@ enum tipping_check_values {
     TIPCHECK_EMPTY
 };
 
-staticfn void
+/* returns FALSE if the player backed out of choosing where to tip, which
+   is before anything has been handled and so takes no time */
+staticfn boolean
 tipcontainer(struct obj *box) /* or bag */
 {
     coordxy ox = u.ux, oy = u.uy; /* #tip only works at hero's location */
@@ -4449,7 +4447,7 @@ tipcontainer(struct obj *box) /* or bag */
        location, so return before anyone notices */
     if (box->otyp == HIDDEN_CHEST) {
         pline_The("chest is bolted down!");
-        return;
+        return TRUE;
     }
 
     /* box is either held or on floor at hero's spot; no need to check for
@@ -4465,7 +4463,7 @@ tipcontainer(struct obj *box) /* or bag */
      */
     targetbox = tipcontainer_gettarget(box, &cancelled, (int *) 0);
     if (cancelled)
-        return;
+        return FALSE;
 
     /* Shop handling:  can't rely on the container's own unpaid
        or no_charge status because contents might differ with it.
@@ -4482,10 +4480,10 @@ tipcontainer(struct obj *box) /* or bag */
     maybeshopgoods = !carried(box) && costly_spot(box->ox, box->oy);
 
     if (tipcontainer_checks(box, targetbox, FALSE) != TIPCHECK_OK)
-        return;
+        return TRUE;
     if (targetbox
         && tipcontainer_checks(targetbox, NULL, TRUE) != TIPCHECK_OK)
-        return;
+        return TRUE;
 
     {
         struct obj *otmp, *nobj;
@@ -4782,6 +4780,7 @@ tipcontainer(struct obj *box) /* or bag */
 
     if (srcheld || dstheld)
         update_inventory();
+    return TRUE;
 }
 
 #if 0
