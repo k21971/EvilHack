@@ -2956,8 +2956,8 @@
      pour the contents onto the floor.  This may be your only  way  to  get
      things  out  if  your  hands  are stuck to a cursed two-handed weapon.
      When your hands aren't stuck, you have the potential to pour the  con-
-     tents  into  another  container.   (As of this writing, the other con-
-     tainer must be carried rather than on the floor.)
+     tents  into another container.  The other container can be one you are
+     carrying or one on the floor where you stand.
 
      7.13.  Amulets (`"')
 

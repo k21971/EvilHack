@@ -42,7 +42,11 @@ staticfn void explain_container_prompt(boolean);
 staticfn int traditional_loot(boolean);
 staticfn int menu_loot(int, boolean);
 staticfn int tip_ok(struct obj *);
+staticfn boolean tip_reaches_floor(coordxy, coordxy);
 staticfn int choose_tip_container_menu(void);
+staticfn boolean tip_floor_candidate(struct obj *, struct obj *);
+staticfn struct obj *tip_floor_next(struct obj *, struct obj *);
+staticfn struct obj *tip_floor_target(struct obj *, int, int, boolean *);
 staticfn struct obj *tipcontainer_gettarget(struct obj *, boolean *, int *);
 staticfn int tipcontainer_checks(struct obj *, struct obj *, boolean);
 staticfn char in_or_out_menu(const char *, struct obj *, boolean, boolean,
@@ -4138,6 +4142,20 @@ tip_ok(struct obj *obj)
     return GETOBJ_DOWNPLAY;
 }
 
+/* could the hero handle a container lying at <x,y>: the tests #loot and
+   able_to_loot() make before the floor is touched, without their
+   messages */
+staticfn boolean
+tip_reaches_floor(coordxy x, coordxy y)
+{
+    struct trap *t = t_at(x, y);
+
+    return (near_capacity() < EXT_ENCUMBER
+            && can_reach_floor(t && is_pit(t->ttyp))
+            && !((is_pool(x, y) && !Underwater) || is_lava(x, y))
+            && !nolimbs(gy.youmonst.data));
+}
+
 /* show a menu of containers under hero,
    and one extra entry for choosing an inventory.
    returns ECMD_CANCEL if menu was canceled,
@@ -4231,6 +4249,9 @@ dotip(void)
      * present, using 'm' skips floor and goes straight to invent.
      * This somewhat unintuitive behavior is driven by the way that
      * context-sensitive inventory item actions use m prefix.
+     *
+     * The m prefix also skips the question about tipping INTO a
+     * container on the floor, under every menustyle.
      */
 
     /* at present, can only tip things at current spot, not adjacent ones */
@@ -4245,14 +4266,7 @@ dotip(void)
     if (Blind && !uarmg
         && (!iflags.menu_requested
             || (flags.menu_style == MENU_TRADITIONAL && boxes > 1))) {
-        struct trap *t = t_at(cc.x, cc.y);
-
-        /* the tests #loot and able_to_loot() make before the floor is
-           touched, without their messages */
-        if (near_capacity() < EXT_ENCUMBER
-            && can_reach_floor(t && is_pit(t->ttyp))
-            && !((is_pool(cc.x, cc.y) && !Underwater) || is_lava(cc.x, cc.y))
-            && !nolimbs(gy.youmonst.data)) {
+        if (tip_reaches_floor(cc.x, cc.y)) {
             for (nobj = sobj_at(CORPSE, cc.x, cc.y); nobj;
                  nobj = nxtobj(nobj, CORPSE, TRUE))
                 if (will_feel_cockatrice(nobj, FALSE)) {
@@ -4395,6 +4409,21 @@ dotip(void)
     return ECMD_OK;
 }
 
+/* obj is about to go into box by way of #tip; when box lies on a shop's
+   floor, obj is settled first, as #loot settles what is put into such a
+   box: unpaid goods come off the bill and gold becomes credit. The
+   hero's own things are sold as if tipped onto that floor, unasked -
+   unless the box is the hero's too, where they are only marked */
+void
+tip_floor_settle(struct obj *box, struct obj *obj)
+{
+    if (box->where != OBJ_FLOOR || !costly_spot(box->ox, box->oy))
+        return;
+    sellobj_state(box->no_charge ? SELL_DONTSELL : SELL_NORMAL);
+    sellobj(obj, box->ox, box->oy);
+    sellobj_state(SELL_NORMAL);
+}
+
 enum tipping_check_values {
     TIPCHECK_OK = 0,
     TIPCHECK_LOCKED,
@@ -4469,6 +4498,8 @@ tipcontainer(struct obj *box) /* or bag */
         char buf[BUFSZ];
         boolean treasure_target = (targetbox
                                    && targetbox->otyp == BAG_OF_TREASURE);
+        /* a target lying on the hero's square; not the magic chest */
+        boolean dstfloor = (targetbox && targetbox->where == OBJ_FLOOR);
 
         srcheld = carried(box);
         dstheld = (targetbox && carried(targetbox));
@@ -4624,6 +4655,7 @@ tipcontainer(struct obj *box) /* or bag */
                     /* targetbox is used up below */
                     boolean hesperides = is_art(targetbox,
                                                 ART_BAG_OF_THE_HESPERIDES);
+                    boolean shopfloor;
 
                     livelog_printf(LL_ACHIEVE,
                                    "just blew up %s %s via tipping", uhis(),
@@ -4652,16 +4684,29 @@ tipcontainer(struct obj *box) /* or bag */
                     /* always delete the item which triggered the explosion */
                     obfree(otmp, (struct obj *) 0); /* where==OBJ_FREE */
 
-                    /* [assumes targetbox is carried, otherwise shop bill
-                       handling becomes necessary here] */
-                    do_boh_explosion(targetbox,
-                                     !dstheld
-                                     && costly_spot(targetbox->ox,
-                                                    targetbox->oy));
+                    /* as in_container(): a shop's bag on its floor is
+                       billed for itself alone; its contents keep their
+                       owners as they fly, and useupf() finds the bag
+                       billed already (the hero's own bag is never
+                       billed) */
+                    shopfloor = (dstfloor && costly_spot(targetbox->ox,
+                                                         targetbox->oy));
+                    if (shopfloor && !targetbox->no_charge) {
+                        struct obj *hide_contents = targetbox->cobj;
+
+                        targetbox->cobj = 0;
+                        addtobill(targetbox, FALSE, FALSE, FALSE);
+                        targetbox->cobj = hide_contents;
+                    }
+                    do_boh_explosion(targetbox, shopfloor);
                     if (dstheld)
                         useup(targetbox);
-                    else
+                    else if (targetbox->where == OBJ_FLOOR)
                         useupf(targetbox, targetbox->quan);
+                    else
+                        panic("tipcontainer:  bag not found.");
+                    /* an unpaid bag goes onto the shop's billobjs list,
+                       not freed */
                     gb.bag_to_blast = (struct obj *) 0;
                     targetbox = 0; /* it's gone */
                     nobj = 0; /* stop tipping; want loop to exit 'normally' */
@@ -4673,6 +4718,9 @@ tipcontainer(struct obj *box) /* or bag */
                         losehp(Maybe_Adjust_Phys(d(8, 10), STRANGE_OBJECT),
                                "exploding magical bag", KILLED_BY_AN);
                 } else {
+                    /* into a box on a shop's floor: settled first, as
+                       #loot settles what is put into one */
+                    tip_floor_settle(targetbox, otmp);
                     /* tipping into an ice box freezes, as #loot does */
                     if (targetbox->otyp == ICE_BOX)
                         put_in_icebox(otmp);
@@ -4718,6 +4766,10 @@ tipcontainer(struct obj *box) /* or bag */
                has gone, the rest of its contents go with it */
             if (!srcheld && !obj_here(box, ox, oy))
                 break;
+            /* and so can a target lying here, when an item it refused
+               went to the floor instead; nothing more goes into it */
+            if (dstfloor && targetbox && !obj_here(targetbox, ox, oy))
+                break;
         }
         if (loss) /* magic bag lost some shop goods */
             You("owe %ld %s for lost merchandise.", loss, currency(loss));
@@ -4756,9 +4808,133 @@ count_target_containers(
 }
 #endif
 
-/* ask user for a carried container into which they want box to be emptied;
-   cancelled is TRUE if user cancelled the menu pick; hands aren't required
-   when tipping to the floor but are when tipping into another container */
+/* is otmp, on the hero's square, a container that box could be tipped
+   into */
+staticfn boolean
+tip_floor_candidate(struct obj *otmp, struct obj *box)
+{
+    if (otmp == box || !Is_nonprize_container(otmp))
+        return FALSE;
+    /* a bag of tricks passes the container test; it is left out once it
+       is known to be one */
+    if (otmp->otyp == BAG_OF_TRICKS && otmp->dknown
+        && objects[otmp->otyp].oc_name_known)
+        return FALSE;
+    /* as among carried ones, not one known to be locked */
+    return (boolean) !(otmp->olocked && otmp->lknown);
+}
+
+/* the next container on the hero's square that box could be tipped into,
+   after prev: the magic chest first, then what lies on the floor */
+staticfn struct obj *
+tip_floor_next(struct obj *prev, struct obj *box)
+{
+    struct obj *otmp;
+
+    if (!prev && IS_MAGIC_CHEST(levl[u.ux][u.uy].typ) && gm.mchest
+        && tip_floor_candidate(gm.mchest, box))
+        return gm.mchest;
+    otmp = (!prev || prev == gm.mchest) ? svl.level.objects[u.ux][u.uy]
+                                        : prev->nexthere;
+    for (; otmp; otmp = otmp->nexthere)
+        if (tip_floor_candidate(otmp, box))
+            return otmp;
+    return (struct obj *) 0;
+}
+
+/* the question that comes ahead of the carried containers: tip box into
+   one of the nfloor containers on the hero's square? Returns the one
+   picked; null with *cancelled set if the player backs out; null
+   otherwise, and the caller goes on to the carried_targets containers
+   being carried */
+staticfn struct obj *
+tip_floor_target(
+    struct obj *box,
+    int nfloor,
+    int carried_targets,
+    boolean *cancelled)
+{
+    int n, i, tmpglyph;
+    glyph_info tmpglyphinfo;
+    winid win;
+    anything any;
+    char c, buf[BUFSZ], qbuf[QBUFSZ];
+    menu_item *pick_list = (menu_item *) 0;
+    struct obj dummyobj, *otmp;
+    int clr = NO_COLOR;
+
+    if (nfloor > 1 && flags.menu_style != MENU_TRADITIONAL) {
+        dummyobj = cg.zeroobj; /* lint suppression; only its address
+                                  matters */
+        any = cg.zeroany;
+        win = create_nhwindow(NHW_MENU);
+        start_menu(win, MENU_BEHAVE_STANDARD);
+
+        i = 0;
+        for (otmp = tip_floor_next((struct obj *) 0, box); otmp;
+             otmp = tip_floor_next(otmp, box)) {
+            ++i;
+            any.a_obj = otmp;
+            tmpglyph = obj_to_glyph(otmp, rn2_on_display_rng);
+            map_glyphinfo(0, 0, tmpglyph, 0U, &tmpglyphinfo);
+            add_menu(win, &tmpglyphinfo, &any, 0, 0, ATR_NONE, clr,
+                     doname(otmp), MENU_ITEMFLAGS_NONE);
+        }
+        add_menu_str(win, "");
+        any.a_obj = &dummyobj;
+        if (carried_targets) {
+            /* use 'i' for inventory unless there are so many
+               containers that it's already being used */
+            i = (i <= 'i' - 'a' && !flags.lootabc) ? 'i' : 0;
+            add_menu(win, &nul_glyphinfo, &any, i, 0, ATR_NONE, clr,
+                     "tip into something being carried",
+                     MENU_ITEMFLAGS_SELECTED);
+        } else {
+            /* nothing carried can take it, so no second menu follows */
+            Sprintf(buf, "on the %s", surface(u.ux, u.uy));
+            add_menu(win, &nul_glyphinfo, &any, '-', 0, ATR_NONE, clr,
+                     buf, MENU_ITEMFLAGS_SELECTED);
+        }
+        end_menu(win, "Tip into which container?");
+        n = select_menu(win, PICK_ONE, &pick_list);
+        destroy_nhwindow(win);
+        /* the quirk of a preselected entry in a pick-one menu; see
+           choose_tip_container_menu() */
+        otmp = (n <= 0) ? (struct obj *) 0 : pick_list[0].item.a_obj;
+        if (n > 1 && otmp == &dummyobj)
+            otmp = pick_list[1].item.a_obj;
+        if (pick_list)
+            free((genericptr_t) pick_list);
+        if (otmp == &dummyobj)
+            otmp = (struct obj *) 0;
+        if (n == -1)
+            *cancelled = TRUE;
+        return otmp;
+    }
+
+    for (otmp = tip_floor_next((struct obj *) 0, box); otmp;
+         otmp = tip_floor_next(otmp, box)) {
+        /* 'q' backs out of the whole tip; where a menu asks the question
+           ESC gives the default, so the default is 'q' there */
+        c = yn_function(safe_qbuf(qbuf, "There is ", " here; tip into it?",
+                                  otmp, doname, ansimpleoname, something),
+                        ynqchars, iflags.query_menu ? 'q' : 'n', TRUE);
+        if (c == 'y')
+            return otmp;
+        if (c == 'q') {
+            *cancelled = TRUE;
+            return (struct obj *) 0;
+        }
+    }
+    return (struct obj *) 0;
+}
+
+/* ask user for a container into which they want box to be emptied: first
+   one on the hero's square, the magic chest of a magic chest tile among
+   them, then a carried one; cancelled is TRUE if user backed out of
+   either question; hands aren't required when tipping to the floor but
+   are when tipping into another container, and one on the hero's square
+   has to be within reach too */
 staticfn struct obj *
 tipcontainer_gettarget(
     struct obj *box,
@@ -4766,6 +4942,7 @@ tipcontainer_gettarget(
     int *only_count_targets)
 {
     int n, n_conts = 0, tmpglyph, looppass, count_tiptargets = 0;
+    int nfloor = 0;
     glyph_info tmpglyphinfo;
     winid win = WIN_ERR;
     anything any;
@@ -4773,6 +4950,9 @@ tipcontainer_gettarget(
     menu_item *pick_list = (menu_item *) 0;
     struct obj dummyobj, *otmp;
     boolean hands_available = TRUE, exclude_it, skip_targetmenu = FALSE;
+    /* the m prefix skips the floor here as it does in dotip() */
+    boolean floor_ok = (!iflags.menu_requested
+                        && tip_reaches_floor(u.ux, u.uy));
     int clr = NO_COLOR;
 
 #if 0   /* [skip potential early return so that menu response is needed
@@ -4786,6 +4966,7 @@ tipcontainer_gettarget(
         return (struct obj *) 0;
     }
 #endif
+    *cancelled = FALSE;
     /*
      * looppass 0 : count the elligible drop targets
      * looppass 1 : if there are elligible tip targets, besides the floor,
@@ -4795,9 +4976,16 @@ tipcontainer_gettarget(
     for (looppass = 0; looppass < 2; looppass++) {
         if (looppass == 1) {
             if (only_count_targets) {
-                *only_count_targets = count_tiptargets;
+                *only_count_targets = count_tiptargets + nfloor;
                 skip_targetmenu = TRUE;
                 break;
+            }
+            /* what is on the hero's square is asked about first */
+            if (nfloor) {
+                otmp = tip_floor_target(box, nfloor, count_tiptargets,
+                                        cancelled);
+                if (otmp || *cancelled)
+                    return otmp;
             }
             if (count_tiptargets == 0) {
                 /* nothing but the floor */
@@ -4819,27 +5007,16 @@ tipcontainer_gettarget(
 
             n_conts = 0;
         }
-        /* the shared magic chest is a valid tip-into target when the
-           hero is standing on a magic chest tile */
-        if (IS_MAGIC_CHEST(levl[u.ux][u.uy].typ) && gm.mchest
-            && box != gm.mchest) {
-            otmp = gm.mchest;
-            if (!n_conts++)
-                hands_available = u_handsy(); /* might issue message */
-            exclude_it = !hands_available
-                         || (otmp->olocked && otmp->lknown);
-            if (looppass == 0) {
-                if (!exclude_it)
-                    count_tiptargets++;
-            } else {
-                any = cg.zeroany;
-                any.a_obj = !exclude_it ? otmp : 0;
-                Snprintf(buf, sizeof buf, "%s%s", !exclude_it ? "" : "    ",
-                         doname(otmp));
-                tmpglyph = obj_to_glyph(otmp, rn2_on_display_rng);
-                map_glyphinfo(0, 0, tmpglyph, 0U, &tmpglyphinfo);
-                add_menu(win, &tmpglyphinfo, &any, 0, 0, ATR_NONE, clr,
-                         buf, MENU_ITEMFLAGS_NONE);
+        /* containers on the hero's square, the shared magic chest among
+           them on a magic chest tile: counted here, asked about ahead of
+           the menu; they share n_conts so the hands test speaks once */
+        if (looppass == 0 && floor_ok) {
+            for (otmp = tip_floor_next((struct obj *) 0, box); otmp;
+                 otmp = tip_floor_next(otmp, box)) {
+                if (!n_conts++)
+                    hands_available = u_handsy(); /* might issue message */
+                if (hands_available)
+                    nfloor++;
             }
         }
         for (otmp = gi.invent; otmp; otmp = otmp->nobj) {
@@ -4912,8 +5089,19 @@ tipcontainer_checks(
        preparation so apply it once before even trying to tip source box */
     if (targetbox && targetbox->otyp == BAG_OF_TRICKS) {
         int seencount = 0;
+        /* a shop's bag on its floor goes on the bill while it is used,
+           so that the charge it spends costs the usage fee */
+        boolean shopbag = (targetbox->where == OBJ_FLOOR
+                           && !targetbox->no_charge && !targetbox->unpaid
+                           && costly_spot(targetbox->ox, targetbox->oy));
 
+        if (shopbag)
+            addtobill(targetbox, FALSE, FALSE, TRUE);
         bagotricks(targetbox, FALSE, &seencount);
+        if (shopbag)
+            subfrombill(targetbox,
+                        shop_keeper(*in_rooms(targetbox->ox, targetbox->oy,
+                                              SHOPBASE)));
         return TIPCHECK_CANNOT;
     }
 

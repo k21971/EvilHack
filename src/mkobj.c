@@ -3405,6 +3405,9 @@ hornoplenty(
                 dropy(obj);
             }
         } else if (targetbox) {
+            /* into a box on a shop's floor: settled first, as #loot
+               settles what is put into one */
+            tip_floor_settle(targetbox, obj);
             /* tipping into an ice box freezes, as #loot does */
             if (targetbox->otyp == ICE_BOX)
                 put_in_icebox(obj);

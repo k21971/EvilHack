@@ -2810,6 +2810,7 @@ extern int use_container(struct obj **, boolean, boolean) NONNULLARG1;
 extern int loot_mon(struct monst *, int *, boolean *) NO_NNARGS;
 extern int exchange_objects_with_mon(struct monst *, boolean) NONNULLARG1;
 extern int dotip(void);
+extern void tip_floor_settle(struct obj *, struct obj *) NONNULLARG12;
 extern struct autopickup_exception *check_autopickup_exceptions(struct obj *) NONNULLARG1;
 extern boolean autopick_testobj(struct obj *, boolean) NONNULLARG1;
 extern void del_soko_prizes(void);
