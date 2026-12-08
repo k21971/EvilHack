@@ -33,6 +33,7 @@ staticfn void one_characteristic(int, int, int);
 staticfn void status_enlightenment(int, int);
 staticfn void weapon_insight(int);
 staticfn void attributes_enlightenment(int, int);
+staticfn const char *event_achievement(int);
 staticfn void show_achievements(int);
 staticfn void record_achievement_core(schar, boolean);
 staticfn int QSORTCALLBACK vanqsort_cmp(const genericptr, const genericptr);
@@ -2600,25 +2601,99 @@ show_conduct(int final)
  *      Achievements (see 'enum achievements' in you.h).
  */
 
+/* the achievements kept as events, with no slot of their own in
+   u.uachieved[] (the quest's progress, the bosses, the branches first
+   entered), so they cannot take part in the chronological list; gives
+   the text of number idx when the hero has done it, an empty string
+   when not, and null past the last */
+staticfn const char *
+event_achievement(int idx)
+{
+    boolean done = FALSE;
+    const char *text = "";
+
+    switch (idx) {
+    case 0:
+        done = (u.uevent.qcompleted != 0);
+        text = "completed the Quest";
+        break;
+    case 1:
+        done = (svq.quest_status.killed_nemesis != 0);
+        text = "defeated your quest nemesis";
+        break;
+    case 2:
+        done = (svq.quest_status.leader_is_dead != 0);
+        text = "defeated your quest leader";
+        break;
+    case 3:
+        done = (u.uevent.killed_cerberus != 0);
+        text = "defeated Cerberus";
+        break;
+    case 4:
+        done = (u.uevent.killed_gking != 0);
+        text = "defeated the Goblin King";
+        break;
+    case 5:
+        done = (u.uevent.defeat_icequeen != 0);
+        text = "defeated Kathryn the Ice Queen";
+        break;
+    case 6:
+        done = (u.uevent.killed_talgath != 0);
+        text = "defeated Tal'Gath";
+        break;
+    case 7:
+        done = (u.uevent.killed_vecna != 0);
+        text = "defeated Vecna";
+        break;
+    case 8:
+        done = (u.uevent.killed_vlad != 0);
+        text = "defeated Vlad the Impaler";
+        break;
+    case 9:
+        done = (u.uevent.killed_lucifer != 0);
+        text = "defeated Lucifer";
+        break;
+    case 10:
+        done = (u.uevent.killed_michael != 0);
+        text = "defeated Saint Michael";
+        break;
+    case 11:
+        done = (u.uevent.wiztower_entered != 0);
+        text = "entered the Wizard of Yendor's lair";
+        break;
+    case 12:
+        done = (u.uevent.purgatory_entered != 0);
+        text = "entered Purgatory";
+        break;
+    case 13:
+        done = (u.uevent.hdgn_entered != 0);
+        text = "entered the Hidden Dungeon";
+        break;
+    default:
+        return (const char *) 0;
+    }
+    return done ? text : "";
+}
+
 staticfn void
 show_achievements(
     int final) /* 'final' is used "behind the curtain" by enl_foo() macros */
 {
-    int i, achidx, absidx, acnt;
+    int i, achidx, absidx, acnt, ecnt = 0;
+    const char *evtxt;
     char title[QBUFSZ], buf[QBUFSZ];
     winid awin = WIN_ERR;
 
-    /* unfortunately we can't show the achievements (at least not all of
-       them) while the game is in progress because it would give away the
-       ID of luckstone (at Mine's End) and of real Amulet of Yendor */
-    if (!final && !wizard)
-        return;
-
-    /* first, figure whether any achievements have been accomplished
-       so that we don't show the header for them if the resulting list
-       below it would be empty */
-    if ((acnt = count_achievements()) == 0)
-        return;
+    /* vanilla shows the achievements only at the end of the game or in
+       wizard mode, so as not to give away the luckstone at Mines' End
+       or the real Amulet of Yendor; here the hero sees them during the
+       game as well: the livelog reports the Mines' End prize anyway,
+       and the high priest in the sanctum only ever has the real
+       Amulet */
+    acnt = count_achievements();
+    for (i = 0; (evtxt = event_achievement(i)) != 0; ++i)
+        if (*evtxt)
+            ++ecnt;
 
     if (ge.en_win != WIN_ERR) {
         awin = ge.en_win; /* end of game disclosure window */
@@ -2632,8 +2707,10 @@ show_achievements(
             putstr(NHW_DUMPTXT, 0, "");
 #endif
     }
-    Sprintf(title, "Achievement%s:", plur(acnt));
+    Sprintf(title, "Achievement%s:", plur(acnt + ecnt));
     putstr(awin, ATR_HEADING, title);
+    if (!(acnt + ecnt))
+        you_have("no achievements", "");
 
     /* display achievements in the order in which they were recorded;
        lone exception is to defer the Amulet if we just ascended;
@@ -2768,39 +2845,10 @@ show_achievements(
         } /* switch */
     } /* for */
 
-    /* quest progress has no formal achievement slot */
-    if (u.uevent.qcompleted)
-        you_have_X("completed the Quest");
-    if (svq.quest_status.killed_nemesis)
-        you_have_X("defeated your quest nemesis");
-    if (svq.quest_status.leader_is_dead)
-        you_have_X("defeated your quest leader");
-
-    /* the Wizard's tower entry event has no formal achievement slot;
-       it is tracked via u.uevent (set in goto_level), so it cannot
-       participate in the chronological list above */
-    if (u.uevent.killed_cerberus)
-        you_have_X("defeated Cerberus");
-    if (u.uevent.killed_gking)
-        you_have_X("defeated the Goblin King");
-    if (u.uevent.defeat_icequeen)
-        you_have_X("defeated Kathryn the Ice Queen");
-    if (u.uevent.killed_talgath)
-        you_have_X("defeated Tal'Gath");
-    if (u.uevent.killed_vecna)
-        you_have_X("defeated Vecna");
-    if (u.uevent.killed_vlad)
-        you_have_X("defeated Vlad the Impaler");
-    if (u.uevent.killed_lucifer)
-        you_have_X("defeated Lucifer");
-    if (u.uevent.killed_michael)
-        you_have_X("defeated Saint Michael");
-    if (u.uevent.wiztower_entered)
-        you_have_X("entered the Wizard of Yendor's lair");
-    if (u.uevent.purgatory_entered)
-        you_have_X("entered Purgatory");
-    if (u.uevent.hdgn_entered)
-        you_have_X("entered the Hidden Dungeon");
+    /* then the ones kept as events, in their fixed order */
+    for (i = 0; (evtxt = event_achievement(i)) != 0; ++i)
+        if (*evtxt)
+            you_have_X(evtxt);
 
     if (awin != ge.en_win) {
         display_nhwindow(awin, TRUE);
