@@ -872,11 +872,11 @@ tracker; sNNN = port session.
   container?" menu), the magic chest among them; the m prefix skips
   it. Beyond 0.9.3, by ruling: reach and a free hand are needed, q
   cancels, and in a shop each item is settled as it goes in (ruled
-  s385, BUG-3578..3581, commit pending).
+  s385, BUG-3578..3581, 643f08882).
 - [x] Backing out of #tip's "Where to tip the contents" menu using up
   the move -> free, like backing out of the first question. Not
   0.9.3's either, which charges the move too (ruled s385, BUG-3583,
-  commit pending).
+  35e89ce45).
 
 ### 2.4 Text and logs
 
@@ -1050,7 +1050,7 @@ tracker; sNNN = port session.
 - [x] The Guidebook's "(As of this writing, the other container must
   be carried rather than on the floor.)" about #tip -> "The other
   container can be one you are carrying or one on the floor where you
-  stand." (s385, BUG-3578, commit pending).
+  stand." (s385, BUG-3578, 643f08882).
 
 ### 2.5 Levels and content
 
