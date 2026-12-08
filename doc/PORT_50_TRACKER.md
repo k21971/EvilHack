@@ -17,7 +17,35 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-07, session 383: PLANNED
+- Phase 2 status (refreshed 2026-12-08, session 384: THE STATEMENT
+  CENSUS HAS READ EVILHACK'S OWN FUNCTIONS, ITS LAST UNREAD FRAME,
+  AND EIGHT OF 0.9.3'S RULES ARE BACK (BUG-3570 to BUG-3577). A
+  pilot of 32 functions found one gap; asked, and the other 124
+  were read the same day: 156 functions and 405 statements, seven
+  readers, every calibration answer right. What came back: #conduct
+  lists achievements during play again, as 0.9.3 has since 2020
+  (5.0 showed them only at the end of the game); a shopkeeper
+  turned into something weak no longer polymorphs himself; a
+  wounded monster drinks its healing potion before it zaps a wand
+  of create monster; a monster goes to an unlocked iron safe or
+  crystal chest for what is in it (the October ruling had been
+  made on a wrong description of 0.9.3); a floor meal that kills
+  the eater ends its move; a potion or scroll dipped into a forge
+  is destroyed even while Dichotomy is wielded; the avalanche and
+  two hand spells destroy items by the full damage roll; and
+  wizard mode has ^S for the cast-any-spell command again. Four
+  rounds of rulings, eight questions, several of them lists: two
+  differences stay 5.0's (the pet intrinsic line, one Oracle
+  achievement) and tipping into a container on the floor got a
+  MED row and its own slice. The reviewer passed the diff; its one
+  finding was a hunk of the 2020 commit missed in the first cut,
+  the command's help text. Three tester runs - old build against
+  new in explore and in wizard mode, then the final binary - and
+  every leg passed; the paniclog was never created. One Phase 2
+  row minted, none closed; one upstream row (the floor meal,
+  vanilla's). NEXT: the #tip row is the one slice with a ruling
+  behind it -
+  after session 383 on 2026-12-07: PLANNED
   REMOVAL 1.5 IS DONE, THE LAST OF THE SIX - THE HITPOINTBAR NO
   LONGER BLINKS OR DRAWS DASHES AT CRITICAL HP (BUG-3568). 5.0
   made the bar blink in tty and curses once hit points were
@@ -53,9 +81,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   cut, and kept an inverse bar on the final one. The Amiga, the
   classic Mac 68k and PowerPC builds compile with no new warning;
   none can be run here. No Phase 2 row closed or minted; one
-  upstream row (the bar going plain, vanilla's). NEXT: section 1
-  of the removals file is empty; the statement census's pilot of
-  32 (ruled 2026-12-06) is the next ruled item -
+  upstream row (the bar going plain, vanilla's) -
   after session 382 the same day: PLANNED
   REMOVAL 1.1 IS DONE - POTIONS, GEMS AND SPELLBOOKS SHOW THEIR OWN
   LOOK AT ANY DISTANCE (BUG-3566). 5.0 drew one that had not been
@@ -1003,8 +1029,11 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
-  prefix; 79 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 76 LOW;
-  recounted 2026-12-07, session 383: no Phase 2 row closed or
+  prefix; 80 = 0 HIGH + 3 MED + 0 SWEEP + 1 untagged + 76 LOW;
+  recounted 2026-12-08, session 384: none closed, one MED minted
+  (#tip into a container on the floor; the census's eight fixes
+  are recorded in the Phase 5 census row, which has no Phase 2
+  row); session 383 on 2026-12-07: no Phase 2 row closed or
   minted (planned removal 1.5 has no row, it lives in
   doc/PORT_50_REMOVALS.md); session 382 the same day: none closed
   or minted either (planned removal 1.1, likewise); session 381
@@ -1053,7 +1082,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  853 rows closed, 79 open
+  853 rows closed, 80 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -1063,9 +1092,11 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
     leaves the scroll of consecration, the Sword, the Armor or a
     Rider corpse where it was - at the carrier's feet for a carried
     one - and the bag of devouring refuses a bag holding one).
-  - 2 MED: door-material colors (an unported master feature; it
-    stays with Phase 4) and doorless doorways that never draw dark
-    (minted 2026-11-28, session 362, the old doorway thread). The
+  - 3 MED: door-material colors (an unported master feature; it
+    stays with Phase 4), doorless doorways that never draw dark
+    (minted 2026-11-28, session 362, the old doorway thread) and
+    #tip that cannot pour into a container on the floor (minted
+    2026-12-08, session 384; ruled its own slice). The
     tortle shell that outlasted the form that had it (minted
     2026-12-06, session 378) was closed by session 379
     (BUG-3556..3560). The
@@ -5748,6 +5779,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       tip-into keeps 5.0's carried-only target design + the
       chest as the sole floor-side target (master offered all
       floor containers; revisit only if players miss it).
+      [RULED 2026-12-08, session 384: its own slice - the MED row
+      "#tip cannot pour into a container lying on the floor".]
       COMMITTED as 366e7ac34 (45 files +802/-154; bundle
       evilhack-50_2026-07-15e cut+verified). WIZMODE BATTERY RUN
       2026-07-15 + PASSED WITH TWO REAL CATCHES (both fixed same
@@ -39793,6 +39826,25 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       and GRASS only. Port with the ultravision row below (tracker
       "LOW: ultravision's dark squares draw as lit"), which shares
       newsym()'s arm. Display only.
+- [ ] MED: #tip cannot pour into a container lying on the floor
+      (minted 2026-12-08, session 384, and RULED that day: its own
+      slice. Two session notes had held it as "revisit only if
+      players miss it" since the magic chest slice; the statement
+      census's read of EvilHack's own functions met it again, unit
+      S4-21). 0.9.3 1699ce532 (2023-12-23, "Allow tipping into
+      containers on the floor"): when #tip is given a container and
+      others lie on the hero's square, tipcontainer_gettarget()
+      offers them - a "Tip into which container?" menu listing the
+      magic chest and every floor container, with "tip into something
+      being carried" preselected as the last entry; with a single
+      candidate, or under menustyle Traditional, a "There is <box>
+      here; tip into it?" question for each. A bag of tricks known as
+      one and the Sokoban prizes are left out. The branch's function
+      is 5.0's carried-only picker plus the magic chest (BUG-2374's
+      slice). Port the first half of 0.9.3's function onto it.
+      Battery: a chest, a locked box, a bag of holding into a bag of
+      holding, a cursed one, the magic chest, a shop floor, both menu
+      styles.
 - [x] MED: a tortle shell outlasts the form that has it (minted
       2026-12-06, session 378, by the second reviewer of the HP
       regeneration slice; by reading, not run; 0.9.3 has it too). A
@@ -39984,7 +40036,9 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       = 0` from unset (latent); dotip() under menustyle Traditional
       (5.0's menu and its m prefix); the curses perm_invent glyph column
       (Phase 4); tip-into offers only the magic chest among floor
-      containers (the bags row's open decision stands). From the
+      containers (the bags row's open decision stood until
+      2026-12-08, session 384: now the MED row "#tip cannot pour
+      into a container lying on the floor"). From the
       batteries, not chased: (o) wizard-mode ^V into Sokoban can land a
       light hero on a boulder's square; travel bumps a closed door at
       low Dex; "You can't move diagonally into an intact doorway." once
@@ -42320,7 +42374,11 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       heals but never feeds; is_vampire() for the pet block,
       racial_vampire() for muse; the branch's flat-loop rank puts the
       wand of create monster above vampire blood (as above potions of
-      healing). The intrinsic-corpse satiation bypass still rides the
+      healing). [CORRECTED 2026-12-08, session 384: that rank was
+      vanilla's, not master's - 0.9.3 ac8db733f ranks the wand below
+      every healing item and the bag of tricks. Restored, BUG-3572,
+      commit pending.] The intrinsic-corpse satiation bypass still
+      rides the
       Rumor row's rider (g).
       PLAN AGENT: verified healmon() reproduces master's arithmetic
       for every case, MMOVE_DONE, the no-double-use ordering, the
@@ -43527,7 +43585,11 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       bags excluded on both sides. RULED: peacefuls leave boxes shut;
       no Wizard / Rider keyless pass; waslocked per box; safes and
       crystal chests never a goal or unlocked (one stood on and
-      unlocked may be looted); nothing opened on pool or lava; the
+      unlocked may be looted) [RE-RULED 2026-12-08, session 384, on
+      a corrected premise: 0.9.3 refuses only a LOCKED one, so an
+      unlocked safe or crystal chest is a goal like any box; a locked
+      one is still never unlocked. BUG-3573, commit pending]; nothing
+      opened on pool or lava; the
       container must be touchable. Master's `can_carry > 0 ||
       Is_container` goal relax not ported (hover). Batteries T1 / T4
       PASS. The row stays open for (b), (e), (f), (g).
@@ -46582,6 +46644,27 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       read-so-far.tsv`: 158 functions, 157 of EvilHack's own and the
       vanilla droppables(), which has entered the frame since, 411
       statements; mon.c 18, mcastu.c 12, muse.c 8, weapon.c 7.
+      RUN AND FINISHED 2026-12-08 (session 384): THE OWN FRAME IS
+      FULLY READ. The pilot (`--sample 32 --seed 20261208`, two
+      readers, 731k tokens) found one gap in 32 functions, the rate of
+      the tier read in full before; asked, and the other 124 were
+      read the same day (five readers, 2.19M tokens). Two calibration
+      functions rode in every batch, their answers settled by hand
+      first: seven readers of seven graded both right, and the
+      checker found no problem in any batch. 156 functions and 405
+      statements outside the calibration units: PORTED 329, RULED 18,
+      BASE 15, STYLE 16, FIXED-BY-5.0 14, TRACKED 6, MOOT 2, GAP 5
+      (two causes). YIELD, with the readers' leads re-read: eight
+      fixes, BUG-3570 to BUG-3577 (commit pending) - achievements in
+      #conduct, the shopkeeper who polymorphs himself, healing before
+      summoning, the unlocked safe, the floor meal that kills, the
+      forge dip under Dichotomy, item loss from the full roll, the
+      wizard-mode ^S - one feature given its own MED row (tipping
+      into floor containers) and two differences ruled to stay 5.0's
+      (the pet intrinsic line, the one Oracle achievement). Nothing
+      of crash class in play. read-so-far.tsv lists every function of
+      the frame (641 lines); records in doc/claude/fixcensus/feat/
+      own-pilot/ and own-rest/.
 - [ ] LOW: NON_PM lookup hardening, own slice (minted 2026-11-19,
       session 348, the site census; third concrete instance of the
       archive-pass row above). 0.9.3 guards every lookup of a corpse's
@@ -47899,6 +47982,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-07 | The wizard-mode #ride prompt for a hero with both legs wounded says "Heal your leg?" (session 381; SEEN by the tester on the branch, old build and new, after a land mine wounded both legs; the text is vanilla's, the same at upstream b91f92443): mount_steed() (steed.c) picks the plural with `(HWounded_legs & BOTH_SIDES) == BOTH_SIDES`, but set_wounded_legs() keeps the sides in EWounded_legs and only the timeout in HWounded_legs, so the plural shows only if the timeout's own bits happen to cover both side bits (0x60000 - never in play). 0.9.3 always says "Heal your legs?". Wizard mode only (`force && wizard`) | branch: not changed; not sent; no patch cut; minor (text, wizard mode only), a one-word patch; triage pending |
 | 2026-12-07 | A monster posing as an object is not marked "seen up close" the way a real object is, so its farlook from afar gives it away (session 382; SEEN on the branch's old build with a wand look, where the monster's side was vanilla's for every look but a potion, gem or spellbook; vanilla read at upstream b91f92443, not run): see_nearby_objects() (display.c) marks the top object of each nearby pile on every hero step and distant_name() (objnam.c) marks an object named from within `neardist`, but a mimic's mark, M_AP_F_DKNOWN, is set only by object_from_map() (pager.c) for an ADJACENT farlook. Walk within two squares of a real wand and of a small mimic posing as one, step back and farlook both: "a copper wand" and "a wand"; the real wand's type is in the discoveries list and the look's is not. Farlook the look from two squares away: it reads "an ebony wand", and from afar "a wand" again. For potion, gem and spellbook looks vanilla has the strange-object glyph of BUG-1862 on top | branch: fixed with planned removal 1.1 (BUG-3567: see_nearby_objects() marks a posing monster whose look is on the screen, look_at_object() stores the mark after a close farlook), dbe8f4f18; not sent; no patch cut - the branch's lines sit where vanilla still has the generic display, so a vanilla patch would be written on top of ~/nh50-mimic-generic-object-glyph.patch; minor (a mimic tell); triage pending |
 | 2026-12-07 | The tty hitpointbar goes plain when the title alone is updated, and stays plain until hit points next change (session 383; SEEN on the branch's old build, whose bar code was vanilla's: a male Priest at experience level 10 and full hit points puts on an amulet of change, the title becomes "Priestess" and the bar loses its inverse; a logging breakpoint showed the title sent without the HP field; vanilla read at the base fbe8484a1 and at upstream b91f92443, not run): since 7da370d74 tty_status_update() (wintty.c) keeps the bar's colour and HL_INVERSE in `tty_status[NOW][BL_TITLE].color` / `.attr`, written from the BL_HP arm, and render_status() reads them back - but a BL_TITLE update goes through the default arm, which writes the title's own highlight into the same slot, and the core sends a field only when it changed. Before that commit the bar had its own `hpbar_color` and a fixed inverse. The Amiga's status code (sys/amiga/winstr.c, e9c21a560) has the same shape with `stat_colors[BL_TITLE]`; curses, the classic Mac and GEM keep the bar's colour apart. By reading only: a `title` highlight rule whose "changed" highlight times out re-sends the title alone too | fixed on the branch 2026-12-07 (BUG-3569, 1f030be6f; tty back to its own `hpbar_color` and `term_start_attr(ATR_INVERSE)`, the Amiga given `stat_hpbar_color`); not sent; no patch cut - the branch's tty lines sit where vanilla has the blink at critical HP, which the branch removed, so a vanilla patch is written against vanilla's lines; minor (display); the Amiga half compiled only; triage pending |
+| 2026-12-08 | A floor meal that kills the eater is reported as "ate", and m_move() goes on with the dead monster (session 384; found by reading, then the death SEEN on the branch's new build; vanilla read at the base fbe8484a1, not run): meatcorpse() (mon.c) ends `ptr = mtmp->data; if (ptr != original_ptr) return !ptr ? 2 : 1;`, but nothing nulls a dead monster's `data`, so the 2 is unreachable. m_consume_obj() can kill: a baby purple worm that eats a wraith corpse gains a level, and at level 15 grow_up() finds purple worms genocided, sets the new data and calls mondied() ("As the baby purple worm grows up into a purple worm, it dies!"). meatcorpse() answers 1 and m_move() (monmove.c) calls mpickstuff() and the hide-under code for the dead monster and returns "moved"; dochug() is saved from an attack only by mattacku()'s own dead-attacker test. No wrong outcome found for a worm; the same shape in meatobj() was a real one (its upstream row, BUG-3287). Fix shape: `if (DEADMONSTER(mtmp)) return 2;` after m_consume_obj() | fixed on the branch (BUG-3574, commit pending: the test added in meatcorpse() and in EvilHack's own meatjelly() and gollum_eat()); not sent; no patch cut; minor (hardening); triage pending |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -48668,6 +48752,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-07 | Planned removal 1.2 and four rules found beside it (Phase 2 / session 381, "resume phase 2"; AskUserQuestion x1 with four questions, none as recommended - three against my pick, one offered without one; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 at b91f92443, 24 commits past the base fbe8484a1; the four new ones are two message fixes (a shopkeeper named in the third person, snuffing several oil potions at once), a revert in sys/windows/GNUmakefile and comment typos. (1) THE ANTI-MAGIC FIELD (upstream 5ad45fc69 + 5c7c9d10a, fixed up by 14d003c4b + bbd76562b; the reviewer's find): KEEP 5.0'S - every hero loses 2 to 12 energy and up to half of it comes off the maximum when the maximum is above the roll, a magic-resistant hero takes the damage as well, and drain_en()'s throttle stays, so an energy vortex drains more from a large pool (my pick: 0.9.3's `rnd(XL) + 1` without magic resistance, the damage alone with it, and 0.9.3's throttle; also offered: 0.9.3's field with 5.0's vortex). The question said that 5.0's is the harsher side. (2) THE MILD BUZZ (the eat.c part of 5ad45fc69, found by reading that commit whole): KEEP 5.0'S - any spellcaster's corpse gives the newt's buzz (my pick: newts only, as 0.9.3). (3) MONSTERS AND LAND MINES (upstream 141b56894; the reviewer's find): KEEP 5.0'S weight roll - never under 400, a hill orc 60%, a human 72%, a dragon 91% (my pick: 0.9.3's 1 in 3). (4) THE POLYMORPH TRAP'S LINE (upstream 041a07468; the reviewer's find): KEEP 5.0'S "turns into" line for a seen monster (offered without a recommendation, as it changes no number; 0.9.3 prints nothing there). All four are in doc/PORT_50_REMOVALS.md section 3; none changed code. Not asked: the removal's scope (ruled 2026-10-17: the whole package) and BUG-3546's `!u.usteed` test going with the pit arm (ruled 2026-12-06); the wounded leg back above the howl in the bear trap arm and the land mine's roll back at 0.9.3's place (the approved plan); the battery launch (the plan's approval covered it). | maintainer (1-4); session (0, the last line) |
 | 2026-12-07 | Planned removal 1.1 (Phase 2 / session 382, "resume phase 2"; AskUserQuestion x3 with three questions, two as recommended, one against my pick; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 still at b91f92443, 24 commits past the base fbe8484a1, nothing new since session 381. (1) THE 17 PLACEHOLDER OBJECTS ("generic potion" and the rest, objects[1..17], with their glyph numbers and tiles): KEEP THEM, UNUSED (recommended; offered: remove them too - 0.9.3's object numbering with the arrow as object 1, 17 tiles out of objects.txt, 34 glyph numbers gone, about a dozen more sites where vanilla assumes the placeholders, every save broken and more to resolve at each catch-up, for nothing a player could see). (2) THE WALK-BY MARKING of see_nearby_objects(): KEEP 5.0'S - coming within about two squares of an object in view marks it as seen up close, so a later farlook from afar gives its description and its type joins the discoveries list (my pick: 0.9.3's rule, the function deleted whole as the removals entry had scoped it, an object marked only when stepped on or looked at from close by). Only the redraw went. (3) THE BATTERY: launch after the review, its folds covered by the same run (recommended; offered: show the review first; skip the battery). Not asked: the removal itself (ruled 2026-10-17: the display whole); M_AP_F_DKNOWN staying - the removals entry called it the branch's bit, but it is 0.9.3's and vanilla's and farlook reads it, so only BUG-1862's uses in display.c and detect.c went (the approved plan); the bones mask staying (the plan); the two folds made after the review - the monster arm reading the screen glyph, and a close farlook marking a monster's look as it marks a real object (BUG-3567), both reported at the hand-off. Both kept parts are in doc/PORT_50_REMOVALS.md section 3. | maintainer (1-3); session (0, the last lines) |
 | 2026-12-07 | Planned removal 1.5, the last one (Phase 2 / session 383, "resume phase 2"; AskUserQuestion x2 with three questions, all as recommended; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 still at b91f92443, 24 commits past the base fbe8484a1, nothing new since session 382. (1) THE AMIGA AND THE CLASSIC MAC, which draw the dashes at critical HP since the 2026-10-29 catch-up (they cannot blink): THE DASHES GO THERE TOO, so no port blinks or draws dashes and repad_with_dashes() is deleted (recommended; offered: tty and curses only, as the 2026-10-17 ruling was worded, the two ports keeping vanilla's dashes and the function staying for them). (2) THE BAR THAT GOES PLAIN after an update of the title alone (the reviewer's LOW; vanilla's, from the same upstream commit; BUG-3569): FIX TTY AND THE AMIGA IN THIS COMMIT - tty takes 0.9.3's own lines, the Amiga its own bar colour variable (recommended; offered: tty only, the Amiga left vanilla's with a LOW row; leave both as vanilla's with a LOW row and an upstream row). (3) A SECOND TESTER PASS on the final binary, asked with (2): RUN IT (recommended; offered: skip, the fix resting on the build, the reviewer's reading and CI). Not asked: the removal itself (ruled 2026-10-17, the criticalhp rule kept); the Guidebook's "video attributes ... ignored in favor of inverse" sentence staying - the planned entry wanted it gone as no longer true of curses, but 0.9.3's curses bar draws with a fixed inverse too (the approved plan); the first battery, named in the approved plan; the rerun of a cancelled macOS job of the previous push (run 47921466383, green afterwards). | maintainer (1-3); session (0, the last lines) |
+| 2026-12-08 | The statement census's read of EvilHack's own functions, and its fix slice (Phase 2 and 5 / session 384, "resume phase 2"; AskUserQuestion x4 with eight questions; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 at 5a3e8f076, 25 commits past the base fbe8484a1; the one new commit updates the NetHackW.exe manifest. (1) THE SESSION'S PICK, nothing being ruled first: THE CENSUS PILOT OF 32 (recommended; offered: the dark doorways MED row, a slice of small LOW rows, the upstream catch-up merge). (2) THE REST OF THE FRAME, after the pilot's one gap in 32 functions for 731k reader tokens: READ THE REMAINING 124 NOW, then one fix slice (recommended; offered: fix the pilot's finds first; close it unread). (3) ACHIEVEMENTS IN #conduct (5.0 shows them only at game end or in wizard mode): 0.9.3's - SHOWN DURING PLAY, in 5.0's order and wording with EvilHack's own lines (recommended; offered: keep 5.0's). (4) FOUR SMALL DIFFERENCES, one multi-select, the first two recommended. TAKEN: an UNLOCKED iron safe or crystal chest is a goal like any box (a RE-ASK on a corrected premise - BUG-2782's "never a goal" was ruled on text saying 0.9.3 never targets them, and 0.9.3 refuses only locked ones); " You have no achievements." for a hero with none. NOT TAKEN: the pet intrinsic line, where 5.0 prints for a resistance the pet already has from worn gear and 0.9.3 is silent (against my pick); the two Oracle achievement lines of 0.9.3 (5.0's one stays). (5) FOUR MORE after the full read, one multi-select, the first three recommended: ALL FOUR TAKEN - healing before summoning (0.9.3 ac8db733f); the forge dip destroys the item whatever is wielded (b2c59d9b5); the avalanche's item loss goes by the full roll like its sibling spells; the wizard-mode ^S and autocomplete, on 5.0's #wizcast. (6) TIPPING INTO A CONTAINER ON THE FLOOR (0.9.3 1699ce532), held as a session note since the magic chest slice: ITS OWN SLICE, A MED ROW (recommended; offered: port it in this slice; keep 5.0's carried-only picker). (7) THE #conduct DESCRIPTION, a hunk of c7c9b5679 the reviewer found missing from the first cut: THE SHORTER "list voluntary challenges and completed achievements" (recommended; offered: 0.9.3's 72-character text, which the 80-column `#?` list cuts after "completed"; keep 5.0's). (8) THREE WORDING POINTS, one multi-select, the first recommended. TAKEN: the past tense at game end, " You had no achievements.". NOT TAKEN: the end-of-game question always naming achievements; #chronicle showing the two prize events during play. Not asked: the shopkeeper's `!mtmp->isshk`, the death test after a floor meal and the two hand riders beside the avalanche, each named in the approved plan; the batteries, named in the plan; the short confirm pass on the final binary after the text edits. | maintainer (1-8); session (0, the last lines) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 

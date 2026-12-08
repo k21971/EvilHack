@@ -318,6 +318,14 @@ tracker; sNNN = port session.
   the suit slot only -> armor_to_dragon(): scales worn as a cloak
   count, chromatic gives red and celestial blue (ruled s362,
   BUG-3479, 728eb52a3).
+- [x] A wounded monster's charged wand of create monster ranked above
+  its potion of healing, vampire blood, eucalyptus leaf and bag of
+  tricks (vanilla's order of defensive items) -> below all of them,
+  0.9.3's "any source of healing before summoning" (ruled s384,
+  BUG-3572, commit pending).
+- [x] A shopkeeper already polymorphed into something weak zapping or
+  quaffing polymorph on himself -> never; 0.9.3's `!mtmp->isshk`
+  (s384, BUG-3571, commit pending).
 
 ### 2.3 Combat and magic rules -> master's
 
@@ -1022,6 +1030,12 @@ tracker; sNNN = port session.
   the Valley -> on answering yes at the Valley's stairs down, or once on
   first arriving below the Valley another way; 0.9.3 credits only at the
   stairs (s361, BUG-3465, ea101d715).
+- [x] Achievements listed only at the end of the game or in wizard
+  mode ("it would give away the ID of luckstone ... and of real Amulet
+  of Yendor") -> #conduct lists them during play as well, with a
+  heading and " You have no achievements." for a hero with none
+  (" You had ..." at game end); 0.9.3's c7c9b5679. 5.0's list, order
+  and wording stay (ruled s384, BUG-3570, commit pending).
 
 ### 2.5 Levels and content
 
@@ -1274,6 +1288,19 @@ tracker; sNNN = port session.
   marks an object only when it is stepped on or looked at from close
   by. Kept (ruled s382, against the recommendation); only the redraw
   went (2.1).
+- [r] The line a pet gets on gaining a resistance it already has from
+  worn gear ("looks healthy." and the like; mon_give_prop() silences
+  it only for a resistance the pet has by itself, by 5.0's stated
+  choice). 0.9.3's dog_givit() prints nothing there. Kept (ruled s384,
+  against the recommendation; no code change).
+- [r] One Oracle achievement line (ACH_ORCL, "consulted the Oracle of
+  Delphi"), where 0.9.3 lists a minor and a major consultation
+  apart. Kept (ruled s384, as recommended; no code change).
+- [r] Around the achievements list (2.4): the end-of-game question
+  that says "conduct and achievements" only when the hero has some
+  (0.9.3 always asks for the conduct alone), and #chronicle's hiding
+  of the two prize events during play, whose text names the item.
+  Both kept (ruled s384, as recommended; no code change).
 
 ## 4. Open
 
