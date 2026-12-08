@@ -322,10 +322,10 @@ tracker; sNNN = port session.
   its potion of healing, vampire blood, eucalyptus leaf and bag of
   tricks (vanilla's order of defensive items) -> below all of them,
   0.9.3's "any source of healing before summoning" (ruled s384,
-  BUG-3572, commit pending).
+  BUG-3572, c467e45d1).
 - [x] A shopkeeper already polymorphed into something weak zapping or
   quaffing polymorph on himself -> never; 0.9.3's `!mtmp->isshk`
-  (s384, BUG-3571, commit pending).
+  (s384, BUG-3571, 3f11bff1e).
 
 ### 2.3 Combat and magic rules -> master's
 
@@ -1035,7 +1035,7 @@ tracker; sNNN = port session.
   of Yendor") -> #conduct lists them during play as well, with a
   heading and " You have no achievements." for a hero with none
   (" You had ..." at game end); 0.9.3's c7c9b5679. 5.0's list, order
-  and wording stay (ruled s384, BUG-3570, commit pending).
+  and wording stay (ruled s384, BUG-3570, 3c2104d11).
 
 ### 2.5 Levels and content
 
