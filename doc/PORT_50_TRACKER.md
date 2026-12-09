@@ -17,7 +17,27 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-09, session 387: A WORN HAND OF
+- Phase 2 status (refreshed 2026-12-09, session 388: DOORWAYS WITH
+  NO DOOR DRAW DARK, AND A DROW SEES DARK SQUARES AS DARK (BUG-3594,
+  BUG-3595). Two pieces of 0.9.3's display code, ported together:
+  an empty or broken doorway goes dark as floor does when unlit or
+  out of sight, and a square seen only by ultravision draws dark
+  instead of lit. Reading the port found that 0.9.3's own code
+  for a blind hero who cannot reach the floor makes the doorway
+  flip on every feel, and that three of its hunks are dead; ruled:
+  go by the door, port none of the dead ones. Beyond 0.9.3 by
+  ruling: the Rogue level's doorways are left alone (0.9.3 never
+  places that level), and reglyph_darkroom() learns doorways, sand
+  and grass so the dark_room toggle loses nothing. Readers of the
+  drawn glyph stay as 0.9.3: the d / D keys skip a dark doorway and
+  farlook calls it dark floor. The reviewer passed it twice and a
+  tester ran 17 legs on tty and curses, all passing. This closes
+  Phase 2's last tagged MED row and Phase 4's ultravision row; one
+  residue row minted. Upstream was checked at the start: still at
+  88bd60674, hold stands. NEXT: no slice has a ruling behind it -
+  the themed wall and floor colors MED row with the door-material
+  row (Phase 4's), or one of the LOW rows -
+  after session 387 the same day: A WORN HAND OF
   VECNA NO LONGER POLYMORPHS (BUG-3591 to BUG-3593). The reader's
   lead of session 386 was run first and held: dipping the worn Hand
   into a potion of polymorph took 1 time in 20, the game deleted
@@ -1120,8 +1140,11 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
-  prefix; 82 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 79 LOW;
-  recounted 2026-12-09, session 387: the worn Hand of Vecna MED
+  prefix; 82 = 0 HIGH + 1 MED + 0 SWEEP + 1 untagged + 80 LOW;
+  recounted 2026-12-09, session 388: the dark doorways MED closed
+  (BUG-3594, BUG-3595; Phase 4's ultravision LOW closed with it and
+  is not in this count), one LOW minted, its residue row;
+  session 387 the same day: the worn Hand of Vecna MED
   closed (BUG-3591 to BUG-3593), two LOW minted (a thief
   interrupting the Hand's donning; three notes on passive()'s
   dragon-scaled armor section);
@@ -1183,7 +1206,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  855 rows closed, 82 open
+  856 rows closed, 82 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -1193,9 +1216,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
     leaves the scroll of consecration, the Sword, the Armor or a
     Rider corpse where it was - at the carrier's feet for a carried
     one - and the bag of devouring refuses a bag holding one).
-  - 2 MED: door-material colors (an unported master feature; it
-    stays with Phase 4) and doorless doorways that never draw dark
-    (minted 2026-11-28, session 362, the old doorway thread). The
+  - 1 MED: door-material colors (an unported master feature; it
+    stays with Phase 4). Doorless doorways that never drew dark
+    (minted 2026-11-28, session 362, the old doorway thread) were
+    closed by session 388 (BUG-3594, BUG-3595). The
     worn Hand of Vecna polymorphed in place (minted 2026-12-09,
     session 386) was closed by session 387 (BUG-3591..3593). #tip
     that could not pour into a container on the floor (minted
@@ -39921,7 +39945,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       then prints its generic line; the trap enum is RUST_TRAP_SET; a
       gdb-called curse() needs `call (int) fflush(0)` to show its
       lines; `set var u.uhandedness = 1` makes the hero left-handed.
-- [ ] MED: doorless and broken doorways never draw dark (minted
+- [x] MED: doorless and broken doorways never draw dark (minted
       2026-11-28, session 362; the "doorway thread" of sessions 354
       and 361, found again by two statement-census readers, never had
       a row). 0.9.3 5368a45be (2025-08-24) with BUG-255: a doorway
@@ -39933,6 +39957,102 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       and GRASS only. Port with the ultravision row below (tracker
       "LOW: ultravision's dark squares draw as lit"), which shares
       newsym()'s arm. Display only.
+      CLOSED 2026-12-09, session 388, with the Phase 4 ultravision
+      row (BUG-3594, BUG-3595; one code commit, pending). All in
+      src/display.c.
+      READING FIRST: the row's site list was off. The sites are
+      magic_map_background(), unmap_object(), feel_location() (four
+      hunks), newsym() (two) and get_bk_glyph() - not back_to_glyph().
+      Three of master's hunks are DEAD and were not ported:
+      feel_location()'s DOOR term in the remembered-boulder sub-arm
+      (the sub-arm needs a boulder or `I` glyph, the term S_ndoor),
+      its DOOR term in the hallway arm (every DOOR is taken
+      earlier), and get_bk_glyph()'s (no `case DOOR`; a door takes
+      the default and is darkened as floor, which the branch's
+      get_bkglyph_and_framecolor() does too).
+      PORT: a file-local dark_doorway(lev, gly) test - a DOOR whose
+      glyph is S_ndoor, off the Rogue level - at
+      magic_map_background(), unmap_object(), both halves of
+      feel_location() and the new map_uv_location(); newsym()'s
+      out-of-sight line as master has it (it sits behind the Rogue
+      arm).
+      RULED (AskUserQuestion x5 with eight questions, all as
+      recommended; Decisions log): (1) readers of the remembered
+      glyph stay as 0.9.3 - getpos's d / D skip a doorway that has
+      gone dark and farlook says "dark part of a room"; (2) a blind
+      hero who
+      cannot reach the floor feels an empty doorway by the door, not
+      by the remembered glyph - 0.9.3's two arms undo each other on
+      every feel (BUG-3594, frozen on master); (3) the Rogue level
+      is exempt - master never places it, and its doors are all
+      empty doorways that would have gone blank under magic
+      mapping, ultravision and a blind hero's feet; (4)
+      reglyph_darkroom() learns doorways, sand and grass (BUG-3595),
+      asked twice: the first question passed on a reviewer's claim
+      that such squares come back lit on returning to a level, which
+      was wrong (goto_level() darkens them through vision_recalc(2)
+      before the save), so it was re-asked with only the dark_room
+      toggle as its reason; (5) floor a drow sees only by
+      ultravision on the Rogue level draws blank, as coded.
+      REVIEW: two passes, PASS both times; the first raised the
+      three points ruled above and the missing region line in the
+      new helper (taken), the second one note taken (reglyph goes by
+      the door's type, never its state, so a door repaired out of
+      sight is not given away).
+      BATTERY (game-tester agent, three games: a human Valkyrie and
+      a drow Rogue on tty, a drow under curses; sanity_check on;
+      saved and restored twice): 17 legs, all PASS, paniclog never
+      created. By gdb census of remembered and drawn glyphs: empty
+      and broken doorways are a doorway in sight and dark floor out
+      of sight, in a lit room, a darkened one and at a dark
+      corridor's end; open and closed doors never change; magic
+      mapping maps the 8 unseen doorways of a fresh level dark and
+      leaves none unexplored; a blind levitating hero's five
+      searches read dark five times and two #close used no move; the
+      dark_room toggle gives doorway, sand and grass their own
+      glyphs back and darkens them again; on the Rogue level all 15
+      doorways stay doorways through magic mapping, blindness and a
+      drow's dark room. d skipped the two dark doorways and stopped
+      at six doors in sight or remembered with a door.
+      NOT FROM THIS SLICE, seen by the tester: a doorway in the wall
+      row beside the hero, two columns off, is not in sight until
+      the hero moves (vision's own rule, unchanged); the welcome
+      line still says NetHack (the re-brand row).
+- [ ] LOW: session 388's residue, the dark doorways slice (minted
+      2026-12-09). Record only unless a line says otherwise; none
+      is a regression of the slice.
+      (a) By reading, vanilla 5.0, a lead not run: a blind hero who
+      cannot reach the floor does not map never-seen ROOM floor
+      that is felt. feel_location()'s room arm acts on a remembered
+      glyph in `[S_stone, S_darkroom)`, which in 3.6 took in the
+      unexplored glyph (S_stone); 5.0's GLYPH_UNEXPLORED sits
+      outside it. Run it on unmodified upstream before a row in the
+      upstream table.
+      (b) foundone() (detect.c) forces the square's vision bits to
+      COULD_SEE | IN_SIGHT around its newsym(), so a secret corridor
+      found on a square seen only by ultravision draws lit until the
+      next redraw. 5.0 only, cosmetic.
+      (c) The remembered glyph under a monster seen on an
+      ultravision-only square is lit floor (newsym()'s monster arm
+      maps under it with _map_location()); it turns dark when the
+      monster leaves. As 0.9.3. Seen in the battery.
+      (d) With color off and dark_room on, a felt doorway is stored
+      S_darkroom, reglyph_darkroom() rewrites it to GLYPH_NOTHING,
+      and the next feel stores S_darkroom again, so #close at it by
+      a blind hero uses one move once per rewrite. Vanilla's floor
+      alternates the same way, with no reader.
+      (e) With dark_room off or color off a never-seen empty doorway
+      that is felt is stored and not drawn, as felt floor is. Ruled
+      behavior; listed for the option states.
+      (f) #lookaround (5.0 only) reads the drawn glyph, so it does
+      not name a doorway that is drawn dark, one in plain
+      ultravision sight included; #terrain and the dumplog map print
+      a dark doorway as floor (reveal_terrain_getglyph(), as
+      0.9.3). Both follow ruling (1) above.
+      (g) reglyph_darkroom()'s restore goes by the terrain as it is
+      now for sand and grass, so a former boulder spot on sand that
+      a levitating hero's feel darkened comes back as sand the hero
+      never saw bare. Contrived; the reviewer asked for no fix.
 - [x] MED: #tip cannot pour into a container lying on the floor
       (minted 2026-12-08, session 384, and RULED that day: its own
       slice. Two session notes had held it as "revisit only if
@@ -46173,7 +46293,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       deferred getroomtype() "to Phase 4" without a row, and session
       320 leaned on that note when it skipped 462fc9aa4's wall-color
       hunk. Belongs with the door-material colors row.
-- [ ] LOW: ultravision's dark squares draw as lit (minted 2026-11-19,
+- [x] LOW: ultravision's dark squares draw as lit (minted 2026-11-19,
       session 348, the site census; the deferral recorded in the
       Racial monsters row's follow-up text, "display.c uv_cansee
       dark-spot rendering", never had a row). Master display.c
@@ -46183,6 +46303,31 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       DARKROOMSYM. The branch falls to _map_location(), so a drow
       sees dark floor as lit floor until it is out of sight. Display
       only.
+      CLOSED 2026-12-09, session 388, with Phase 2's dark doorways
+      row (one code commit, pending; that row has the rulings, the
+      review and the battery). PORT: a `uv_cansee()` arm in
+      newsym(), after the remembered-invisible arm, calling a new
+      static map_uv_location(): master's order - object, seen trap,
+      corridor as S_corr, room / sand / grass / empty doorway as
+      DARKROOMSYM, anything else by map_background() - with the
+      three pieces of the branch's _map_location() that master's
+      arm has no counterpart for: a revealed engraving shows,
+      update_lastseentyp() runs, and a region over a spot
+      newsym()'s gate does not cover (a gas cloud over iron bars)
+      is still drawn. The doorway test is dark_doorway() on
+      back_to_glyph(), so it cannot drift from the door glyph's own
+      cases the way BUG-255's did.
+      BATTERY (drow Rogue, tty and curses): floor two or more
+      squares off in a dark room has UV_SEEN set and draws dark,
+      the corridor beyond the door dark corridor, both doorways
+      dark; a dropped sack, a seen trap, a finger engraving and a
+      gas cloud over wished iron bars still show; sand and grass
+      draw dark; a lit room seen from the dark corridor draws lit
+      with no UV_SEEN; a kitten on such a square shows and the
+      square is dark when it leaves; save and restore inside the
+      room left a 127-line census unchanged. RULED the same
+      session: on the Rogue level, floor seen only by ultravision
+      draws blank, as dark floor does for every hero there.
 - [ ] unicode.c vs upstream utf8map.c reconciliation
       RIDER (2026-10-21, session 249): master f6e963f6b gave the
       UTF8graphics symset S_boulder U+25CF (BLACK CIRCLE) and dropped
@@ -49157,6 +49302,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-08 | #tip into a container on the floor (Phase 2 / session 385, "resume phase 2"; AskUserQuestion x3 with six questions, all as recommended; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 at 702db4613, 26 commits past the base fbe8484a1; the one new commit is Windows argument parsing ("'wizard' isn't a role ID if it follows -u", src/earlyarg.c). (1) THE SESSION'S PICK: THE #TIP MED ROW (recommended, the port state's NEXT; offered: the dark doorways MED row, a LOW hardening row, reading the unverified leads). (2) PROMPT SHAPE: 0.9.3'S TWO QUESTIONS - the floor first ("There is a chest here; tip into it?" for one box or under menustyle Traditional, a "Tip into which container?" menu for two or more), then the carried menu; the magic chest moves into the floor question; the m prefix skips it, and so the inventory item menu's Tip entry offers no floor target (rejected: one combined menu, whose automatic letters clash with carried containers' inventory letters). (3) REACH AND HANDS: a floor target is offered only to a hero who could tip a floor box (reach, capacity, no water or lava, limbs) and has a free hand, a box known to be locked is not offered, the magic chest follows the same rule (rejected: hands only; 0.9.3's no tests). (4) q / ESC AT "tip into it?" CANCELS (rejected: 0.9.3's spill onto the floor, read as a slip - the line is the source question's, where the same return means cancel). (5) IN A SHOP the hero's own things tipped into a box the SHOP owns are SOLD AT ONCE, as when tipped onto its floor; into his own box nothing is sold (rejected: asked item by item, as #loot's put-in). sellobj()'s own arms follow as for a dropped item: an angry keeper takes the goods unpaid, into the hero's own box too; gold becomes credit in either box; a keeper without cash gives credit; an item he does not buy, or a full bill, is "uninterested" and stays the hero's. (6) AFTER THE BATTERY, the cancel's move: FREE AT BOTH TARGET QUESTIONS - the new floor question and ESC at the existing carried menu, which costs a move on 0.9.3 and vanilla 5.0 (rejected: leave it; free at the new question only). Not asked, named in the approved plan: menu or question by the number of candidates; "on the floor" as the menu's last line when nothing carried can take the contents; default `q` under query_menu; the shop's bag of tricks charged its usage fee; the blast arm brought in line with in_container()'s; the stop when a floor target leaves the square; the queued here-menu key (the stress test's MUST-FIX), where one clear before the box menu went beyond the plan's wording and was named in the hand-back; the Guidebook sentence; the battery of three testers. | maintainer (1-6); session (0, the last lines) |
 | 2026-12-09 | The security patch files and upstream catch-up 6 (session 386, "resume phase 2"; AskUserQuestion x6 with ten questions; two plans approved). (0) UPSTREAM at the session's start: NetHack-5.0 at 5c0a48e7f, 40 commits past the base fbe8484a1, its head a security fix whose message says the hole was used on nethack.alt.org on 2026-12-08. (1) THE SESSION'S PICK, three questions: CATCH-UP MERGE 6 NOW (over the recommended hand-port of the three tty copies the branch still lacked, and over leaving them); PATCH FILES for NetHack50, tnnt and a 0.9.3 hot patch (all three ticked); the merge and the patch files are the whole session (free text, over a Phase 2 row). (2) PATCH EXTRAS, both ticked: 0.9.3's decode_mixed() takes only a full ten-character sequence (BUG-3584), and curses_message_win_puts()'s copy is bounded in all three trees. (3) THE MENU PROBE: run it on a scratch build of unmodified upstream before the merge plan (as recommended). (4) MENU KEYS: REPLACE, AS UPSTREAM - a bound key replaces the command's default (over the recommended 0.9.3 alias rule). (5) THE VISUAL STUDIO SYSCONF TEMPLATE: JOIN BOTH FILES (as recommended; over upstream's unix-only copy and the branch's no-template form). (6) A KEY BOUND TO ANOTHER COMMAND'S DEFAULT: THE BOUND KEY WINS (as recommended; over upstream's keyless command). (7) THE PIN: MOVED from 5c0a48e7f to c9f1621c2 when upstream added four small commits during the work ("yes please" to the hand-off's offer to move it and redo the checks; the hand-off had kept the approved pin). Folded in under the plans' stated rationale and named in the hand-backs: the timed-sleep test in EvilHack's own blindingflash(), the bounded curses_message_win_puts() copy on the branch itself, the scroll prompt leaving a keyless command out, my_your_name()'s artifact test moved into the merge commit when the merge state would not compile without it. | maintainer (1-7); session (0, the last lines) |
 | 2026-12-09 | The worn Hand of Vecna slice (Phase 2 session 387, "resume phase 2"; AskUserQuestion x3 with six questions, one of them re-asked after the maintainer's own question; plan approved). (0) UPSTREAM, checked at the start: NetHack-5.0 at 88bd60674, five commits past the base c9f1621c2 - 3456bbaf5 (a second batch of hardening: hilite_status, #saveoptions, #wizloadlua, the curses and tty toplines copies), f30790c8d and 88bd60674 (the Master Key of Thievery's rumour at the autounlock prompt, and its bless / curse state changing mid-pick), cb80101f2 and 1a240fbce. The head does not compile: lock.c maybe_reset_magic_key() calls is_magic_key() with one argument (gcc on upstream's own files). The branch already had its own fix for every overflow in the range (3fee9f6a3, 67317cdf7; the MENUCOLOR save line cannot overflow, every source caps the pattern at BUFSZ). The maintainer asked "I thought we were caught up with vanilla nethack on the buffer overflows from our last session?" - answered yes, site by site, and the question was asked again on that footing. RULED: HOLD, PORT NOTHING (rejected: hand-port the curses prompt's control-character filter; the filter and the autounlock rumour; merge at 1a240fbce). A trial merge at the head: four conflicted files (botl.c, options.c, wizcmds.c, cursmesg.c), each the branch's own form of the same fix. (1) THE SESSION'S PICK: the worn Hand of Vecna MED row (rejected: dark doorways with the ultravision row; the themed wall and floor colors; a LOW batch). (2) A TEST GAME before the plan: yes (the game-tester, a scratch copy of the install). (3) A WORN HAND NEVER CHANGES: the dip always says "Nothing happens." and keeps the potion, and a Hand carried but not worn keeps its 1 in 20 (rejected: it changes and comes off cleanly). (4) SIBLINGS, a multi-select, each its own commit: the bill cleanup (BUG-3592) and the black dragon passive (BUG-3593) taken; the interrupted donning not taken, so it is a LOW row. Session-level, not asked: the comment at remove_worn_item()'s early return; a second LOW row for the reviewer's and the census's notes on passive()'s older code; BUG-3592 recorded as vanilla's with an upstream row. | maintainer (0-4); session (the last lines) |
+| 2026-12-09 | Dark doorways and ultravision's dark squares (Phase 2 session 388, "resume phase 2"; AskUserQuestion x5 with eight questions, all as recommended, one of them asked twice after a premise of mine was corrected; plan approved). (0) UPSTREAM, checked at the start: NetHack-5.0 still at 88bd60674, five commits past the base c9f1621c2 - held with no question, by session 387's ruling. CI: run 48347527199 (91c912828) read "failure" only because mac-build was cancelled with no steps; RULED rerun it (`gh run rerun --failed`), and it passed - all nine jobs green. (1) THE SESSION'S PICK: the dark doorways MED row with the ultravision row (rejected: the themed wall and floor colors with door materials; session 387's two LOW rows; another LOW row). (2) READERS OF THE DRAWN GLYPH STAY AS 0.9.3: getpos's d / D skip a doorway that has gone dark and farlook says "dark part of a room" (rejected: keep the door hops by a last-seen-terrain test; hops and farlook both). (3) A FELT DOORWAY GOES BY THE DOOR: 0.9.3's two glyph-keyed arms for a hero who cannot reach the floor undo each other on every feel and make #close use a move each time (BUG-3594); the branch maps the door and darkens it as the reachable-floor tail does (rejected: 0.9.3's code as it is). (4) THE ROGUE LEVEL IS EXEMPT: its doorways keep drawing as doorways everywhere; 0.9.3 never places the level (rejected: no exemption - magic mapping, ultravision and a blind hero's feet would blank them). (5) reglyph_darkroom() LEARNS DOORWAYS, SAND AND GRASS, beyond 0.9.3 (BUG-3595; rejected: doorways only; a LOW row and no code). Asked twice: the first question said such squares come back lit on returning to a level, a reviewer's claim passed on without reading goto_level(); its vision_recalc(2) darkens them before the save, so the only reason left was the dark_room toggle, and the fold was kept on that footing (rejected: drop it). (6) ROGUE-LEVEL FLOOR SEEN ONLY BY ULTRAVISION DRAWS BLANK, as coded, the way dark floor does for every hero there (rejected: draw it as lit floor on that level). Not asked: the helper's region line and the removal of a dead term, both taken from the review; master's three dead hunks, not ported; the battery, approved with the plan. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 

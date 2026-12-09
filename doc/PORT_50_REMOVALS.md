@@ -877,6 +877,14 @@ tracker; sNNN = port session.
   the move -> free, like backing out of the first question. Not
   0.9.3's either, which charges the move too (ruled s385, BUG-3583,
   35e89ce45).
+- [x] A doorway with no door, or a broken one, always drawing as a
+  doorway -> 0.9.3's: it draws as dark floor when unlit or out of
+  sight, on the map, under magic mapping and when felt, and the
+  d / D door keys and farlook then treat it as dark floor. Beyond
+  0.9.3, by ruling: the Rogue level keeps 5.0's doorways, a blind
+  hero who cannot reach the floor feels one as dark every time, and
+  toggling dark_room keeps doorways, sand and grass (ruled s388,
+  BUG-3594, BUG-3595, commit pending).
 
 ### 2.4 Text and logs
 
