@@ -2326,6 +2326,9 @@ obj_unpolyable(struct obj *obj)
 {
     return (unpolyable(obj)
             || obj == uball || obj == uskin
+            /* the worn Hand of Vecna has merged with its wearer and
+               cannot come off, so it cannot change either */
+            || (obj == uarmg && is_art(obj, ART_HAND_OF_VECNA))
             || obj_resists(obj, 5, 95)
             /* special container that is immune to magic */
             || obj->otyp == CRYSTAL_CHEST);

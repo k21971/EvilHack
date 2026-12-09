@@ -327,7 +327,9 @@ remove_worn_item(
             (void) Boots_off();
         else if (obj == uarmg) {
             /* the Hand of Vecna has merged with the wearer and cannot
-               be taken off by theft or seduction */
+               be taken off by theft or seduction; it is still worn
+               when we return, so a caller that goes on to delete or
+               move the object has to test for the Hand first */
             if (is_art(uarmg, ART_HAND_OF_VECNA)) {
                 obj->in_use = oldinuse;
                 return;
