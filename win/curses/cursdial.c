@@ -1507,11 +1507,20 @@ curs_nonselect_menu_action(
         }
         break;
     default: {
-        int cmd = get_menu_key_cmd(menucmd);
+        /* a key code that is not a character (a function or keypad
+           key) is never a menu control key */
+        int cmd = (menucmd <= 0 || menucmd >= 255)
+                  ? MENUCMD_NONE : get_menu_key_cmd(menucmd);
+        /* paging and searching never close a menu by themselves */
+        boolean navigation = (cmd == MENUCMD_FIRST_PAGE
+                              || cmd == MENUCMD_LAST_PAGE
+                              || cmd == MENUCMD_NEXT_PAGE
+                              || cmd == MENUCMD_PREVIOUS_PAGE
+                              || cmd == MENUCMD_SEARCH);
 
 	switch (cmd) {
         case MENUCMD_NONE:
-            dismiss = TRUE;
+            /* not a menu control key: a selection menu ignores it */
             break;
         case MENUCMD_FIRST_PAGE:
             if (*curpage_p != 1) {
@@ -1581,7 +1590,8 @@ curs_nonselect_menu_action(
             break;
         }
 
-        if (how == PICK_NONE) {
+        /* any other key closes a display-only menu */
+        if (how == PICK_NONE && !navigation) {
             *num_selected_p = 0;
             dismiss = TRUE;
             break;
@@ -1636,7 +1646,9 @@ menu_get_selections(WINDOW *win, nhmenu *menu, int how)
             if (curletter <= 0 || curletter >= 256
                 || (!selectors[curletter] && !groupaccels[curletter])) {
                 menucmd = curletter;
-                switch (get_menu_key_cmd(menucmd)) {
+                /* only a character can be a menu control key */
+                switch ((menucmd <= 0 || menucmd >= 255)
+                        ? MENUCMD_NONE : get_menu_key_cmd(menucmd)) {
                 case MENUCMD_NONE:
                     break;
                 case MENUCMD_SELECT_PAGE:

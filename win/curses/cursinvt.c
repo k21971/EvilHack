@@ -251,7 +251,9 @@ curs_scroll_invt(WINDOW *win UNUSED)
 #endif
     case '\0':
     default:
-        switch (get_menu_key_cmd(menucmd)) {
+        /* only a character can be a menu control key */
+        switch ((menucmd <= 0 || menucmd >= 255)
+                ? MENUCMD_NONE : get_menu_key_cmd(menucmd)) {
         case MENUCMD_NONE:
         default:
         curses_nhbell();
