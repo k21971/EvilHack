@@ -247,7 +247,28 @@ menu_key(Widget w, XEvent *event, String *params, Cardinal *num_params)
     menu_info = wp->menu_information;
 
     if (in_nparams) {
-        ch = get_menu_cmd_key(*params[0]);
+        /* a translation names a paging command by its default key;
+           look up the key that command is bound to now */
+        switch (*params[0]) {
+        case DEF_MENUCH_PREVIOUS_PAGE:
+            menucmd = MENUCMD_PREVIOUS_PAGE;
+            break;
+        case DEF_MENUCH_NEXT_PAGE:
+            menucmd = MENUCMD_NEXT_PAGE;
+            break;
+        case DEF_MENUCH_FIRST_PAGE:
+            menucmd = MENUCMD_FIRST_PAGE;
+            break;
+        case DEF_MENUCH_LAST_PAGE:
+            menucmd = MENUCMD_LAST_PAGE;
+            break;
+        default:
+            menucmd = MENUCMD_NONE;
+            break;
+        }
+        /* any other character stands for itself */
+        ch = (menucmd != MENUCMD_NONE) ? get_menu_cmd_key(menucmd)
+                                       : *params[0];
     } else if (!perminv_scrolling)
         ch = key_event_to_char((XKeyEvent *) event);
     else
