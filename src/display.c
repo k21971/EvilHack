@@ -129,6 +129,7 @@ staticfn void display_monster(coordxy, coordxy,
 staticfn int swallow_to_glyph(int, int);
 staticfn void display_warning(struct monst *) NONNULLARG1;
 staticfn boolean mon_overrides_region(struct monst *, coordxy, coordxy);
+staticfn void map_uv_location(coordxy, coordxy);
 staticfn int check_pos(coordxy, coordxy, int);
 staticfn void get_bkglyph_and_framecolor(coordxy x, coordxy y, int *,
                                          uint32 *);
@@ -223,6 +224,15 @@ is_safemon(struct monst *mon)
  *      converted to functions.
  */
 
+/* An empty doorway - one with no door, or with a broken one - is drawn
+   dark when unlit or out of sight, the way floor is. 'gly' is the glyph
+   to judge it by: the remembered one, or back_to_glyph() for the door as
+   it is now. The Rogue level is left out: every door there is an empty
+   doorway, and dark floor is not drawn at all */
+#define dark_doorway(lev, gly) \
+    ((lev)->typ == DOOR && (gly) == cmap_to_glyph(S_ndoor) \
+     && !Is_rogue_level(&u.uz))
+
 /*
  * magic_map_background()
  *
@@ -243,7 +253,8 @@ magic_map_background(coordxy x, coordxy y, int show)
         /* Floor spaces are dark if unlit.  Corridors are dark if unlit. */
         if ((lev->typ == ROOM && glyph == cmap_to_glyph(S_room))
             || (lev->typ == SAND && glyph == cmap_to_glyph(S_sand))
-            || (lev->typ == GRASS && glyph == cmap_to_glyph(S_grass)))
+            || (lev->typ == GRASS && glyph == cmap_to_glyph(S_grass))
+            || dark_doorway(lev, glyph))
             glyph = (flags.dark_room && iflags.use_color)
                         ? cmap_to_glyph(DARKROOMSYM)
                         : GLYPH_NOTHING;
@@ -423,7 +434,8 @@ unmap_object(coordxy x, coordxy y)
             && ((lev->glyph == cmap_to_glyph(S_room) && lev->typ == ROOM)
                 || (lev->glyph == cmap_to_glyph(S_sand) && lev->typ == SAND)
                 || (lev->glyph == cmap_to_glyph(S_grass)
-                    && lev->typ == GRASS)))
+                    && lev->typ == GRASS)
+                || dark_doorway(lev, lev->glyph)))
             lev->glyph = cmap_to_glyph(S_stone);
     } else {
         levl[x][y].glyph = cmap_to_glyph(S_stone); /* default val */
@@ -798,6 +810,14 @@ feel_location(coordxy x, coordxy y)
             map_object(boulder, 1);
         } else if (IS_DOOR(lev->typ)) {
             map_background(x, y, 1);
+            /* an empty doorway is felt as dark, as it is further down
+               by a hero who reaches the floor; this goes by the door
+               just mapped, since going by what was remembered there
+               would undo itself on the next feel */
+            if (dark_doorway(lev, lev->glyph)
+                && (!lev->waslit || (flags.dark_room && iflags.use_color)))
+                show_glyph(x, y, lev->glyph = cmap_to_glyph(
+                                     flags.dark_room ? S_darkroom : S_stone));
         } else if (IS_ROOM(lev->typ) || IS_POOL(lev->typ)) {
             boolean do_room_glyph;
 
@@ -905,7 +925,8 @@ feel_location(coordxy x, coordxy y)
         /* Floor spaces are dark if unlit.  Corridors are dark if unlit. */
         if (((lev->typ == ROOM && lev->glyph == cmap_to_glyph(S_room))
              || (lev->typ == SAND && lev->glyph == cmap_to_glyph(S_sand))
-             || (lev->typ == GRASS && lev->glyph == cmap_to_glyph(S_grass)))
+             || (lev->typ == GRASS && lev->glyph == cmap_to_glyph(S_grass))
+             || dark_doorway(lev, lev->glyph))
             && (!lev->waslit || (flags.dark_room && iflags.use_color)))
             show_glyph(x, y, lev->glyph = cmap_to_glyph(
                                  flags.dark_room ? S_darkroom : S_stone));
@@ -920,6 +941,48 @@ feel_location(coordxy x, coordxy y)
                             ? PHYSICALLY_SEEN
                             : DETECTED,
                         is_worm_tail(mon));
+}
+
+/*
+ * map_uv_location()
+ *
+ * Map and show a location the hero sees only by ultravision. Whatever
+ * lies there shows as usual, but the location itself is unlit, so bare
+ * floor, a corridor or an empty doorway draws as dark
+ */
+staticfn void
+map_uv_location(coordxy x, coordxy y)
+{
+    struct rm *lev = &levl[x][y];
+    struct obj *otmp = vobj_at(x, y);
+    struct trap *ttmp = t_at(x, y);
+    struct engr *ep;
+    NhRegion *reg;
+
+    if (otmp && !covers_objects(x, y)) {
+        map_object(otmp, 1);
+    } else if (ttmp && ttmp->tseen && !covers_traps(x, y)) {
+        map_trap(ttmp, 1);
+    } else if (spot_shows_engravings(x, y)
+               && (ep = engr_at(x, y)) != 0
+               && ep->erevealed
+               && !covers_traps(x, y)) {
+        map_engraving(ep, 1);
+    } else if (lev->typ == CORR) {
+        show_glyph(x, y, lev->glyph = cmap_to_glyph(S_corr));
+    } else if (lev->typ == ROOM || lev->typ == SAND || lev->typ == GRASS
+               || dark_doorway(lev, back_to_glyph(x, y))) {
+        show_glyph(x, y, lev->glyph = cmap_to_glyph(DARKROOMSYM));
+    } else {
+        map_background(x, y, 1);
+    }
+
+    /* the rest is as _map_location() ends; newsym() has already shown
+       a region that lies over a spot one can walk or swim onto, so
+       this is for one over anything else, iron bars for instance */
+    update_lastseentyp(x, y);
+    if (!Blind && (reg = visible_region_at(x, y)) != 0)
+        show_region(reg, x, y);
 }
 
 /*
@@ -1052,6 +1115,8 @@ newsym(coordxy x, coordxy y)
                 display_warning(mon);
             } else if (glyph_is_invisible(lev->glyph)) {
                 map_invisible(x, y);
+            } else if (uv_cansee(x, y)) {
+                map_uv_location(x, y); /* seen, but it is dark there */
             } else {
                 _map_location(x, y, 1); /* map the location */
             }
@@ -1113,6 +1178,8 @@ newsym(coordxy x, coordxy y)
             else if (lev->glyph == cmap_to_glyph(S_sand) && lev->typ == SAND)
                 show_glyph(x, y, lev->glyph = cmap_to_glyph(DARKROOMSYM));
             else if (lev->glyph == cmap_to_glyph(S_grass) && lev->typ == GRASS)
+                show_glyph(x, y, lev->glyph = cmap_to_glyph(DARKROOMSYM));
+            else if (lev->glyph == cmap_to_glyph(S_ndoor) && lev->typ == DOOR)
                 show_glyph(x, y, lev->glyph = cmap_to_glyph(DARKROOMSYM));
             else
                 goto show_mem;
@@ -1939,6 +2006,14 @@ reglyph_darkroom(void)
     for (x = 1; x < COLNO; x++)
         for (y = 0; y < ROWNO; y++) {
             struct rm *lev = &levl[x][y];
+            /* sand, grass and an empty doorway are drawn dark as floor
+               is; this is how such a spot looks when it is lit. A door
+               is only ever remembered as dark, or as nothing, from when
+               it was an empty doorway, so the door as it is now is not
+               looked at: that would give away one put back since */
+            int litsym = (lev->typ == SAND) ? S_sand
+                         : (lev->typ == GRASS) ? S_grass
+                           : (lev->typ == DOOR) ? S_ndoor : S_room;
 
             if (!flags.dark_room) {
                 if (lev->glyph == cmap_to_glyph(S_corr)
@@ -1953,14 +2028,16 @@ reglyph_darkroom(void)
             if (!flags.dark_room || !iflags.use_color
                 || Is_rogue_level(&u.uz)) {
                 if (lev->glyph == cmap_to_glyph(S_darkroom))
-                    lev->glyph = lev->waslit ? cmap_to_glyph(S_room)
+                    lev->glyph = lev->waslit ? cmap_to_glyph(litsym)
                                              : GLYPH_NOTHING;
             } else {
-                if (lev->glyph == cmap_to_glyph(S_room) && lev->seenv
-                    && lev->waslit && !cansee(x, y))
+                if ((lev->glyph == cmap_to_glyph(S_room)
+                     || lev->glyph == cmap_to_glyph(litsym))
+                    && lev->seenv && lev->waslit && !cansee(x, y))
                     lev->glyph = cmap_to_glyph(S_darkroom);
                 else if (lev->glyph == GLYPH_NOTHING
-                         && lev->typ == ROOM && lev->seenv && !cansee(x, y))
+                         && (lev->typ == ROOM || litsym != S_room)
+                         && lev->seenv && !cansee(x, y))
                     lev->glyph = cmap_to_glyph(S_darkroom);
             }
         }
