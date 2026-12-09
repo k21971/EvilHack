@@ -17,7 +17,46 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-08, session 385: #TIP POURS
+- Phase 2 status (refreshed 2026-12-09, session 386: UPSTREAM
+  CATCH-UP 6 IS MERGED, AT c9f1621c2 WITH UPSTREAM'S SECURITY FIX
+  5c0a48e7f, AND PATCH FILES WENT OUT FOR THE THREE TREES THAT ARE
+  LIVE. Upstream's 5c0a48e7f closes a hole that, by its own message, was
+  used on nethack.alt.org that day: a forged glyph sequence in an
+  object's name read memory, and the tty message line could be
+  overrun. The branch had closed both on 2026-11-13 (BUG-3090,
+  BUG-3079) and never sent them. Upstream's commit left the curses
+  getlin copy open, so the Hardfought fork and TNNT each got two
+  patch files (upstream's commit, then the curses copies) and
+  0.9.3 got hot patch v5, which also closes a 0.9.3-only weak spot
+  found on the way (BUG-3584, a short sequence that decodes to
+  more bytes than it took). Then the merge, ruled at the session's
+  start: 44 commits, 14 conflicted files, 20 blocks (the pin moved
+  once, by four small commits upstream added during the work, at
+  the maintainer's word). A probe on
+  unmodified upstream showed that its week-old rewrite of menu
+  control keys broke menus in both ports the server uses - in tty
+  an entry's own letter ran a menu command (":" at the #loot menu
+  opened a search), in curses a stray key closed a selection menu
+  and dropped what was picked - and reading found three more slips
+  (curses paging and key codes, X11's paging keys). All are fixed
+  on the branch as follow-up commits (BUG-3585 to BUG-3588). Ruled:
+  menu keys follow upstream, a bound key replaces the default; a
+  key bound over another command's default wins (BUG-3589); the
+  Visual Studio run directory gets the full sysconf template
+  (BUG-3590). New in play: a monster in a timed sleep is not
+  blinded by a flash, no price quote for an object not seen up
+  close, a shopkeeper's "my", the plural snuff line. struct monst
+  grew by eight bytes, so older saves are refused. The reviewer
+  passed the hand work; three testers and five port builds passed.
+  Six upstream rows minted, and one Phase 2 MED row for a reader's
+  lead from the review (a worn Hand of Vecna dipped into a potion
+  of polymorph can be polymorphed in place; not run). NEXT: no
+  slice has a ruling behind it - that MED row once verified, the
+  dark doorways MED row with the ultravision row, or one of the
+  LOW rows; on the 5.0-fixes track
+  the menu regressions and the curses copies are the ones to cut
+  first -
+  after session 385 on 2026-12-08: #TIP POURS
   INTO A CONTAINER ON THE FLOOR, AS ON 0.9.3 (BUG-3578 to
   BUG-3583). Once the container to tip is picked the game asks
   about the containers on the hero's square - one question for a
@@ -1059,8 +1098,12 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
-  prefix; 80 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 77 LOW;
-  recounted 2026-12-08, session 385: the #tip MED closed, one LOW
+  prefix; 81 = 0 HIGH + 3 MED + 0 SWEEP + 1 untagged + 77 LOW;
+  recounted 2026-12-09, session 386: none closed, one MED minted
+  (the worn Hand of Vecna polymorphed in place, a reader's lead
+  from the catch-up 6 review; the patch files and the merge have
+  Phase 4's catch-up row and six Upstream-reportable rows);
+  session 385 on 2026-12-08: the #tip MED closed, one LOW
   minted (its residue row); session 384 the same day: none closed,
   one MED minted
   (#tip into a container on the floor; the census's eight fixes
@@ -1114,7 +1157,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  854 rows closed, 80 open
+  854 rows closed, 81 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -39969,6 +40012,29 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       The count path's `+ nfloor` in tipcontainer_gettarget() is
       always 0 today (dotip() counts only with one container on
       the square); kept so the count stays true by construction.
+- [ ] MED: a worn Hand of Vecna can be polymorphed out from under
+      its wearer (minted 2026-12-09, session 386; a READER'S LEAD
+      from the catch-up 6 review of upstream's new
+      add_to_billobjs() sanity test, NOT RUN). zap.c poly_obj()
+      calls `remove_worn_item(obj, TRUE);`, and steal.c
+      remove_worn_item() returns without taking the Hand off
+      (`if (is_art(uarmg, ART_HAND_OF_VECNA)) { ... return; }`, the
+      "merged with the wearer" rule written for theft); poly_obj()
+      then goes on to `delobj(obj);`. obj_unpolyable() lets an
+      artifact through 1 time in 20, and the new form is not gloves,
+      so nothing displaces it. Reach as read: #dip the worn Hand
+      into a potion of polymorph. The hero's own Hand: obfree()'s
+      "deleting worn obj" impossible and its setnotworn(). An UNPAID
+      one (sold, picked up again and worn in that shop): obfree()'s
+      bill arm returns first, upstream's new "add_to_billobjs: worn
+      obj" fires and clears the mask, and uarmg is left pointing at
+      the object on the bill chain. Pre-existing and EvilHack-only;
+      the merge only added the message. Verify in play before
+      planning; fix shapes the reviewer named: refuse it in
+      obj_unpolyable(), as dodip()'s sewage arm and the bag of
+      devouring already refuse the Hand; and / or setnotworn() ahead
+      of add_to_billobjs() in obfree(). Check 0.9.3 for the same
+      (frozen-unfixed entry if so).
 - [x] MED: a tortle shell outlasts the form that has it (minted
       2026-12-06, session 378, by the second reviewer of the HP
       regeneration slice; by reading, not run; 0.9.3 has it too). A
@@ -44270,6 +44336,109 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       Minted: five Upstream-reportable rows; no Phase 2 row.
       Official_nh50 at fbe8484a1; CLAUDE.md's repo table updated.
       Tracker f4998c468; pushed the same day.
+- [x] UPSTREAM CATCH-UP 6 to official 5.0.1 work-in-progress -
+      MERGED 2026-12-09 (session 386; ruled at the session's start on
+      upstream's security fix; plan
+      /root/.claude/plans/maintenance-upstream-catchup-6.md).
+      Merge 7b9c6e00c (parents 8b01b22df + official c9f1621c2,
+      the 5.0.1 WIP head of 2026-12-08), merge base fbe8484a1. Source:
+      official upstream through the `vanilla` remote. Range 44
+      commits / 62 files; none is ours. No hints file, sysconf, tile
+      file or patchlevel.h change in the range. Trial (scratch bare
+      clone, `merge-tree --write-tree`): tree a046058ef, 14
+      conflicted files, 20 blocks, 47 auto-merged.
+      THE PIN MOVED ONCE: the plan, the resolution and the batteries
+      were made at 5c0a48e7f (trial tree 95de2be55); upstream then
+      added four commits the same day - 903a1255e (map_glyphinfo()
+      maps an out-of-range glyph to GLYPH_UNEXPLORED), dce0ee5b7
+      (shorter comments), 7d1264970 (Snprintf() for the bounded tty
+      copies) and c9f1621c2 (sub_one_frombill()'s dummy no longer
+      inherits a worn mask, and add_to_billobjs() gains an
+      impossible() for a worn object) - and the maintainer said to
+      take them. Same conflict list; windows.c and getline.c
+      re-resolved to upstream's new wording; a delta battery, a
+      focused review and the port builds were run again at the new
+      pin.
+      WHAT IT BRINGS: 5c0a48e7f, the forged `\G` glyph read and the
+      unbounded tty copies into gt.toplines (the branch had the glyph
+      test and the getlin bound since 2026-11-13, BUG-3090 / 3079;
+      tty_yn_function() and tty_putmsghistory() arrive here);
+      98bbc7744 + e62a59da1, a monster in a timed sleep is not
+      blinded by light (new bit mtimed_sleep); 7e92740ba, no price
+      quote for an object not seen up close; 2a76c49ce, a shopkeeper
+      says "my" (my_your(), my_your_name()); ca3c89bf1, the plural
+      snuff line; 881a9f291 with db4edc4f3, 4d83b18f6, 3bc1ec716,
+      cd019b5a5, 41c0ad251, menu control keys become commands with
+      keys bound to them, in every window port; 702db4613, an
+      argument after -u is not a role; 1ba132eef and ef168375c, the
+      68000 speed-ups; the Makefile.nmake rewrite and MSYS work.
+      RESOLUTIONS: include/monst.h takes mtimed_sleep and msparebit
+      after EvilHack's bitfields (82 bits, "6 spare bits"; struct
+      monst 296 -> 304 bytes, older saves refused); sleep_monst()
+      keeps Cerberus's cap, m_calcdistress() the stoning test,
+      m_dowear_type() the gear re-check; doname_base() keeps the
+      branch's bounded quote call plus `&& dknown`; decode_glyph()
+      and hooked_tty_getlin() take upstream's wording of the same
+      fix; trapeffect_pit() keeps the branch's side (planned removal
+      1.2); options.c takes MENUCMD_SEARCH with "Enter" (upstream has
+      "Exter"); util/sfctool.c keeps the branch's
+      get_plname_from_file() call; Files and include/dungeon.h keep
+      the branch's names and macros; Makefile.nmake takes upstream's
+      $(OBJTTY) / $(OBJGUI) rewrite with EvilHack.exe, EvilHackW.exe,
+      EvilHackW.rc and telekinesis.o put back; afternethack.proj
+      keeps the branch's names with upstream's sysconf.template
+      entries and `;` separators. IN THE MERGE COMMIT TOO:
+      my_your_name() tests artifacts as yname() does - vanilla's
+      test names ART_ORB_OF_DETECTION, which EvilHack does not have,
+      so the merge state did not compile without it (found by
+      compiling the merge state of every file a follow-up changes).
+      FOLLOW-UPS, one commit each: a8a46a2fd the tty explicit choice
+      (BUG-3585); 4f7ec5e16 the curses stray key, paging and key
+      codes (BUG-3586, 3587); 20873f861 X11's paging keys
+      (BUG-3588); 889667215 mtimed_sleep cleared at
+      mcast_paralyze()'s freeze and at a monster taking off gear,
+      and tested in EvilHack's blindingflash(); 67317cdf7 the
+      bounded curses_message_win_puts() copy; 3972a1e2c the Visual
+      Studio template joined from both files (BUG-3590); cfcbdb14f
+      the bound key wins (BUG-3589). RULINGS: the decisions log row
+      of 2026-12-09.
+      KEPT AS UPSTREAM'S: a bound menu key replaces the default (was
+      an alias); the menu key help shows `^@` for a command with no
+      key; `{` and `}` accepted silently in tty menus.
+      IN PLAY, recorded and not changed: a timed sleeper also shrugs
+      off the "scales cover its eyes" spell and, if it hates light,
+      takes no camera or wand-of-light damage (the room being lit
+      still hurts it), as a naturally sleeping monster already did.
+      VERIFICATION: a probe on unmodified upstream (old fbe8484a1
+      against new 5c0a48e7f, scratch builds) before the plan; a
+      Plan-agent stress test (found BUG-3587 and 3588);
+      evilhack-code-reviewer PASS on the hand work, four LOW (the
+      DEL key and the X11 pass-through fixed, the tty braces
+      recorded, the template ruled); batteries T1 (menus and the
+      message line), T2 (gameplay) and D (the final build's delta),
+      old install against the scratch build, every leg PASS with
+      empty paniclogs - T1-7's tty perm_invent leg BLOCKED (not built
+      into tty on either binary); the X11, Qt6, MS-DOS, Amiga and
+      Atari port builds 0 errors with baseline warnings; `make
+      sfctool` clean. NOT RUN HERE: Windows (the nmake rewrite, the
+      project file's Exec, win/win32/mhmenu.c) and macOS - the CI run
+      on the push is their first check; X11 menus in play; the last
+      two-line change (the scroll prompt skip) was compiled, not
+      played. AT THE NEW PIN: a focused review of the four late
+      commits PASSED (add_to_billobjs()'s new impossible() against
+      every path that frees a worn object on this branch; one
+      pre-existing EvilHack-only lead, minted as a Phase 2 MED row:
+      the worn Hand of Vecna in poly_obj()); the five port builds
+      passed again with the same warning counts; delta battery E
+      PASSED (the forged glyph, the message line, five shop legs
+      under sanity_check with no add_to_billobjs line, hallucinated
+      and detected maps, and the curses scroll prompt, which no
+      longer shows `^@` for a command without a key - that leg
+      played the last two-line change). Minted: six
+      Upstream-reportable rows
+      (BUG-3585 to 3590) and one Phase 2 MED row; BUG-3090 and the
+      tty half of BUG-3079 closed as fixed upstream. Official_nh50
+      fast-forward and the CLAUDE.md repo table: at the hand-off.
 - [ ] PLATFORM PARITY (maintainer directive 2026-09-03: when the
       latest 5.0 is pulled in, EvilHack must reach FULL support on
       every platform 5.0 supports - not just tty/curses on Linux).
@@ -47975,7 +48144,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-11-12 | Wishing for a "zombifying <monster> corpse" starts a zombify timer for any monster: readobjnam() tests `d.zombify && zombie_form(&mons[d.mntmp])`, and zombie_form() returns NON_PM (-1, true) for a monster with no zombie form. A "zombifying newt corpse" carries a ZOMBIFY_MON timer (visible in #timeout) and, since acfb7ea97, eats as five points more rotten. Same line in fd4d169b6. Fix: `!= NON_PM`; BUG-3054, src/objnam.c, branch commit f4ba98734 | fixed on the branch; not sent; triage pending |
 | 2026-11-12 | Stacking keeps a zombie's kill from rising: merged() stops the absorbed object's timers ("really should merge the timeouts"), and mergable() keeps corpses apart only for is_reviver() species, so picking up a corpse that carries a ZOMBIFY_MON timer while holding a plain corpse of the same species leaves an ordinary stack - no zombie, and since acfb7ea97 no rot penalty either. Read in fd4d169b6 (invent.c has no zombify test); EvilHack master the same. Fix: a corpse with a ZOMBIFY_MON timer does not merge, beside the revivable-corpse rule; BUG-3055, src/invent.c, branch commit f4ba98734 | fixed on the branch; not sent; needs a vanilla repro; triage pending |
 | 2026-11-13 | Traditional-menu pickup: query_classes() (pickup.c) appends a class code to the caller's `oclasses[]` for every valid class symbol typed, with no duplicate check; the callers' buffers are `char[MAXOCLASSES + 10]` (pickup(), traditional_loot()). With menustyle:traditional, `,` on a pile of two or more classes and one symbol typed 28 or more times writes past the buffer (81 bytes under tty, 256 under curses); ggetobj() has the `!strchr(olets, oc_of_sym)` guard. Same line in fd4d169b6; the branch fired under ASan (stack-buffer-overflow WRITE in query_classes from both callers). Fix: append only when the class is not already listed; BUG-3093, src/pickup.c, branch commit db4924abd | fixed on the branch; not sent; triage pending |
-| 2026-11-13 | curses getlin echo overruns toplines[]: curses_message_win_getline() `Strcpy(gt.toplines, tmpbuf)` copies "<prompt> <answer>" into TBUFSZ (300) and the curses getlin takes 255 characters, so any prompt of 44 or more overruns it (the #annotate prompt is exactly 44: strlen 300 measured in gdb on the branch). tty hooked_tty_getlin() `Strcat(strcat(strcpy(gt.toplines, query), " "), obufp)` has the same shape (an EDIT_GETLIN default can be 255; nhl_getlin() passes any Lua prompt). Same code in fd4d169b6. Fix: bounded copies; BUG-3079, win/curses/cursmesg.c + win/tty/getline.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; triage pending |
+| 2026-11-13 | curses getlin echo overruns toplines[]: curses_message_win_getline() `Strcpy(gt.toplines, tmpbuf)` copies "<prompt> <answer>" into TBUFSZ (300) and the curses getlin takes 255 characters, so any prompt of 44 or more overruns it (the #annotate prompt is exactly 44: strlen 300 measured in gdb on the branch). tty hooked_tty_getlin() `Strcat(strcat(strcpy(gt.toplines, query), " "), obufp)` has the same shape (an EDIT_GETLIN default can be 255; nhl_getlin() passes any Lua prompt). Same code in fd4d169b6. Fix: bounded copies; BUG-3079, win/curses/cursmesg.c + win/tty/getline.c, branch commit 3fee9f6a3 | fixed on the branch; the TTY half FIXED UPSTREAM by 5c0a48e7f (2026-12-08, not our patch; catch-up 6 took upstream's wording); the CURSES half is still open at 5c0a48e7f - patch cut 2026-12-09, /root/nh50-curses-getline-toplines.patch (with the curses_message_win_puts() copy), not sent |
 | 2026-11-13 | Status hilite menu: in botl.c status_hilite_menu_add() the typed threshold goes into status_hilite_menu_choose_updownboth()'s `Sprintf(buf, "%s than %s", ...)` and the colorqry / attrqry prompts (all BUFSZ), and `Strcat(numstart, "%")` can add a 257th byte; under curses a threshold of 250 zeros and a digit passes the numeric checks. Same code in fd4d169b6; the branch fired under ASan (WRITE 262 in status_hilite_menu_choose_updownboth). Fix: cut the answer at QBUFSZ - 1 after getlin(); BUG-3080, src/botl.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; triage pending |
 | 2026-11-13 | hilite_status rule with ten threshold pairs: parse_status_hl1() fills all 21 rows of `hsbuf[MAX_THRESH][QBUFSZ]` and parse_status_hl2() / parse_condition() walk until an empty row, reading row 21 (`OPTIONS=hilite_status:hp/<1/red/.../<10/red`). Same code in fd4d169b6; the branch fired under ASan (READ in parse_status_hl2 while the rc is read). Fix: one spare row the splitter never writes; BUG-3088, src/botl.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; triage pending |
 | 2026-11-13 | Overview with a long annotation: dungeon.c print_mapseen() `Sprintf(eos(buf), " \"%s\"", mptr->custom)` then `" <- You %s here."` into buf[BUFSZ]; a 250-character #annotate text (curses) overruns it in #overview and the dumplog. Same code in fd4d169b6; the branch fired under ASan (WRITE 259 in print_mapseen). Fix: bound the annotation with `%.*s`, keeping room for the marker; BUG-3081, src/dungeon.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; triage pending |
@@ -47986,7 +48155,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-11-13 | Stethoscope / probe status lines: insight.c ustatusline() and mstatusline() build the condition list in info[BUFSZ] by unbounded Strcat(), ustatusline() adding a_monnam(u.ustuck). Same shape in fd4d169b6 (fewer clauses there; whether vanilla's own list can pass 255 is not checked); the branch's hero line fired under ASan with 265 characters of conditions. Fix on the branch: info[2 * BUFSZ]; BUG-3085, src/insight.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; needs a vanilla length check; triage pending |
 | 2026-11-13 | Orc "More info?" text: pager.c do_supplemental_info() `Sprintf(buf, textp[i], subs++ ? gang : fullname)` into buf[BUFSZ]; the name is everything after " called " in the farlook line. Same code in fd4d169b6 (read only; not reproduced on either tree). Fix: Snprintf(); BUG-3086, src/pager.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; needs a repro; triage pending |
 | 2026-11-13 | Warning symbol over a boulder: pager.c do_screen_description() `Strcat(out_str, " co-located with a boulder")` after append_str() may have filled out_str[BUFSZ] (SYMBOLS lines mapping the boulder and many monster classes to a warning character). Same code in fd4d169b6 (read only; not reproduced on either tree). Fix: bounded strncat(); BUG-3089, src/pager.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; needs a repro; triage pending |
-| 2026-11-13 | Forged glyph in a name: windows.c decode_glyph() accepts `\G` + the game's rndencode + four hex digits of glyph number and its three callers (decode_mixed(), the glyphinfo variant, utf8map.c) index glyphmap[] with it unchecked; FFFF is past MAX_GLYPH. Same code in fd4d169b6; on the branch a dagger named `\G<code>FFFF` crashed `;` farlook and `/` `o` (SEGV READ in map_glyphinfo). Fix: decode_glyph() returns 0 for a glyph >= MAX_GLYPH; BUG-3090, src/windows.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; triage pending |
+| 2026-11-13 | Forged glyph in a name: windows.c decode_glyph() accepts `\G` + the game's rndencode + four hex digits of glyph number and its three callers (decode_mixed(), the glyphinfo variant, utf8map.c) index glyphmap[] with it unchecked; FFFF is past MAX_GLYPH. Same code in fd4d169b6; on the branch a dagger named `\G<code>FFFF` crashed `;` farlook and `/` `o` (SEGV READ in map_glyphinfo). Fix: decode_glyph() returns 0 for a glyph >= MAX_GLYPH; BUG-3090, src/windows.c, branch commit 3fee9f6a3 | fixed on the branch; FIXED UPSTREAM by 5c0a48e7f (2026-12-08, not our patch - its message says the hole was used on nethack.alt.org that day; catch-up 6 took upstream's wording); closed, never sent |
 | 2026-11-13 | tty and the terminal's size: sys/share/ioctl.c getwindowsz() stores the kernel's size as is and the tty code keeps it in shorts (65530 rows turns negative: heap-buffer-overflow in tty_clear_nhwindow on the SIGWINCH, and in tty_end_menu at start-up); wintty.c tty_end_menu() divides by `lmax = min(52, rows - 1)` (FPE on a one-row terminal) and writes `curr->str[cols - 2]`. Same code in fd4d169b6; all three fired on the branch under ASan. Fix: cap LI / CO at 1000, floor lmax at 1 and the index at 0; BUG-3091, sys/share/ioctl.c + win/tty/wintty.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; triage pending |
 | 2026-11-13 | curses shrunk below its start-up minimum: the 15 x 40 check runs at start-up only; at 12 x 4 the resize redraw (curs_reset_windows -> curses_last_messages -> curses_message_win_puts) reaches cursmisc.c curses_str_remainder() with a negative width and aborts on `assert(IndexOk(last_space, substr))`. curses_break_str(), curses_message_win_getline() (`buffer / width`) and cursdial.c curses_line_input_dialog() (`remaining_buf / prompt_width`) take the same widths. Same code in fd4d169b6; the abort reproduced on the branch. Fix: floor the widths; BUG-3092, win/curses/cursmisc.c + cursmesg.c + cursdial.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; triage pending |
 | 2026-11-13 | Class name one character too long: mondata.c name_to_monclass() singularizes its input (mice -> mouse) and name_to_monplus() `strcpy(buf, in_str)` into buf[BUFSZ]; a 255-character curses answer at the class genocide (also polymorph and the wizard create prompts) becomes 257 bytes. Same code in fd4d169b6; the branch fired under ASan (WRITE 257 in name_to_monplus). Fix: bounded copy; BUG-3094, src/mondata.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; triage pending |
@@ -48109,6 +48278,12 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-08 | A floor meal that kills the eater is reported as "ate", and m_move() goes on with the dead monster (session 384; found by reading, then the death SEEN on the branch's new build; vanilla read at the base fbe8484a1, not run): meatcorpse() (mon.c) ends `ptr = mtmp->data; if (ptr != original_ptr) return !ptr ? 2 : 1;`, but nothing nulls a dead monster's `data`, so the 2 is unreachable. m_consume_obj() can kill: a baby purple worm that eats a wraith corpse gains a level, and at level 15 grow_up() finds purple worms genocided, sets the new data and calls mondied() ("As the baby purple worm grows up into a purple worm, it dies!"). meatcorpse() answers 1 and m_move() (monmove.c) calls mpickstuff() and the hide-under code for the dead monster and returns "moved"; dochug() is saved from an attack only by mattacku()'s own dead-attacker test. No wrong outcome found for a worm; the same shape in meatobj() was a real one (its upstream row, BUG-3287). Fix shape: `if (DEADMONSTER(mtmp)) return 2;` after m_consume_obj() | fixed on the branch (BUG-3574, 45cbdc727: the test added in meatcorpse() and in EvilHack's own meatjelly() and gollum_eat()); not sent; no patch cut; minor (hardening); triage pending |
 | 2026-12-08 | The here-menu's "Tip <box>" entry leaves its queued 'y' unread, and it runs as the next command or is read as an inventory letter (session 385; found by a Plan agent's stress test, then SEEN on the branch's old build, whose dotip() is vanilla's in these lines; vanilla read at the base fbe8484a1 and at 702db4613, not run): cmd.c's MCMD_TIP does `cmdq_add_ec(CQ_CANNED, dotip); cmdq_add_key(CQ_CANNED, 'y');` for "There is foo here; tip it?". dotip() asks that only with ONE container on the square. With two (or more) it calls choose_tip_container_menu() and nothing pops the key: after the tip rhack() runs it as a command - with number_pad off the hero steps northwest. Picking "tip something being carried" in that menu, or failing check_capacity() / able_to_loot() (a levitating hero: "You can't reach the floor."), reaches getobj(), which takes the 'y' as inventory letter y: a food ration there gives "Some crumbs spill onto the floor." with no prompt, a container there is emptied. Fix shape: cmdq_clear(CQ_CANNED) before the menu and when the floor question is skipped, both only without the m prefix (the item-action entry queues do_reqmenu, dotip and the item's letter and still needs it), and at the top of tipcontainer() | fixed on the branch (BUG-3582, 2467ea718); not sent; no patch cut; minor (a wrong move or a wrong item tipped, here-menu users only); triage pending |
 | 2026-12-08 | Backing out of #tip's "Where to tip the contents of X" menu with ESC tips nothing and still uses the move (session 385; the reviewer's LOW, then timed in play on the branch: u.umovement 24 -> 12; vanilla read at the base fbe8484a1, not run): tipcontainer() is void and returns early when tipcontainer_gettarget() reports the cancel, and all four callers (dotip() three times, choose_tip_container_menu()) then `return ECMD_TIME;`. Backing out of the source question or the source menu is free (ECMD_OK / ECMD_CANCEL). Fix shape: tipcontainer() returns whether the player backed out and the callers return ECMD_CANCEL for it | fixed on the branch (BUG-3583, 35e89ce45; RULED free 2026-12-08); not sent; no patch cut; minor (a design nicety more than a bug - upstream may not want it); triage pending |
+| 2026-12-09 | tty: a menu entry's own letter runs a menu command when it is also a menu control key (session 386; found reading the catch-up 6 trial, then CONFIRMED BY PLAY on unmodified upstream, old fbe8484a1 against new 5c0a48e7f): 881a9f291's rewrite of process_menu_window() (with 3bc1ec716 / cd019b5a5) lets `case MENU_EXPLICIT_CHOICE: morc = really_morc;` fall into a `default:` block that starts with `int menucmd = get_menu_key_cmd(morc);`. `:` at the #loot menu opens "Search for:" instead of looking inside, `-` at `w` `?` does nothing instead of "You are bare handed.", `,` and `\` at #call, `~` at the role menu and `:` in the `#?` list are dead; curses is not affected. Fix shape: remember that the selector test fired (`morc != really_morc`) and use MENUCMD_NONE for it. Cosmetic, same commit range: `{` and `}` are now accepted silently in every tty menu | fixed on the branch (BUG-3585, a8a46a2fd); not sent; no patch cut; REGRESSION in a week-old commit, strong candidate; triage pending |
+| 2026-12-09 | curses: any key that is neither an entry's letter nor a menu control closes a selection menu, and a paging key closes a display-only one (session 386; the first half CONFIRMED BY PLAY on unmodified upstream at 5c0a48e7f, the second from reading): 881a9f291's curs_nonselect_menu_action() does `case MENUCMD_NONE: dismiss = TRUE;` for every menu kind and runs `if (how == PICK_NONE) { ... dismiss = TRUE; }` after every key that reaches its `default:` arm. In a `D` menu with one item selected a stray `Z` closes the menu and DROPS the item; `w` `?`, `O` and `i` just close. Fix shape: MENUCMD_NONE does nothing; the PICK_NONE dismissal skips the four paging commands and search | fixed on the branch (BUG-3586, 4f7ec5e16); not sent; no patch cut; REGRESSION, strong candidate (a wrong key drops items); triage pending |
+| 2026-12-09 | curses: key codes above 254 are looked up as menu control characters (session 386; the Plan agent's stress test, by reading, not reproduced): 881a9f291 dropped the `(curletter <= 0 || curletter >= 255)` guard, so the raw getch() int reaches get_menu_key_cmd(char) in curs_nonselect_menu_action(), menu_get_selections() and curs_scroll_invt(): KEY_B2 (0x15E) is cut to `^`, KEY_A1 (0x15C) to `\`. Fix shape: the old bound at the three sites | fixed on the branch (BUG-3587, 4f7ec5e16, one commit with BUG-3586); not sent; no patch cut; triage pending |
+| 2026-12-09 | X11: PgUp, PgDn, Home and End do nothing in menus (session 386; the Plan agent's stress test, by reading - X11 builds here and cannot be played): the translations still send `menu_key(<)` and the like, and menu_key() still does `ch = get_menu_cmd_key(*params[0]);`, which since 881a9f291 takes a MENUCMD_* number, returns '\0' for '<' and the key is dropped. Fix shape: map the four default characters to their paging commands first; any other character stands for itself | fixed on the branch (BUG-3588, 20873f861); not sent; no patch cut; needs someone with an X display to confirm; triage pending |
+| 2026-12-09 | Menu keys: binding a command to a key that is still another command's default leaves it with no key (session 386; battery T1-6 on the merged branch, tty and curses; upstream read at 5c0a48e7f, not run): with `menu_first_page:<` add_menu_cmd_alias() stores '<' in the first-page entry, so '^' is gone, while get_menu_key_cmd() returns the first entry holding '<', previous page. Fix shape: binding a key clears it from any other command. Display, upstream's: a command with no key shows as `^@` in the menu key help (visctrl of NUL) | fixed on the branch (BUG-3589, cfcbdb14f; RULED 2026-12-09 the bound key wins); not sent; no patch cut; minor; triage pending |
+| 2026-12-09 | Visual Studio: afternethack.proj's new sysconf.template entries use a space for a separator in Inputs, Outputs and Delete (`$(DatDir)opthelp $(SysUnixDir)sysconf`; the Copy lists are right), and the template is sys/unix/sysconf alone, without sys/windows/sysconf-addons.txt, which Makefile.nmake and vs/package/package.nmake append; copy_sysconf_content() installs it as the sysconf on first start (session 386; the catch-up 6 conflict and the reviewer's LOW, by reading - no MSBuild here) | fixed on the branch (BUG-3590, 7b9c6e00c and 3972a1e2c; RULED 2026-12-09 join both files; the CI Visual Studio job is the first check); not sent; no patch cut; minor; triage pending |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -48880,6 +49055,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-07 | Planned removal 1.5, the last one (Phase 2 / session 383, "resume phase 2"; AskUserQuestion x2 with three questions, all as recommended; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 still at b91f92443, 24 commits past the base fbe8484a1, nothing new since session 382. (1) THE AMIGA AND THE CLASSIC MAC, which draw the dashes at critical HP since the 2026-10-29 catch-up (they cannot blink): THE DASHES GO THERE TOO, so no port blinks or draws dashes and repad_with_dashes() is deleted (recommended; offered: tty and curses only, as the 2026-10-17 ruling was worded, the two ports keeping vanilla's dashes and the function staying for them). (2) THE BAR THAT GOES PLAIN after an update of the title alone (the reviewer's LOW; vanilla's, from the same upstream commit; BUG-3569): FIX TTY AND THE AMIGA IN THIS COMMIT - tty takes 0.9.3's own lines, the Amiga its own bar colour variable (recommended; offered: tty only, the Amiga left vanilla's with a LOW row; leave both as vanilla's with a LOW row and an upstream row). (3) A SECOND TESTER PASS on the final binary, asked with (2): RUN IT (recommended; offered: skip, the fix resting on the build, the reviewer's reading and CI). Not asked: the removal itself (ruled 2026-10-17, the criticalhp rule kept); the Guidebook's "video attributes ... ignored in favor of inverse" sentence staying - the planned entry wanted it gone as no longer true of curses, but 0.9.3's curses bar draws with a fixed inverse too (the approved plan); the first battery, named in the approved plan; the rerun of a cancelled macOS job of the previous push (run 47921466383, green afterwards). | maintainer (1-3); session (0, the last lines) |
 | 2026-12-08 | The statement census's read of EvilHack's own functions, and its fix slice (Phase 2 and 5 / session 384, "resume phase 2"; AskUserQuestion x4 with eight questions; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 at 5a3e8f076, 25 commits past the base fbe8484a1; the one new commit updates the NetHackW.exe manifest. (1) THE SESSION'S PICK, nothing being ruled first: THE CENSUS PILOT OF 32 (recommended; offered: the dark doorways MED row, a slice of small LOW rows, the upstream catch-up merge). (2) THE REST OF THE FRAME, after the pilot's one gap in 32 functions for 731k reader tokens: READ THE REMAINING 124 NOW, then one fix slice (recommended; offered: fix the pilot's finds first; close it unread). (3) ACHIEVEMENTS IN #conduct (5.0 shows them only at game end or in wizard mode): 0.9.3's - SHOWN DURING PLAY, in 5.0's order and wording with EvilHack's own lines (recommended; offered: keep 5.0's). (4) FOUR SMALL DIFFERENCES, one multi-select, the first two recommended. TAKEN: an UNLOCKED iron safe or crystal chest is a goal like any box (a RE-ASK on a corrected premise - BUG-2782's "never a goal" was ruled on text saying 0.9.3 never targets them, and 0.9.3 refuses only locked ones); " You have no achievements." for a hero with none. NOT TAKEN: the pet intrinsic line, where 5.0 prints for a resistance the pet already has from worn gear and 0.9.3 is silent (against my pick); the two Oracle achievement lines of 0.9.3 (5.0's one stays). (5) FOUR MORE after the full read, one multi-select, the first three recommended: ALL FOUR TAKEN - healing before summoning (0.9.3 ac8db733f); the forge dip destroys the item whatever is wielded (b2c59d9b5); the avalanche's item loss goes by the full roll like its sibling spells; the wizard-mode ^S and autocomplete, on 5.0's #wizcast. (6) TIPPING INTO A CONTAINER ON THE FLOOR (0.9.3 1699ce532), held as a session note since the magic chest slice: ITS OWN SLICE, A MED ROW (recommended; offered: port it in this slice; keep 5.0's carried-only picker). (7) THE #conduct DESCRIPTION, a hunk of c7c9b5679 the reviewer found missing from the first cut: THE SHORTER "list voluntary challenges and completed achievements" (recommended; offered: 0.9.3's 72-character text, which the 80-column `#?` list cuts after "completed"; keep 5.0's). (8) THREE WORDING POINTS, one multi-select, the first recommended. TAKEN: the past tense at game end, " You had no achievements.". NOT TAKEN: the end-of-game question always naming achievements; #chronicle showing the two prize events during play. Not asked: the shopkeeper's `!mtmp->isshk`, the death test after a floor meal and the two hand riders beside the avalanche, each named in the approved plan; the batteries, named in the plan; the short confirm pass on the final binary after the text edits. | maintainer (1-8); session (0, the last lines) |
 | 2026-12-08 | #tip into a container on the floor (Phase 2 / session 385, "resume phase 2"; AskUserQuestion x3 with six questions, all as recommended; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 at 702db4613, 26 commits past the base fbe8484a1; the one new commit is Windows argument parsing ("'wizard' isn't a role ID if it follows -u", src/earlyarg.c). (1) THE SESSION'S PICK: THE #TIP MED ROW (recommended, the port state's NEXT; offered: the dark doorways MED row, a LOW hardening row, reading the unverified leads). (2) PROMPT SHAPE: 0.9.3'S TWO QUESTIONS - the floor first ("There is a chest here; tip into it?" for one box or under menustyle Traditional, a "Tip into which container?" menu for two or more), then the carried menu; the magic chest moves into the floor question; the m prefix skips it, and so the inventory item menu's Tip entry offers no floor target (rejected: one combined menu, whose automatic letters clash with carried containers' inventory letters). (3) REACH AND HANDS: a floor target is offered only to a hero who could tip a floor box (reach, capacity, no water or lava, limbs) and has a free hand, a box known to be locked is not offered, the magic chest follows the same rule (rejected: hands only; 0.9.3's no tests). (4) q / ESC AT "tip into it?" CANCELS (rejected: 0.9.3's spill onto the floor, read as a slip - the line is the source question's, where the same return means cancel). (5) IN A SHOP the hero's own things tipped into a box the SHOP owns are SOLD AT ONCE, as when tipped onto its floor; into his own box nothing is sold (rejected: asked item by item, as #loot's put-in). sellobj()'s own arms follow as for a dropped item: an angry keeper takes the goods unpaid, into the hero's own box too; gold becomes credit in either box; a keeper without cash gives credit; an item he does not buy, or a full bill, is "uninterested" and stays the hero's. (6) AFTER THE BATTERY, the cancel's move: FREE AT BOTH TARGET QUESTIONS - the new floor question and ESC at the existing carried menu, which costs a move on 0.9.3 and vanilla 5.0 (rejected: leave it; free at the new question only). Not asked, named in the approved plan: menu or question by the number of candidates; "on the floor" as the menu's last line when nothing carried can take the contents; default `q` under query_menu; the shop's bag of tricks charged its usage fee; the blast arm brought in line with in_container()'s; the stop when a floor target leaves the square; the queued here-menu key (the stress test's MUST-FIX), where one clear before the box menu went beyond the plan's wording and was named in the hand-back; the Guidebook sentence; the battery of three testers. | maintainer (1-6); session (0, the last lines) |
+| 2026-12-09 | The security patch files and upstream catch-up 6 (session 386, "resume phase 2"; AskUserQuestion x6 with ten questions; two plans approved). (0) UPSTREAM at the session's start: NetHack-5.0 at 5c0a48e7f, 40 commits past the base fbe8484a1, its head a security fix whose message says the hole was used on nethack.alt.org on 2026-12-08. (1) THE SESSION'S PICK, three questions: CATCH-UP MERGE 6 NOW (over the recommended hand-port of the three tty copies the branch still lacked, and over leaving them); PATCH FILES for NetHack50, tnnt and a 0.9.3 hot patch (all three ticked); the merge and the patch files are the whole session (free text, over a Phase 2 row). (2) PATCH EXTRAS, both ticked: 0.9.3's decode_mixed() takes only a full ten-character sequence (BUG-3584), and curses_message_win_puts()'s copy is bounded in all three trees. (3) THE MENU PROBE: run it on a scratch build of unmodified upstream before the merge plan (as recommended). (4) MENU KEYS: REPLACE, AS UPSTREAM - a bound key replaces the command's default (over the recommended 0.9.3 alias rule). (5) THE VISUAL STUDIO SYSCONF TEMPLATE: JOIN BOTH FILES (as recommended; over upstream's unix-only copy and the branch's no-template form). (6) A KEY BOUND TO ANOTHER COMMAND'S DEFAULT: THE BOUND KEY WINS (as recommended; over upstream's keyless command). (7) THE PIN: MOVED from 5c0a48e7f to c9f1621c2 when upstream added four small commits during the work ("yes please" to the hand-off's offer to move it and redo the checks; the hand-off had kept the approved pin). Folded in under the plans' stated rationale and named in the hand-backs: the timed-sleep test in EvilHack's own blindingflash(), the bounded curses_message_win_puts() copy on the branch itself, the scroll prompt leaving a keyless command out, my_your_name()'s artifact test moved into the merge commit when the merge state would not compile without it. | maintainer (1-7); session (0, the last lines) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
