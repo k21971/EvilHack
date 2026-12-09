@@ -127,7 +127,10 @@ curses_message_win_puts(const char *message, boolean recursed)
     }
 
     if (!recursed) {
-        strcpy(gt.toplines, message);
+        /* don't rely on every caller keeping message shorter than
+           toplines[]; message history still gets all of it */
+        (void) strncpy(gt.toplines, message, sizeof gt.toplines - 1);
+        gt.toplines[sizeof gt.toplines - 1] = '\0';
         mesg_add_line(message);
     }
 
