@@ -3956,6 +3956,11 @@ add_to_billobjs(struct obj *obj)
     if (obj->owornmask) {
         impossible("add_to_billobjs: worn obj (%d: 0x%08lx)", obj->otyp,
                    obj->owornmask);
+        /* take it out of the hero's worn slot too, as obfree() does
+           for a worn object that is not on a bill; clearing the mask
+           alone leaves the slot pointing at an object that is freed
+           once it has been paid for */
+        setnotworn(obj);
         obj->owornmask = 0L;
     }
 }
