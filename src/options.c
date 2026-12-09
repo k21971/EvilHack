@@ -8508,6 +8508,14 @@ add_menu_cmd_alias(char from_ch, int to_cmd)
 {
     int i;
 
+    /* a key does one thing: binding it takes it away from any other
+       menu command, which has no key until it is bound again */
+    for (i = 0; i < MAX_MENU_MAPPED_CMDS; i++)
+        if (gm.mapped_menu_cmds[i].key == from_ch
+            && gm.mapped_menu_cmds[i].cmd != MENUCMD_NONE
+            && (int) gm.mapped_menu_cmds[i].cmd != to_cmd)
+            gm.mapped_menu_cmds[i].key = '\0';
+
     for (i = 0; i < MAX_MENU_MAPPED_CMDS; i++)
         if (gm.mapped_menu_cmds[i].cmd == MENUCMD_NONE
             || (int)gm.mapped_menu_cmds[i].cmd == to_cmd) {
@@ -8538,6 +8546,9 @@ get_menu_key_cmd(char ch)
 {
     int i;
 
+    /* a command that lost its key keeps an entry with no key in it */
+    if (!ch)
+        return MENUCMD_NONE;
     for (i = 0; i < MAX_MENU_MAPPED_CMDS; i++)
         if (gm.mapped_menu_cmds[i].key == ch)
             return gm.mapped_menu_cmds[i].cmd;
@@ -8587,6 +8598,8 @@ collect_menu_keys(
         if (scrollmask & scroll_keys[i].maskindx) {
             char c = get_menu_cmd_key(scroll_keys[i].cmdkey);
 
+            if (!c) /* the command has no key to offer */
+                continue;
             if (printable)
                 Strcat(outbuf, visctrl(c));
             else
