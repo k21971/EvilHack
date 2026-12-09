@@ -10219,7 +10219,12 @@ passive(
                         break;
                     } else if (aatyp == AT_WEAP || aatyp == AT_CLAW
                                || aatyp == AT_MAGC || aatyp == AT_TUCH) {
-                        if (obj_resists(weapon, 0, 0)) {
+                        /* the worn Hand of Vecna is part of the hero's
+                           body, as disintegrate_arm() has it */
+                        if (weapon == uarmg
+                            && is_art(weapon, ART_HAND_OF_VECNA)) {
+                            break;
+                        } else if (obj_resists(weapon, 0, 0)) {
                             pline_The("%s %s and cannot be disintegrated.",
                                       xname(weapon),
                                       rn2(2) ? "resists completely"
