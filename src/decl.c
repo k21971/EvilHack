@@ -551,8 +551,7 @@ static const struct instance_globals_m g_init_m = {
     FALSE, /* m_using */
     UNDEFINED_VALUES, /* m */
     /* options.c */
-    UNDEFINED_VALUES, /* mapped_menu_cmds */
-    UNDEFINED_VALUES, /* mapped_menu_op */
+    { UNDEFINED_VALUES }, /* mapped_menu_cmds */
     /* region.c */
     0, /* max_regions */
     /* trap.c */
@@ -577,7 +576,6 @@ static const struct instance_globals_n g_init_n = {
     UNDEFINED_PTR,   /* new_locations */
     UNDEFINED_VALUE, /* n_loc_filled */
     /* options.c */
-    0, /* n_menu_mapped */
     /* potion.c */
     FALSE, /* notonhead */
     /* questpgr.c */
@@ -1233,6 +1231,10 @@ decl_globals_init(void)
     gv.valuables[2].size = 0;
     gs.stored_4bit_valuemask = (long) ((long) 0xF << (cg.long_bits - 5));
     gs.stored_4bit_removalmask = ~gs.stored_4bit_valuemask;
+
+#ifndef SFCTOOL
+    init_default_menu_keys();
+#endif
 
 #if 0
     MAGICCHECK(g_init);

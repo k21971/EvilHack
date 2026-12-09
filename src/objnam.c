@@ -2160,7 +2160,8 @@ doname_base(
 
         if (price > 0L)
             record_price_quote(obj->otyp, price / obj->quan, TRUE);
-    } else if (iflags.pricequotes && !objects[obj->otyp].oc_name_known) {
+    } else if (iflags.pricequotes && !objects[obj->otyp].oc_name_known
+               && dknown) {
         append_price_quote(bp_end - (BUFSZ - 1), &bp_eos, obj->otyp);
         ConcUpdate(bp);
     }
@@ -2976,6 +2977,32 @@ Ysimple_name2(struct obj *obj)
     char *s = ysimple_name(obj);
 
     *s = highc(*s);
+    return s;
+}
+/* returns "[your ]xname(obj)" or "my xname(obj)" or "the xname(obj)" */
+char *
+my_your_name(struct obj *obj)
+{
+    char *s = cxname(obj);
+
+    /* leave off "your" for most of your artifacts, but prepend
+     * "your" for unique objects and "foo of bar" quest artifacts;
+     * the artifact test is yname()'s */
+    if (!carried(obj) || !obj_is_pname(obj)
+        || (obj->oartifact >= ART_XIUHCOATL
+            && obj->oartifact != ART_GJALLAR)
+        || obj->oartifact == ART_DRAGONBANE
+        || obj->oartifact == ART_MAGIC_8_BALL
+        || obj->oartifact == ART_WAND_OF_ORCUS
+        || obj->oartifact == ART_BAG_OF_THE_HESPERIDES
+        || obj->oartifact == ART_GAUNTLETS_OF_PURITY
+        || obj->oartifact == ART_HAMMER_OF_THE_GODS) {
+        char *outbuf = my_your(nextobuf(), obj);
+        int space_left = BUFSZ - 1 - Strlen(outbuf);
+
+        s = strncat(outbuf, s, space_left);
+    }
+
     return s;
 }
 

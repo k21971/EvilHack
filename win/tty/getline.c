@@ -78,7 +78,8 @@ hooked_tty_getlin(
 
     for (;;) {
         (void) fflush(stdout);
-        /* query and input together can be longer than toplines[] */
+        /* query (QBUFSZ) plus obufp (BUFSZ, preloaded under EDIT_GETLIN)
+           can exceed gt.toplines[TBUFSZ]; truncate */
         Snprintf(gt.toplines, sizeof gt.toplines, "%s %s", query, obufp);
         term_curs_set(1);
         c = pgetchar();

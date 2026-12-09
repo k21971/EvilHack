@@ -205,7 +205,10 @@ struct monst {
     Bitfield(mstone, 3);     /* monster is turning to stone */
     Bitfield(mberserk, 1);   /* monster is berserk */
     Bitfield(minsects, 1);   /* monster summoned via CLC_INSECTS spell */
-    /* no spare bits: one more grows struct monst */
+    Bitfield(mtimed_sleep, 1); /* Meaningful only while mfrozen is
+                                * non-zero and mcanmove is clear */
+    Bitfield(msparebit, 1);
+    /* 6 spare bits */
 
     uchar mwither;           /* withering; amount of turns left till
                               * recovery */
@@ -333,6 +336,8 @@ struct monst {
 
 #define engulfing_u(mon) (u.uswallow && (u.ustuck == (mon)))
 #define helpless(mon) ((mon)->msleeping || !(mon)->mcanmove)
+#define timed_sleep(mon) \
+    ((mon)->mtimed_sleep && (mon)->mfrozen && !(mon)->mcanmove)
 
 #define mon_perma_blind(mon) (!mon->mcansee && !mon->mblinded)
 

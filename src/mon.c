@@ -1876,9 +1876,11 @@ m_calcdistress(struct monst *mtmp)
         mtmp->mcansee = 1;
     /* limbs that have turned to stone stay still when a paralysis or
        a busy spell runs out */
-    if (mtmp->mfrozen && !--mtmp->mfrozen
-        && (!mtmp->mstone || mtmp->mstone > 2))
-        mtmp->mcanmove = 1;
+    if (mtmp->mfrozen && !--mtmp->mfrozen) {
+        if (!mtmp->mstone || mtmp->mstone > 2)
+            mtmp->mcanmove = 1;
+        mtmp->mtimed_sleep = 0;
+    }
     if (mtmp->mfleetim && !--mtmp->mfleetim)
         mtmp->mflee = 0;
 
