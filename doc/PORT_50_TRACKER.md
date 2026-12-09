@@ -17,7 +17,29 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-09, session 386: UPSTREAM
+- Phase 2 status (refreshed 2026-12-09, session 387: A WORN HAND OF
+  VECNA NO LONGER POLYMORPHS (BUG-3591 to BUG-3593). The reader's
+  lead of session 386 was run first and held: dipping the worn Hand
+  into a potion of polymorph took 1 time in 20, the game deleted
+  the Hand while it was still in the glove slot, and for an unpaid
+  Hand in a shop the slot was left on freed memory once the bill
+  was paid - no gloves ever again, and the Hand's regeneration,
+  half physical damage and sickness immunity kept for good. Ruled:
+  a worn Hand never changes ("Nothing happens." every time); one
+  carried but not worn keeps its 1 in 20. A census of the other 47
+  remove_worn_item() calls found no second stranded caller; two
+  smaller siblings were folded in by ruling (add_to_billobjs()
+  clears the worn slot as well as the mask, vanilla's; passive()'s
+  black dragon armor arm spares the worn Hand) and a third became
+  a LOW row (a thief interrupting the Hand's donning). The
+  reviewer passed it and a tester ran it before and after. 0.9.3
+  has the bug, frozen. Upstream was checked at the start: five
+  commits past the base, its head does not compile, and the
+  branch already had every overflow fix in the range; ruled hold,
+  port nothing. NEXT: no slice has a ruling behind it - the dark
+  doorways MED row with the ultravision row, or one of the LOW
+  rows -
+  after session 386 on 2026-12-09: UPSTREAM
   CATCH-UP 6 IS MERGED, AT c9f1621c2 WITH UPSTREAM'S SECURITY FIX
   5c0a48e7f, AND PATCH FILES WENT OUT FOR THE THREE TREES THAT ARE
   LIVE. Upstream's 5c0a48e7f closes a hole that, by its own message, was
@@ -1098,8 +1120,12 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
-  prefix; 81 = 0 HIGH + 3 MED + 0 SWEEP + 1 untagged + 77 LOW;
-  recounted 2026-12-09, session 386: none closed, one MED minted
+  prefix; 82 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 79 LOW;
+  recounted 2026-12-09, session 387: the worn Hand of Vecna MED
+  closed (BUG-3591 to BUG-3593), two LOW minted (a thief
+  interrupting the Hand's donning; three notes on passive()'s
+  dragon-scaled armor section);
+  session 386 the same day: none closed, one MED minted
   (the worn Hand of Vecna polymorphed in place, a reader's lead
   from the catch-up 6 review; the patch files and the merge have
   Phase 4's catch-up row and six Upstream-reportable rows);
@@ -1157,7 +1183,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  854 rows closed, 81 open
+  855 rows closed, 82 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -1169,7 +1195,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
     one - and the bag of devouring refuses a bag holding one).
   - 2 MED: door-material colors (an unported master feature; it
     stays with Phase 4) and doorless doorways that never draw dark
-    (minted 2026-11-28, session 362, the old doorway thread). #tip
+    (minted 2026-11-28, session 362, the old doorway thread). The
+    worn Hand of Vecna polymorphed in place (minted 2026-12-09,
+    session 386) was closed by session 387 (BUG-3591..3593). #tip
     that could not pour into a container on the floor (minted
     2026-12-08, session 384) was closed by session 385
     (BUG-3578..3583). The
@@ -1946,7 +1974,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
     the endgame plane order and the Convict / Infidel pet names
     turned out landed in Phase 3 and were ticked by session 310),
     and the standing per-subsystem archive sweep.
-  - 57 LOW: small parity rows, quirks and watch/record-only items.
+  - 79 LOW: small parity rows, quirks and watch/record-only items.
     Session 309 closed the session 302 record pair: a hero under the
     water with goggles sees through puddles and sewage, and a tiny
     hero under a puddle that dries up comes out at once
@@ -40012,7 +40040,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       The count path's `+ nfloor` in tipcontainer_gettarget() is
       always 0 today (dotip() counts only with one container on
       the square); kept so the count stays true by construction.
-- [ ] MED: a worn Hand of Vecna can be polymorphed out from under
+- [x] MED: a worn Hand of Vecna can be polymorphed out from under
       its wearer (minted 2026-12-09, session 386; a READER'S LEAD
       from the catch-up 6 review of upstream's new
       add_to_billobjs() sanity test, NOT RUN). zap.c poly_obj()
@@ -40035,6 +40063,72 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       devouring already refuse the Hand; and / or setnotworn() ahead
       of add_to_billobjs() in obfree(). Check 0.9.3 for the same
       (frozen-unfixed entry if so).
+      CLOSED 2026-12-09 (session 387; BUG-3591, 34cc30840). RUN
+      FIRST (battery V on the installed build, 4 takes in 71 dips):
+      the reading holds. The hero's own Hand prints "obfree:
+      deleting worn obj (199: 16)" and the slot is cleaned. An
+      UNPAID Hand (3 games) prints "add_to_billobjs: worn obj (199:
+      0x00000010)" and uarmg stays on the bill object; paying frees
+      it, and from then on gloves cannot be worn ("You are already
+      wearing gloves."), regeneration, half physical damage and
+      sickness immunity stay on, and uarmg holds a freed address.
+      No crash in the test. RULED (AskUserQuestion): a worn Hand
+      never changes - obj_unpolyable() refuses it beside uskin, so
+      the dip always says "Nothing happens." and keeps the potion;
+      a Hand carried but not worn keeps its 1 in 20 (rejected: it
+      changes and comes off cleanly). A census of the other 47
+      remove_worn_item() calls found poly_obj() the only one left
+      stranded; two siblings were folded in by ruling, each its own
+      commit: add_to_billobjs() now clears the hero's slot as well
+      as the mask (BUG-3592, fed7376d4; vanilla's, upstream
+      row), and passive()'s black-dragon armor arm spares the worn
+      Hand in its weapon branch (BUG-3593, b161e4a16; not
+      reachable in play today). The third sibling is the LOW row
+      below. Reviewer: PASS, nothing folded. Battery P on the fixed
+      build: 40 dips of a worn Hand never took (poly_obj and the
+      roll never entered); a carried Hand took on dip 24 and worn
+      leather gloves on dip 1, neither with an impossible; the
+      unpaid case forced past the new test printed the same
+      add_to_billobjs line and then left uarmg clear, the powers
+      gone, the checkers quiet, the bill payable and gloves
+      wearable. 0.9.3 has the bug (frozen-unfixed, in the archive
+      entries).
+- [ ] LOW: a thief's attack while the Hand of Vecna is going on
+      leaves a stale cancelled_don (minted 2026-12-09, session 387,
+      by the remove_worn_item() census; by reading, NOT RUN; offered
+      as a fold-in and not picked). The Hand takes one move to put
+      on (oc_delay 1): accessory_or_armor_on() has already done
+      setworn() and set afternmv to Gloves_on. A steal() or
+      doseduce() in that move calls stop_donning(), which runs
+      cancel_don() (cancelled_don = TRUE), prints "You stop putting
+      on the mummified hand." and calls remove_worn_item() - which
+      returns early for the Hand. So the Hand stays on although the
+      line says otherwise, Gloves_on() never runs (makeknown, the
+      known flag, oprops_on()), and cancelled_don stays set, since
+      only an X_off() clears it. The next armor piece taken off
+      then skips its undo: Helmet_off() leaves a helm of
+      brilliance's bonus in place, Boots_off() skips float_down()
+      for levitation boots and the speed boots' line.
+      remove_worn_item()'s own `if (donning(obj)) cancel_don();`
+      has the same hole. Fix shape offered: the Hand finishes going
+      on when interrupted (Gloves_on(), the flag cleared, no "You
+      stop" line). Check 0.9.3 for the same.
+- [ ] LOW: three notes on passive()'s dragon-scaled armor section
+      (minted 2026-12-09, session 387; the reviewer's and the
+      census's, by reading, NOT RUN). (a) The section sits after
+      passive()'s "no passive attacks" return, on 0.9.3 too, so a
+      monster's dragon-scaled armor retaliates only when the
+      monster also has an AT_NONE attack; a player monster in
+      dragon scale mail has none. If the armor was meant to answer
+      by itself this is a ruling, and a large change in play. (b)
+      Its BLACK_DRAGON_SCALES weapon branch now spares the Hand of
+      Vecna only when worn (BUG-3593); passive_obj()'s AD_DISN arm
+      spares it worn or wielded. (c) In that case `weapon` is not
+      looked up again after the two mdamageu() calls, which can end
+      a polymorph; the reviewer inferred a delobj() of an object
+      already gone (uswapwep or uarms with no uwep and no gloves)
+      and did not trace it. (b) and (c) cannot be reached while (a)
+      stands and no AT_NONE monster wears the armor.
 - [x] MED: a tortle shell outlasts the form that has it (minted
       2026-12-06, session 378, by the second reviewer of the HP
       regeneration slice; by reading, not run; 0.9.3 has it too). A
@@ -44400,7 +44494,12 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       and tested in EvilHack's blindingflash(); 67317cdf7 the
       bounded curses_message_win_puts() copy; 3972a1e2c the Visual
       Studio template joined from both files (BUG-3590); cfcbdb14f
-      the bound key wins (BUG-3589). RULINGS: the decisions log row
+      the bound key wins (BUG-3589); 3b4e3b70b, after the push, a
+      `nmake fetch-pdcurses` step in the windows-nmake CI job
+      (upstream's rewritten Makefile.nmake builds curses from
+      lib\pdcursesmod and no longer reads the submodule; ruled the
+      same day; run 48234028765 green on all nine jobs). RULINGS:
+      the decisions log row
       of 2026-12-09.
       KEPT AS UPSTREAM'S: a bound menu key replaces the default (was
       an alias); the menu key help shows `^@` for a command with no
@@ -48284,6 +48383,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-09 | X11: PgUp, PgDn, Home and End do nothing in menus (session 386; the Plan agent's stress test, by reading - X11 builds here and cannot be played): the translations still send `menu_key(<)` and the like, and menu_key() still does `ch = get_menu_cmd_key(*params[0]);`, which since 881a9f291 takes a MENUCMD_* number, returns '\0' for '<' and the key is dropped. Fix shape: map the four default characters to their paging commands first; any other character stands for itself | fixed on the branch (BUG-3588, 20873f861); not sent; no patch cut; needs someone with an X display to confirm; triage pending |
 | 2026-12-09 | Menu keys: binding a command to a key that is still another command's default leaves it with no key (session 386; battery T1-6 on the merged branch, tty and curses; upstream read at 5c0a48e7f, not run): with `menu_first_page:<` add_menu_cmd_alias() stores '<' in the first-page entry, so '^' is gone, while get_menu_key_cmd() returns the first entry holding '<', previous page. Fix shape: binding a key clears it from any other command. Display, upstream's: a command with no key shows as `^@` in the menu key help (visctrl of NUL) | fixed on the branch (BUG-3589, cfcbdb14f; RULED 2026-12-09 the bound key wins); not sent; no patch cut; minor; triage pending |
 | 2026-12-09 | Visual Studio: afternethack.proj's new sysconf.template entries use a space for a separator in Inputs, Outputs and Delete (`$(DatDir)opthelp $(SysUnixDir)sysconf`; the Copy lists are right), and the template is sys/unix/sysconf alone, without sys/windows/sysconf-addons.txt, which Makefile.nmake and vs/package/package.nmake append; copy_sysconf_content() installs it as the sysconf on first start (session 386; the catch-up 6 conflict and the reviewer's LOW, by reading - no MSBuild here) | fixed on the branch (BUG-3590, 7b9c6e00c and 3972a1e2c; RULED 2026-12-09 join both files; the CI Visual Studio job is the first check); not sent; no patch cut; minor; triage pending |
+| 2026-12-09 | shk.c add_to_billobjs(): the worn-object check that c9f1621c2 ("shk: clear owornmask on billobjs dummy") added reports a worn object and then clears only `obj->owornmask`. The hero's slot pointer, the extrinsics and the artifact intrinsics stay, and the object is freed when the bill is paid, so the slot is left on freed memory; obfree()'s own non-bill arm calls setnotworn() after its impossible(). Session 387; read at c9f1621c2 and unchanged at 88bd60674. No vanilla producer is known: the one that showed it was EvilHack's own (a worn, unpaid Hand of Vecna polymorphed in a shop, BUG-3591; played before and after - gloves unwearable and the artifact's powers kept once the bill was paid). | fixed on the branch (BUG-3592, fed7376d4: setnotworn() ahead of the mask clear, the impossible() kept); not sent; no patch cut; minor, a backstop with no vanilla repro; triage pending |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -49056,6 +49156,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-08 | The statement census's read of EvilHack's own functions, and its fix slice (Phase 2 and 5 / session 384, "resume phase 2"; AskUserQuestion x4 with eight questions; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 at 5a3e8f076, 25 commits past the base fbe8484a1; the one new commit updates the NetHackW.exe manifest. (1) THE SESSION'S PICK, nothing being ruled first: THE CENSUS PILOT OF 32 (recommended; offered: the dark doorways MED row, a slice of small LOW rows, the upstream catch-up merge). (2) THE REST OF THE FRAME, after the pilot's one gap in 32 functions for 731k reader tokens: READ THE REMAINING 124 NOW, then one fix slice (recommended; offered: fix the pilot's finds first; close it unread). (3) ACHIEVEMENTS IN #conduct (5.0 shows them only at game end or in wizard mode): 0.9.3's - SHOWN DURING PLAY, in 5.0's order and wording with EvilHack's own lines (recommended; offered: keep 5.0's). (4) FOUR SMALL DIFFERENCES, one multi-select, the first two recommended. TAKEN: an UNLOCKED iron safe or crystal chest is a goal like any box (a RE-ASK on a corrected premise - BUG-2782's "never a goal" was ruled on text saying 0.9.3 never targets them, and 0.9.3 refuses only locked ones); " You have no achievements." for a hero with none. NOT TAKEN: the pet intrinsic line, where 5.0 prints for a resistance the pet already has from worn gear and 0.9.3 is silent (against my pick); the two Oracle achievement lines of 0.9.3 (5.0's one stays). (5) FOUR MORE after the full read, one multi-select, the first three recommended: ALL FOUR TAKEN - healing before summoning (0.9.3 ac8db733f); the forge dip destroys the item whatever is wielded (b2c59d9b5); the avalanche's item loss goes by the full roll like its sibling spells; the wizard-mode ^S and autocomplete, on 5.0's #wizcast. (6) TIPPING INTO A CONTAINER ON THE FLOOR (0.9.3 1699ce532), held as a session note since the magic chest slice: ITS OWN SLICE, A MED ROW (recommended; offered: port it in this slice; keep 5.0's carried-only picker). (7) THE #conduct DESCRIPTION, a hunk of c7c9b5679 the reviewer found missing from the first cut: THE SHORTER "list voluntary challenges and completed achievements" (recommended; offered: 0.9.3's 72-character text, which the 80-column `#?` list cuts after "completed"; keep 5.0's). (8) THREE WORDING POINTS, one multi-select, the first recommended. TAKEN: the past tense at game end, " You had no achievements.". NOT TAKEN: the end-of-game question always naming achievements; #chronicle showing the two prize events during play. Not asked: the shopkeeper's `!mtmp->isshk`, the death test after a floor meal and the two hand riders beside the avalanche, each named in the approved plan; the batteries, named in the plan; the short confirm pass on the final binary after the text edits. | maintainer (1-8); session (0, the last lines) |
 | 2026-12-08 | #tip into a container on the floor (Phase 2 / session 385, "resume phase 2"; AskUserQuestion x3 with six questions, all as recommended; plan approved). (0) UPSTREAM: held with no question - NetHack-5.0 at 702db4613, 26 commits past the base fbe8484a1; the one new commit is Windows argument parsing ("'wizard' isn't a role ID if it follows -u", src/earlyarg.c). (1) THE SESSION'S PICK: THE #TIP MED ROW (recommended, the port state's NEXT; offered: the dark doorways MED row, a LOW hardening row, reading the unverified leads). (2) PROMPT SHAPE: 0.9.3'S TWO QUESTIONS - the floor first ("There is a chest here; tip into it?" for one box or under menustyle Traditional, a "Tip into which container?" menu for two or more), then the carried menu; the magic chest moves into the floor question; the m prefix skips it, and so the inventory item menu's Tip entry offers no floor target (rejected: one combined menu, whose automatic letters clash with carried containers' inventory letters). (3) REACH AND HANDS: a floor target is offered only to a hero who could tip a floor box (reach, capacity, no water or lava, limbs) and has a free hand, a box known to be locked is not offered, the magic chest follows the same rule (rejected: hands only; 0.9.3's no tests). (4) q / ESC AT "tip into it?" CANCELS (rejected: 0.9.3's spill onto the floor, read as a slip - the line is the source question's, where the same return means cancel). (5) IN A SHOP the hero's own things tipped into a box the SHOP owns are SOLD AT ONCE, as when tipped onto its floor; into his own box nothing is sold (rejected: asked item by item, as #loot's put-in). sellobj()'s own arms follow as for a dropped item: an angry keeper takes the goods unpaid, into the hero's own box too; gold becomes credit in either box; a keeper without cash gives credit; an item he does not buy, or a full bill, is "uninterested" and stays the hero's. (6) AFTER THE BATTERY, the cancel's move: FREE AT BOTH TARGET QUESTIONS - the new floor question and ESC at the existing carried menu, which costs a move on 0.9.3 and vanilla 5.0 (rejected: leave it; free at the new question only). Not asked, named in the approved plan: menu or question by the number of candidates; "on the floor" as the menu's last line when nothing carried can take the contents; default `q` under query_menu; the shop's bag of tricks charged its usage fee; the blast arm brought in line with in_container()'s; the stop when a floor target leaves the square; the queued here-menu key (the stress test's MUST-FIX), where one clear before the box menu went beyond the plan's wording and was named in the hand-back; the Guidebook sentence; the battery of three testers. | maintainer (1-6); session (0, the last lines) |
 | 2026-12-09 | The security patch files and upstream catch-up 6 (session 386, "resume phase 2"; AskUserQuestion x6 with ten questions; two plans approved). (0) UPSTREAM at the session's start: NetHack-5.0 at 5c0a48e7f, 40 commits past the base fbe8484a1, its head a security fix whose message says the hole was used on nethack.alt.org on 2026-12-08. (1) THE SESSION'S PICK, three questions: CATCH-UP MERGE 6 NOW (over the recommended hand-port of the three tty copies the branch still lacked, and over leaving them); PATCH FILES for NetHack50, tnnt and a 0.9.3 hot patch (all three ticked); the merge and the patch files are the whole session (free text, over a Phase 2 row). (2) PATCH EXTRAS, both ticked: 0.9.3's decode_mixed() takes only a full ten-character sequence (BUG-3584), and curses_message_win_puts()'s copy is bounded in all three trees. (3) THE MENU PROBE: run it on a scratch build of unmodified upstream before the merge plan (as recommended). (4) MENU KEYS: REPLACE, AS UPSTREAM - a bound key replaces the command's default (over the recommended 0.9.3 alias rule). (5) THE VISUAL STUDIO SYSCONF TEMPLATE: JOIN BOTH FILES (as recommended; over upstream's unix-only copy and the branch's no-template form). (6) A KEY BOUND TO ANOTHER COMMAND'S DEFAULT: THE BOUND KEY WINS (as recommended; over upstream's keyless command). (7) THE PIN: MOVED from 5c0a48e7f to c9f1621c2 when upstream added four small commits during the work ("yes please" to the hand-off's offer to move it and redo the checks; the hand-off had kept the approved pin). Folded in under the plans' stated rationale and named in the hand-backs: the timed-sleep test in EvilHack's own blindingflash(), the bounded curses_message_win_puts() copy on the branch itself, the scroll prompt leaving a keyless command out, my_your_name()'s artifact test moved into the merge commit when the merge state would not compile without it. | maintainer (1-7); session (0, the last lines) |
+| 2026-12-09 | The worn Hand of Vecna slice (Phase 2 session 387, "resume phase 2"; AskUserQuestion x3 with six questions, one of them re-asked after the maintainer's own question; plan approved). (0) UPSTREAM, checked at the start: NetHack-5.0 at 88bd60674, five commits past the base c9f1621c2 - 3456bbaf5 (a second batch of hardening: hilite_status, #saveoptions, #wizloadlua, the curses and tty toplines copies), f30790c8d and 88bd60674 (the Master Key of Thievery's rumour at the autounlock prompt, and its bless / curse state changing mid-pick), cb80101f2 and 1a240fbce. The head does not compile: lock.c maybe_reset_magic_key() calls is_magic_key() with one argument (gcc on upstream's own files). The branch already had its own fix for every overflow in the range (3fee9f6a3, 67317cdf7; the MENUCOLOR save line cannot overflow, every source caps the pattern at BUFSZ). The maintainer asked "I thought we were caught up with vanilla nethack on the buffer overflows from our last session?" - answered yes, site by site, and the question was asked again on that footing. RULED: HOLD, PORT NOTHING (rejected: hand-port the curses prompt's control-character filter; the filter and the autounlock rumour; merge at 1a240fbce). A trial merge at the head: four conflicted files (botl.c, options.c, wizcmds.c, cursmesg.c), each the branch's own form of the same fix. (1) THE SESSION'S PICK: the worn Hand of Vecna MED row (rejected: dark doorways with the ultravision row; the themed wall and floor colors; a LOW batch). (2) A TEST GAME before the plan: yes (the game-tester, a scratch copy of the install). (3) A WORN HAND NEVER CHANGES: the dip always says "Nothing happens." and keeps the potion, and a Hand carried but not worn keeps its 1 in 20 (rejected: it changes and comes off cleanly). (4) SIBLINGS, a multi-select, each its own commit: the bill cleanup (BUG-3592) and the black dragon passive (BUG-3593) taken; the interrupted donning not taken, so it is a LOW row. Session-level, not asked: the comment at remove_worn_item()'s early return; a second LOW row for the reviewer's and the census's notes on passive()'s older code; BUG-3592 recorded as vanilla's with an upstream row. | maintainer (0-4); session (the last lines) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
