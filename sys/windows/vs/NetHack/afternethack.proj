@@ -2,10 +2,12 @@
   <Import Project="..\dirs.props" />
   <!-- TODO not copying record -->
   <Target Name="Build"
-      Inputs="$(SysWindDir)evilhackrc.template;$(DocDir)Guidebook.txt;$(DatDir)license;$(DocDir)evilhack.txt;$(DatDir)symbols;$(WinWin32Dir)record;$(DatDir)opthelp;$(SysUnixDir)sysconf"
+      Inputs="$(SysWindDir)evilhackrc.template;$(DocDir)Guidebook.txt;$(DatDir)license;$(DocDir)evilhack.txt;$(DatDir)symbols;$(WinWin32Dir)record;$(DatDir)opthelp;$(SysUnixDir)sysconf;$(SysWindDir)sysconf-addons.txt"
       Outputs="$(BinDir)evilhackrc.template;$(BinDir)Guidebook.txt;$(BinDir)license;$(BinDir)EvilHack.txt;$(BinDir)symbols.template;$(BinDir)record;$(BinDir)opthelp;$(BinDir)sysconf.template">
-    <Copy SourceFiles="$(SysWindDir)evilhackrc.template;$(DocDir)Guidebook.txt;$(DatDir)license;$(DocDir)evilhack.txt;$(DatDir)symbols;$(WinWin32Dir)record;$(DatDir)opthelp;$(SysUnixDir)sysconf"
-            DestinationFiles="$(BinDir)evilhackrc.template;$(BinDir)Guidebook.txt;$(BinDir)license;$(BinDir)EvilHack.txt;$(BinDir)symbols.template;$(BinDir)record;$(BinDir)opthelp;$(BinDir)sysconf.template" />
+    <Copy SourceFiles="$(SysWindDir)evilhackrc.template;$(DocDir)Guidebook.txt;$(DatDir)license;$(DocDir)evilhack.txt;$(DatDir)symbols;$(WinWin32Dir)record;$(DatDir)opthelp"
+            DestinationFiles="$(BinDir)evilhackrc.template;$(BinDir)Guidebook.txt;$(BinDir)license;$(BinDir)EvilHack.txt;$(BinDir)symbols.template;$(BinDir)record;$(BinDir)opthelp" />
+    <!-- the unix sysconf with the Windows settings after it, as the nmake build and the package step make it -->
+    <Exec Command="copy /Y &quot;$(SysUnixDir)sysconf&quot;+&quot;$(SysWindDir)sysconf-addons.txt&quot; &quot;$(BinDir)sysconf.template&quot;" />
   </Target>
   <Target Name="Clean">
 	<Delete Files="$(BinDir)evilhackrc.template;$(BinDir)Guidebook.txt;$(BinDir)license;$(BinDir)EvilHack.txt;$(BinDir)symbols.template;$(BinDir)record;$(BinDir)opthelp;$(BinDir)sysconf.template"/>
