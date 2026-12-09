@@ -1347,6 +1347,7 @@ process_menu_window(winid window, struct WinDesc *cw)
     boolean finished, counting, reset_count, show_obj_syms,
             only_if_no_headers = (iflags.menuobjsyms & 4) != 0;
     char *cp, *rp, resp[QBUFSZ], gacc[QBUFSZ], *msave, *morestr, really_morc;
+    boolean explicit_choice; /* the key is a menu entry's own letter */
 #define MENU_EXPLICIT_CHOICE 0x7f /* pseudo menu manipulation char */
 
     curr_page = page_lines = 0;
@@ -1584,6 +1585,8 @@ process_menu_window(winid window, struct WinDesc *cw)
                happens to match a mapped menu command (such as ':' to
                look inside a container vs ':' to search) */
             morc = MENU_EXPLICIT_CHOICE;
+        /* a typed DEL has the pseudo character's value but is no choice */
+        explicit_choice = (morc != really_morc);
 
         switch (morc) {
         case '0':
@@ -1649,7 +1652,10 @@ process_menu_window(winid window, struct WinDesc *cw)
 	    /*FALLTHRU*/
         case ' ':
         default: {
-            int menucmd = get_menu_key_cmd(morc);
+            /* an entry's own letter picks that entry even when it is
+               also a menu control key */
+            int menucmd = explicit_choice ? MENUCMD_NONE
+                                          : get_menu_key_cmd(morc);
 
             if (morc == ' ')
                 menucmd = MENUCMD_NEXT_PAGE;
