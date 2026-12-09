@@ -2308,6 +2308,7 @@ mcast_paralyze(struct monst *mtmp, struct monst *mdef)
                                    : mtmp->m_lev);
             mdef->mcanmove = 0;
             mdef->mfrozen = dmg;
+            mdef->mtimed_sleep = 0;
         }
         /* the freeze is the whole effect; no damage on top */
         return 0;

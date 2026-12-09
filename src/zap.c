@@ -4249,7 +4249,7 @@ blindingflash(boolean via_ability) /* creature's innate aura of light,
 
     for (mtmp = fmon; mtmp; mtmp = mtmp->nmon) {
         /* if it can't see the flash, don't bother */
-        if (DEADMONSTER(mtmp) || mtmp->msleeping
+        if (DEADMONSTER(mtmp) || mtmp->msleeping || timed_sleep(mtmp)
             || !haseyes(mtmp->data) || !mtmp->mcansee
             || mtmp->mblinded)
             continue;

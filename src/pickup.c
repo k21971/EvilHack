@@ -2747,6 +2747,7 @@ exchange_objects_with_mon(struct monst *mtmp, boolean taking)
                           mhis(mtmp), xname(otmp));
                 }
                 mtmp->mfrozen = m_delay;
+                mtmp->mtimed_sleep = 0;
                 /* unwear the item now */
                 update_mon_extrinsics(mtmp, otmp, FALSE, FALSE);
                 if (mtmp->mfrozen) { /* might be 0 */
