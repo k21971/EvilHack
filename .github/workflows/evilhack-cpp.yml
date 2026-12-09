@@ -362,6 +362,12 @@ jobs:
     - name: setup
       shell: cmd
       run: copy /Y sys\windows\Makefile.nmake src\Makefile
+    # the makefile builds curses from lib\pdcursesmod, which it fetches
+    # itself; it no longer looks at the submodule checkout
+    - name: fetch PDCursesMod
+      shell: cmd
+      working-directory: src
+      run: nmake fetch-pdcurses
     - name: nmake package
       shell: cmd
       working-directory: src
