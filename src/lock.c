@@ -893,7 +893,9 @@ pick_lock(
             gx.xlock.box = 0;
         }
     }
-    if (pick && pick->oartifact) {
+    /* a key applied by hand speaks at the end of doapply(); only
+       autounlock has to speak here */
+    if (autounlock && pick && pick->oartifact) {
         (void) arti_speak(pick);
     }
     svc.context.move = 0;
