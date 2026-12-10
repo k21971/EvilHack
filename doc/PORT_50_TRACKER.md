@@ -17,7 +17,24 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-10, session 389: UPSTREAM
+- Phase 2 status (refreshed 2026-12-10, session 389, second slice:
+  A CRASH NO LONGER LEAVES THE GAME PRINTING "Signal received." FOR
+  EVER (BUG-3598). When the trace the fatal-signal handler prints
+  faulted in its turn - it does on an overrun stack - the handler
+  ran again, NH_abort() came straight back, and the handler
+  returned into the fault: a spinning process that never exited.
+  Seen twice on the branch, traced from a gdb backtrace, then
+  forced with gdb on the old build, the new one, and unpatched and
+  patched upstream. A second entry of the handler now restores the
+  default actions and aborts. The reviewer passed it; 22 legs on
+  the branch and 7 on upstream. A patch for upstream is cut, not
+  sent. 0.9.3 was first reported as affected and a hot patch
+  ruled; reading its build gate showed a released 0.9.3 never
+  installs the handler, and the hot patch was dropped on the
+  re-ask. Upstream moved one commit (ed4c9bd12, glyph
+  customizations); no trigger, held. NEXT, ruled: the themed wall
+  and floor colors MED row with the door-material row -
+  the first slice the same day: UPSTREAM
   CATCH-UP 7 IS MERGED, AT e555af127, FOR TWO CRASH FIXES THE BRANCH
   DID NOT HAVE. Upstream moved seven commits overnight, twelve past
   the base. Two closed crashes that were still on the branch: on
@@ -1161,11 +1178,13 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
-  prefix; 84 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 81 LOW;
-  recounted 2026-12-10, session 389: none closed, one MED minted
-  (the fatal-signal handler's endless loop, ruled the next slice)
-  and one LOW (the catch-up's residue row; the merge itself has
-  Phase 4's catch-up 7 row and two Upstream-reportable rows);
+  prefix; 83 = 0 HIGH + 1 MED + 0 SWEEP + 1 untagged + 81 LOW;
+  recounted 2026-12-10, session 389, second slice: the fatal-signal
+  handler's endless loop closed (BUG-3598), the MED row minted by
+  the first slice the same day;
+  the first slice, upstream catch-up 7: none closed, that MED
+  minted and one LOW (the catch-up's residue row; the merge itself
+  has Phase 4's catch-up 7 row and two Upstream-reportable rows);
   session 388 on 2026-12-09: the dark doorways MED closed
   (BUG-3594, BUG-3595; Phase 4's ultravision LOW closed with it and
   is not in this count), one LOW minted, its residue row;
@@ -1231,7 +1250,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  856 rows closed, 84 open
+  857 rows closed, 83 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -1241,10 +1260,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
     leaves the scroll of consecration, the Sword, the Armor or a
     Rider corpse where it was - at the carrier's feet for a carried
     one - and the bag of devouring refuses a bag holding one).
-  - 2 MED: door-material colors (an unported master feature; it
-    stays with Phase 4), and the fatal-signal handler that loops
-    for ever when its own backtrace faults (minted 2026-12-10,
-    session 389; ruled the next slice). Doorless doorways that never drew dark
+  - 1 MED: door-material colors (an unported master feature; it
+    stays with Phase 4). The fatal-signal handler that looped for
+    ever when its own backtrace faulted (minted 2026-12-10, session
+    389) was closed the same session (BUG-3598). Doorless doorways that never drew dark
     (minted 2026-11-28, session 362, the old doorway thread) were
     closed by session 388 (BUG-3594, BUG-3595). The
     worn Hand of Vecna polymorphed in place (minted 2026-12-09,
@@ -40045,7 +40064,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       row beside the hero, two columns off, is not in sight until
       the hero moves (vision's own rule, unchanged); the welcome
       line still says NetHack (the re-brand row).
-- [ ] MED: the fatal-signal handler loops for ever when its own
+- [x] MED: the fatal-signal handler loops for ever when its own
       backtrace faults (minted 2026-12-10, session 389; RULED the
       next slice, before the colors; first recorded 2026-11-22 as
       item (c) of session 353's residue row). After a crash that
@@ -40072,6 +40091,58 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       reading). FIX SHAPE, to plan: a second fatal signal while
       aborting puts the default action back and dies at once. An
       upstream row and a patch go with the fix.
+      CLOSED 2026-12-10, session 389's second slice (BUG-3598,
+      089f52feb; plan /root/.claude/plans/bugfix-panictrace-handler-loop.md).
+      FIX, src/report.c only: panictrace_handler() counts its
+      entries in a static volatile sig_atomic_t; a second entry
+      calls panictrace_setsignals(FALSE), writes "Second signal
+      received." and calls abort(), ahead of the curses clean-up.
+      NH_abort()'s early return is untouched - panic() relies on
+      it to go on to really_done() from a panic inside a panic.
+      FORCED, old build against new, by gdb: break at
+      NH_panictrace_libc, deliver the first signal, overwrite that
+      frame's saved return address with 0x7878787878787878,
+      detach. With SIGABRT or SIGFPE first the old build looped
+      (a screen of "Signal received.", about one CPU second a
+      second, killed by hand; tty and curses) and the new one
+      printed "Signal received." / "  Generating more information
+      you may report:" / "Second signal received." / "Aborted" and
+      was gone within half a second, status 134. With SIGSEGV
+      first both died at once: the second SIGSEGV arrives while
+      the first is blocked and the kernel kills. Untouched crashes
+      (`kill -SEGV`, `kill -ABRT`), the gdb-made trace, `#panic`
+      with its error save and the curses terminal restore were
+      alike before and after, with no second line: 22 legs, all
+      as expected, paniclogs holding only the #panic lines. The
+      SAME LEVER ON UPSTREAM ed4c9bd12, unpatched against patched
+      scratch builds: 7 games, the loop on unmodified vanilla with
+      SIGABRT and with SIGFPE, the same three lines and status 134
+      with the patch.
+      REVIEW: evilhack-code-reviewer PASS, one LOW and three notes.
+      Its own model of the three functions confirmed the mechanism
+      for six looping signal pairs and found the class one case
+      wider than the row said: a fault in the trace that panic()
+      itself starts looped with no first signal at all; the fix
+      ends that one round later. A second handled signal sent from
+      outside during a healthy trace now cuts the trace short;
+      nothing in the game sends one. It offered a smaller shape
+      (restore the default actions at the top of NH_abort()),
+      untested; the tested one was kept.
+      0.9.3, CORRECTED: the maintainer was first told production
+      had the loop and ruled a hot patch v6. 0.9.3's source has
+      the handler, but its frozen head c444f6a3a is "Switch status
+      from beta to released": NH_DEVEL_STATUS is NH_STATUS_RELEASED,
+      PANICTRACE is undefined and unixmain.c's two
+      panictrace_setsignals(TRUE) calls are compiled out, so a
+      released 0.9.3 build never installs the handler. Re-asked
+      the same hour with that fact; v6 DROPPED. On this branch
+      include/config.h defines PANICTRACE for any Linux build with
+      CRASHREPORT, released or not, so the handler stays on at the
+      v1.0.0 cutover.
+      UPSTREAM: /root/nh50-panictrace-handler-loop.patch, cut
+      against ed4c9bd12 by cutpatch.sh (0 warnings, read back as
+      git am would); no upstream issue or PR names the handler.
+      Not sent.
 - [ ] LOW: session 389's residue, upstream catch-up 7 (minted
       2026-12-10). Record only unless a line says otherwise; none
       is a regression of the merge.
@@ -40116,6 +40187,17 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       the header rides the re-brand row with "welcome to NetHack!".
       (i) `make sfctool` warns that src/files.c's whereis_file is
       unused under -DSFCTOOL; the file is not part of this merge.
+      (j) READ AT ed4c9bd12, upstream's own, a lead not run (the
+      head moved one commit the same day; no trigger, held with no
+      question): "always make a copy of the allocated strings
+      during a shuffle" rewrites glyphs.c shuffle_customizations()
+      under ENHANCED_SYMBOLS. Its last loop frees a slot's old
+      `u` and assigns a new one only when the temporary has a
+      string, so a slot that was not transferred and gets nothing
+      keeps a pointer to freed memory; and the copy arm clears the
+      source pointer without freeing what it copied. The branch's
+      function is still the base's, which moves the pointers. Read
+      both again before the next catch-up takes it.
 - [ ] LOW: session 388's residue, the dark doorways slice (minted
       2026-12-09). Record only unless a line says otherwise; none
       is a regression of the slice.
@@ -40894,7 +40976,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       "Signal received." at 100% CPU until killed, with no paniclog
       (seen once, after the windowcolors stack smash on the old build);
       on a server that is a stuck process - seen again and traced
-      2026-12-10, session 389, and minted as its own MED row.
+      2026-12-10, session 389, minted as its own MED row and FIXED
+      the same day (BUG-3598).
       (d) #saveoptions writes the
       four windows' colors as one windowcolors line, which can be longer
       than one option may be; the next start then says "Option too long"
@@ -48707,6 +48790,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-09 | shk.c add_to_billobjs(): the worn-object check that c9f1621c2 ("shk: clear owornmask on billobjs dummy") added reports a worn object and then clears only `obj->owornmask`. The hero's slot pointer, the extrinsics and the artifact intrinsics stay, and the object is freed when the bill is paid, so the slot is left on freed memory; obfree()'s own non-bill arm calls setnotworn() after its impossible(). Session 387; read at c9f1621c2 and unchanged at 88bd60674. No vanilla producer is known: the one that showed it was EvilHack's own (a worn, unpaid Hand of Vecna polymorphed in a shop, BUG-3591; played before and after - gloves unwearable and the artifact's powers kept once the bill was paid). | fixed on the branch (BUG-3592, fed7376d4: setnotworn() ahead of the mask clear, the impossible() kept); not sent; no patch cut; minor, a backstop with no vanilla repro; triage pending |
 | 2026-12-10 | The Master Key of Thievery whispers twice on #apply: f30790c8d ("5.0 Master Key of Thievery bug") added `if (pick && pick->oartifact) (void) arti_speak(pick);` to lock.c pick_lock() so that autounlock whispers a rumor as #apply does, but doapply() (apply.c) still calls arti_speak(obj) at its tail for every applied artifact, so a key applied by hand whispers when the picking starts and again when the command ends. Seen in play on a build of the merged upstream text (session 389, battery leg K1: two "whispers:" lines and two rumors for one #apply; one on the build before and one on the fixed build). Still so at e555af127. | fixed on the branch (BUG-3596, 3b7ef04b5: the new call runs for autounlock only); not sent; no patch cut; triage pending |
 | 2026-12-10 | tty: the deferred resize wipes a waiting --More--. Since 21412d67f winch_handler() only counts and tty_nhgetch() runs resize_tty() before its next read. When that read is more()'s wait, resize_tty() clears the screen and puts gt.toplines back without the "--More--" marker and leaves the cursor on the map: the game waits for space with nothing on screen saying so. Reached by resizing and then pressing any key whose command ends in a --More-- (session 389, battery, three times; the byte log shows the marker written and the clear-screen straight after it). Before 21412d67f the same loss needed a resize while the --More-- was already up (seen on the old build). | fixed on the branch (BUG-3597, 1f4ccf839: tty_nhgetch() leaves a pending resize alone while ttyDisplay->inmore is set); not sent; no patch cut; triage pending |
+| 2026-12-10 | The fatal-signal handler loops for ever when the crash trace itself faults: panictrace_handler() (report.c) calls NH_abort(), which sets its static `aborting` and runs the trace; a fault in the trace - backtrace()'s unwinder on a smashed stack - is a second, different signal, the handler runs again, NH_abort() returns at once, and returning from the handler of a synchronous fault runs the faulting instruction again. "Signal received." without end at 100% CPU, no paniclog line, the process never exits. Seen twice on the branch after stack-protector aborts (sessions 353 and 389), then FORCED on unmodified upstream ed4c9bd12 with gdb (break at NH_panictrace_libc, SIGABRT or SIGFPE first, the frame's saved return address overwritten): the loop before, three lines and status 134 after. A fault in the trace panic() starts loops the same way (the reviewer's model). PANICTRACE is on for any Linux or macOS build with CRASHREPORT and for every non-release build. | fixed on the branch (BUG-3598, 089f52feb: a second entry of the handler restores the default actions and aborts); patch cut 2026-12-10 against ed4c9bd12, /root/nh50-panictrace-handler-loop.patch; crash class (hang); not sent |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -49482,6 +49566,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-09 | The worn Hand of Vecna slice (Phase 2 session 387, "resume phase 2"; AskUserQuestion x3 with six questions, one of them re-asked after the maintainer's own question; plan approved). (0) UPSTREAM, checked at the start: NetHack-5.0 at 88bd60674, five commits past the base c9f1621c2 - 3456bbaf5 (a second batch of hardening: hilite_status, #saveoptions, #wizloadlua, the curses and tty toplines copies), f30790c8d and 88bd60674 (the Master Key of Thievery's rumour at the autounlock prompt, and its bless / curse state changing mid-pick), cb80101f2 and 1a240fbce. The head does not compile: lock.c maybe_reset_magic_key() calls is_magic_key() with one argument (gcc on upstream's own files). The branch already had its own fix for every overflow in the range (3fee9f6a3, 67317cdf7; the MENUCOLOR save line cannot overflow, every source caps the pattern at BUFSZ). The maintainer asked "I thought we were caught up with vanilla nethack on the buffer overflows from our last session?" - answered yes, site by site, and the question was asked again on that footing. RULED: HOLD, PORT NOTHING (rejected: hand-port the curses prompt's control-character filter; the filter and the autounlock rumour; merge at 1a240fbce). A trial merge at the head: four conflicted files (botl.c, options.c, wizcmds.c, cursmesg.c), each the branch's own form of the same fix. (1) THE SESSION'S PICK: the worn Hand of Vecna MED row (rejected: dark doorways with the ultravision row; the themed wall and floor colors; a LOW batch). (2) A TEST GAME before the plan: yes (the game-tester, a scratch copy of the install). (3) A WORN HAND NEVER CHANGES: the dip always says "Nothing happens." and keeps the potion, and a Hand carried but not worn keeps its 1 in 20 (rejected: it changes and comes off cleanly). (4) SIBLINGS, a multi-select, each its own commit: the bill cleanup (BUG-3592) and the black dragon passive (BUG-3593) taken; the interrupted donning not taken, so it is a LOW row. Session-level, not asked: the comment at remove_worn_item()'s early return; a second LOW row for the reviewer's and the census's notes on passive()'s older code; BUG-3592 recorded as vanilla's with an upstream row. | maintainer (0-4); session (the last lines) |
 | 2026-12-09 | Dark doorways and ultravision's dark squares (Phase 2 session 388, "resume phase 2"; AskUserQuestion x5 with eight questions, all as recommended, one of them asked twice after a premise of mine was corrected; plan approved). (0) UPSTREAM, checked at the start: NetHack-5.0 still at 88bd60674, five commits past the base c9f1621c2 - held with no question, by session 387's ruling. CI: run 48347527199 (91c912828) read "failure" only because mac-build was cancelled with no steps; RULED rerun it (`gh run rerun --failed`), and it passed - all nine jobs green. (1) THE SESSION'S PICK: the dark doorways MED row with the ultravision row (rejected: the themed wall and floor colors with door materials; session 387's two LOW rows; another LOW row). (2) READERS OF THE DRAWN GLYPH STAY AS 0.9.3: getpos's d / D skip a doorway that has gone dark and farlook says "dark part of a room" (rejected: keep the door hops by a last-seen-terrain test; hops and farlook both). (3) A FELT DOORWAY GOES BY THE DOOR: 0.9.3's two glyph-keyed arms for a hero who cannot reach the floor undo each other on every feel and make #close use a move each time (BUG-3594); the branch maps the door and darkens it as the reachable-floor tail does (rejected: 0.9.3's code as it is). (4) THE ROGUE LEVEL IS EXEMPT: its doorways keep drawing as doorways everywhere; 0.9.3 never places the level (rejected: no exemption - magic mapping, ultravision and a blind hero's feet would blank them). (5) reglyph_darkroom() LEARNS DOORWAYS, SAND AND GRASS, beyond 0.9.3 (BUG-3595; rejected: doorways only; a LOW row and no code). Asked twice: the first question said such squares come back lit on returning to a level, a reviewer's claim passed on without reading goto_level(); its vision_recalc(2) darkens them before the save, so the only reason left was the dark_room toggle, and the fold was kept on that footing (rejected: drop it). (6) ROGUE-LEVEL FLOOR SEEN ONLY BY ULTRAVISION DRAWS BLANK, as coded, the way dark floor does for every hero there (rejected: draw it as lit floor on that level). Not asked: the helper's region line and the removal of a dead term, both taken from the review; master's three dead hunks, not ported; the battery, approved with the plan. |
 | 2026-12-10 | Upstream catch-up 7 (Phase 2 session 389, "resume phase 2"; AskUserQuestion x3 with six questions - three as recommended, two against the recommendation, one asked without one; plan approved). (0) UPSTREAM, checked at the start: NetHack-5.0 at e555af127, twelve commits past the base c9f1621c2, seven of them new since session 388 - bfda53a34 (the build fix for 88bd60674), 21412d67f (tty: winch_handler() no longer calls resize_tty(), and tty_putstatusfield() bounds x and y from below), ea340ca52 (getwindowsz() clamps the terminal's size), eb19fead6 (wiz_load_splua()'s suffix), 829037812 and e555af127 (savedsym_strbuf() and a length check in parsesymbols()), febae73c2 (PDCursesMod 4.5.4 for the Visual Studio route). Read against the branch: the resize inside the signal handler and the SYMBOLS save buffer were both still on the branch; the clamp and the loader guard it had in its own form. (1) MERGE NOW, the trigger being a crash fix the branch lacks (rejected: hold and hand-port the two fixes, the recommendation; hold, port nothing). (2) THE SESSION'S PICK after the merge: the themed wall and floor colors with the door-material row (rejected: session 387's two LOW rows; four small hardening rows; the sysconf leftovers). (3) THE MASTER KEY OF THIEVERY WHISPERS ONCE ON EITHER PATH: upstream f30790c8d's arti_speak() call in pick_lock() is kept for autounlock only, since doapply()'s tail already speaks for #apply (rejected: 0.9.3's shape, #apply only with autounlock silent, the recommendation; upstream as is, two whispers on #apply). (4) THE WIZARD-MODE LUA LOADERS TAKE UPSTREAM'S SUFFIX RULE, as recommended (rejected: the branch's guard). (5) A RESIZE NEVER WIPES A --MORE--, asked after the battery showed it three times: with upstream's deferral the redraw ran at the next key wait, and when that wait was a --More-- the marker was cleared and the game waited with nothing saying so; tty_nhgetch() now leaves a pending resize alone while more() waits, as recommended (rejected: leave it as upstream's, with an upstream row). (6) THE CRASH-HANDLER LOOP IS THE NEXT SLICE, before the colors, as recommended: the battery's before leg hit it a second time and it is now traced to NH_abort()'s early return inside a re-entered fatal-signal handler (rejected: its own MED row with the colors first; leave it in session 353's residue row). Not asked, named in the plan: botl.c, ioctl.c and cursmesg.c take upstream's wording of the same fix and options.c keeps the branch's side; the battery and the port builds, approved with the plan. |
+| 2026-12-10 | The fatal-signal handler's loop (Phase 2 session 389, second slice; AskUserQuestion x2 with one question asked twice; plan approved). (0) UPSTREAM, read again mid-session: NetHack-5.0 at ed4c9bd12, one commit past the base e555af127 (shuffle_customizations() in glyphs.c rewritten to copy its strings; by reading it leaves a freed pointer in a slot that gets nothing - item (j) of the session's residue row). No trigger; held with no question. CI run 48644738477 on the catch-up's push: all nine jobs green, windows-vs with PDCursesMod 4.5.4. (1) THE SLICE was ruled in the catch-up's round: this before the colors. (2) NO HOT PATCH FOR 0.9.3. Asked first on a wrong premise - "the loop is in 0.9.3 too, by reading" - and ruled "cut v6". Before cutting it the build gate was read: 0.9.3's frozen head is NH_STATUS_RELEASED, PANICTRACE is undefined, and nothing installs the handler in a released build. Asked again the same hour with that fact: DROP v6, as recommended (rejected: cut it anyway for a build with PANICTRACE forced on). Not asked, named in the plan: the fix's shape (a counter in the handler, NH_abort() left alone) over the reviewer's later, untested alternative (restore the default actions at the top of NH_abort()); the second message's text; the gdb battery on the branch and on scratch builds of upstream, approved with the plan. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
