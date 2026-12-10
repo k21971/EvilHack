@@ -1988,6 +1988,7 @@ bless(struct obj *otmp)
     }
     if (otmp->lamplit)
         maybe_adjust_light(otmp, old_light);
+    maybe_reset_magic_key(otmp);
     return;
 }
 
@@ -2008,6 +2009,7 @@ unbless(struct obj *otmp)
     }
     if (otmp->lamplit)
         maybe_adjust_light(otmp, old_light);
+    maybe_reset_magic_key(otmp);
 }
 
 void
@@ -2049,6 +2051,7 @@ curse(struct obj *otmp)
     }
     if (otmp->lamplit)
         maybe_adjust_light(otmp, old_light);
+    maybe_reset_magic_key(otmp);
     return;
 }
 
@@ -2071,6 +2074,7 @@ uncurse(struct obj *otmp)
     }
     if (otmp->lamplit)
         maybe_adjust_light(otmp, old_light);
+    maybe_reset_magic_key(otmp);
     return;
 }
 

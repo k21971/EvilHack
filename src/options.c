@@ -10068,8 +10068,8 @@ all_options_menucolors(strbuf_t *sbuf)
         tmp = arr[i-1];
         const char *sattr = attr2attrname(tmp->attr);
         const char *sclr = clr2colorname(tmp->color);
-        Sprintf(buf, "MENUCOLOR=\"%s\"=%s%s%s\n",
-                tmp->origstr,
+        Snprintf(buf, sizeof buf, "MENUCOLOR=\"%s\"=%s%s%s\n",
+                 tmp->origstr,
                 sclr,
                 (tmp->attr != ATR_NONE) ? "&" : "",
                 (tmp->attr != ATR_NONE) ? sattr : "");
