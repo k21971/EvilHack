@@ -607,7 +607,20 @@ void
 panictrace_handler(int sig_unused UNUSED)
 {
 #define SIG_MSG "\nSignal received.\n"
+#define SIG_MSG2 "\nSecond signal received.\n"
+    static volatile sig_atomic_t entered = 0;
     int f2;
+
+    /* a second fatal signal while the first is still being reported,
+       most likely raised by the backtrace itself: NH_abort() would
+       come straight back, and returning from here would run the
+       faulting instruction again, without end */
+    if (entered++) {
+        panictrace_setsignals(FALSE);
+        f2 = (int) write(2, SIG_MSG2, sizeof SIG_MSG2 - 1);
+        nhUse(f2);
+        abort();
+    }
 
 #  ifdef CURSES_GRAPHICS
     if (iflags.window_inited && WINDOWPORT(curses)) {
