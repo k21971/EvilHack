@@ -4261,7 +4261,10 @@ tty_nhgetch(void)
         i = randomkey();
     } else {
 #ifdef RESIZABLE
-        if (program_state.resize_pending)
+        /* a redraw here would wipe a --More-- that is waiting for
+           this very key; leave the resize for the next wait */
+        if (program_state.resize_pending
+            && !(ttyDisplay && ttyDisplay->inmore))
             resize_tty();
 #endif
         program_state.getting_char++;
