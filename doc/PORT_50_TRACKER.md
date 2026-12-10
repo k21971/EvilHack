@@ -17,7 +17,28 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-09, session 388: DOORWAYS WITH
+- Phase 2 status (refreshed 2026-12-10, session 389: UPSTREAM
+  CATCH-UP 7 IS MERGED, AT e555af127, FOR TWO CRASH FIXES THE BRANCH
+  DID NOT HAVE. Upstream moved seven commits overnight, twelve past
+  the base. Two closed crashes that were still on the branch: on
+  tty a resize while the game waited for a key rebuilt the status
+  window inside the signal handler (heap corruption, seen on
+  nethack.alt.org), and a long SYMBOLS value overran a stack
+  buffer at #saveoptions (the battery's before leg died on it).
+  Ruled: merge now. Five conflicted files, nine blocks, each the
+  branch's own fix meeting upstream's. Two follow-ups by ruling:
+  the Master Key of Thievery whispers once on either path
+  (upstream's new call made #apply whisper twice, seen in play on
+  the merge-state build; BUG-3596), and a resize never wipes a
+  --More-- (upstream's deferred redraw did when the next key wait
+  was one; BUG-3597). The reviewer passed the hand work, a tester
+  ran 28 rows before and after and a 13-row delta, and the five
+  port builds were clean. The before leg also hit the fatal-signal
+  handler's endless "Signal received." loop a second time; it is
+  traced now and minted as a MED row. NEXT, both ruled: the
+  crash-handler loop MED row, then the themed wall and floor
+  colors MED row with the door-material row -
+  after session 388 on 2026-12-09: DOORWAYS WITH
   NO DOOR DRAW DARK, AND A DROW SEES DARK SQUARES AS DARK (BUG-3594,
   BUG-3595). Two pieces of 0.9.3's display code, ported together:
   an empty or broken doorway goes dark as floor does when unlit or
@@ -1140,8 +1161,12 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carries no
-  prefix; 82 = 0 HIGH + 1 MED + 0 SWEEP + 1 untagged + 80 LOW;
-  recounted 2026-12-09, session 388: the dark doorways MED closed
+  prefix; 84 = 0 HIGH + 2 MED + 0 SWEEP + 1 untagged + 81 LOW;
+  recounted 2026-12-10, session 389: none closed, one MED minted
+  (the fatal-signal handler's endless loop, ruled the next slice)
+  and one LOW (the catch-up's residue row; the merge itself has
+  Phase 4's catch-up 7 row and two Upstream-reportable rows);
+  session 388 on 2026-12-09: the dark doorways MED closed
   (BUG-3594, BUG-3595; Phase 4's ultravision LOW closed with it and
   is not in this count), one LOW minted, its residue row;
   session 387 the same day: the worn Hand of Vecna MED
@@ -1206,7 +1231,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  856 rows closed, 82 open
+  856 rows closed, 84 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -1216,8 +1241,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
     leaves the scroll of consecration, the Sword, the Armor or a
     Rider corpse where it was - at the carrier's feet for a carried
     one - and the bag of devouring refuses a bag holding one).
-  - 1 MED: door-material colors (an unported master feature; it
-    stays with Phase 4). Doorless doorways that never drew dark
+  - 2 MED: door-material colors (an unported master feature; it
+    stays with Phase 4), and the fatal-signal handler that loops
+    for ever when its own backtrace faults (minted 2026-12-10,
+    session 389; ruled the next slice). Doorless doorways that never drew dark
     (minted 2026-11-28, session 362, the old doorway thread) were
     closed by session 388 (BUG-3594, BUG-3595). The
     worn Hand of Vecna polymorphed in place (minted 2026-12-09,
@@ -39958,7 +39985,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       "LOW: ultravision's dark squares draw as lit"), which shares
       newsym()'s arm. Display only.
       CLOSED 2026-12-09, session 388, with the Phase 4 ultravision
-      row (BUG-3594, BUG-3595; one code commit, pending). All in
+      row (BUG-3594, BUG-3595; one code commit, 7aef8b923). All in
       src/display.c.
       READING FIRST: the row's site list was off. The sites are
       magic_map_background(), unmap_object(), feel_location() (four
@@ -40018,6 +40045,77 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       row beside the hero, two columns off, is not in sight until
       the hero moves (vision's own rule, unchanged); the welcome
       line still says NetHack (the re-brand row).
+- [ ] MED: the fatal-signal handler loops for ever when its own
+      backtrace faults (minted 2026-12-10, session 389; RULED the
+      next slice, before the colors; first recorded 2026-11-22 as
+      item (c) of session 353's residue row). After a crash that
+      damages the stack the game prints "Signal received." without
+      end at 100% CPU, about 4 MB of output a second, writes no
+      paniclog line and never exits: on a server that is a spinning
+      process and a session recording that grows until someone
+      kills it. Seen twice - after the windowcolors stack smash
+      (session 353) and, in session 389's battery, after the
+      SYMBOLS overrun on the build before catch-up 7.
+      TRACED, from the tester's gdb backtrace plus reading, not yet
+      forced in a test: panictrace_setsignals() (src/report.c)
+      installs panictrace_handler() with signal() for every fatal
+      signal. The first signal's handler calls NH_abort()
+      (src/end.c), which sets its static `aborting` and starts the
+      trace. When the trace faults (backtrace()'s unwinder on a
+      smashed stack), the handler runs again for the new signal,
+      writes its line, and NH_abort() returns at once because
+      `aborting` is set. Returning from the handler of a
+      synchronous fault runs the faulting instruction again.
+      NH_abort() puts the default actions back only after the
+      trace is done. Vanilla's code, the same at upstream
+      e555af127; 0.9.3's NH_abort() has the same guard (by
+      reading). FIX SHAPE, to plan: a second fatal signal while
+      aborting puts the default action back and dies at once. An
+      upstream row and a patch go with the fix.
+- [ ] LOW: session 389's residue, upstream catch-up 7 (minted
+      2026-12-10). Record only unless a line says otherwise; none
+      is a regression of the merge.
+      (a) tty, vanilla's resize_tty(), seen before and after the
+      merge alike: a resize inside a text prompt leaves the cursor
+      on the hero, so the next typed letters echo on the map over
+      the @ while the prompt keeps its old text. What is stored is
+      right.
+      (b) tty, the same function, seen on the merged build with
+      and without BUG-3597's fix, the same before by reading:
+      after a terminal too small for the map (70x20) is made large
+      again, the first redraw draws the map four rows too high
+      when the hero is low on the level, and the next redraw is
+      right. resize_tty() redraws before newclipping() resets the
+      clip offsets.
+      (c) tty, a side of BUG-3597's fix: while a --More-- waits the
+      screen keeps the old layout. If the terminal was made
+      narrower than the column the --More-- was printed at, the
+      line wraps and the --More-- can lie over the message's tail
+      until space is pressed (the whole text is in ^P). A fuller
+      fix would redraw and show the --More-- again inside
+      resize_tty().
+      (d) curses, before and after alike: an arrow key in a text
+      prompt clears what was typed (it behaves as ESC does there;
+      not traced).
+      (e) tty's text prompt takes 80 characters, so the wizard-mode
+      Lua loaders' "That file name is too long." cannot be reached
+      there; that arm was read, not played. A failed #wizloaddes
+      wipes the level and logs two "Couldn't place lregion"
+      impossibles, before and after alike (vanilla's, wizard mode).
+      (f) maybe_reset_magic_key() (upstream 88bd60674) has no
+      carried test: a change of the Master Key's bless or curse
+      state anywhere, in a monster's pack or on the floor, while a
+      Rogue works a lock with a plain skeleton key sets
+      xlock.magic_key for that one job (the reviewer; upstream's
+      own comment names only the carried case). Left as upstream's.
+      (g) A lock job resumed through autounlock gives no whisper
+      (pick_lock()'s resume arm returns first); a resumed #apply
+      whispers again, as it always did.
+      (h) #saveoptions writes `pettype:n` for `pettype:none` (read
+      back without error) and heads the file "# NetHack config";
+      the header rides the re-brand row with "welcome to NetHack!".
+      (i) `make sfctool` warns that src/files.c's whereis_file is
+      unused under -DSFCTOOL; the file is not part of this merge.
 - [ ] LOW: session 388's residue, the dark doorways slice (minted
       2026-12-09). Record only unless a line says otherwise; none
       is a regression of the slice.
@@ -40795,7 +40893,9 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       the panictrace handler can fault inside backtrace() and loop
       "Signal received." at 100% CPU until killed, with no paniclog
       (seen once, after the windowcolors stack smash on the old build);
-      on a server that is a stuck process. (d) #saveoptions writes the
+      on a server that is a stuck process - seen again and traced
+      2026-12-10, session 389, and minted as its own MED row.
+      (d) #saveoptions writes the
       four windows' colors as one windowcolors line, which can be longer
       than one option may be; the next start then says "Option too long"
       (vanilla 5.0 too). (e) Under curses a count's closing key is
@@ -44658,6 +44758,82 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (BUG-3585 to 3590) and one Phase 2 MED row; BUG-3090 and the
       tty half of BUG-3079 closed as fixed upstream. Official_nh50
       fast-forward and the CLAUDE.md repo table: at the hand-off.
+- [x] UPSTREAM CATCH-UP 7 to official 5.0.1 work-in-progress -
+      MERGED 2026-12-10 (session 389; ruled at the session's start on
+      two crash fixes the branch lacked; plan
+      /root/.claude/plans/maintenance-upstream-catchup-7.md).
+      Merge e4a2cf544 (parents 32f82f774 + official e555af127,
+      the 5.0.1 WIP head of 2026-12-09), merge base c9f1621c2.
+      Source: official upstream through the `vanilla` remote. Range
+      12 commits / 14 files; none is ours. No hints file, sysconf,
+      tile file, patchlevel.h or struct change in the range. Trial
+      (scratch bare clone, `merge-tree --write-tree`): tree
+      abc0de56b, 5 conflicted files, 9 blocks. The pin did not
+      move: the head was fetched again before the hand-off.
+      WHAT IT BRINGS: 21412d67f, tty's winch_handler() only counts
+      and tty_nhgetch() runs the resize (the handler used to free
+      and rebuild the status window inside the signal), and
+      tty_putstatusfield() bounds x and y from below; 829037812 and
+      e555af127, savedsym_strbuf() appends piece by piece and
+      parsesymbols() refuses a value whose saved line would not fit
+      (a long SYMBOLS value overran a 256-byte stack buffer at
+      #saveoptions); 3456bbaf5 and 1a240fbce, a second batch of
+      bounded copies the branch already had in its own words, plus
+      a filter in the curses text prompt for control characters and
+      key codes above 0xff; ea340ca52, the terminal size clamp the
+      branch had since BUG-3091; eb19fead6, the .lua suffix rule;
+      f30790c8d, 88bd60674 and bfda53a34, the Master Key of
+      Thievery whispers at autounlock and its bless / curse state
+      is read again mid-pick (maybe_reset_magic_key(), called from
+      bless(), unbless(), curse() and uncurse()); febae73c2,
+      PDCursesMod 4.5.4 for the Visual Studio route; cb80101f2,
+      tested-version numbers.
+      RESOLUTIONS: src/botl.c parse_status_hl1(), sys/share/ioctl.c
+      getwindowsz() and win/curses/cursmesg.c's two copies into
+      gt.toplines take upstream's wording of the same fix (ioctl.c
+      is byte-equal to upstream's now; Snprintf() truncates
+      silently here, nh_snprintf()'s impossible() being under
+      `#if 0`); src/wizcmds.c wiz_load_lua() and wiz_load_splua()
+      take upstream's suffix rule (ruled); src/options.c
+      all_options_msgtypes() and all_options_apes() keep the
+      branch's side (the sysconf filter and oldest-first order of
+      BUG-2698).
+      FOLLOW-UPS, one commit each: 3b7ef04b5 the Master Key
+      whispers once on either path (BUG-3596; ruled); 1f4ccf839 a
+      pending resize waits while a --More-- does (BUG-3597; ruled
+      after the battery). RULINGS: the decisions log row of
+      2026-12-10.
+      IN PLAY, changed by upstream: a resized tty redraws at the
+      next key, not at once; autounlock with the Master Key
+      whispers a rumor at each door or box; the curses text prompt
+      ignores control characters.
+      VERIFICATION: scratch builds of the merge state and of the
+      final state, 0 warnings; the files only upstream changed
+      equal the pin; `make sfctool` builds; evilhack-code-reviewer
+      PASS on the hand work and the clean hunks, no finding above a
+      note; a tester, the old install against the scratch build,
+      28 rows - six resize legs, the SYMBOLS overrun (the old
+      build died in savedsym_strbuf(), the new one wrote the
+      616-character line and read it back), the length refusal's
+      text, the SYMBOLS / ROGUESYMBOLS round trip, the whisper
+      counts (#apply 1 before and after, 2 on the merge-state
+      build; autounlock at a door and at a box 0 before, 1 after),
+      the loader's suffix, the curses prompt - every row as
+      expected except the curses arrow key (it clears the text on
+      both builds) and the over-long loader name (not stageable in
+      tty); then a 13-row delta on the build with BUG-3597's fix,
+      the --More-- held in every run; the paniclogs hold only the
+      wizard-mode loader's impossibles; the X11, Qt6, MS-DOS, Amiga
+      and Atari port builds 0 errors with baseline warnings and
+      3135 tiles, built before BUG-3597's condition (unix tty
+      only). NOT RUN HERE: Windows and macOS - the CI run on the
+      push is their first check, windows-vs first (PDCursesMod
+      4.5.4); BUG-3597's fix was played, not reviewed. Minted: two
+      Upstream-reportable rows (BUG-3596, BUG-3597), a Phase 2 MED
+      row (the fatal-signal handler's loop, which the battery's
+      before leg hit) and a LOW residue row; BUG-3091's upstream
+      row updated. Official_nh50 fast-forward and the CLAUDE.md
+      repo table: at the hand-off.
 - [ ] PLATFORM PARITY (maintainer directive 2026-09-03: when the
       latest 5.0 is pulled in, EvilHack must reach FULL support on
       every platform 5.0 supports - not just tty/curses on Linux).
@@ -46304,7 +46480,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       sees dark floor as lit floor until it is out of sight. Display
       only.
       CLOSED 2026-12-09, session 388, with Phase 2's dark doorways
-      row (one code commit, pending; that row has the rulings, the
+      row (one code commit, 7aef8b923; that row has the rulings, the
       review and the battery). PORT: a `uv_cansee()` arm in
       newsym(), after the remembered-invisible arm, calling a new
       static map_uv_location(): master's order - object, seen trap,
@@ -48400,7 +48576,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-11-13 | Orc "More info?" text: pager.c do_supplemental_info() `Sprintf(buf, textp[i], subs++ ? gang : fullname)` into buf[BUFSZ]; the name is everything after " called " in the farlook line. Same code in fd4d169b6 (read only; not reproduced on either tree). Fix: Snprintf(); BUG-3086, src/pager.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; needs a repro; triage pending |
 | 2026-11-13 | Warning symbol over a boulder: pager.c do_screen_description() `Strcat(out_str, " co-located with a boulder")` after append_str() may have filled out_str[BUFSZ] (SYMBOLS lines mapping the boulder and many monster classes to a warning character). Same code in fd4d169b6 (read only; not reproduced on either tree). Fix: bounded strncat(); BUG-3089, src/pager.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; needs a repro; triage pending |
 | 2026-11-13 | Forged glyph in a name: windows.c decode_glyph() accepts `\G` + the game's rndencode + four hex digits of glyph number and its three callers (decode_mixed(), the glyphinfo variant, utf8map.c) index glyphmap[] with it unchecked; FFFF is past MAX_GLYPH. Same code in fd4d169b6; on the branch a dagger named `\G<code>FFFF` crashed `;` farlook and `/` `o` (SEGV READ in map_glyphinfo). Fix: decode_glyph() returns 0 for a glyph >= MAX_GLYPH; BUG-3090, src/windows.c, branch commit 3fee9f6a3 | fixed on the branch; FIXED UPSTREAM by 5c0a48e7f (2026-12-08, not our patch - its message says the hole was used on nethack.alt.org that day; catch-up 6 took upstream's wording); closed, never sent |
-| 2026-11-13 | tty and the terminal's size: sys/share/ioctl.c getwindowsz() stores the kernel's size as is and the tty code keeps it in shorts (65530 rows turns negative: heap-buffer-overflow in tty_clear_nhwindow on the SIGWINCH, and in tty_end_menu at start-up); wintty.c tty_end_menu() divides by `lmax = min(52, rows - 1)` (FPE on a one-row terminal) and writes `curr->str[cols - 2]`. Same code in fd4d169b6; all three fired on the branch under ASan. Fix: cap LI / CO at 1000, floor lmax at 1 and the index at 0; BUG-3091, sys/share/ioctl.c + win/tty/wintty.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; triage pending |
+| 2026-11-13 | tty and the terminal's size: sys/share/ioctl.c getwindowsz() stores the kernel's size as is and the tty code keeps it in shorts (65530 rows turns negative: heap-buffer-overflow in tty_clear_nhwindow on the SIGWINCH, and in tty_end_menu at start-up); wintty.c tty_end_menu() divides by `lmax = min(52, rows - 1)` (FPE on a one-row terminal) and writes `curr->str[cols - 2]`. Same code in fd4d169b6; all three fired on the branch under ASan. Fix: cap LI / CO at 1000, floor lmax at 1 and the index at 0; BUG-3091, sys/share/ioctl.c + win/tty/wintty.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; triage pending. 2026-12-10: upstream took the same 1000 x 1000 clamp in ea340ca52 (on the branch in upstream's text since catch-up 7); tty_end_menu()'s lmax floor and its `cols - 2` index are still open at e555af127 |
 | 2026-11-13 | curses shrunk below its start-up minimum: the 15 x 40 check runs at start-up only; at 12 x 4 the resize redraw (curs_reset_windows -> curses_last_messages -> curses_message_win_puts) reaches cursmisc.c curses_str_remainder() with a negative width and aborts on `assert(IndexOk(last_space, substr))`. curses_break_str(), curses_message_win_getline() (`buffer / width`) and cursdial.c curses_line_input_dialog() (`remaining_buf / prompt_width`) take the same widths. Same code in fd4d169b6; the abort reproduced on the branch. Fix: floor the widths; BUG-3092, win/curses/cursmisc.c + cursmesg.c + cursdial.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; triage pending |
 | 2026-11-13 | Class name one character too long: mondata.c name_to_monclass() singularizes its input (mice -> mouse) and name_to_monplus() `strcpy(buf, in_str)` into buf[BUFSZ]; a 255-character curses answer at the class genocide (also polymorph and the wizard create prompts) becomes 257 bytes. Same code in fd4d169b6; the branch fired under ASan (WRITE 257 in name_to_monplus). Fix: bounded copy; BUG-3094, src/mondata.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; triage pending |
 | 2026-11-13 | #wizloadlua / #wizloaddes: wizcmds.c `strcat(buf, ".lua")` onto a full getlin answer with no dot (253 characters, curses, wizard mode). Same code in fd4d169b6; the branch fired under ASan (WRITE 5 in wiz_load_lua). Fix: append only when it fits; BUG-3095, src/wizcmds.c, branch commit 3fee9f6a3 | fixed on the branch; not sent; triage pending |
@@ -48529,6 +48705,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-09 | Menu keys: binding a command to a key that is still another command's default leaves it with no key (session 386; battery T1-6 on the merged branch, tty and curses; upstream read at 5c0a48e7f, not run): with `menu_first_page:<` add_menu_cmd_alias() stores '<' in the first-page entry, so '^' is gone, while get_menu_key_cmd() returns the first entry holding '<', previous page. Fix shape: binding a key clears it from any other command. Display, upstream's: a command with no key shows as `^@` in the menu key help (visctrl of NUL) | fixed on the branch (BUG-3589, cfcbdb14f; RULED 2026-12-09 the bound key wins); not sent; no patch cut; minor; triage pending |
 | 2026-12-09 | Visual Studio: afternethack.proj's new sysconf.template entries use a space for a separator in Inputs, Outputs and Delete (`$(DatDir)opthelp $(SysUnixDir)sysconf`; the Copy lists are right), and the template is sys/unix/sysconf alone, without sys/windows/sysconf-addons.txt, which Makefile.nmake and vs/package/package.nmake append; copy_sysconf_content() installs it as the sysconf on first start (session 386; the catch-up 6 conflict and the reviewer's LOW, by reading - no MSBuild here) | fixed on the branch (BUG-3590, 7b9c6e00c and 3972a1e2c; RULED 2026-12-09 join both files; the CI Visual Studio job is the first check); not sent; no patch cut; minor; triage pending |
 | 2026-12-09 | shk.c add_to_billobjs(): the worn-object check that c9f1621c2 ("shk: clear owornmask on billobjs dummy") added reports a worn object and then clears only `obj->owornmask`. The hero's slot pointer, the extrinsics and the artifact intrinsics stay, and the object is freed when the bill is paid, so the slot is left on freed memory; obfree()'s own non-bill arm calls setnotworn() after its impossible(). Session 387; read at c9f1621c2 and unchanged at 88bd60674. No vanilla producer is known: the one that showed it was EvilHack's own (a worn, unpaid Hand of Vecna polymorphed in a shop, BUG-3591; played before and after - gloves unwearable and the artifact's powers kept once the bill was paid). | fixed on the branch (BUG-3592, fed7376d4: setnotworn() ahead of the mask clear, the impossible() kept); not sent; no patch cut; minor, a backstop with no vanilla repro; triage pending |
+| 2026-12-10 | The Master Key of Thievery whispers twice on #apply: f30790c8d ("5.0 Master Key of Thievery bug") added `if (pick && pick->oartifact) (void) arti_speak(pick);` to lock.c pick_lock() so that autounlock whispers a rumor as #apply does, but doapply() (apply.c) still calls arti_speak(obj) at its tail for every applied artifact, so a key applied by hand whispers when the picking starts and again when the command ends. Seen in play on a build of the merged upstream text (session 389, battery leg K1: two "whispers:" lines and two rumors for one #apply; one on the build before and one on the fixed build). Still so at e555af127. | fixed on the branch (BUG-3596, 3b7ef04b5: the new call runs for autounlock only); not sent; no patch cut; triage pending |
+| 2026-12-10 | tty: the deferred resize wipes a waiting --More--. Since 21412d67f winch_handler() only counts and tty_nhgetch() runs resize_tty() before its next read. When that read is more()'s wait, resize_tty() clears the screen and puts gt.toplines back without the "--More--" marker and leaves the cursor on the map: the game waits for space with nothing on screen saying so. Reached by resizing and then pressing any key whose command ends in a --More-- (session 389, battery, three times; the byte log shows the marker written and the clear-screen straight after it). Before 21412d67f the same loss needed a resize while the --More-- was already up (seen on the old build). | fixed on the branch (BUG-3597, 1f4ccf839: tty_nhgetch() leaves a pending resize alone while ttyDisplay->inmore is set); not sent; no patch cut; triage pending |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -49303,6 +49481,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-09 | The security patch files and upstream catch-up 6 (session 386, "resume phase 2"; AskUserQuestion x6 with ten questions; two plans approved). (0) UPSTREAM at the session's start: NetHack-5.0 at 5c0a48e7f, 40 commits past the base fbe8484a1, its head a security fix whose message says the hole was used on nethack.alt.org on 2026-12-08. (1) THE SESSION'S PICK, three questions: CATCH-UP MERGE 6 NOW (over the recommended hand-port of the three tty copies the branch still lacked, and over leaving them); PATCH FILES for NetHack50, tnnt and a 0.9.3 hot patch (all three ticked); the merge and the patch files are the whole session (free text, over a Phase 2 row). (2) PATCH EXTRAS, both ticked: 0.9.3's decode_mixed() takes only a full ten-character sequence (BUG-3584), and curses_message_win_puts()'s copy is bounded in all three trees. (3) THE MENU PROBE: run it on a scratch build of unmodified upstream before the merge plan (as recommended). (4) MENU KEYS: REPLACE, AS UPSTREAM - a bound key replaces the command's default (over the recommended 0.9.3 alias rule). (5) THE VISUAL STUDIO SYSCONF TEMPLATE: JOIN BOTH FILES (as recommended; over upstream's unix-only copy and the branch's no-template form). (6) A KEY BOUND TO ANOTHER COMMAND'S DEFAULT: THE BOUND KEY WINS (as recommended; over upstream's keyless command). (7) THE PIN: MOVED from 5c0a48e7f to c9f1621c2 when upstream added four small commits during the work ("yes please" to the hand-off's offer to move it and redo the checks; the hand-off had kept the approved pin). Folded in under the plans' stated rationale and named in the hand-backs: the timed-sleep test in EvilHack's own blindingflash(), the bounded curses_message_win_puts() copy on the branch itself, the scroll prompt leaving a keyless command out, my_your_name()'s artifact test moved into the merge commit when the merge state would not compile without it. | maintainer (1-7); session (0, the last lines) |
 | 2026-12-09 | The worn Hand of Vecna slice (Phase 2 session 387, "resume phase 2"; AskUserQuestion x3 with six questions, one of them re-asked after the maintainer's own question; plan approved). (0) UPSTREAM, checked at the start: NetHack-5.0 at 88bd60674, five commits past the base c9f1621c2 - 3456bbaf5 (a second batch of hardening: hilite_status, #saveoptions, #wizloadlua, the curses and tty toplines copies), f30790c8d and 88bd60674 (the Master Key of Thievery's rumour at the autounlock prompt, and its bless / curse state changing mid-pick), cb80101f2 and 1a240fbce. The head does not compile: lock.c maybe_reset_magic_key() calls is_magic_key() with one argument (gcc on upstream's own files). The branch already had its own fix for every overflow in the range (3fee9f6a3, 67317cdf7; the MENUCOLOR save line cannot overflow, every source caps the pattern at BUFSZ). The maintainer asked "I thought we were caught up with vanilla nethack on the buffer overflows from our last session?" - answered yes, site by site, and the question was asked again on that footing. RULED: HOLD, PORT NOTHING (rejected: hand-port the curses prompt's control-character filter; the filter and the autounlock rumour; merge at 1a240fbce). A trial merge at the head: four conflicted files (botl.c, options.c, wizcmds.c, cursmesg.c), each the branch's own form of the same fix. (1) THE SESSION'S PICK: the worn Hand of Vecna MED row (rejected: dark doorways with the ultravision row; the themed wall and floor colors; a LOW batch). (2) A TEST GAME before the plan: yes (the game-tester, a scratch copy of the install). (3) A WORN HAND NEVER CHANGES: the dip always says "Nothing happens." and keeps the potion, and a Hand carried but not worn keeps its 1 in 20 (rejected: it changes and comes off cleanly). (4) SIBLINGS, a multi-select, each its own commit: the bill cleanup (BUG-3592) and the black dragon passive (BUG-3593) taken; the interrupted donning not taken, so it is a LOW row. Session-level, not asked: the comment at remove_worn_item()'s early return; a second LOW row for the reviewer's and the census's notes on passive()'s older code; BUG-3592 recorded as vanilla's with an upstream row. | maintainer (0-4); session (the last lines) |
 | 2026-12-09 | Dark doorways and ultravision's dark squares (Phase 2 session 388, "resume phase 2"; AskUserQuestion x5 with eight questions, all as recommended, one of them asked twice after a premise of mine was corrected; plan approved). (0) UPSTREAM, checked at the start: NetHack-5.0 still at 88bd60674, five commits past the base c9f1621c2 - held with no question, by session 387's ruling. CI: run 48347527199 (91c912828) read "failure" only because mac-build was cancelled with no steps; RULED rerun it (`gh run rerun --failed`), and it passed - all nine jobs green. (1) THE SESSION'S PICK: the dark doorways MED row with the ultravision row (rejected: the themed wall and floor colors with door materials; session 387's two LOW rows; another LOW row). (2) READERS OF THE DRAWN GLYPH STAY AS 0.9.3: getpos's d / D skip a doorway that has gone dark and farlook says "dark part of a room" (rejected: keep the door hops by a last-seen-terrain test; hops and farlook both). (3) A FELT DOORWAY GOES BY THE DOOR: 0.9.3's two glyph-keyed arms for a hero who cannot reach the floor undo each other on every feel and make #close use a move each time (BUG-3594); the branch maps the door and darkens it as the reachable-floor tail does (rejected: 0.9.3's code as it is). (4) THE ROGUE LEVEL IS EXEMPT: its doorways keep drawing as doorways everywhere; 0.9.3 never places the level (rejected: no exemption - magic mapping, ultravision and a blind hero's feet would blank them). (5) reglyph_darkroom() LEARNS DOORWAYS, SAND AND GRASS, beyond 0.9.3 (BUG-3595; rejected: doorways only; a LOW row and no code). Asked twice: the first question said such squares come back lit on returning to a level, a reviewer's claim passed on without reading goto_level(); its vision_recalc(2) darkens them before the save, so the only reason left was the dark_room toggle, and the fold was kept on that footing (rejected: drop it). (6) ROGUE-LEVEL FLOOR SEEN ONLY BY ULTRAVISION DRAWS BLANK, as coded, the way dark floor does for every hero there (rejected: draw it as lit floor on that level). Not asked: the helper's region line and the removal of a dead term, both taken from the review; master's three dead hunks, not ported; the battery, approved with the plan. |
+| 2026-12-10 | Upstream catch-up 7 (Phase 2 session 389, "resume phase 2"; AskUserQuestion x3 with six questions - three as recommended, two against the recommendation, one asked without one; plan approved). (0) UPSTREAM, checked at the start: NetHack-5.0 at e555af127, twelve commits past the base c9f1621c2, seven of them new since session 388 - bfda53a34 (the build fix for 88bd60674), 21412d67f (tty: winch_handler() no longer calls resize_tty(), and tty_putstatusfield() bounds x and y from below), ea340ca52 (getwindowsz() clamps the terminal's size), eb19fead6 (wiz_load_splua()'s suffix), 829037812 and e555af127 (savedsym_strbuf() and a length check in parsesymbols()), febae73c2 (PDCursesMod 4.5.4 for the Visual Studio route). Read against the branch: the resize inside the signal handler and the SYMBOLS save buffer were both still on the branch; the clamp and the loader guard it had in its own form. (1) MERGE NOW, the trigger being a crash fix the branch lacks (rejected: hold and hand-port the two fixes, the recommendation; hold, port nothing). (2) THE SESSION'S PICK after the merge: the themed wall and floor colors with the door-material row (rejected: session 387's two LOW rows; four small hardening rows; the sysconf leftovers). (3) THE MASTER KEY OF THIEVERY WHISPERS ONCE ON EITHER PATH: upstream f30790c8d's arti_speak() call in pick_lock() is kept for autounlock only, since doapply()'s tail already speaks for #apply (rejected: 0.9.3's shape, #apply only with autounlock silent, the recommendation; upstream as is, two whispers on #apply). (4) THE WIZARD-MODE LUA LOADERS TAKE UPSTREAM'S SUFFIX RULE, as recommended (rejected: the branch's guard). (5) A RESIZE NEVER WIPES A --MORE--, asked after the battery showed it three times: with upstream's deferral the redraw ran at the next key wait, and when that wait was a --More-- the marker was cleared and the game waited with nothing saying so; tty_nhgetch() now leaves a pending resize alone while more() waits, as recommended (rejected: leave it as upstream's, with an upstream row). (6) THE CRASH-HANDLER LOOP IS THE NEXT SLICE, before the colors, as recommended: the battery's before leg hit it a second time and it is now traced to NH_abort()'s early return inside a re-entered fatal-signal handler (rejected: its own MED row with the colors first; leave it in session 353's residue row). Not asked, named in the plan: botl.c, ioctl.c and cursmesg.c take upstream's wording of the same fix and options.c keeps the branch's side; the battery and the port builds, approved with the plan. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 

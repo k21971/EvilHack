@@ -884,7 +884,7 @@ tracker; sNNN = port session.
   0.9.3, by ruling: the Rogue level keeps 5.0's doorways, a blind
   hero who cannot reach the floor feels one as dark every time, and
   toggling dark_room keeps doorways, sand and grass (ruled s388,
-  BUG-3594, BUG-3595, commit pending).
+  BUG-3594, BUG-3595, 7aef8b923).
 
 ### 2.4 Text and logs
 
