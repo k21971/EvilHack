@@ -2318,7 +2318,7 @@ meatbox(struct monst *mon, struct obj *otmp)
 
 #define mstoning(obj) \
     (ofood(obj) && ismnum(obj->corpsenm)      \
-     && flesh_petrifies(&mons[obj->corpsenm]))
+     && flesh_petrifies(&safe_mons(obj->corpsenm)))
 
 /* Monster mtmp consumes an object.
    Monster may die, polymorph, grow up, heal, etc; meating is not changed.
@@ -2406,7 +2406,7 @@ m_consume_obj(struct monst *mtmp, struct obj *otmp)
             explode(mtmp->mx, mtmp->my, BZ_M_SPELL(ZT_FIRE), d(3, 6), 0,
                     EXPL_FIERY);
         if (otyp == CORPSE && corpsenm != NON_PM)
-            mon_givit(mtmp, &mons[corpsenm]);
+            mon_givit(mtmp, &safe_mons(corpsenm));
     }
 }
 
@@ -2560,7 +2560,7 @@ meatobj(struct monst *mtmp) /* for gelatinous cubes */
             continue;
 
         /* touch sensitive items */
-        if (otmp->otyp == CORPSE && is_rider(&mons[otmp->corpsenm])) {
+        if (otmp->otyp == CORPSE && is_rider(&safe_mons(otmp->corpsenm))) {
             int ox = otmp->ox, oy = otmp->oy;
             boolean revived_it = revive_corpse(otmp);
 
@@ -2574,7 +2574,7 @@ meatobj(struct monst *mtmp) /* for gelatinous cubes */
 
         /* untouchable (or inaccessible) items */
         } else if ((otmp->otyp == CORPSE
-                    && touch_petrifies(&mons[otmp->corpsenm])
+                    && safe_touch_petrifies(otmp->corpsenm)
                     && !(resists_ston(mtmp) || defended(mtmp, AD_STON)))
                    /* don't engulf boulders and statues or ball&chain */
                    || otmp->oclass == ROCK_CLASS
@@ -2691,7 +2691,7 @@ meatfood(struct monst *mtmp)
             continue;
 
         /* touch sensitive items */
-        if (otmp->otyp == CORPSE && is_rider(&mons[otmp->corpsenm])) {
+        if (otmp->otyp == CORPSE && is_rider(&safe_mons(otmp->corpsenm))) {
             int ox = otmp->ox, oy = otmp->oy;
             boolean revived_it = revive_corpse(otmp);
 
@@ -2704,7 +2704,7 @@ meatfood(struct monst *mtmp)
 
         /* untouchable items */
         } else if (otmp->otyp == CORPSE
-                   && touch_petrifies(&mons[otmp->corpsenm])
+                   && safe_touch_petrifies(otmp->corpsenm)
                    && !(resists_ston(mtmp) || defended(mtmp, AD_STON))) {
             /* do nothing--neither eaten nor engulfed */
             continue;
@@ -2796,7 +2796,7 @@ meatcorpse(
          /* won't get back here if otmp is split or gets used up */
          otmp = nxtobj(otmp, CORPSE, TRUE)) {
 
-        corpsepm = &mons[otmp->corpsenm];
+        corpsepm = &safe_mons(otmp->corpsenm);
         /* skip some corpses */
         if (vegan(corpsepm) /* ignore veggy corpse even if omnivorous */
             /* don't eat harmful corpses */
@@ -3060,9 +3060,9 @@ boolean
 mon_refuses_corpse(struct monst *mtmp, struct obj *otmp)
 {
     return (otmp->otyp == CORPSE && !is_nymph(mtmp->data)
-            && !touch_petrifies(&mons[otmp->corpsenm])
+            && !safe_touch_petrifies(otmp->corpsenm)
             && otmp->corpsenm != PM_LIZARD
-            && !acidic(&mons[otmp->corpsenm]));
+            && !acidic(&safe_mons(otmp->corpsenm)));
 }
 
 /* mon takes up to four things, picked at random, out of a floor container
@@ -6468,7 +6468,7 @@ monstone(struct monst *mdef)
             if (obj->otyp == BOULDER
 #if 0 /* monsters don't carry statues */
                 ||  (obj->otyp == STATUE
-                     && mons[obj->corpsenm].msize >= mdef->data->msize)
+                     && safe_mons(obj->corpsenm).msize >= mdef->data->msize)
 #endif
                 /* invocation tools resist even with 0% resistance */
                 || obj_resists(obj, 0, 0)) {
@@ -8707,7 +8707,7 @@ can_hide_under_pile(struct monst *mtmp, coordxy x, coordxy y)
                                : !(resists_ston(mtmp)
                                    || defended(mtmp, AD_STON)))
         while (otmp && otmp->otyp == CORPSE
-               && touch_petrifies(&mons[otmp->corpsenm]))
+               && safe_touch_petrifies(otmp->corpsenm))
             otmp = otmp->nexthere;
     return (otmp != 0);
 }

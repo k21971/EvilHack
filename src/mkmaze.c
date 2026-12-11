@@ -755,8 +755,8 @@ fixup_special(void)
 
                 otmp = mk_tt_object(STATUE, x, y);
                 while (++tryct2 < 100 && otmp
-                       && (poly_when_stoned(&mons[otmp->corpsenm])
-                                || pm_resistance(&mons[otmp->corpsenm],
+                       && (poly_when_stoned(&safe_mons(otmp->corpsenm))
+                                || pm_resistance(&safe_mons(otmp->corpsenm),
                                                  MR_STONE))) {
                     /* set_corpsenm() handles weight too */
                     set_corpsenm(otmp, rndmonnum());
@@ -773,8 +773,8 @@ fixup_special(void)
         if (otmp) {
             tryct = 0;
             while (++tryct < 100
-                   && (pm_resistance(&mons[otmp->corpsenm], MR_STONE)
-                       || poly_when_stoned(&mons[otmp->corpsenm]))) {
+                   && (pm_resistance(&safe_mons(otmp->corpsenm), MR_STONE)
+                       || poly_when_stoned(&safe_mons(otmp->corpsenm)))) {
                 /* set_corpsenm() handles weight too */
                 set_corpsenm(otmp, rndmonnum());
             }

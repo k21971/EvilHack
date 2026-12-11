@@ -476,7 +476,7 @@ mk_trap_statue(coordxy x, coordxy y)
                         CORPSTAT_NONE);
     /* MM_NOSTEED prevents mount creation for riding monsters; we only
        want the rider's inventory, not a wandering steed */
-    mtmp = makemon(&mons[statue->corpsenm], 0, 0,
+    mtmp = makemon(&safe_mons(statue->corpsenm), 0, 0,
                    MM_NOCOUNTBIRTH | MM_NOMSG | MM_NOSTEED);
     if (!mtmp)
         return; /* should never happen */
@@ -1039,7 +1039,7 @@ animate_statue(
 
     if (!mon) {
         if (fail_reason)
-            *fail_reason = unique_corpstat(&mons[statue->corpsenm])
+            *fail_reason = unique_corpstat(&safe_mons(statue->corpsenm))
                                ? AS_MON_IS_UNIQUE
                                : AS_NO_MON;
         return (struct monst *) 0;
@@ -4611,7 +4611,7 @@ selftouch(const char *arg)
     char kbuf[BUFSZ];
     const char *corpse_pmname;
 
-    if (uwep && uwep->otyp == CORPSE && touch_petrifies(&mons[uwep->corpsenm])
+    if (uwep && uwep->otyp == CORPSE && safe_touch_petrifies(uwep->corpsenm)
         && !Stone_resistance) {
         corpse_pmname = obj_pmname(uwep);
         pline("%s touch the %s corpse.", arg, corpse_pmname);
@@ -4624,7 +4624,7 @@ selftouch(const char *arg)
     /* Or your secondary weapon, if wielded [hypothetical; we don't
        allow two-weapon combat when either weapon is a corpse] */
     if (u.twoweap && uswapwep && uswapwep->otyp == CORPSE
-        && touch_petrifies(&mons[uswapwep->corpsenm]) && !Stone_resistance) {
+        && safe_touch_petrifies(uswapwep->corpsenm) && !Stone_resistance) {
         corpse_pmname = obj_pmname(uswapwep);
         pline("%s touch the %s corpse.", arg, corpse_pmname);
         Sprintf(kbuf, "%s corpse", an(corpse_pmname));
@@ -4643,7 +4643,7 @@ mselftouch(
 {
     struct obj *mwep = MON_WEP(mon);
 
-    if (mwep && mwep->otyp == CORPSE && touch_petrifies(&mons[mwep->corpsenm])
+    if (mwep && mwep->otyp == CORPSE && safe_touch_petrifies(mwep->corpsenm)
         && !(resists_ston(mon) || defended(mon, AD_STON))) {
         if (cansee(mon->mx, mon->my)) {
             pline_mon(mon, "%s%s touches %s.", arg ? arg : "",

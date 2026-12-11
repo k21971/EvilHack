@@ -363,7 +363,7 @@ dosit(void)
                 You("coil up around %s.", the(xname(obj)));
             else
                 You("sit on %s.", the(xname(obj)));
-            if (obj->otyp == CORPSE && amorphous(&mons[obj->corpsenm]))
+            if (obj->otyp == CORPSE && amorphous(&safe_mons(obj->corpsenm)))
                 pline("It's squishy...");
             else if (obj->otyp == CREAM_PIE) {
                  if (!Deaf) {

@@ -1824,7 +1824,7 @@ hmon_hitmon_misc_obj(
         return;
         /*return TRUE;*/
     case CORPSE: /* fixed by polder@cs.vu.nl */
-        if (touch_petrifies(&mons[obj->corpsenm])) {
+        if (safe_touch_petrifies(obj->corpsenm)) {
             hmd->dmg = 1;
             hmd->hittxt = TRUE;
             You("hit %s with %s.", mon_nam(mon),
@@ -1881,12 +1881,12 @@ hmon_hitmon_misc_obj(
         }
 
         if (ismnum(obj->corpsenm)
-            && touch_petrifies(&mons[obj->corpsenm])) {
+            && safe_touch_petrifies(obj->corpsenm)) {
             /*learn_egg_type(obj->corpsenm);*/
             pline("Splat!  You hit %s with %s %s egg%s!",
                   mon_nam(mon),
                   obj->known ? "the" : cnt > 1L ? "some" : "a",
-                  obj->known ? mons[obj->corpsenm].pmnames[NEUTRAL]
+                  obj->known ? safe_mons(obj->corpsenm).pmnames[NEUTRAL]
                   : "petrifying",
                   plur(cnt));
             obj->known = 1; /* (not much point...) */
@@ -3440,7 +3440,7 @@ staticfn boolean
 theft_petrifies(struct obj *otmp)
 {
     if (uarmg || otmp->otyp != CORPSE
-        || !touch_petrifies(&mons[otmp->corpsenm]) || Stone_resistance)
+        || !safe_touch_petrifies(otmp->corpsenm) || Stone_resistance)
         return FALSE;
 
 #if 0   /* no poly_when_stoned() critter has theft capability */
@@ -6986,11 +6986,11 @@ mhitm_ad_phys(
                 int tmp;
 
                 if (otmp->otyp == CORPSE
-                    && touch_petrifies(&mons[otmp->corpsenm])) {
+                    && safe_touch_petrifies(otmp->corpsenm)) {
                     mhm->damage = 1;
                     pline_mon(magr, "%s hits you with the %s corpse.",
                               Monnam(magr),
-                              mons[otmp->corpsenm].pmnames[NEUTRAL]);
+                              safe_mons(otmp->corpsenm).pmnames[NEUTRAL]);
                     if (!Stoned) {
                         if (do_stone_u(magr)) {
                             mhm->hitflags = M_ATTK_HIT;
@@ -7200,7 +7200,7 @@ mhitm_ad_phys(
             struct obj *marmg;
 
             if (mwep->otyp == CORPSE
-                && touch_petrifies(&mons[mwep->corpsenm])) {
+                && safe_touch_petrifies(mwep->corpsenm)) {
                 /* a corpse is no weapon: the blow does the token
                    damage do_stone_mon() leaves and nothing more */
                 do_stone_mon(magr, mattk, mdef, mhm);

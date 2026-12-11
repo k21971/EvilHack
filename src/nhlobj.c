@@ -326,7 +326,7 @@ l_obj_to_table(lua_State *L)
         && (obj->otyp == TIN || obj->otyp == CORPSE || obj->otyp == EGG
             || obj->otyp == FIGURINE || obj->otyp == STATUE))
         nhl_add_table_entry_str(L, "corpsenm_name",
-                                mons[obj->corpsenm].pmnames[NEUTRAL]);
+                                safe_mons(obj->corpsenm).pmnames[NEUTRAL]);
     /* TODO: leashmon, fromsink, novelidx, record_achieve_special */
     nhl_add_table_entry_int(L, "usecount", obj->usecount);
     /* TODO: spestudied */

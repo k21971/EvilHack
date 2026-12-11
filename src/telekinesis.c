@@ -187,13 +187,13 @@ tk_push_obj(struct obj *obj, int dx, int dy, int range)
             if (weight >= 20 || obj->oclass == WEAPON_CLASS
                 || (((obj->otyp == CORPSE || obj->otyp == EGG)
                      && ismnum(obj->corpsenm)
-                     && touch_petrifies(&mons[obj->corpsenm])))) {
+                     && safe_touch_petrifies(obj->corpsenm)))) {
                 dmg = tk_obj_dmg(weight);
                 pline_The("%s strikes %s!", xname(obj),
                           mon_nam(mtmp));
                 if ((obj->otyp == CORPSE || obj->otyp == EGG)
                     && ismnum(obj->corpsenm)
-                    && touch_petrifies(&mons[obj->corpsenm])
+                    && safe_touch_petrifies(obj->corpsenm)
                     && !(resists_ston(mtmp) || defended(mtmp, AD_STON))) {
                     minstapetrify(mtmp, !svc.context.mon_moving);
                 } else {
@@ -645,20 +645,20 @@ m_tk_push_obj(struct monst *mtmp, struct obj *obj, int dx, int dy, int range)
                 || obj->otyp == CREAM_PIE
                 || (((obj->otyp == CORPSE || obj->otyp == EGG)
                      && ismnum(obj->corpsenm)
-                     && touch_petrifies(&mons[obj->corpsenm])))) {
+                     && safe_touch_petrifies(obj->corpsenm)))) {
                 dmg = tk_obj_dmg(weight);
                 pline("%s telekinetically hurls %s at you!",
                       Monnam(mtmp), an(xname(obj)));
                 if ((obj->otyp == CORPSE || obj->otyp == EGG)
                     && ismnum(obj->corpsenm)
-                    && touch_petrifies(&mons[obj->corpsenm])) {
+                    && safe_touch_petrifies(obj->corpsenm)) {
                     if (!Stone_resistance
                         && !(poly_when_stoned(gy.youmonst.data)
                              && polymon(stoned_form(gy.youmonst.data)))) {
                         svk.killer.format = KILLED_BY_AN;
                         Sprintf(svk.killer.name,
                                 "telekinetically hurled %s %s",
-                                mons[obj->corpsenm].pmnames[NEUTRAL],
+                                safe_mons(obj->corpsenm).pmnames[NEUTRAL],
                                 obj->otyp == EGG ? "egg" : "corpse");
                         done(STONING);
                     }
@@ -703,14 +703,14 @@ m_tk_push_obj(struct monst *mtmp, struct obj *obj, int dx, int dy, int range)
                 || obj->otyp == CREAM_PIE
                 || (((obj->otyp == CORPSE || obj->otyp == EGG)
                      && ismnum(obj->corpsenm)
-                     && touch_petrifies(&mons[obj->corpsenm])))) {
+                     && safe_touch_petrifies(obj->corpsenm)))) {
                 dmg = tk_obj_dmg(weight);
                 if (canseemon(target))
                     pline("%s strikes %s!", An(xname(obj)),
                           mon_nam(target));
                 if ((obj->otyp == CORPSE || obj->otyp == EGG)
                     && ismnum(obj->corpsenm)
-                    && touch_petrifies(&mons[obj->corpsenm])
+                    && safe_touch_petrifies(obj->corpsenm)
                     && !(resists_ston(target) || defended(target, AD_STON))) {
                     minstapetrify(target, !svc.context.mon_moving);
                 } else {
@@ -830,7 +830,7 @@ m_dotelekinesis(struct monst *mtmp)
                 }
                 if ((otmp->otyp == CORPSE || otmp->otyp == EGG)
                     && ismnum(otmp->corpsenm)
-                    && touch_petrifies(&mons[otmp->corpsenm])) {
+                    && safe_touch_petrifies(otmp->corpsenm)) {
                     push_obj = otmp;
                     break;
                 }

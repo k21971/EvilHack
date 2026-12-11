@@ -904,7 +904,7 @@ find_defensive(struct monst *mtmp, boolean tryescape)
        when applicable, use it now even if 'mtmp' isn't wounded */
     if (!mtmp->mpeaceful && !nohands(mtmp->data)
         && uwep && uwep->otyp == CORPSE
-        && touch_petrifies(&mons[uwep->corpsenm])
+        && safe_touch_petrifies(uwep->corpsenm)
         && !poly_when_stoned(mtmp->data)
         && !(resists_ston(mtmp) || defended(mtmp, AD_STON))
         && lined_up(mtmp)) { /* only lines up if distu range is within 5*5 */
@@ -4898,7 +4898,7 @@ necrophiliac(struct obj *objlist, boolean any_corpse)
 {
     while (objlist) {
         if (objlist->otyp == CORPSE
-            && (any_corpse || touch_petrifies(&mons[objlist->corpsenm])))
+            && (any_corpse || safe_touch_petrifies(objlist->corpsenm)))
             return TRUE;
         if (Has_contents(objlist) && necrophiliac(objlist->cobj, FALSE))
             return TRUE;
@@ -5017,7 +5017,7 @@ searches_for_item(struct monst *mon, struct obj *obj)
     case FOOD_CLASS:
         if (typ == CORPSE && !obj->zombie_corpse)
             return (boolean) (((mon->misc_worn_check & W_ARMG) != 0L
-                               && touch_petrifies(&mons[obj->corpsenm]))
+                               && safe_touch_petrifies(obj->corpsenm))
                               || (!(resists_ston(mon)
                                     || defended(mon, AD_STON))
                                   && cures_stoning(mon, obj, FALSE)));
@@ -5027,7 +5027,7 @@ searches_for_item(struct monst *mon, struct obj *obj)
                                     || defended(mon, AD_STON))
                                   && cures_stoning(mon, obj, TRUE)));
         if (typ == EGG && ismnum(obj->corpsenm))
-            return (boolean) touch_petrifies(&mons[obj->corpsenm]);
+            return (boolean) safe_touch_petrifies(obj->corpsenm);
         break;
     case WEAPON_CLASS:
     case GEM_CLASS:
@@ -5450,7 +5450,7 @@ cures_stoning(struct monst *mon, struct obj *obj, boolean tinok)
     if (obj->corpsenm == NON_PM) /* empty/special tin */
         return FALSE;
     return (boolean) (obj->corpsenm == PM_LIZARD
-                      || acidic(&mons[obj->corpsenm]));
+                      || acidic(&safe_mons(obj->corpsenm)));
 }
 
 staticfn boolean

@@ -1509,9 +1509,9 @@ slip_or_trip(void)
             You("trip over %s.", what);
         }
         if (!uarmf && otmp->otyp == CORPSE
-            && touch_petrifies(&mons[otmp->corpsenm]) && !Stone_resistance) {
+            && safe_touch_petrifies(otmp->corpsenm) && !Stone_resistance) {
             Sprintf(svk.killer.name, "tripping over %s corpse",
-                    an(mons[otmp->corpsenm].pmnames[NEUTRAL]));
+                    an(safe_mons(otmp->corpsenm).pmnames[NEUTRAL]));
             instapetrify(svk.killer.name);
         }
     } else if ((HFumbling & FROMOUTSIDE) || (is_ice(u.ux, u.uy) && !rn2(3))) {
@@ -2343,7 +2343,7 @@ print_queue(winid win, timer_element *base)
                         timeout_funcs[curr->func_index].name,
                         fmt_ptr((genericptr_t) curr->arg.a_void),
                         (otyp != NON_PM)
-                            ? mons[obj->corpsenm].pmnames[NEUTRAL]
+                            ? safe_mons(obj->corpsenm).pmnames[NEUTRAL]
                             : "");
             } else {
 #ifdef VERBOSE_TIMER

@@ -306,7 +306,7 @@ u_safe_from_fatal_corpse(struct obj *obj, int tests)
 {
     if (((tests & st_gloves) && uarmg)
         || ((tests & st_corpse) && obj->otyp != CORPSE)
-        || ((tests & st_petrifies) && !touch_petrifies(&mons[obj->corpsenm]))
+        || ((tests & st_petrifies) && !safe_touch_petrifies(obj->corpsenm))
         || ((tests & st_resists) && Stone_resistance))
         return TRUE;
     return FALSE;
@@ -335,7 +335,7 @@ fatal_corpse_mistake(struct obj *obj, boolean remotely)
 boolean
 rider_corpse_revival(struct obj *obj, boolean remotely)
 {
-    if (!obj || obj->otyp != CORPSE || !is_rider(&mons[obj->corpsenm]))
+    if (!obj || obj->otyp != CORPSE || !is_rider(&safe_mons(obj->corpsenm)))
         return FALSE;
 
     pline("At your %s, the corpse suddenly moves...",
@@ -3131,7 +3131,7 @@ in_container(struct obj *obj)
 
     /* boxes, boulders, and big statues can't fit into any container */
     if (obj->otyp == ICE_BOX || Is_box(obj) || obj->otyp == BOULDER
-        || (obj->otyp == STATUE && bigmonst(&mons[obj->corpsenm]))) {
+        || (obj->otyp == STATUE && bigmonst(&safe_mons(obj->corpsenm)))) {
         /* consumes multiple obufs but not enough to overwrite the result */
         Strcpy(buf, the(xname(obj)));
         You("cannot fit %s into %s.", buf, the(xname(gc.current_container)));

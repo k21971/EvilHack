@@ -2765,7 +2765,7 @@ dohide(void)
         }
         for (otmp = otop;
              otmp && otmp->otyp == CORPSE
-                  && touch_petrifies(&mons[otmp->corpsenm]);
+                  && safe_touch_petrifies(otmp->corpsenm);
              otmp = otmp->nexthere)
             ct += otmp->quan;
         /* otmp will be Null iff the entire pile consists of 'trice corpses

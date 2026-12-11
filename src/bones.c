@@ -232,7 +232,7 @@ resetobjs(struct obj *ochain, boolean restore)
             } else if (otmp->otyp == TIN) {
                 /* make tins of unique monster's meat be empty */
                 if (ismnum(otmp->corpsenm)
-                    && unique_corpstat(&mons[otmp->corpsenm]))
+                    && unique_corpstat(&safe_mons(otmp->corpsenm)))
                     otmp->corpsenm = NON_PM;
             } else if (otmp->otyp == CORPSE || otmp->otyp == STATUE) {
                 int mnum = otmp->corpsenm;

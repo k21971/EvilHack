@@ -1156,7 +1156,7 @@ mksobj_init(struct obj **obj, boolean artif)
             /* figurines are slightly harder monsters */
             do
                 otmp->corpsenm = rndmonnum_adj(5, 10);
-            while (is_human(&mons[otmp->corpsenm]) && tryct++ < 30);
+            while (is_human(&safe_mons(otmp->corpsenm)) && tryct++ < 30);
             blessorcurse(otmp, 4);
             break;
         case BELL_OF_OPENING:
@@ -1313,7 +1313,7 @@ mksobj_init(struct obj **obj, boolean artif)
         if (otmp->otyp == STATUE) {
             /* possibly overridden by mkcorpstat() */
             otmp->corpsenm = rndmonnum();
-            if (!verysmall(&mons[otmp->corpsenm])
+            if (!verysmall(&safe_mons(otmp->corpsenm))
                 && rn2(level_difficulty() / 2 + 10) > 10)
                 (void) add_to_container(otmp, /* caller will update owt */
                                         mkobj(SPBOOK_no_NOVEL, FALSE));
@@ -1359,7 +1359,7 @@ mandatory_initializations(struct obj *otmp)
         if (otmp->corpsenm == NON_PM)
             otmp->corpsenm = rndmonnum();
         if (otmp->corpsenm != NON_PM) {
-            struct permonst *ptr = &mons[otmp->corpsenm];
+            struct permonst *ptr = &safe_mons(otmp->corpsenm);
 
             otmp->spe = (is_neuter(ptr) ? CORPSTAT_NEUTER
                          : is_female(ptr) ? CORPSTAT_FEMALE

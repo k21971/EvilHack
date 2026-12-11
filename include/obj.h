@@ -439,7 +439,8 @@ struct obj {
    subtracted from a corpses base nutrition value (example: a jackal
    corpse has 250 nutrition, a vampire feeding [draining blood] from
    its corpse will receive 125 nutrition from it (250 / 2 = 125) */
-#define drain_level(corpse) (mons[(corpse)->corpsenm].cnutrit / 2)
+#define drain_level(corpse) \
+    (safe_mons((corpse)->corpsenm).cnutrit / 2)
 /* a corpse that carries the zombie sickness: a real zombie's own
    corpse, or the corpse of a zombie's kill that is about to rise as
    one (the timed test spares the timer list walk for most objects) */

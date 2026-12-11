@@ -772,7 +772,7 @@ steal(struct monst *mtmp, char *objnambuf)
                  doname(otmp));
     encumber_msg();
     could_petrify = (otmp->otyp == CORPSE
-                     && touch_petrifies(&mons[otmp->corpsenm]));
+                     && safe_touch_petrifies(otmp->corpsenm));
     otmp->how_lost = LOST_STOLEN;
     (void) mpickobj(mtmp, otmp); /* may free otmp */
     if (could_petrify && !(mtmp->misc_worn_check & W_ARMG)) {

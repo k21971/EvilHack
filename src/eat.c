@@ -61,9 +61,10 @@ staticfn int tin_ok(struct obj *);
    they can be sacrificed regardless of age which implies that they never
    become rotten */
 #define nonrotting_corpse(mnum) \
-    ((mnum) == PM_LIZARD || (mnum) == PM_LICHEN \
-     || is_rider(&mons[mnum])                   \
-     || (mnum) == PM_ACID_BLOB)
+    ((mnum) != NON_PM                               \
+     && ((mnum) == PM_LIZARD || (mnum) == PM_LICHEN \
+         || is_rider(&mons[mnum])                   \
+         || (mnum) == PM_ACID_BLOB))
 
 /* non-rotting non-corpses; unlike lizard corpses, these items will behave
    as if rotten if they are cursed (fortune cookies handled elsewhere) */
@@ -265,7 +266,7 @@ food_xname(struct obj *food, boolean the_pfx)
                               CXN_SINGULAR | (the_pfx ? CXN_PFX_THE : 0));
         /* not strictly needed since pname values are capitalized
            and the() is a no-op for them */
-        if (type_is_pname(&mons[food->corpsenm]))
+        if (type_is_pname(&safe_mons(food->corpsenm)))
             the_pfx = FALSE;
     } else {
         /* the ordinary case */
@@ -369,7 +370,7 @@ reset_eat(void)
 unsigned
 obj_nutrition(struct obj *otmp)
 {
-    unsigned nut = (otmp->otyp == CORPSE) ? mons[otmp->corpsenm].cnutrit
+    unsigned nut = (otmp->otyp == CORPSE) ? safe_mons(otmp->corpsenm).cnutrit
                       : otmp->globby ? otmp->owt
                          : (unsigned) objects[otmp->otyp].oc_nutrition;
 
@@ -2447,7 +2448,7 @@ eatcorpse(
             retcode = 1;
         }
 
-        if (!mons[otmp->corpsenm].cnutrit) {
+        if (!safe_mons(otmp->corpsenm).cnutrit) {
             /* no nutrition: rots away, no message if you passed out */
             if (!retcode)
                 pline_The("corpse rots away completely.");
@@ -3226,13 +3227,13 @@ fpostfx(struct obj *otmp)
         break;
     case EGG:
         if (ismnum(otmp->corpsenm)
-            && flesh_petrifies(&mons[otmp->corpsenm])) {
+            && flesh_petrifies(&safe_mons(otmp->corpsenm))) {
             if (!Stone_resistance
                 && !(poly_when_stoned(gy.youmonst.data)
                      && polymon(stoned_form(gy.youmonst.data)))) {
                 if (!Stoned) {
                     Sprintf(svk.killer.name, "%s egg",
-                            mons[otmp->corpsenm].pmnames[NEUTRAL]);
+                            safe_mons(otmp->corpsenm).pmnames[NEUTRAL]);
                     make_stoned(5L, (char *) 0, KILLED_BY_AN,
                                 svk.killer.name);
                 }

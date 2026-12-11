@@ -4914,7 +4914,7 @@ corpsenm_price_adj(struct obj *obj)
         && ismnum(obj->corpsenm)) {
         int i;
         long tmp = 1L;
-        struct permonst *ptr = &mons[obj->corpsenm];
+        struct permonst *ptr = &safe_mons(obj->corpsenm);
         struct {
             int trinsic;
             int cost;
@@ -6710,9 +6710,9 @@ shk_your(char *buf, struct obj *obj)
     boolean chk_pm = obj->otyp == CORPSE && ismnum(obj->corpsenm);
 
     buf[0] = '\0';
-    if (chk_pm && type_is_pname(&mons[obj->corpsenm]))
+    if (chk_pm && type_is_pname(&safe_mons(obj->corpsenm)))
         return buf; /* skip ownership prefix and space: "Medusa's corpse" */
-    else if (chk_pm && the_unique_pm(&mons[obj->corpsenm]))
+    else if (chk_pm && the_unique_pm(&safe_mons(obj->corpsenm)))
         Strcpy(buf, "the"); /* override ownership: "the Oracle's corpse" */
     else if (!shk_owns(buf, obj, FALSE) && !mon_owns(buf, obj))
         Strcpy(buf, the_your[carried(obj) ? 1 : 0]);
@@ -6726,9 +6726,9 @@ my_your(char *buf, struct obj *obj)
     boolean chk_pm = obj->otyp == CORPSE && ismnum(obj->corpsenm);
 
     buf[0] = '\0';
-    if (chk_pm && type_is_pname(&mons[obj->corpsenm]))
+    if (chk_pm && type_is_pname(&safe_mons(obj->corpsenm)))
         return buf; /* skip ownership prefix and space: "Medusa's corpse" */
-    else if (chk_pm && the_unique_pm(&mons[obj->corpsenm]))
+    else if (chk_pm && the_unique_pm(&safe_mons(obj->corpsenm)))
         Strcpy(buf, "the"); /* override ownership: "the Oracle's corpse" */
     else if (!shk_owns(buf, obj, TRUE) && !mon_owns(buf, obj))
         Strcpy(buf, the_your[carried(obj) ? 1 : 0]);

@@ -652,7 +652,7 @@ really_kick_object(coordxy x, coordxy y)
         u.uconduct.artitouch++;
 
     if (!uarmf && gk.kickedobj->otyp == CORPSE
-        && touch_petrifies(&mons[gk.kickedobj->corpsenm])
+        && safe_touch_petrifies(gk.kickedobj->corpsenm)
         && !Stone_resistance) {
         You("kick %s with your bare %s.",
             corpse_xname(gk.kickedobj, (const char *) 0, CXN_PFX_THE),

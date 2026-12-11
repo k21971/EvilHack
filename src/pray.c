@@ -3048,7 +3048,7 @@ sacrifice_value(struct obj *otmp)
 
     if (otmp->corpsenm == PM_ACID_BLOB
         || (svm.moves <= peek_at_iced_corpse_age(otmp) + 50)) {
-        value = mons[otmp->corpsenm].difficulty + 1;
+        value = safe_mons(otmp->corpsenm).difficulty + 1;
         if (otmp->oeaten)
             value = eaten_stat(value, otmp);
     }
@@ -3127,7 +3127,7 @@ eval_offering(struct obj *otmp, aligntyp altaralign)
         && ismnum(ERAC(OMONST(otmp))->rmnum))
         ptr = &mons[ERAC(OMONST(otmp))->rmnum];
     else
-        ptr = &mons[otmp->corpsenm];
+        ptr = &safe_mons(otmp->corpsenm);
 
     if (is_undead(ptr)) { /* Not demons--no demon corpses */
         /* most undead that leave a corpse yield 'human' (or other race)
@@ -3201,6 +3201,17 @@ offer_corpse(struct obj *otmp, boolean highaltar, aligntyp altaralign)
      */
 #define MAXVALUE 24 /* Highest corpse value (besides Wiz) */
 
+    /* the ancestral race and the corpse's own type can both be invalid
+       only through save corruption; say so and stop, rather than let
+       the lookups below treat the corpse as a human's */
+    if (!(has_omonst(otmp) && has_erac(OMONST(otmp))
+          && ismnum(ERAC(OMONST(otmp))->rmnum))
+        && !ismnum(otmp->corpsenm)) {
+        impossible("offer_corpse: corpse with invalid corpsenm/erac");
+        pline1(nothing_happens);
+        return;
+    }
+
     /* KMH, conduct */
     if (!u.uconduct.gnostic++)
         livelog_printf(LL_CONDUCT, "rejected atheism"
@@ -3219,7 +3230,7 @@ offer_corpse(struct obj *otmp, boolean highaltar, aligntyp altaralign)
         && ismnum(ERAC(OMONST(otmp))->rmnum))
         ptr = &mons[ERAC(OMONST(otmp))->rmnum];
     else
-        ptr = &mons[otmp->corpsenm];
+        ptr = &safe_mons(otmp->corpsenm);
 
     /* even cross-aligned sacrifices will count, as long as they're
        ultimately to Moloch; run this before the same-race dispatch
@@ -3231,7 +3242,7 @@ offer_corpse(struct obj *otmp, boolean highaltar, aligntyp altaralign)
 
         /* a corpse of the hero's own race counts however old it is */
         if (!mval && your_race(ptr)) {
-            mval = mons[otmp->corpsenm].difficulty + 1;
+            mval = safe_mons(otmp->corpsenm).difficulty + 1;
             if (otmp->oeaten)
                 mval = eaten_stat(mval, otmp);
         }

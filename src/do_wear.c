@@ -1010,7 +1010,7 @@ wielding_corpse(
     if (obj != uwep && (obj != uswapwep || !u.twoweap))
         return;
 
-    if (touch_petrifies(&mons[obj->corpsenm]) && !Stone_resistance) {
+    if (safe_touch_petrifies(obj->corpsenm) && !Stone_resistance) {
         char kbuf[BUFSZ], hbuf[BUFSZ];
 
         You("%s %s in your bare %s.",

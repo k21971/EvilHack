@@ -668,7 +668,7 @@ ohitmon(
             if (otmp->otyp == EGG) {
                 pline("Splat!  %s is hit with %s egg!", Monnam(mtmp),
                       (otmp->known && ismnum(otmp->corpsenm))
-                          ? an(mons[otmp->corpsenm].pmnames[NEUTRAL])
+                          ? an(safe_mons(otmp->corpsenm).pmnames[NEUTRAL])
                           : "an");
             } else {
                 char how[BUFSZ];
@@ -2283,11 +2283,11 @@ hits_bars(
                     && obj_type != GOGGLES);
             break;
         case ROCK_CLASS: /* includes boulder */
-            if (obj_type != STATUE || mons[otmp->corpsenm].msize > MZ_TINY)
+            if (obj_type != STATUE || safe_mons(otmp->corpsenm).msize > MZ_TINY)
                 hits = TRUE;
             break;
         case FOOD_CLASS:
-            if (obj_type == CORPSE && mons[otmp->corpsenm].msize > MZ_TINY)
+            if (obj_type == CORPSE && safe_mons(otmp->corpsenm).msize > MZ_TINY)
                 hits = TRUE;
             else
                 hits = (is_meat_armor(otmp) || obj_type == MEAT_STICK

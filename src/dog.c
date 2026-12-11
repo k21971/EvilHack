@@ -1424,6 +1424,10 @@ migrate_to_level(
     coordxy mx = mtmp->mx, my = mtmp->my; /* <mx,my> needed below */
     int num_segs; /* count of worm segments */
 
+    /* a dead monster stays on the level for dmonsfree() to remove */
+    if (DEADMONSTER(mtmp))
+        return;
+
     /* recursive call to levelport a monster's steed along with it */
     if (has_erid(mtmp) && ERID(mtmp)->mon_steed)
         migrate_to_level(ERID(mtmp)->mon_steed, tolev, xyloc, cc);
@@ -1949,7 +1953,7 @@ tamedog(
             if (canseemon(mtmp)) {
                 boolean big_corpse =
                     (obj->otyp == CORPSE && ismnum(obj->corpsenm)
-                     && mons[obj->corpsenm].msize > mtmp->data->msize);
+                     && safe_mons(obj->corpsenm).msize > mtmp->data->msize);
                 pline_mon(mtmp, "%s catches %s%s",
                           Monnam(mtmp), the(xname(obj)),
                          !big_corpse ? "." : ", or vice versa!");

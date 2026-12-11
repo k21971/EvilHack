@@ -225,7 +225,7 @@ its_dead(coordxy rx, coordxy ry, int *resp, struct obj *tobj)
         egg = 0;                  /* nor an egg */
         /* you can't reach tiny statues (even though you can fight
            tiny monsters while levitating--consistency, what's that?) */
-        while (statue && mons[statue->corpsenm].msize == MZ_TINY)
+        while (statue && safe_mons(statue->corpsenm).msize == MZ_TINY)
             statue = nxtobj(statue, STATUE, TRUE);
     }
     /* when both corpse and statue are present, pick the uppermost one */
@@ -255,7 +255,7 @@ its_dead(coordxy rx, coordxy ry, int *resp, struct obj *tobj)
                 mtmp->data = &mons[mtmp->mnum];
                 gndr = pronoun_gender(mtmp, PRONOUN_NO_IT);
             } else {
-                mptr = &mons[corpse->corpsenm];
+                mptr = &safe_mons(corpse->corpsenm);
                 if (is_female(mptr))
                     gndr = 1;
                 else if (is_male(mptr))
@@ -299,7 +299,7 @@ its_dead(coordxy rx, coordxy ry, int *resp, struct obj *tobj)
     } else { /* statue */
         const char *what, *how;
 
-        mptr = &mons[statue->corpsenm];
+        mptr = &safe_mons(statue->corpsenm);
         if (Blind) { /* ignore statue->dknown; it'll always be set */
             Sprintf(buf, "%s %s",
                     u_at(rx, ry) ? "This" : "That",
@@ -334,7 +334,7 @@ its_dead(coordxy rx, coordxy ry, int *resp, struct obj *tobj)
                 pline_The("egg doesn't really make any noise at all.");
             else
                 You("listen to the egg and guess... %s!",
-                    mons[egg->corpsenm].pmnames[NEUTRAL]);
+                    safe_mons(egg->corpsenm).pmnames[NEUTRAL]);
             egg->known = 1;
         } else {
             You_cant("quite tell what's inside the egg.");
@@ -2493,7 +2493,7 @@ tinnable(struct obj *corpse)
 {
     if (corpse->oeaten)
         return 0;
-    if (!mons[corpse->corpsenm].cnutrit)
+    if (!safe_mons(corpse->corpsenm).cnutrit)
         return 0;
     return 1;
 }
@@ -2519,7 +2519,7 @@ use_tinning_kit(struct obj *obj)
         You("cannot tin %s which is partly eaten.", something);
         return;
     }
-    mptr = &mons[corpse->corpsenm];
+    mptr = &safe_mons(corpse->corpsenm);
     if (touch_petrifies(mptr) && !Stone_resistance && !uarmg) {
         char kbuf[BUFSZ];
         const char *corpse_name = an(cxname(corpse));
@@ -2751,7 +2751,7 @@ fig_transform(anything *arg, long timeout)
     silent = (timeout != svm.moves); /* happened while away */
     okay_spot = get_obj_location(figurine, &cc.x, &cc.y, 0);
     if (figurine->where == OBJ_INVENT || figurine->where == OBJ_MINVENT)
-        okay_spot = enexto(&cc, cc.x, cc.y, &mons[figurine->corpsenm]);
+        okay_spot = enexto(&cc, cc.x, cc.y, &safe_mons(figurine->corpsenm));
     /* the Idol rests after channeling (use_figurine() sets its age) */
     if ((idol && figurine->age > timeout) || !okay_spot
         || !figurine_location_checks(figurine, &cc, TRUE)) {
@@ -2893,7 +2893,7 @@ figurine_location_checks(struct obj *obj, coord *cc, boolean quietly)
         return FALSE;
     }
     if (IS_OBSTRUCTED(levl[x][y].typ)
-        && !((passes_walls(&mons[obj->corpsenm]) && may_passwall(x, y))
+        && !((passes_walls(&safe_mons(obj->corpsenm)) && may_passwall(x, y))
              || (IS_TREES(levl[x][y].typ) && Passes_trees
                  && may_passtree(x, y)))) {
         if (!quietly)
@@ -2901,8 +2901,8 @@ figurine_location_checks(struct obj *obj, coord *cc, boolean quietly)
                 IS_TREES(levl[x][y].typ) ? "a tree" : "solid rock");
         return FALSE;
     }
-    if (sobj_at(BOULDER, x, y) && !passes_walls(&mons[obj->corpsenm])
-        && !throws_rocks(&mons[obj->corpsenm])) {
+    if (sobj_at(BOULDER, x, y) && !passes_walls(&safe_mons(obj->corpsenm))
+        && !throws_rocks(&safe_mons(obj->corpsenm))) {
         if (!quietly)
             You("cannot fit the figurine on the boulder.");
         return FALSE;
@@ -4128,7 +4128,7 @@ use_whip(struct obj **objp)
                     /* right into your inventory */
                     You("snatch %s!", yname(otmp));
                     if (otmp->otyp == CORPSE
-                        && touch_petrifies(&mons[otmp->corpsenm]) && !uarmg
+                        && safe_touch_petrifies(otmp->corpsenm) && !uarmg
                         && !Stone_resistance
                         && !(poly_when_stoned(gy.youmonst.data)
                              && polymon(stoned_form(gy.youmonst.data)))) {
@@ -4432,7 +4432,7 @@ use_axe(struct obj **objp)
                     /* right into your inventory */
                     You("snatch %s!", yname(otmp));
                     if (otmp->otyp == CORPSE
-                        && touch_petrifies(&mons[otmp->corpsenm]) && !uarmg
+                        && safe_touch_petrifies(otmp->corpsenm) && !uarmg
                         && !Stone_resistance
                         && !(poly_when_stoned(gy.youmonst.data)
                              && polymon(stoned_form(gy.youmonst.data)))) {

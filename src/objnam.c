@@ -6528,7 +6528,7 @@ readobjnam(char *bp, struct obj *no_wish)
        kind up when the timer runs out. This has to follow
        set_corpsenm(), which stops a corpse's timers */
     if (d.zombify && d.otmp->otyp == CORPSE && ismnum(d.otmp->corpsenm)
-        && zombie_form(&mons[d.otmp->corpsenm]) != NON_PM) {
+        && zombie_form(&safe_mons(d.otmp->corpsenm)) != NON_PM) {
         (void) start_timer(rn1(5, 10), TIMER_OBJECT,
                            ZOMBIFY_MON, obj_to_any(d.otmp));
     }

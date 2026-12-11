@@ -4897,7 +4897,7 @@ mergable(
     /* hatching eggs don't merge; ditto for revivable corpses */
     if ((obj->otyp == EGG && (obj->timed || otmp->timed))
         || (obj->otyp == CORPSE && otmp->corpsenm >= LOW_PM
-            && is_reviver(&mons[otmp->corpsenm])))
+            && is_reviver(&safe_mons(otmp->corpsenm))))
         return FALSE;
 
     /* nor does a corpse that is about to rise as a zombie: merging

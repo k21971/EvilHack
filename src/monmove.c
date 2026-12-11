@@ -1795,7 +1795,7 @@ mon_would_take_item(struct monst *mtmp, struct obj *otmp)
         return TRUE;
     if (mtmp->data == &mons[PM_GELATINOUS_CUBE]
         && otmp->oclass != ROCK_CLASS && otmp->oclass != BALL_CLASS
-        && !(otmp->otyp == CORPSE && touch_petrifies(&mons[otmp->corpsenm])))
+        && !(otmp->otyp == CORPSE && safe_touch_petrifies(otmp->corpsenm)))
         return TRUE;
 
     return FALSE;
@@ -1807,7 +1807,7 @@ mon_would_consume_item(struct monst *mtmp, struct obj *otmp)
 {
     int ftyp;
 
-    if (otmp->otyp == CORPSE && !touch_petrifies(&mons[otmp->corpsenm])
+    if (otmp->otyp == CORPSE && !safe_touch_petrifies(otmp->corpsenm)
         && corpse_eater(mtmp->data))
         return TRUE;
 
@@ -3808,7 +3808,7 @@ stuff_prevents_passage(struct monst *mtmp)
             && !is_cloak(obj) && typ != FEDORA && typ != TOQUE
             && !is_gloves(obj) && typ != JACKET && typ != CREDIT_CARD
             && !is_shirt(obj)
-            && !(typ == CORPSE && verysmall(&mons[obj->corpsenm]))
+            && !(typ == CORPSE && verysmall(&safe_mons(obj->corpsenm)))
             && typ != FORTUNE_COOKIE && typ != CANDY_BAR && typ != PANCAKE
             && typ != LEMBAS_WAFER && typ != LUMP_OF_ROYAL_JELLY
             && obj->oclass != AMULET_CLASS && obj->oclass != RING_CLASS

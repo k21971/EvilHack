@@ -826,7 +826,7 @@ getmattk(
                     && mattk[1].adtyp == AD_PHYS)
                && (magr->mcan
                    || (weap && ((weap->otyp == CORPSE
-                                 && touch_petrifies(&mons[weap->corpsenm]))
+                                 && safe_touch_petrifies(weap->corpsenm))
                                 || is_art(weap, ART_STORMBRINGER)
                                 || is_art(weap, ART_SHADOWBLADE)
                                 || is_art(weap, ART_VORPAL_BLADE))))) {

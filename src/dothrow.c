@@ -180,7 +180,7 @@ throw_obj(struct obj *obj, int shotlimit)
         goto unsplit_stack;
     }
     u_wipe_engr(2);
-    if (!uarmg && obj->otyp == CORPSE && touch_petrifies(&mons[obj->corpsenm])
+    if (!uarmg && obj->otyp == CORPSE && safe_touch_petrifies(obj->corpsenm)
         && !Stone_resistance) {
         You("throw %s with your bare %s.",
             corpse_xname(obj, (const char *) 0, CXN_PFX_THE),
@@ -1603,7 +1603,7 @@ toss_up(struct obj *obj, boolean hitsroof)
     int otyp = obj->otyp;
     boolean petrifier = ((otyp == EGG || otyp == CORPSE)
                          && ismnum(obj->corpsenm)
-                         && touch_petrifies(&mons[obj->corpsenm]));
+                         && safe_touch_petrifies(obj->corpsenm));
     /* note: obj->quan == 1 */
 
     if (!has_ceiling(&u.uz)) {
@@ -3119,7 +3119,7 @@ thitmonst(
         thrown_caitiff(mon, hmode);
         /* this assumes that guaranteed_hit is due to swallowing */
         wakeup(mon, TRUE);
-        if (obj->otyp == CORPSE && touch_petrifies(&mons[obj->corpsenm])) {
+        if (obj->otyp == CORPSE && safe_touch_petrifies(obj->corpsenm)) {
             if (digests(md)) {
                 minstapetrify(u.ustuck, TRUE);
                 /* Don't leave a cockatrice corpse available in a statue */

@@ -2342,7 +2342,7 @@ u_init_inventory_attrs(void)
         for (otmp = gi.invent; otmp; otmp = otmp->nobj) {
             /* spinach tins have corpsenm == NON_PM; avoid mons[-1] */
             if (otmp->otyp == TIN && otmp->corpsenm != NON_PM
-                && !vegetarian(&mons[otmp->corpsenm])) {
+                && !vegetarian(&safe_mons(otmp->corpsenm))) {
                 if (rn2(2)) {
                     otmp->spe = 1; /* replace the meat with spinach */
                     otmp->corpsenm = NON_PM;

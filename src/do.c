@@ -1058,7 +1058,7 @@ engulfer_digests_food(struct obj *obj)
                 could_grow = FALSE, could_heal = FALSE;
 
         if (obj->otyp == CORPSE) {
-            could_petrify = touch_petrifies(&mons[obj->corpsenm]);
+            could_petrify = safe_touch_petrifies(obj->corpsenm);
             could_poly = polyfood(obj);
             could_grow = (obj->corpsenm == PM_WRAITH);
             could_heal = (obj->corpsenm == PM_NURSE);
@@ -1736,9 +1736,8 @@ dlords_stalk(void)
         /* save in case mtmp gets migrated */
         mtmp2 = mtmp->nmon;
         /* a monster killed in the same action window can still be
-           on fmon awaiting dmonsfree(); master relied on its
-           migrate_to_level() opening with a DEADMONSTER return,
-           which the 5.0 body does not have */
+           on fmon awaiting dmonsfree(); migrate_to_level() returns
+           at once for one as well */
         if (DEADMONSTER(mtmp))
             continue;
         if ((is_dlord(mtmp->data) || is_dprince(mtmp->data))
@@ -2830,7 +2829,7 @@ void
 revive_mon(anything *arg, long timeout UNUSED)
 {
     struct obj *body = arg->a_obj;
-    struct permonst *mptr = &mons[body->corpsenm];
+    struct permonst *mptr = &safe_mons(body->corpsenm);
     struct monst *mtmp;
     coordxy x, y;
 

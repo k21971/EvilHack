@@ -477,8 +477,8 @@ dog_nutrition(struct monst *mtmp, struct obj *obj)
      */
     if (obj->oclass == FOOD_CLASS) {
         if (obj->otyp == CORPSE) {
-            mtmp->meating = 3 + (mons[obj->corpsenm].cwt >> 6);
-            nutrit = mons[obj->corpsenm].cnutrit;
+            mtmp->meating = 3 + (safe_mons(obj->corpsenm).cwt >> 6);
+            nutrit = safe_mons(obj->corpsenm).cnutrit;
         } else {
             mtmp->meating = objects[obj->otyp].oc_delay;
             nutrit = objects[obj->otyp].oc_nutrition;
@@ -757,7 +757,7 @@ dog_eat(struct monst *mtmp,
                 return 2;
         }
         if (ismnum(corpsenm))
-            mon_givit(mtmp, &mons[corpsenm]);
+            mon_givit(mtmp, &safe_mons(corpsenm));
     } else {
         dog_treat_apport(mtmp, edog, obj);
         if (obj->unpaid) {
@@ -887,7 +887,7 @@ dog_too_full(struct monst *mtmp, struct edog *edog, struct obj *obj)
     if (edog->hungrytime < svm.moves + DOG_SATIATED)
         return FALSE;
     if (obj->otyp == CORPSE && ismnum(obj->corpsenm)
-        && can_give_new_mintrinsic(&mons[obj->corpsenm], mtmp))
+        && can_give_new_mintrinsic(&safe_mons(obj->corpsenm), mtmp))
         return FALSE;
     if (mtmp->mstone && cures_stoning(mtmp, obj, TRUE))
         return FALSE;
