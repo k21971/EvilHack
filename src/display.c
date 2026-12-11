@@ -3034,7 +3034,11 @@ map_glyphinfo(
                    && gs.symset[gc.currentgraphics].nocolor == 0) {
             /* actually player should be yellow-on-gray if in corridor */
             glyphinfo->gm.sym.color = CLR_YELLOW;
-        } else if (flags.showrace) {
+        } else if (flags.showrace
+                   /* player monsters have a color of their own, so the
+                      hero in normal form is always drawn as below; the
+                      Rogue level keeps to its own scheme */
+                   || !(gg.glyphmap_perlevel_flags & GMAP_ROGUELEVEL)) {
             /* for showrace, non-human hero is displayed by the symbol of
                corresponding type of monster rather than by '@' (handled
                by newsym()); we change the color to same as human hero */
