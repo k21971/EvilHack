@@ -1184,6 +1184,7 @@ query_objlist(const char *qstr,        /* query string */
                 any.a_obj = curr;
                 tmpglyph = obj_to_glyph(curr, rn2_on_display_rng);
                 map_glyphinfo(0, 0, tmpglyph, 0U, &tmpglyphinfo);
+                material_glyphinfo(curr, &tmpglyphinfo);
                 add_menu(win, &tmpglyphinfo, &any,
                          (qflags & USE_INVLET) ? curr->invlet
                            : (first && curr->oclass == COIN_CLASS) ? '$' : 0,
@@ -2399,6 +2400,7 @@ doloot_core(void)
                 any.a_obj = gm.mchest;
                 tmpglyph = obj_to_glyph(gm.mchest, rn2_on_display_rng);
                 map_glyphinfo(0, 0, tmpglyph, 0U, &tmpglyphinfo);
+                material_glyphinfo(gm.mchest, &tmpglyphinfo);
                 add_menu(win, &tmpglyphinfo, &any, 0, 0, ATR_NONE, clr,
                          doname(gm.mchest), MENU_ITEMFLAGS_NONE);
             }
@@ -2408,6 +2410,7 @@ doloot_core(void)
                     any.a_obj = cobj;
                     tmpglyph = obj_to_glyph(cobj, rn2_on_display_rng);
                     map_glyphinfo(0, 0, tmpglyph, 0U, &tmpglyphinfo);
+                    material_glyphinfo(cobj, &tmpglyphinfo);
                     add_menu(win, &tmpglyphinfo, &any, 0, 0, ATR_NONE, clr,
                              doname(cobj), MENU_ITEMFLAGS_NONE);
                 }
@@ -4184,6 +4187,7 @@ choose_tip_container_menu(void)
         any.a_obj = gm.mchest;
         tmpglyph = obj_to_glyph(gm.mchest, rn2_on_display_rng);
         map_glyphinfo(0, 0, tmpglyph, 0U, &tmpglyphinfo);
+        material_glyphinfo(gm.mchest, &tmpglyphinfo);
         add_menu(win, &tmpglyphinfo, &any, 0, 0, ATR_NONE,
                  clr, doname(gm.mchest), MENU_ITEMFLAGS_NONE);
     }
@@ -4194,6 +4198,7 @@ choose_tip_container_menu(void)
             any.a_obj = otmp;
             tmpglyph = obj_to_glyph(otmp, rn2_on_display_rng);
             map_glyphinfo(0, 0, tmpglyph, 0U, &tmpglyphinfo);
+            material_glyphinfo(otmp, &tmpglyphinfo);
             add_menu(win, &tmpglyphinfo, &any, 0, 0, ATR_NONE,
                      clr, doname(otmp), MENU_ITEMFLAGS_NONE);
         }
@@ -4877,6 +4882,7 @@ tip_floor_target(
             any.a_obj = otmp;
             tmpglyph = obj_to_glyph(otmp, rn2_on_display_rng);
             map_glyphinfo(0, 0, tmpglyph, 0U, &tmpglyphinfo);
+            material_glyphinfo(otmp, &tmpglyphinfo);
             add_menu(win, &tmpglyphinfo, &any, 0, 0, ATR_NONE, clr,
                      doname(otmp), MENU_ITEMFLAGS_NONE);
         }
@@ -5043,6 +5049,7 @@ tipcontainer_gettarget(
                          doname(otmp));
                 tmpglyph = obj_to_glyph(otmp, rn2_on_display_rng);
                 map_glyphinfo(0, 0, tmpglyph, 0U, &tmpglyphinfo);
+                material_glyphinfo(otmp, &tmpglyphinfo);
                 add_menu(win, &tmpglyphinfo, &any,
                          !exclude_it ? otmp->invlet : 0, 0, ATR_NONE, clr,
                          buf, MENU_ITEMFLAGS_NONE);

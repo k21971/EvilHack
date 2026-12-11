@@ -2879,6 +2879,7 @@ reroll_menu(void)
     for (otmp = gi.invent; otmp; otmp = otmp->nobj) {
         tmpglyph = obj_to_glyph(otmp, rn2_on_display_rng);
         map_glyphinfo(0, 0, tmpglyph, 0U, &tmpglyphinfo);
+        material_glyphinfo(otmp, &tmpglyphinfo);
         add_menu(win, &tmpglyphinfo, &any, 0, 0,
                  ATR_NONE, NO_COLOR, doname(otmp), MENU_ITEMFLAGS_NONE);
     }
@@ -3714,6 +3715,7 @@ display_pickinv(
                 /* normal inventory item */
                 tmpglyph = obj_to_glyph(otmp, rn2_on_display_rng);
                 map_glyphinfo(0, 0, tmpglyph, 0U, &tmpglyphinfo);
+                material_glyphinfo(otmp, &tmpglyphinfo);
                 formattedobj = !puzzling_count
                                    ? doname(otmp)
                                    : doname_with_cgender(otmp);
@@ -3893,6 +3895,7 @@ display_used_invlets(char avoidlet)
                     any.a_char = ilet;
                     tmpglyph = obj_to_glyph(otmp, rn2_on_display_rng);
                     map_glyphinfo(0, 0, tmpglyph, 0U, &tmpglyphinfo);
+                    material_glyphinfo(otmp, &tmpglyphinfo);
                     add_menu(win, &tmpglyphinfo, &any, ilet, 0,
                              ATR_NONE, clr, doname(otmp),
                              MENU_ITEMFLAGS_NONE);

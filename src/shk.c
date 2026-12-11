@@ -1893,6 +1893,7 @@ menu_pick_pay_items(
         any.a_int = i + 1; /* +1: avoid 0 */
         tmpglyph = obj_to_glyph(otmp, rn2_on_display_rng);
         map_glyphinfo(0, 0, tmpglyph, 0U, &tmpglyphinfo);
+        material_glyphinfo(otmp, &tmpglyphinfo);
         add_menu(win, &tmpglyphinfo, &any, 0, 0, ATR_NONE, NO_COLOR, buf,
                  MENU_ITEMFLAGS_NONE);
     }
