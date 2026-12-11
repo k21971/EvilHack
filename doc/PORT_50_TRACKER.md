@@ -17,7 +17,31 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-11, session 390, first slice:
+- Phase 2 status (refreshed 2026-12-11, session 390, second to
+  fourth slices, one plan: THREE LOW ROWS CLOSED - THE SPACE KEY'S
+  BINDING, THE BURNT SADDLE, THE CORPSE-TYPE LOOKUPS. (1) A toggle
+  bound to the space key: pressing it read the binding's option
+  name after it was freed (seen on a sanitizer build; the binding
+  has to be made in the game), and an rc binding of space was
+  rewritten at start-up, losing a toggle's option name and its
+  place in #saveoptions. Both are vanilla's; both fixed, one
+  upstream patch cut. (2) A wand of opening zapped down from the
+  saddle over lava burned the saddle and left the hero riding a
+  steed with none, the sanity checker complaining on every
+  command; ruled: the rider falls there as over floor and water.
+  The review found the summoned-monster wink-out loop walking a
+  dead steed's pack in the same fall; fixed, and seen on the old
+  build ("already detached?"). (3) The 112 raw lookups of a
+  corpse's, egg's, statue's or figurine's monster type now go
+  through 0.9.3's NON_PM-safe macros, with two 0.9.3 guards the
+  port had not carried; the review's one condition, 0.9.3's
+  "Nothing happens" for a corrupt corpse on an altar in place of a
+  human sacrifice, is ported and seen old against new. Five
+  batteries and two reviews; every leg as expected. Upstream moved
+  one commit (436c447ef, Qt6 build warnings); held. Two Phase 2
+  rows and one Phase 5 row closed, one LOW minted. NEXT: no slice
+  has a ruling behind it - pick from the LOW rows -
+  the first slice the same day:
   ARMOR CUT SHORT WHILE IT GOES ON NO LONGER LEAVES A BONUS BEHIND.
   A piece with a delay is worn at once and gets its effects when
   the delay ends; an interruption is meant to take it off again.
@@ -37,8 +61,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   scaled suit still going on when the hero merges with it, is a
   LOW row by ruling. Three batteries, 18 games, every leg as
   expected. One LOW closed, two minted. 0.9.3 has all of it,
-  frozen. NEXT, picked the same day: toggle_bool_option(), the
-  NON_PM lookups, the saddle that burns under a rider -
+  frozen -
   session 389's third slice the same day:
   WALLS, DOORS AND OBJECTS HAVE 0.9.3'S COLORS AGAIN. Every wall was
   gray on the 5.0 base, an iron door looked like a wooden one and a
@@ -1220,8 +1243,12 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
-  prefix; 84 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 83 LOW;
-  recounted 2026-12-11, session 390, first slice: the Hand of
+  prefix; 83 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 82 LOW;
+  recounted 2026-12-11, session 390, second to fourth slices: the
+  toggle_bool_option() and burnt saddle LOW rows closed (the
+  NON_PM lookups row is Phase 5's and is not in this count), one
+  LOW minted, their residue row;
+  the first slice the same day: the Hand of
   Vecna's interrupted donning LOW closed, two LOW minted (the
   merged scales; the slice's residue row);
   session 389's third slice the same day: the door-material
@@ -1299,7 +1326,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  859 rows closed, 84 open
+  861 rows closed, 83 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -39809,7 +39836,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       of BUG-3269 starts before its message is flushed; a sanity line
       prints per command, not per turn; a used-up billed item has
       unpaid 0 and no sanity line.
-- [ ] LOW: a saddle that burns under a rider (minted 2026-11-21,
+- [x] LOW: a saddle that burns under a rider (minted 2026-11-21,
       upstream PR re-check). steal.c mdrop_obj() keeps master's
       shape: when flooreffects() destroys the dropped item the
       extrinsics update runs on a saved-fields dummy, and a saddle is
@@ -39822,6 +39849,46 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       READ, NOT RUN on the branch: see it in play first, then ask
       whether master's shape stands (0.9.3 has the same lines) or
       the rider falls as in vanilla.
+      CLOSED 2026-12-11, session 390's third slice (BUG-3605,
+      BUG-3606; commit pending; plan
+      /root/.claude/plans/bugfix-session-390-slices-2-4.md).
+      SEEN FIRST (battery S-PRE, a Knight on a tame red dragon
+      zapping a wand of opening down): over floor and over water
+      "You fall off of the red dragon!" (16 and 15 HP, wounded
+      legs); over lava "You see the saddle hit lava and burn up!"
+      and the hero still riding and flying a dragon with no saddle,
+      the sanity checker printing "steed: no saddle (fmon)" on
+      every command (9 paniclog lines), #ride dismounting normally
+      and "The red dragon is not saddled." afterwards. The row's
+      "or casts knock" was wrong for the branch: bhitm()'s SPE_KNOCK
+      arm comes before the saddle arm. RULED (AskUserQuestion, as
+      recommended; Decisions log): the rider falls when the saddle
+      is destroyed in the drop, as over floor and as vanilla 5.0 -
+      0.9.3's exemption came in with a use-after-free fix
+      (052cf57fe), not as a gameplay decision. FIX: mdrop_obj()'s
+      destroyed-object arm no longer leaves a saddle out.
+      BATTERY S-POST (sanity checker on, paniclog empty): lava - the
+      two lines, then "You fall off of the red dragon!", the hero on
+      floor beside the lava, 16 HP, no sanity line; all nine squares
+      lava - the hero lands on the nearest floor, two squares off,
+      19 HP; open air (a gdb terrain write on Dlvl 1) - "...falls to
+      the air.  The saddle falls away and disappears.  You fall off
+      of the red dragon!"; floor and water unchanged. REVIEWER:
+      PASS, and one MEDIUM outside the diff, folded - the
+      summoned-monster wink-out loop in m_calcdistress() walked the
+      pack with a saved next pointer and then removed the monster
+      whatever had happened, so a ridden steed that dies in the fall
+      its saddle's drop causes was walked on and detached twice
+      (BUG-3606; reachable over water before, lava and open air
+      since this fix; only a summoned orb polymorphed into a ridden
+      form gets there). DELTA (battery E-DELTA, a saddled pony
+      ridden by a levitating hero over a wished pool, its summon
+      timer set by gdb): the old build prints "You float off of the
+      pony!", "The pony falls into the water!  The pony is killed!"
+      and then the impossible "m_detach: tame pony <72,17> is
+      already detached?"; the new build prints the same lines and
+      no impossible, in two runs. 0.9.3 has both (read, not run):
+      frozen-unfixed, in the archive entries.
 - [x] MED: Sokoban prize doors, the routes with no guard (minted
       2026-11-26, session 358; RULED the same day: its own slice).
       CLOSED 2026-11-27, session 359: BUG-3427..3436 in 2778b7716
@@ -40025,7 +40092,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       whole watch whoever can see it (hmon()'s anger_guards), where
       a wand of striking angers only watchmen who see the hero; not
       looked into on 0.9.3.
-- [ ] LOW: toggle_bool_option() (options.c) reads the binding's
+- [x] LOW: toggle_bool_option() (options.c) reads the binding's
       parameter after it is freed (minted 2026-12-03, session 366,
       the reviewer; read against the bodies, not run; vanilla 5.0's).
       With the space key bound to `toggle(rest_on_space)`, pressing
@@ -40038,6 +40105,40 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       and strncmpi() on it for the rest of the option table. FIX:
       copy p into a local buffer first, or break after the match.
       Same family as BUG-3505. Upstream row 2026-12-03.
+      CLOSED 2026-12-11, session 390's second slice (BUG-3603,
+      BUG-3604; commit pending; plan
+      /root/.claude/plans/bugfix-session-390-slices-2-4.md).
+      SEEN FIRST (battery T-PRE, an AddressSanitizer build of
+      unmodified HEAD): space bound through #optionsfull's "bind
+      keys" to toggle(rest_on_space) and pressed -
+      heap-use-after-free, a READ in toggle_bool_option
+      (options.c:9734), freed by cmdbind_add under
+      update_rest_on_space, allocated in bind_key. CORRECTION to
+      this row: the binding has to be made in the game. An rc
+      `BIND=<space>:toggle(rest_on_space)` never got that far,
+      because initoptions_finish() calls update_rest_on_space()
+      after the rc file is read and its in-place rebind had already
+      freed the parameter and cleared the binding's user mark: space
+      printed "Use #optionsfull to set any option instead.", and
+      any rc binding of space was left out of "view changed key
+      binds" and #saveoptions (BUG-3604, vanilla's too). RULED
+      (AskUserQuestion, as recommended; Decisions log): fold the
+      small fix for that. FIX: toggle_bool_option() matches on a
+      copy of the name, so `toggle(auto)` still flips all six
+      "auto" options; update_rest_on_space() leaves the binding
+      alone when it already holds the right command. BATTERY T-POST
+      (sanitizer build of the fixed tree, 4 games, no report, no
+      paniclog line): the in-game binding toggles the option and
+      space then rests; the rc binding keeps its parameter and
+      user mark, is listed, and works; `BIND=<space>:search` the
+      same; the control key and the prefix leg unchanged. REVIEWER:
+      PASS. LEFT, as ruled, and seen (leg T5): once rest_on_space
+      has been switched on and off again in a game the space
+      binding comes back with no parameter and no user mark.
+      UPSTREAM: one patch for both, since the second fix makes the
+      first bug reachable from an rc line (the standing one-patch
+      ruling), /root/nh50-toggle-space-binding.patch, cut against
+      436c447ef; not sent.
 - [ ] LOW, record: session 363 residue (minted 2026-12-02, the hero
       knocked over water: what was seen and NOT changed). (a) The
       last square of a flight reads twice, as on 0.9.3: "You pass
@@ -40684,6 +40785,75 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       count a piece until the move it is put on in has ended.
       (k) "welcome to NetHack!" in the welcome line is the re-brand
       row's.
+- [ ] LOW: session 390's residue, the space binding, saddle and
+      NON_PM slices (minted 2026-12-11). Record only unless a line
+      says otherwise; none is a regression of the slices.
+      (a) After rest_on_space has been switched on and then off in
+      one game the space binding comes back with no parameter and
+      no user mark, whatever the command (seen, leg T5: toggle with
+      param nil, "Use #optionsfull to set any option instead.").
+      Ruled not fixed; vanilla's.
+      (b) reset_commands()'s neighbours, the reviewer's by reading,
+      vanilla's: its restore loop overwrites a user's binding on a
+      former direction key in place (rc `BIND=h:toggle(autopickup)`
+      before `OPTIONS=number_pad:1` leaves h as #help), its backup
+      loop keeps only the command, and M-2 stays unbound after
+      number_pad on then off; bind_key() leaves a parameter command
+      bound with a null parameter when none was given, which
+      get_changed_key_binds() and the key list then print with %s;
+      ^A after a toggle key prints "Use #optionsfull ...".
+      (c) cmdbind_add(' ', NULL) with nothing bound allocates a
+      binding with a null command, and the next call removes it: a
+      plain start-up ends with none, an rc number_pad line with
+      one. Every reader tests the command.
+      (d) With rest_on_space off and nothing on space, the key is a
+      silent no-op (no "Unknown command ' '."), before and after.
+      (e) The first toggle line of a game came with a --More-- and
+      nothing behind it (T-PRE).
+      (f) A fall from a steed over lava with no free square beside
+      it puts the hero on the nearest floor, two squares off (S2b,
+      19 HP), never in the lava: landing_spot()'s forced pass.
+      (g) Every saddle-drop line names "The saddled red dragon's
+      saddle"; the prompt says "Heal your leg?" under "Your legs
+      are in no shape for riding.".
+      (h) Left raw by the sweep, identical on 0.9.3 (the reviewer's
+      list): local aliases of the index in animate_statue(),
+      revive_corpse() and revive(), special_corpse(),
+      edibility_prompts(), maybe_cannibal() / cprefx() / cpostfx(),
+      eatcorpse() behind vanilla's assert. About 25 converted lines
+      sit behind a guard on the same index, and two are inside
+      `#if 0`.
+      (i) migrate_to_level(): which producer 0.9.3's guard answered
+      (25775f635, fuzz-found) is not known, and a steed at 0 hp not
+      yet detached while its rider migrates was not ruled out (the
+      same order as 0.9.3).
+      (j) Lore: `^G` "tame saddled red dragon" comes hostile for a
+      lawful Knight (tamedog() refuses a cross-aligned dragon); a
+      newly tamed pet will not eat for about 190 turns
+      (dog_too_full()); only a blessed stethoscope names an egg's
+      contents; a wished wand of opening has 4 charges; there is no
+      terrain wish for open air and is_open_air() is false in the
+      endgame (a gdb terrain write on an ordinary level stages it);
+      the sanity checker runs on every command, zero-time ones
+      included; a wished saddle drops to the floor under
+      pickup_burden:unencumbered; a plain "altar" wish rolls its
+      alignment and "neutral altar" names one; putting on a ring of
+      levitation while riding unseats the hero ("You cannot stay on
+      the saddled pony."), and a forced #ride while levitating puts
+      her back; a summon timer set to 1 by gdb never fires
+      (mon_regen() counts it down before the test), 2 does.
+      (k) A ridden steed still drops unworn items as a pet does, in
+      one run in the very turn it winked out ("The saddled pony
+      drops a dagger.  Splash!"). Seen on both builds, not looked
+      into.
+      (l) After every impossible the game prints "Please report
+      these messages to devteam@nethack.org." ahead of the
+      hardfought support line: the re-brand row's.
+      (m) A corpse whose type is -1 lists as "a thing corpse".
+      (n) Upstream moved one commit during the session, to
+      436c447ef (Qt6 ARM64 build warnings, win/Qt only): no
+      trigger, held. The two patches cut today are against it; the
+      crash-handler patch of 2026-12-10 is against ed4c9bd12.
 - [ ] LOW: three notes on passive()'s dragon-scaled armor section
       (minted 2026-12-09, session 387; the reviewer's and the
       census's, by reading, NOT RUN). (a) The section sits after
@@ -47771,7 +47941,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       of crash class in play. read-so-far.tsv lists every function of
       the frame (641 lines); records in doc/claude/fixcensus/feat/
       own-pilot/ and own-rest/.
-- [ ] LOW: NON_PM lookup hardening, own slice (minted 2026-11-19,
+- [x] LOW: NON_PM lookup hardening, own slice (minted 2026-11-19,
       session 348, the site census; third concrete instance of the
       archive-pass row above). 0.9.3 guards every lookup of a corpse's
       or egg's monster type against NON_PM (the BUG-876 sweep through
@@ -47802,6 +47972,42 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       the muse.c sites. On this base a dead monster passed in would
       not panic relmon(); it would go to migrating_mons with
       MON_DETACH set and miss dmonsfree()'s purge count.
+      CLOSED 2026-12-11, session 390's fourth slice (BUG-3607,
+      BUG-3608; commit pending; plan
+      /root/.claude/plans/bugfix-session-390-slices-2-4.md). THE
+      SWEEP: 112 of the 114 raw `mons[...corpsenm]` forms in 34
+      files now go through safe_touch_petrifies() and safe_mons(),
+      applied as a generated patch (three sed rules), no line
+      pushed past 80 columns; the two forms that test the index in
+      the same expression stay (uhitm.c, shknam.c). It goes a
+      little past 0.9.3, which left some creation-time sites raw.
+      THE RIDERS: nonrotting_corpse() tests for NON_PM first;
+      migrate_to_level() returns at once for a dead monster; and,
+      from the review, drain_level() in include/obj.h (14 uses, a
+      macro the src-only sweep could not see) and dlords_stalk()'s
+      comment. REVIEWER: CONDITIONAL PASS - all 112 sites read in
+      context, each the same for a valid index; migrate_to_level()'s
+      29 call sites traced and the early return safe for each. Its
+      condition, folded: 0.9.3 does NOT fall back to a human at the
+      sacrifice (BUG-977: an impossible and "Nothing happens" for a
+      corpse whose type and race are both invalid), the branch had
+      never carried that half, and the sweep's fallback would have
+      made a corrupt corpse a same-race sacrifice for a human hero -
+      the bail is ported to the top of offer_corpse() (BUG-3608).
+      DELTA (battery E-DELTA, a newt corpse's type set to -1 by
+      gdb, a neutral human Valkyrie at a neutral altar): the
+      sweep-only build answers "You'll regret this infamous
+      offense!  The altar is stained with human blood.", alignment
+      and Luck -5 each, the god angered, the altar turned chaotic;
+      the final build prints the impossible and "Nothing happens."
+      and changes nothing, and an ordinary newt corpse right after
+      is "consumed in a plume of smoke".
+      SMOKE (battery S-POST, eight ordinary actions over converted
+      sites): all as usual, paniclog empty. LEFT RAW, recorded,
+      identical on 0.9.3: local aliases of the index in
+      animate_statue(), revive_corpse() and revive(),
+      special_corpse(), edibility_prompts(), and eatcorpse()'s
+      lookups behind vanilla's assert.
 - [ ] BUG-1091 re-port check (routed 2026-08-16 by the dungeon.lua
       remainder slice's archive sweep): master's defer_unpunish
       machinery (zap.c bhitpile/mbhit uchain UAF via unpunish(),
@@ -49046,7 +49252,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-02 | Lesser candidates from the Amiga baseline, both in vanilla's sys/amiga (byte-identical on the branch) and both reported by GCC 16.2 as warnings; read, not run: amii_create_nhwindow() (winfuncs.c) does `memcpy(wd->wintags, wintags, sizeof(wd->wintags))`, 40 bytes (MAXWINTAGS 5) out of the three-entry global wintags[], 24 bytes - a 16-byte read past the array each time a map, status, text or menu window is made (the copy ends in TAG_END before the stray bytes, so nothing reads them); and saveDiskPrompt() (amidos.c) does `strncpy(gs.SAVEF, bp, PATHLEN)`, 130 bytes into the 80-byte SAVEF, but nothing in the tree calls saveDiskPrompt() | not fixed on the branch; not sent; minor, do not join the send queue on their own |
 | 2026-12-03 | NOTE, nothing to send: upstream 6406df649 (handler_rebind_keys_add() read a freed binding when a key was unbound and never reported a rebind) and 2651e0485 (u_entered_shop() emptied the whole shop list for an untended shop, so a tended shop on the same shared square never saw the hero leave) were HAND-PORTED with upstream's text unchanged (BUG-3505, BUG-3506; session 366, held merge, upstream head 8ce073970). At the catch-up merge both should merge clean; keep the branch's reworded comment in u_entered_shop(). Their doc/fixes5-0-1.txt lines were NOT taken and arrive with the merge. Also not taken: 368505663 (util/tile2pict.c, the classic Mac port crashed at startup on an odd-length PICT), 9ab711543 (wintty.c, Windows Terminal test), 8ce073970 (depend.awk) | on the branch (7c3c16344, f2e344e4f); audit at the next catch-up |
 | 2026-12-03 | potionhit() (src/potion.c) takes the shopkeeper for a broken unpaid potion from `shop_keeper(*in_rooms(u.ux, u.uy, SHOPBASE))`, the first shop of the hero's square, then clears `obj->unpaid` when he is null or passes HIS mpeaceful to stolen_value(). On a square two shops share (a gap dug in their wall) that can be the other shop. Since upstream's own 2651e0485 leaves the tended shop in u.ushops there, the block now runs: with the first shop's keeper dead, "onbill: paid obj on bill?" from obfree(); with him alive, hostile and out of his shop, the potion's own peaceful keeper is treated as robbed ("you are a thief!", hot_pursuit(), angry_guards()). Seen in play on the branch with the shop-list fix alone (Minetown minetn-2, the food shop's potion thrown at a newt from the gap, in a column where in_rooms() lists the tool shop first); vanilla has the same line but was not run. Fix on the branch: `find_objowner(obj, u.ux, u.uy)` (BUG-3507) | fixed on the branch (55bf57eba); not sent; needs upstream head (2651e0485 or later) to reach; triage pending |
-| 2026-12-03 | toggle_bool_option() (src/options.c) keeps using its argument after it is freed: with the space key bound to `toggle(rest_on_space)`, dotoggleoption() passes the binding's own param string, parseoptions() reaches update_rest_on_space() -> cmdbind_add(), which frees that param (or the whole binding), and the loop, which has no break, goes on calling strlen() and strncmpi() on it. Read against the bodies on the branch and in vanilla at ce63d5726, not run | not fixed on the branch (LOW row, session 366); not sent; memory safety, niche configuration; triage pending |
+| 2026-12-03 | toggle_bool_option() (src/options.c) keeps using its argument after it is freed: with the space key bound to `toggle(rest_on_space)`, dotoggleoption() passes the binding's own param string, parseoptions() reaches update_rest_on_space() -> cmdbind_add(), which frees that param (or the whole binding), and the loop, which has no break, goes on calling strlen() and strncmpi() on it. Read against the bodies on the branch and in vanilla at ce63d5726, not run | fixed on the branch (BUG-3603, commit pending: the function matches on a copy of the name, so a prefix still flips every option it matches). SEEN 2026-12-11, session 390, on an AddressSanitizer build of the branch with the binding made in the game (heap-use-after-free, READ in toggle_bool_option, freed by cmdbind_add, allocated in bind_key); an rc binding never got that far before the row of 2026-12-11 below was fixed. Patch cut 2026-12-11 against 436c447ef, ONE patch with that row, /root/nh50-toggle-space-binding.patch; memory safety; not sent |
 | 2026-12-03 | Lesser candidates left by upstream 2651e0485's shape, read and not run (the session 366 residue row has them): u_entered_shop() handles only the first letter of u.ushops_entered, so once an untended first shop is removed on a shared square the second shop is never entered (no greeting, no ACH_SHOP; a keeper who comes home is not re-entered by after_shk_move()); and after_shk_move()'s forced check_special_room() can start from a non-empty list and repeat the door warning | not fixed on the branch; not sent; minor, do not join the send queue on their own |
 | 2026-12-03 | Lesser candidates from the dumplog residue (session 366), vanilla text on the branch: show_achievements() (src/insight.c) skips its blank line in a dump, where every window is WIN_ERR, so the text dump runs "Achievements:" straight on from the last conduct line (fixed on the branch for the text dump, BUG-3510; seen in play); reveal_paths() (src/files.c) leaves `code` unused and `fqn` set but unused in a build without SYSCF (read, not built) | the first fixed on the branch (38f87bd0a), the second not; not sent; cosmetic, do not join the send queue on their own |
 | 2026-12-03 | Lesser candidates from platform slice (b) (session 366), all vanilla text: (1) win/X11/winstat.c declares col1_indices, col2_indices and characteristics_indices `[13 - 2]`, eleven ints, for nine rows and the -1 marker, and init_column() then stores two widths behind the marker, the second one past the end of the array (read and counted; harmless by alignment padding; fixed on the branch by the ten-row resize, BUG-3513); (2) win/Qt/qt_stat.cpp never hides vline1 when statuslines is 3, where it is in no layout, so a short grey line shows at the top left of the status pane (seen on the branch before the fix; BUG-3514); (3) in X11's fancy status the condition columns start one row above the value columns and have taller rows, so the grid in winstat.c's own layout comment is not what is drawn (seen on the branch, the condition part of the file being vanilla's; not fixed) | (1) and (2) fixed on the branch (799a542a5, ae5c107ee), (3) not; not sent; minor, do not join the send queue on their own |
@@ -49101,7 +49307,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-10 | The Master Key of Thievery whispers twice on #apply: f30790c8d ("5.0 Master Key of Thievery bug") added `if (pick && pick->oartifact) (void) arti_speak(pick);` to lock.c pick_lock() so that autounlock whispers a rumor as #apply does, but doapply() (apply.c) still calls arti_speak(obj) at its tail for every applied artifact, so a key applied by hand whispers when the picking starts and again when the command ends. Seen in play on a build of the merged upstream text (session 389, battery leg K1: two "whispers:" lines and two rumors for one #apply; one on the build before and one on the fixed build). Still so at e555af127. | fixed on the branch (BUG-3596, 3b7ef04b5: the new call runs for autounlock only); not sent; no patch cut; triage pending |
 | 2026-12-10 | tty: the deferred resize wipes a waiting --More--. Since 21412d67f winch_handler() only counts and tty_nhgetch() runs resize_tty() before its next read. When that read is more()'s wait, resize_tty() clears the screen and puts gt.toplines back without the "--More--" marker and leaves the cursor on the map: the game waits for space with nothing on screen saying so. Reached by resizing and then pressing any key whose command ends in a --More-- (session 389, battery, three times; the byte log shows the marker written and the clear-screen straight after it). Before 21412d67f the same loss needed a resize while the --More-- was already up (seen on the old build). | fixed on the branch (BUG-3597, 1f4ccf839: tty_nhgetch() leaves a pending resize alone while ttyDisplay->inmore is set); not sent; no patch cut; triage pending |
 | 2026-12-10 | The fatal-signal handler loops for ever when the crash trace itself faults: panictrace_handler() (report.c) calls NH_abort(), which sets its static `aborting` and runs the trace; a fault in the trace - backtrace()'s unwinder on a smashed stack - is a second, different signal, the handler runs again, NH_abort() returns at once, and returning from the handler of a synchronous fault runs the faulting instruction again. "Signal received." without end at 100% CPU, no paniclog line, the process never exits. Seen twice on the branch after stack-protector aborts (sessions 353 and 389), then FORCED on unmodified upstream ed4c9bd12 with gdb (break at NH_panictrace_libc, SIGABRT or SIGFPE first, the frame's saved return address overwritten): the loop before, three lines and status 134 after. A fault in the trace panic() starts loops the same way (the reviewer's model). PANICTRACE is on for any Linux or macOS build with CRASHREPORT and for every non-release build. | fixed on the branch (BUG-3598, 089f52feb: a second entry of the handler restores the default actions and aborts); patch cut 2026-12-10 against ed4c9bd12, /root/nh50-panictrace-handler-loop.patch; crash class (hang); not sent |
-| 2026-12-11 | Helmet_off() (do_wear.c) leaves `svc.context.takeoff.cancelled_don` set when the helm is a helm of telepathy: that arm calls setworn() and see_monsters() and then does `return 0`, skipping the tail's `cancelled_don = FALSE` (session 390; the code reviewer's find, then SEEN on the branch's old build, whose arm is vanilla's with EvilHack's helm of caution beside it; vanilla read at the base e555af127 and at ed4c9bd12, not run). The helm has oc_delay 1. A nymph's theft in that move goes steal() -> stop_donning() -> cancel_don(), which sets the flag, -> remove_worn_item() -> Helmet_off(), and the flag stays set (it is in `svc.context`, so through a save too). The next armor piece taken off then skips its undo: gauntlets of dexterity keep their bonus (seen: Dx 15 stays 15 when +3 gauntlets come off), a helm of brilliance its Int and Wis, a cornuthaum its Charisma change, and levitation boots come off with no float_down(). The HELM_OF_SPEED arm beside it calls setworn() early too and then breaks to the tail. | fixed on the branch (BUG-3601, commit pending: the arm clears the flag before it returns); no patch cut; triage pending |
+| 2026-12-11 | Helmet_off() (do_wear.c) leaves `svc.context.takeoff.cancelled_don` set when the helm is a helm of telepathy: that arm calls setworn() and see_monsters() and then does `return 0`, skipping the tail's `cancelled_don = FALSE` (session 390; the code reviewer's find, then SEEN on the branch's old build, whose arm is vanilla's with EvilHack's helm of caution beside it; vanilla read at the base e555af127 and at ed4c9bd12, not run). The helm has oc_delay 1. A nymph's theft in that move goes steal() -> stop_donning() -> cancel_don(), which sets the flag, -> remove_worn_item() -> Helmet_off(), and the flag stays set (it is in `svc.context`, so through a save too). The next armor piece taken off then skips its undo: gauntlets of dexterity keep their bonus (seen: Dx 15 stays 15 when +3 gauntlets come off), a helm of brilliance its Int and Wis, a cornuthaum its Charisma change, and levitation boots come off with no float_down(). The HELM_OF_SPEED arm beside it calls setworn() early too and then breaks to the tail. | fixed on the branch (BUG-3601, commit pending: the arm clears the flag before it returns); patch cut 2026-12-11 against 436c447ef, /root/nh50-helmet-off-cancelled-don.patch; not sent |
+| 2026-12-11 | An rc-file binding of the space key is rewritten at start-up: initoptions_finish() calls update_rest_on_space() (cmd.c) after the rc file is read, and with rest_on_space off it calls cmdbind_add(' ', unrestonspace, FALSE) for the command that is already bound, whose in-place arm frees the binding's `param` and sets `userbind` FALSE (session 390; SEEN on the branch, whose six binding functions are byte for byte upstream's at 436c447ef). `BIND=<space>:toggle(autopickup)` comes out as toggle with no parameter and space prints "Use #optionsfull to set any option instead."; any rc binding of space, `BIND=<space>:search` included, is left out of get_changed_key_binds(), so "view changed key binds" does not list it and #saveoptions does not write it. A number_pad line after the BIND line, or a number_pad change in the game, goes the same way through reset_commands(). Not covered by the fix, seen: after rest_on_space has been switched on and then off in one game the space binding comes back with no parameter and no user mark. The reviewer's neighbours in reset_commands(), by reading: its restore loop overwrites a user's binding on a former direction key in place, its backup loop keeps only `cmd`, and M-2 stays unbound after number_pad on then off. | fixed on the branch (BUG-3604, commit pending: update_rest_on_space() returns when the binding already holds the command it would set); patch cut 2026-12-11 against 436c447ef, ONE patch with the toggle_bool_option() row of 2026-12-03 because this fix makes that freed read reachable from an rc line, /root/nh50-toggle-space-binding.patch; not sent |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -49880,6 +50087,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-10 | The fatal-signal handler's loop (Phase 2 session 389, second slice; AskUserQuestion x2 with one question asked twice; plan approved). (0) UPSTREAM, read again mid-session: NetHack-5.0 at ed4c9bd12, one commit past the base e555af127 (shuffle_customizations() in glyphs.c rewritten to copy its strings; by reading it leaves a freed pointer in a slot that gets nothing - item (j) of the session's residue row). No trigger; held with no question. CI run 48644738477 on the catch-up's push: all nine jobs green, windows-vs with PDCursesMod 4.5.4. (1) THE SLICE was ruled in the catch-up's round: this before the colors. (2) NO HOT PATCH FOR 0.9.3. Asked first on a wrong premise - "the loop is in 0.9.3 too, by reading" - and ruled "cut v6". Before cutting it the build gate was read: 0.9.3's frozen head is NH_STATUS_RELEASED, PANICTRACE is undefined, and nothing installs the handler in a released build. Asked again the same hour with that fact: DROP v6, as recommended (rejected: cut it anyway for a build with PANICTRACE forced on). Not asked, named in the plan: the fix's shape (a counter in the handler, NH_abort() left alone) over the reviewer's later, untested alternative (restore the default actions at the top of NH_abort()); the second message's text; the gdb battery on the branch and on scratch builds of upstream, approved with the plan. |
 | 2026-12-11 | Themed and material colors (Phase 2 session 389, third slice, the session's pick; AskUserQuestion x2 with two questions, one as recommended and one asked without a recommendation; plan approved). (1) IN THE PLAN, approved with it: sixteen colors now - Vlad's walls orange and materials by 0.9.3's own 16-color table, the 256 shades left to the customcolor row; the material color in every menu that shows an object's glyph, eleven sites against 0.9.3's three; the curses permanent inventory, which shows no glyph on 5.0, left as residue; the Sokoban prize's bright green, deferred here on 2026-08-02. (2) THE WIZARD'S TOWER STAYS GRAY: the plan listed 0.9.3's magenta there, and the reviewer and then the battery showed that rule dead on 0.9.3 since the 2023 Tower overhaul (gray in play on both trees). Asked with both shapes spelled out: gray as 0.9.3 plays, the dead test not ported (rejected: magenta for the whole Tower, the 2019 rule's aim). (3) THE HERO'S @ IS WHITE AGAIN, folded in as its own commit, as recommended: a 0.9.3 rule (05c746610) outside the slice's rows, found by the battery (rejected: a MED row for later). Not asked: one added line per menu site instead of the plan's replacement helper, same effect, said in the hand-off; the reviewer's one LOW, fixed; the batteries and the 0.9.3 reference build, approved with the plan. |
 | 2026-12-11 | The interrupted donning slice (Phase 2 session 390, "resume phase 2", first slice; AskUserQuestion x6 with nine questions, all as recommended; plan approved). (0) START: tree clean and level with origin at 439dedf5d, CI run 48689592048 green, upstream still at ed4c9bd12 (held, no question). (1) THE PICK, multi-select: all four offered LOW rows, in this order - the thief and the Hand of Vecna, toggle_bool_option(), the NON_PM lookups, the burning saddle. (2) REPRODUCE FIRST, one tester on the unfixed build: the row's route and the three sibling routes found reading (rejected: the row's route only; plan from the reading). (3) THE HAND OF VECNA FINISHES GOING ON when an interruption lands in its one move: no "You stop putting on" line, and nothing takes it off, as 0.9.3 means (rejected: the interruption takes it off, a one-move window to lose it). (4) A PIECE GOING ON WHEN LIFE IS SAVED FINISHES when the hero can move again, as vanilla 5.0, and so does one that still fits a hero risen from the grave; a piece coming off stays on (rejected: it comes off again; leave it and record). (5) REVIEW FOLDS: Helmet_off()'s helm of telepathy arm and oprops_off()'s excellence undo, both the reviewer's and both the same leak, folded under the siblings rule with no question; their delta legs asked and launched (rejected: wait for the POST battery; skip). THE MERGED SCALES get their own LOW row (rejected: fold into this slice). (6) Asked while the batteries ran, for the later slices: launch the toggle_bool_option() and saddle reproductions in parallel (launched; rejected: one at a time; skip); their two rulings are in those slices' rows. Not asked: the reviewer's comment note, reworded; cancel_don() keeps vanilla's text and don_in_progress() repeats its list, said in a comment. |
+| 2026-12-11 | The space key's binding, the burnt saddle and the NON_PM lookups (Phase 2 session 390, second to fourth slices; ONE plan for the three, approved; AskUserQuestion x1 with one question, as recommended, beside the two rulings asked while slice 1's batteries ran and counted in the row above). (0) UPSTREAM moved one commit mid-session, to 436c447ef (Qt6 ARM64 build warnings, win/Qt only): no trigger, held with no question. (1) THE RIDER FALLS when the steed's saddle is destroyed as it drops, over lava and open air as over floor and water, and as vanilla 5.0 (rejected: 0.9.3's shape stands, the rider staying mounted bareback and the sanity checker taught to accept it; 0.9.3's exemption came in with a use-after-free fix, not as a gameplay decision). (2) THE SPACE BINDING: the small fix is folded - update_rest_on_space() leaves the binding alone when it already holds the right command (rejected: record only; the full fix that also remembers the parameter and the user mark while rest_on_space is on). (3) REVIEW FOLDS, delta legs asked and launched (rejected: the sacrifice leg only; skip): 0.9.3's bail for a corpse whose type and race are both invalid, ported to offer_corpse() because the sweep's human fallback is the one 0.9.3 deliberately avoids there; and the summoned-monster wink-out loop in m_calcdistress(), which the saddle fix reaches in two more places. Not asked, said in the plan or the hand-off: the sweep converts creation-time sites 0.9.3 left raw, for one simple check; drain_level() and two comments from the reviews; ONE upstream patch for the two binding fixes where the plan said two, by the standing ruling of 2026-10-28 (the second fix makes the first bug reachable from an rc line), and one for Helmet_off(); #saveoptions was not run in any leg (it would write the account's rc file). |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
