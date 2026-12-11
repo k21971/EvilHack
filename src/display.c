@@ -130,6 +130,8 @@ staticfn int swallow_to_glyph(int, int);
 staticfn void display_warning(struct monst *) NONNULLARG1;
 staticfn boolean mon_overrides_region(struct monst *, coordxy, coordxy);
 staticfn void map_uv_location(coordxy, coordxy);
+staticfn int material_color(int);
+staticfn int themed_color(coordxy, coordxy, int);
 staticfn int check_pos(coordxy, coordxy, int);
 staticfn void get_bkglyph_and_framecolor(coordxy x, coordxy y, int *,
                                          uint32 *);
@@ -2853,6 +2855,123 @@ get_bkglyph_and_framecolor(
     (gc.currentgraphics == ROGUESET && SYMHANDLING(H_IBM))
 #endif
 
+/* the color a material is drawn in when it is not the usual one for
+   the thing it makes, in the order of the obj_material_types enum;
+   these are the choices made for sixteen colors */
+staticfn int
+material_color(int mat)
+{
+    static const int materialclr[] = {
+        CLR_BLACK,       /*  0: unused */
+        CLR_BROWN,       /*  1: LIQUID */
+        CLR_WHITE,       /*  2: WAX */
+        CLR_BROWN,       /*  3: VEGGY */
+        CLR_RED,         /*  4: FLESH */
+        CLR_WHITE,       /*  5: PAPER */
+        CLR_BROWN,       /*  6: CLOTH */
+        CLR_GRAY,        /*  7: SPIDER_SILK */
+        CLR_BROWN,       /*  8: LEATHER */
+        CLR_BROWN,       /*  9: WOOD */
+        CLR_WHITE,       /* 10: BONE */
+        CLR_BLACK,       /* 11: DRAGON_HIDE */
+        CLR_CYAN,        /* 12: IRON */
+        CLR_CYAN,        /* 13: STEEL */
+        CLR_ORANGE,      /* 14: COPPER */
+        CLR_ORANGE,      /* 15: BRONZE */
+        CLR_GRAY,        /* 16: SILVER */
+        CLR_YELLOW,      /* 17: GOLD */
+        CLR_WHITE,       /* 18: PLATINUM */
+        CLR_GRAY,        /* 19: MITHRIL */
+        CLR_BLACK,       /* 20: ADAMANTINE */
+        CLR_WHITE,       /* 21: PLASTIC */
+        CLR_BRIGHT_CYAN, /* 22: GLASS */
+        CLR_RED,         /* 23: GEMSTONE */
+        CLR_GRAY,        /* 24: MINERAL */
+    };
+
+    if (!iflags.use_color || mat < 0 || mat >= SIZE(materialclr))
+        return NO_COLOR;
+    return materialclr[mat];
+}
+
+/* some glyphs take their color from where they are or from what the
+   thing is made of: a wall from the place or the kind of room it
+   belongs to, lit floor in Gehennom, a door that is not wood, an
+   object that is not made of its usual stuff, a Sokoban prize;
+   NO_COLOR means the glyph keeps its own */
+staticfn int
+themed_color(coordxy x, coordxy y, int glyph)
+{
+    int cmap, otyp;
+    struct obj *otmp, *top;
+
+    if (glyph_is_normal_object(glyph)) {
+        otyp = glyph_to_obj(glyph);
+        top = vobj_at(x, y);
+        otmp = top;
+        /* an object in flight is not on the square it is drawn at */
+        if (!otmp || otmp->otyp != otyp) {
+            if (gt.thrownobj && gt.thrownobj->otyp == otyp)
+                otmp = gt.thrownobj;
+            else if (gk.kickedobj && gk.kickedobj->otyp == otyp)
+                otmp = gk.kickedobj;
+        }
+        if (top && is_soko_prize(top))
+            return CLR_BRIGHT_GREEN;
+        if (otmp && otmp->otyp == otyp
+            && otmp->material != objects[otyp].oc_material)
+            return material_color(otmp->material);
+        return NO_COLOR;
+    }
+    if (!glyph_is_cmap(glyph))
+        return NO_COLOR;
+
+    cmap = glyph_to_cmap(glyph);
+    if (cmap >= S_vwall && cmap <= S_trwall) {
+        if (In_V_tower(&u.uz))
+            return CLR_ORANGE;
+        if (In_sokoban(&u.uz))
+            return CLR_CYAN;
+        if (Is_valley(&u.uz) || In_hell(&u.uz))
+            return CLR_BLACK;
+        if (In_mines(&u.uz))
+            return CLR_BROWN;
+        if (Is_astralevel(&u.uz))
+            return CLR_WHITE;
+        switch (getroomtype(x, y)) {
+        case DELPHI:
+            return CLR_BRIGHT_BLUE;
+        case BEEHIVE:
+            return CLR_YELLOW;
+        case GARDEN:
+        case COCKNEST:
+        case SWAMP:
+            return CLR_GREEN;
+        case FOREST:
+        case OWLBNEST:
+            return CLR_BLACK;
+        case ANTHOLE:
+            return CLR_BROWN;
+        case LEPREHALL:
+            return CLR_BRIGHT_GREEN;
+        case VAULT:
+        case ARMORY:
+            return HI_METAL;
+        case LEMUREPIT:
+            return CLR_RED;
+        default:
+            break;
+        }
+    } else if (cmap == S_room) {
+        if (In_hell(&u.uz) && !Is_valley(&u.uz))
+            return Is_hella_level(&u.uz) ? CLR_GREEN : CLR_ORANGE;
+    } else if (is_cmap_door(cmap)) {
+        if (door_material(&levl[x][y]) != WOOD)
+            return material_color(door_material(&levl[x][y]));
+    }
+    return NO_COLOR;
+}
+
 /* masks for per-level variances kept in gg.glyphmap_perlevel_flags */
 #define GMAP_SET            0x0001
 #define GMAP_ROGUELEVEL     0x0002
@@ -2890,6 +3009,15 @@ map_glyphinfo(
     if (glyph_is_object(glyph) && isok(x, y) && levl[x][y].seenv
         && On_stairs(x, y))
         glyphinfo->gm.glyphflags |= MG_STAIRS;
+    /* a wall, floor, door or object on the map can have a color of
+       its own for this square; the Rogue level keeps its scheme */
+    if (iflags.use_color && isok(x, y)
+        && !(gg.glyphmap_perlevel_flags & GMAP_ROGUELEVEL)) {
+        int tcolor = themed_color(x, y, glyph);
+
+        if (tcolor != NO_COLOR)
+            glyphinfo->gm.sym.color = tcolor;
+    }
     /*
      * Only hero tinkering permitted on-the-fly (who).
      * Unique glyphs in glyphmap[] determine everything else (what).
@@ -2933,6 +3061,25 @@ map_glyphinfo(
     }
     glyphinfo->ttychar = gs.showsyms[glyphinfo->gm.sym.symidx];
     glyphinfo->glyph = glyph;
+}
+
+/* a menu maps an object's glyph for no square; give it the color of
+   the object's material when that is not its usual one (a glyph
+   picked while hallucinating is some other object's) */
+void
+material_glyphinfo(struct obj *otmp, glyph_info *glyphinfo)
+{
+    int glyph = glyphinfo->glyph, color;
+
+    if (iflags.use_color
+        && !(gg.glyphmap_perlevel_flags & GMAP_ROGUELEVEL)
+        && glyph_is_normal_object(glyph)
+        && glyph_to_obj(glyph) == otmp->otyp
+        && otmp->material != objects[otmp->otyp].oc_material) {
+        color = material_color(otmp->material);
+        if (color != NO_COLOR)
+            glyphinfo->gm.sym.color = color;
+    }
 }
 
 /*
