@@ -1930,15 +1930,20 @@ m_calcdistress(struct monst *mtmp)
 
     /* temporarily summoned beings wink out when their time is up */
     if (mtmp->msummoned && mtmp->msummoned == 1) {
-        struct obj *obj, *nextobj;
+        struct obj *obj;
 
         if (canseemon(mtmp))
             pline_mon(mtmp, Hallucination ? "%s folds in on itself!"
                                           : "%s winks out of existence.",
                       Monnam(mtmp));
-        for (obj = mtmp->minvent; obj; obj = nextobj) {
-            nextobj = obj->nobj;
+        /* the head of the pack each time, not a saved next pointer:
+           dropping a ridden steed's saddle throws the rider, and a
+           steed the rider was holding up can drown, burn or fall in
+           that moment and take the rest of its pack with it */
+        while ((obj = mtmp->minvent) != 0) {
             mdrop_obj(mtmp, obj, FALSE);
+            if (mon_lost_in_rloc(mtmp))
+                return;
         }
         mongone(mtmp);
         return;
