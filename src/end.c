@@ -1041,10 +1041,13 @@ savelife(int how)
     if ((Sick & TIMEOUT) == 1L) {
         make_sick(0L, (char *) 0, FALSE, SICK_ALL);
     }
-    /* cancel any pending armor don/doff action; savelife() overrides
-       multi and nomovemsg below, but afternmv would survive and fire
-       with a potentially-NULL armor slot when multi reaches zero */
-    cancel_don();
+    /* a piece of armor coming off stays on: savelife() overrides multi
+       and nomovemsg below, but its afternmv would survive and fire
+       with a potentially-NULL armor slot when multi reaches zero; a
+       piece going on is worn already, so its afternmv is left to give
+       it its effects when the hero can move again */
+    if (!don_in_progress())
+        cancel_don();
     gn.nomovemsg = (Race_if(PM_DRAUGR) || Race_if(PM_VAMPIRE))
                        ? "You survived that attempt to destroy you."
                        : "You survived that attempt on your life.";
@@ -1570,7 +1573,11 @@ done(int how)
         gu.ukiller = (struct monst *) 0;
         if (u.uswallow)
             expels(u.ustuck, u.ustuck->data, TRUE);
-        cancel_don(); /* new form's armor layout may differ */
+        /* the new form's armor layout may differ: a piece coming off
+           stays on; one still going on (it fits the new form) finishes
+           when its delay runs out */
+        if (!don_in_progress())
+            cancel_don();
         return;
     }
 
