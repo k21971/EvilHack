@@ -1997,15 +1997,18 @@ break_armor(void)
     }
     if (nohands(uptr) || verysmall(uptr) || is_ent(uptr)) {
         if (!(druid_form || vampire_form) && (otmp = uarmg) != 0) {
-            if (donning(otmp))
-                cancel_don();
             /* Drop weapon along with gloves */
             if (uarmg->oartifact == ART_HAND_OF_VECNA) {
+                /* the Hand stays on, so finish putting it on */
+                if (donning(otmp))
+                    finish_don();
                 if (uwep) {
                     You("drop your weapon!");
                     drop_weapon(0);
                 }
             } else {
+                if (donning(otmp))
+                    cancel_don();
                 You("drop your gloves%s!", uwep ? " and weapon" : "");
                 drop_weapon(0);
                 (void) Gloves_off();

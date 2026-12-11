@@ -305,9 +305,11 @@ oprops_off(struct obj *otmp, long mask)
         int which = A_CHA, old_attrib = ACURR(which);
 
         /* helm of brilliance and gauntlets of dexterity adjust
-           their attributes in adj_abon() */
+           their attributes in adj_abon(); a piece whose donning was
+           cut short never got its bonus from oprops_on() */
         if (otmp->otyp != HELM_OF_BRILLIANCE
-            && otmp->otyp != GAUNTLETS_OF_DEXTERITY)
+            && otmp->otyp != GAUNTLETS_OF_DEXTERITY
+            && !svc.context.takeoff.cancelled_don)
             ABON(which) -= otmp->spe;
         if (old_attrib != ACURR(which))
             otmp->oprops_known |= ITEM_EXCEL;
@@ -909,6 +911,8 @@ Helmet_off(void)
         /* need to update ability before calling see_monsters() */
         setworn((struct obj *) 0, W_ARMH);
         see_monsters();
+        /* this arm skips the tail, where the flag is cleared */
+        svc.context.takeoff.cancelled_don = FALSE;
         return 0;
     case HELM_OF_BRILLIANCE:
         if (!svc.context.takeoff.cancelled_don)
@@ -2627,6 +2631,35 @@ cancel_don(void)
     svc.context.takeoff.what = 0L;
 }
 
+/* is the hero partway through putting a piece of armor on? donning()
+   answers for one piece, and is also true while that piece comes off;
+   the list is cancel_don()'s and has to stay the same as that one */
+boolean
+don_in_progress(void)
+{
+    return (boolean) (ga.afternmv == Cloak_on
+                      || ga.afternmv == Armor_on
+                      || ga.afternmv == Shirt_on
+                      || ga.afternmv == Helmet_on
+                      || ga.afternmv == Gloves_on
+                      || ga.afternmv == Boots_on
+                      || ga.afternmv == Shield_on);
+}
+
+/* for an interruption that leaves the piece where it is (nothing takes
+   the Hand of Vecna off once it shows as worn): a piece going on gets
+   its effects now, as if the delay had run out, because cancel_don()
+   would leave it worn without them and its flag would make the next
+   piece taken off skip its own undo; a piece coming off just stays on */
+void
+finish_don(void)
+{
+    if (don_in_progress())
+        unmul(""); /* frees the hero without a line; runs the _on() */
+    else
+        cancel_don();
+}
+
 /* called by steal() during theft from hero; interrupt donning/doffing */
 int
 stop_donning(
@@ -2646,6 +2679,12 @@ stop_donning(
 
     /* donning() returns True when doffing too; doffing() is more specific */
     putting_on = !doffing(otmp);
+    /* nothing takes the Hand of Vecna off once it shows as worn, so an
+       interruption finishes putting it on */
+    if (putting_on && otmp == uarmg && is_art(otmp, ART_HAND_OF_VECNA)) {
+        finish_don();
+        return 0;
+    }
     /* cancel_don() looks at afternmv; it can also cancel doffing */
     cancel_don();
     /* don't want <armor>_on() or <armor>_off() being called

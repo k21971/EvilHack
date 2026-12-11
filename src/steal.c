@@ -291,8 +291,14 @@ remove_worn_item(
 {
     unsigned oldinuse;
 
-    if (donning(obj))
-        cancel_don();
+    if (donning(obj)) {
+        /* the Hand of Vecna stays on (see below), so finish putting it
+           on; cancelling would leave it worn without its effects */
+        if (obj == uarmg && is_art(obj, ART_HAND_OF_VECNA))
+            finish_don();
+        else
+            cancel_don();
+    }
     if (!obj->owornmask)
         return;
 
