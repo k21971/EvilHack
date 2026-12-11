@@ -17,7 +17,27 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-10, session 389, second slice:
+- Phase 2 status (refreshed 2026-12-11, session 389, third slice:
+  WALLS, DOORS AND OBJECTS HAVE 0.9.3'S COLORS AGAIN. Every wall was
+  gray on the 5.0 base, an iron door looked like a wooden one and a
+  mithril sword like an iron one. Now a wall takes its color from
+  the place (Vlad's Tower, Sokoban, the Valley and Gehennom, the
+  Mines, the Astral Plane) or from the kind of room, Gehennom's lit
+  floor is green or orange, and a door or an object that is not
+  made of its usual stuff draws in the material's color, on the
+  map and in every menu that shows an object's glyph; a Sokoban
+  prize is bright green. Sixteen colors: the 256 shades wait for
+  the customcolor row. One hook in map_glyphinfo(), no window port
+  touched. Two testers read the escape codes against a scratch
+  0.9.3: equal everywhere 0.9.3 has the thing. Ruled on the way:
+  the Wizard's Tower stays gray (0.9.3's magenta rule has been dead
+  since 2023 and is not ported), and the hero's own @ is white
+  again (a 0.9.3 rule the battery found missing; its own commit).
+  This closes Phase 4's themed colors MED row and Phase 2's
+  door-material row, the last two MED rows of the port's display
+  work; one residue row minted. NEXT: no slice has a ruling behind
+  it - pick from the LOW rows -
+  the second slice, 2026-12-10:
   A CRASH NO LONGER LEAVES THE GAME PRINTING "Signal received." FOR
   EVER (BUG-3598). When the trace the fatal-signal handler prints
   faulted in its turn - it does on an overrun stack - the handler
@@ -1177,9 +1197,13 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   gradual stoning and session 325 merged upstream catch-up 3, all on
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
-  rows and their tag prefixes - the door-material MED row carries no
-  prefix; 83 = 0 HIGH + 1 MED + 0 SWEEP + 1 untagged + 81 LOW;
-  recounted 2026-12-10, session 389, second slice: the fatal-signal
+  rows and their tag prefixes - the door-material MED row carried no
+  prefix; 83 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 82 LOW;
+  recounted 2026-12-11, session 389, third slice: the door-material
+  row closed (Phase 4's themed wall and floor colors MED closed
+  with it and is not in this count), one LOW minted, its residue
+  row;
+  the second slice, 2026-12-10: the fatal-signal
   handler's endless loop closed (BUG-3598), the MED row minted by
   the first slice the same day;
   the first slice, upstream catch-up 7: none closed, that MED
@@ -1250,7 +1274,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  857 rows closed, 83 open
+  858 rows closed, 83 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -1260,8 +1284,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
     leaves the scroll of consecration, the Sword, the Armor or a
     Rider corpse where it was - at the carrier's feet for a carried
     one - and the bag of devouring refuses a bag holding one).
-  - 1 MED: door-material colors (an unported master feature; it
-    stays with Phase 4). The fatal-signal handler that looped for
+  - 0 MED. Door-material colors (an unported master feature, held
+    for Phase 4's color rows) were closed by session 389 with the
+    themed wall and floor colors. The fatal-signal handler that looped for
     ever when its own backtrace faulted (minted 2026-12-10, session
     389) was closed the same session (BUG-3598). Doorless doorways that never drew dark
     (minted 2026-11-28, session 362, the old doorway thread) were
@@ -18437,7 +18462,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       observations: second pet-vs-pet kill -> that row; genesis'd
       tame dwarf "Level 0 HP 2(2)" -> LOW row minted; harness lore
       -> gameplay.md.
-- [ ] Door-material display color unported (NEW, minted 2026-07-30
+- [x] Door-material display color unported (NEW, minted 2026-07-30
       by the 2026-07-29 review; MEDIUM port gap). master's
       mapglyph.c colors non-wood doors via
       material_color(door_material()); grep material_color on the
@@ -18457,6 +18482,65 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       only a deferral note named it.
       DEPENDENCY: belongs with the Phase 4 color rows - carry it
       onto their list when that phase opens.
+      CLOSED 2026-12-10 / 11, session 389's third slice, with Phase
+      4's themed wall and floor colors row (997446d9d the map,
+      f00de9453 the menus; that row has the design and the wall
+      battery). All three parts and the Sokoban prize, deferred
+      here on 2026-08-02:
+      DOORS: an open or closed door (S_vodoor, S_hodoor, S_vcdoor,
+      S_hcdoor) whose door_material() is not WOOD draws in
+      material_color() of it; a broken door and an empty doorway
+      keep their own.
+      OBJECTS ON THE MAP: themed_color() takes the top object of
+      the square (vobj_at()), or gt.thrownobj / gk.kickedobj when
+      the type does not match, and draws it in its material's
+      color when that is not the type's own. A Sokoban prize
+      (is_soko_prize()) on top draws bright green.
+      material_color() is 0.9.3's 16-color table, value for value
+      (steel cyan like iron, bronze orange like copper, mithril
+      gray like silver); its 256-color alternates wait for the
+      customcolor row.
+      MENUS: material_glyphinfo(obj, &glyphinfo), one added line
+      after the obj_to_glyph() / map_glyphinfo(0, 0, ...) pair at
+      all eleven object-menu sites - 0.9.3's three (inventory, the
+      letter list, pick-up lists) and, proposed in the plan and
+      approved with it, the eight more where 5.0 shows an object's
+      glyph (#loot's two lists, #tip's three, the shop's pay list,
+      the reroll list). tty and curses already draw the menu glyph
+      in gm.sym.color; no port file changed.
+      BATTERY B (old build / new build / a scratch 0.9.3 with its
+      256 palette off): a wooden door, then iron, steel, copper,
+      silver, gold, mineral and mithril by the square's material
+      set by gdb, closed and open; a broken one; the Castle's real
+      doors (cyan on both trees); a remembered door; a plain, a
+      mithril and a gold long sword, a silver, a bone and a glass
+      dagger and a wooden mace on the floor; a pile either way up;
+      remembered squares; a mithril sword in flight (six frames);
+      hallucination; the three Sokoban prizes under object
+      detection; the inventory, pick-up, #loot, #tip and pay menus
+      on tty and curses; `color` off and on; a save and restore.
+      The new build equal to 0.9.3 wherever 0.9.3 has the thing and
+      the old build in the type's colors. 0.9.3 shows no glyph in
+      the #loot and #tip choosers, so those have no reference.
+      Paniclogs: one line each on the two branch playgrounds, from
+      the tester's own gdb write of a broken door (vision not
+      unblocked), none from play. Reviewer PASS, one LOW fixed (a
+      material outside the table left a menu glyph with no color).
+      FOLDED IN by ruling, its own commit (8c7b34c28): THE HERO IS
+      WHITE AGAIN. 0.9.3's 05c746610 (2021) draws the hero in
+      normal form white and player monsters yellow; the branch had
+      the yellow player monsters and 5.0's rule for the hero
+      (white only with showrace on), so the hero's @ was yellow.
+      Found by the battery (93 on both branch builds, 97 on 0.9.3).
+      map_glyphinfo()'s showrace arm now also runs whenever the
+      level is not the Rogue level. Delta battery on the final
+      build: the @ 97 on tty and curses (93 before, 97 on 0.9.3),
+      with showrace on and off; three player monsters 93; a hero
+      polymorphed into a jackal the jackal's brown and white again
+      afterwards; a ridden pony the pony's color; and, after the
+      dead tower tests went, a Gehennom filler's walls and lit
+      floor, wizard1, an iron door and a mithril sword on the map
+      and in the inventory as before, with no impossible.
 - [x] SUPPRESS_RIDER farlook hedge unported (NEW, minted 2026-07-30
       by the 2026-07-29 review; MEDIUM port gap). pager.c has the
       Rider "riding its steed" hedge but master's x_monnam
@@ -40064,6 +40148,43 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       row beside the hero, two columns off, is not in sight until
       the hero moves (vision's own rule, unchanged); the welcome
       line still says NetHack (the re-brand row).
+- [ ] LOW: session 389's residue, the themed and material colors
+      slice (minted 2026-12-11). Record only unless a line says
+      otherwise; none is a regression of the slice.
+      (a) curses' permanent inventory: 0.9.3 shows each line's
+      glyph in its material's color; 5.0's sidebar shows no glyph at
+      all (cursmain.c curs_add_invt()), so that part of 0.9.3's
+      menu colors has no home here. Seen on both.
+      (b) curses' message lead-in glyph (mixed_to_glyphinfo(),
+      <0,0>) is not themed: farlook a silver dagger and the map
+      glyph is gray while the glyph in the message has the type's
+      color (the reviewer; 5.0-only, cosmetic).
+      (c) A hallucinated menu glyph keeps the random object's
+      color; 0.9.3 colored it by the real object's material (the
+      reviewer, by reading).
+      (d) 0.9.3 quirks not carried: its tty pick-up menu and curses
+      permanent inventory map the menu glyph at the hero's square,
+      so a plain long sword takes the color of a same-type object
+      underfoot (seen on the 0.9.3 build: yellow beside a gold one,
+      no color beside a mithril one) and would turn bright green on
+      a prize's square.
+      (e) An irregular room's unowned walls take the room's number
+      under 5.0's flood_fill_rm() where 0.9.3 leaves them shared,
+      so they would take the room's color; no level has an
+      irregular room of a colored kind today (the reviewer).
+      (f) Unlit floor beside the hero in Gehennom draws orange as
+      lit floor does (it is shown as S_room), as on 0.9.3.
+      (g) Testers' leads, none from this slice and none run down:
+      "You are caught in the Juiblex's explosion!" on #wizkill of
+      Juiblex (an article before a unique's name; branch, tty); in
+      curses, #wizkill's `m` left the cursor on the hero and the
+      game asked "Commit suicide?"; a ridden steed's cell has no
+      pet highlight here where 0.9.3 draws it in reverse video (an
+      unridden pony is highlighted on both); under
+      hallucination a pile lost its reverse-video highlight; Valley
+      graves draw white on all three builds; two games started in
+      the same second share one dumplog name and the later quit
+      overwrites the earlier dump.
 - [x] MED: the fatal-signal handler loops for ever when its own
       backtrace faults (minted 2026-12-10, session 389; RULED the
       next slice, before the colors; first recorded 2026-11-22 as
@@ -46538,7 +46659,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       follows the symset, not the locale). nt_show_color_palette()
       writes raw VT past nttty.c's own back buffer, which this
       console does not have in VT mode: the demo is rewritten here.
-- [ ] MED: master's themed wall and floor colors unported (minted
+- [x] MED: master's themed wall and floor colors unported (minted
       2026-11-11 by the audit; master mapglyph.c). Every wall on the
       branch is gray (display.c wallcolors[] holds 5.0's defaults).
       Master colors walls by place - the Wizard's Tower magenta,
@@ -46552,6 +46673,45 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       deferred getroomtype() "to Phase 4" without a row, and session
       320 leaned on that note when it skipped 462fc9aa4's wall-color
       hunk. Belongs with the door-material colors row.
+      CLOSED 2026-12-10 / 11, session 389's third slice, with Phase
+      2's door-material row (997446d9d; plan
+      /root/.claude/plans/feature-themed-and-material-colors.md).
+      PORT, src/display.c: a static themed_color(x, y, glyph), asked
+      by map_glyphinfo() for a real square when `color` is on and
+      the level is not the Rogue level; its answer replaces
+      gm.sym.color (a user's customcolor still wins, every port
+      reads it first). Walls, any of 5.0's five wall glyph sets
+      through glyph_to_cmap(): In_V_tower() orange (0.9.3's rust
+      needs the 256 palette), In_sokoban() cyan, the Valley and
+      In_hell() black, In_mines() brown, the Astral Plane white,
+      then getroomtype(): DELPHI bright blue, BEEHIVE yellow,
+      GARDEN / COCKNEST / SWAMP green, FOREST / OWLBNEST black,
+      ANTHOLE brown, LEPREHALL bright green, VAULT / ARMORY
+      HI_METAL, LEMUREPIT red. S_room in Gehennom outside the
+      Valley: green on the hella levels, orange elsewhere. 5.0's
+      wallcolors[] and wall glyph sets are untouched.
+      RULED, the Wizard's Tower stays gray: 0.9.3's first wall test,
+      In_W_tower() -> magenta (893b08703, 2019), has matched nothing
+      since the Tower became its own branch with whole-level maps
+      (3a3cd5ad7, 2023); the level files give the tower a one-cell
+      region of blank stone on both trees. Seen gray on the 0.9.3
+      reference build and here. The dead test and the floor rule's
+      dead tower term are not ported (rejected: magenta for the
+      whole Tower).
+      BATTERY A (old build / new build / a scratch 0.9.3 with its
+      256 palette off, colors read as escape codes from
+      capture-pane): an ordinary room, a Mines filler and Minetown
+      with a shop and the temple, Sokoban, Delphi and an ordinary
+      room beside it, Fort Ludios, the Valley's walls and floor, a
+      Gehennom filler's walls and lit floor, a hella level, wizard1,
+      Vlad's Tower walls and floor, the Astral Plane, a quest home,
+      a real vault, and all twelve room types through the room's
+      orig_rtype set by gdb - the new build equal to 0.9.3 on every
+      cell sampled and the old build gray; `color` off and on;
+      remembered walls; a save and restore; the HTML dump's walls in
+      nh_color_3 where the old build's were nh_color_7. Paniclogs
+      empty. Reviewer PASS, the port rule for rule and value for
+      value with 0.9.3's.
 - [x] LOW: ultravision's dark squares draw as lit (minted 2026-11-19,
       session 348, the site census; the deferral recorded in the
       Racial monsters row's follow-up text, "display.c uv_cansee
@@ -49567,6 +49727,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-09 | Dark doorways and ultravision's dark squares (Phase 2 session 388, "resume phase 2"; AskUserQuestion x5 with eight questions, all as recommended, one of them asked twice after a premise of mine was corrected; plan approved). (0) UPSTREAM, checked at the start: NetHack-5.0 still at 88bd60674, five commits past the base c9f1621c2 - held with no question, by session 387's ruling. CI: run 48347527199 (91c912828) read "failure" only because mac-build was cancelled with no steps; RULED rerun it (`gh run rerun --failed`), and it passed - all nine jobs green. (1) THE SESSION'S PICK: the dark doorways MED row with the ultravision row (rejected: the themed wall and floor colors with door materials; session 387's two LOW rows; another LOW row). (2) READERS OF THE DRAWN GLYPH STAY AS 0.9.3: getpos's d / D skip a doorway that has gone dark and farlook says "dark part of a room" (rejected: keep the door hops by a last-seen-terrain test; hops and farlook both). (3) A FELT DOORWAY GOES BY THE DOOR: 0.9.3's two glyph-keyed arms for a hero who cannot reach the floor undo each other on every feel and make #close use a move each time (BUG-3594); the branch maps the door and darkens it as the reachable-floor tail does (rejected: 0.9.3's code as it is). (4) THE ROGUE LEVEL IS EXEMPT: its doorways keep drawing as doorways everywhere; 0.9.3 never places the level (rejected: no exemption - magic mapping, ultravision and a blind hero's feet would blank them). (5) reglyph_darkroom() LEARNS DOORWAYS, SAND AND GRASS, beyond 0.9.3 (BUG-3595; rejected: doorways only; a LOW row and no code). Asked twice: the first question said such squares come back lit on returning to a level, a reviewer's claim passed on without reading goto_level(); its vision_recalc(2) darkens them before the save, so the only reason left was the dark_room toggle, and the fold was kept on that footing (rejected: drop it). (6) ROGUE-LEVEL FLOOR SEEN ONLY BY ULTRAVISION DRAWS BLANK, as coded, the way dark floor does for every hero there (rejected: draw it as lit floor on that level). Not asked: the helper's region line and the removal of a dead term, both taken from the review; master's three dead hunks, not ported; the battery, approved with the plan. |
 | 2026-12-10 | Upstream catch-up 7 (Phase 2 session 389, "resume phase 2"; AskUserQuestion x3 with six questions - three as recommended, two against the recommendation, one asked without one; plan approved). (0) UPSTREAM, checked at the start: NetHack-5.0 at e555af127, twelve commits past the base c9f1621c2, seven of them new since session 388 - bfda53a34 (the build fix for 88bd60674), 21412d67f (tty: winch_handler() no longer calls resize_tty(), and tty_putstatusfield() bounds x and y from below), ea340ca52 (getwindowsz() clamps the terminal's size), eb19fead6 (wiz_load_splua()'s suffix), 829037812 and e555af127 (savedsym_strbuf() and a length check in parsesymbols()), febae73c2 (PDCursesMod 4.5.4 for the Visual Studio route). Read against the branch: the resize inside the signal handler and the SYMBOLS save buffer were both still on the branch; the clamp and the loader guard it had in its own form. (1) MERGE NOW, the trigger being a crash fix the branch lacks (rejected: hold and hand-port the two fixes, the recommendation; hold, port nothing). (2) THE SESSION'S PICK after the merge: the themed wall and floor colors with the door-material row (rejected: session 387's two LOW rows; four small hardening rows; the sysconf leftovers). (3) THE MASTER KEY OF THIEVERY WHISPERS ONCE ON EITHER PATH: upstream f30790c8d's arti_speak() call in pick_lock() is kept for autounlock only, since doapply()'s tail already speaks for #apply (rejected: 0.9.3's shape, #apply only with autounlock silent, the recommendation; upstream as is, two whispers on #apply). (4) THE WIZARD-MODE LUA LOADERS TAKE UPSTREAM'S SUFFIX RULE, as recommended (rejected: the branch's guard). (5) A RESIZE NEVER WIPES A --MORE--, asked after the battery showed it three times: with upstream's deferral the redraw ran at the next key wait, and when that wait was a --More-- the marker was cleared and the game waited with nothing saying so; tty_nhgetch() now leaves a pending resize alone while more() waits, as recommended (rejected: leave it as upstream's, with an upstream row). (6) THE CRASH-HANDLER LOOP IS THE NEXT SLICE, before the colors, as recommended: the battery's before leg hit it a second time and it is now traced to NH_abort()'s early return inside a re-entered fatal-signal handler (rejected: its own MED row with the colors first; leave it in session 353's residue row). Not asked, named in the plan: botl.c, ioctl.c and cursmesg.c take upstream's wording of the same fix and options.c keeps the branch's side; the battery and the port builds, approved with the plan. |
 | 2026-12-10 | The fatal-signal handler's loop (Phase 2 session 389, second slice; AskUserQuestion x2 with one question asked twice; plan approved). (0) UPSTREAM, read again mid-session: NetHack-5.0 at ed4c9bd12, one commit past the base e555af127 (shuffle_customizations() in glyphs.c rewritten to copy its strings; by reading it leaves a freed pointer in a slot that gets nothing - item (j) of the session's residue row). No trigger; held with no question. CI run 48644738477 on the catch-up's push: all nine jobs green, windows-vs with PDCursesMod 4.5.4. (1) THE SLICE was ruled in the catch-up's round: this before the colors. (2) NO HOT PATCH FOR 0.9.3. Asked first on a wrong premise - "the loop is in 0.9.3 too, by reading" - and ruled "cut v6". Before cutting it the build gate was read: 0.9.3's frozen head is NH_STATUS_RELEASED, PANICTRACE is undefined, and nothing installs the handler in a released build. Asked again the same hour with that fact: DROP v6, as recommended (rejected: cut it anyway for a build with PANICTRACE forced on). Not asked, named in the plan: the fix's shape (a counter in the handler, NH_abort() left alone) over the reviewer's later, untested alternative (restore the default actions at the top of NH_abort()); the second message's text; the gdb battery on the branch and on scratch builds of upstream, approved with the plan. |
+| 2026-12-11 | Themed and material colors (Phase 2 session 389, third slice, the session's pick; AskUserQuestion x2 with two questions, one as recommended and one asked without a recommendation; plan approved). (1) IN THE PLAN, approved with it: sixteen colors now - Vlad's walls orange and materials by 0.9.3's own 16-color table, the 256 shades left to the customcolor row; the material color in every menu that shows an object's glyph, eleven sites against 0.9.3's three; the curses permanent inventory, which shows no glyph on 5.0, left as residue; the Sokoban prize's bright green, deferred here on 2026-08-02. (2) THE WIZARD'S TOWER STAYS GRAY: the plan listed 0.9.3's magenta there, and the reviewer and then the battery showed that rule dead on 0.9.3 since the 2023 Tower overhaul (gray in play on both trees). Asked with both shapes spelled out: gray as 0.9.3 plays, the dead test not ported (rejected: magenta for the whole Tower, the 2019 rule's aim). (3) THE HERO'S @ IS WHITE AGAIN, folded in as its own commit, as recommended: a 0.9.3 rule (05c746610) outside the slice's rows, found by the battery (rejected: a MED row for later). Not asked: one added line per menu site instead of the plan's replacement helper, same effect, said in the hand-off; the reviewer's one LOW, fixed; the batteries and the 0.9.3 reference build, approved with the plan. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 

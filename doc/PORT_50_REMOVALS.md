@@ -885,6 +885,18 @@ tracker; sNNN = port session.
   hero who cannot reach the floor feels one as dark every time, and
   toggling dark_room keeps doorways, sand and grass (ruled s388,
   BUG-3594, BUG-3595, 7aef8b923).
+- [x] Every wall gray -> 0.9.3's: a wall takes a color from its
+  place (Vlad's Tower, Sokoban, the Valley and Gehennom, the Mines,
+  the Astral Plane) or from the kind of room it belongs to, and lit
+  floor in Gehennom is green on the hella levels and orange
+  elsewhere. 5.0's per-branch wall glyph sets and its wallcolors[]
+  table stay as they are underneath. Not carried, by ruling: 0.9.3's
+  magenta test for the Wizard's Tower, dead there since the Tower
+  became its own branch (ruled s389, 997446d9d).
+- [x] The hero drawn white only with showrace on -> 0.9.3's: the
+  hero in normal form is always white and player monsters keep
+  their own yellow. The Rogue level keeps 5.0's rule (ruled s389,
+  8c7b34c28).
 
 ### 2.4 Text and logs
 
