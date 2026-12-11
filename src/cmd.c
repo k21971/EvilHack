@@ -3654,6 +3654,7 @@ update_rest_on_space(void)
     };
     static const struct ext_func_tab *unrestonspace = 0;
     struct Cmd_bind *bind = cmdbind_get(' ');
+    const struct ext_func_tab *spacecmd;
 
     /* when 'rest_on_space' is On, <space> will run the #wait command;
        when it is Off, <space> will use 'unrestonspace' which will either
@@ -3661,7 +3662,13 @@ update_rest_on_space(void)
        command bound in player's RC file */
     if (bind && bind->cmd != &restonspace)
         unrestonspace = bind->cmd;
-    cmdbind_add(' ', flags.rest_on_space ? &restonspace : unrestonspace, FALSE);
+    spacecmd = flags.rest_on_space ? &restonspace : unrestonspace;
+    /* <space> already runs that command: leave the binding alone, since
+       binding it again would drop a 'toggle' binding's parameter and
+       mark the player's own binding as not the player's */
+    if (bind && spacecmd && bind->cmd == spacecmd)
+        return;
+    cmdbind_add(' ', spacecmd, FALSE);
 }
 
 /* commands which accept 'm' prefix to request menu operation or other

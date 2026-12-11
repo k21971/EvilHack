@@ -9729,9 +9729,14 @@ toggle_bool_option(const char *p)
 {
     int i;
     int ret = ECMD_FAIL;
+    char name[BUFSZ];
 
+    /* p can be the parameter of the key binding that ran this command;
+       toggling rest_on_space rebinds <space>, which frees that string,
+       and the loop goes on, so work from a copy */
+    copynchars(name, p, (int) sizeof name - 1);
     for (i = 0; i < OPTCOUNT; i++)
-        if (!strncmpi(allopt[i].name, p, strlen(p))
+        if (!strncmpi(allopt[i].name, name, strlen(name))
             && allopt[i].opttyp == BoolOpt
             && allopt[i].setwhere == set_in_game
             && allopt[i].addr != 0) {
