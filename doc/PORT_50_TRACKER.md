@@ -17,7 +17,29 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-11, session 389, third slice:
+- Phase 2 status (refreshed 2026-12-11, session 390, first slice:
+  ARMOR CUT SHORT WHILE IT GOES ON NO LONGER LEAVES A BONUS BEHIND.
+  A piece with a delay is worn at once and gets its effects when
+  the delay ends; an interruption is meant to take it off again.
+  On four routes it stayed on instead, without its effects, and a
+  leftover flag made the NEXT piece taken off keep its bonus: the
+  Hand of Vecna when a thief, a seducer or a handless polymorph
+  landed in its one move (the game said "You stop putting on the
+  mummified hand." and left it on), and any piece when life was
+  saved or the hero rose from the grave. All four were seen or read
+  on the unfixed build first: a +3 helm of brilliance kept its +3
+  for good, and after life saving a helm came off leaving Int and
+  Wis 3 below base. Ruled: the Hand finishes going on, and so does
+  a piece caught by life saving, as in vanilla 5.0. The reviewer
+  found the same leak in two more places, folded - a helm of
+  telepathy stolen as it goes on (vanilla's too), and armor "of
+  excellence" taking back Charisma it never gave - and a third, a
+  scaled suit still going on when the hero merges with it, is a
+  LOW row by ruling. Three batteries, 18 games, every leg as
+  expected. One LOW closed, two minted. 0.9.3 has all of it,
+  frozen. NEXT, picked the same day: toggle_bool_option(), the
+  NON_PM lookups, the saddle that burns under a rider -
+  session 389's third slice the same day:
   WALLS, DOORS AND OBJECTS HAVE 0.9.3'S COLORS AGAIN. Every wall was
   gray on the 5.0 base, an iron door looked like a wooden one and a
   mithril sword like an iron one. Now a wall takes its color from
@@ -1198,8 +1220,11 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
-  prefix; 83 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 82 LOW;
-  recounted 2026-12-11, session 389, third slice: the door-material
+  prefix; 84 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 83 LOW;
+  recounted 2026-12-11, session 390, first slice: the Hand of
+  Vecna's interrupted donning LOW closed, two LOW minted (the
+  merged scales; the slice's residue row);
+  session 389's third slice the same day: the door-material
   row closed (Phase 4's themed wall and floor colors MED closed
   with it and is not in this count), one LOW minted, its residue
   row;
@@ -1274,7 +1299,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  858 rows closed, 83 open
+  859 rows closed, 84 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -40514,7 +40539,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       gone, the checkers quiet, the bill payable and gloves
       wearable. 0.9.3 has the bug (frozen-unfixed, in the archive
       entries).
-- [ ] LOW: a thief's attack while the Hand of Vecna is going on
+- [x] LOW: a thief's attack while the Hand of Vecna is going on
       leaves a stale cancelled_don (minted 2026-12-09, session 387,
       by the remove_worn_item() census; by reading, NOT RUN; offered
       as a fold-in and not picked). The Hand takes one move to put
@@ -40534,6 +40559,131 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       has the same hole. Fix shape offered: the Hand finishes going
       on when interrupted (Gloves_on(), the flag cleared, no "You
       stop" line). Check 0.9.3 for the same.
+      CLOSED 2026-12-11, session 390's first slice (BUG-3599 to
+      BUG-3602; commits pending; plan
+      /root/.claude/plans/bugfix-interrupted-donning-stays-worn.md).
+      SEEN FIRST, battery H-PRE on the unfixed build, live (a frozen
+      wood nymph, incubus or genetic engineer unfrozen right before
+      `W`): "You stop putting on the mummified hand." and the Hand
+      stays worn, `known` 0, the flag 1; a +3 helm of brilliance
+      then comes off with In/Wi unchanged, reads +6 worn again and
+      leaves +3 for good. READING THE OTHER cancel_don() CALLERS
+      found the same hole on three more routes, all seen or read:
+      break_armor()'s glove arm (a jackal polymorph in that move: the
+      helm falls off in the same pass and keeps its +3, unless a
+      worn shield's Shield_off() takes the flag first), savelife()
+      (life saved while a +3 helm of brilliance goes on: the helm
+      worn with no bonus; gauntlets of dexterity then come off
+      keeping Dex +3 and the helm leaves In/Wi 3 below base) and
+      done()'s rise-from-the-grave arm (read). RULED (AskUserQuestion,
+      both as recommended; Decisions log): the Hand finishes going
+      on when interrupted; a piece going on when life is saved, or
+      when the hero rises and it still fits, finishes when the hero
+      can move again, as vanilla 5.0, and a piece coming off stays
+      on. FIX: don_in_progress() and finish_don() beside
+      cancel_don() (do_wear.c); stop_donning(), remove_worn_item()
+      and break_armor()'s glove arm finish the Hand; savelife() and
+      done() cancel only when no donning is in progress.
+      REVIEWER: CONDITIONAL PASS, the diff correct; two findings
+      outside it folded under the siblings rule - Helmet_off()'s
+      helm of telepathy / caution arm returned without clearing the
+      flag (BUG-3601, vanilla's too; upstream row) and oprops_off()
+      took an "of excellence" piece's Charisma back although a
+      cut-short donning never gave it (BUG-3602) - and a third, the
+      merged scales, is the row below by ruling. BATTERIES, one
+      tester each, a print-only tracer on every leg, every paniclog
+      empty: H-POST (8 games, 4ee5a81b) - the Hand with a nymph, an
+      incubus and the jackal polymorph (with and without a shield):
+      no "You stop" line, finish_don() -> Gloves_on(), the Hand
+      `known`, the flag 0, the helm gives back its 3; life saving
+      with a helm of brilliance and with plate mail (Armor_on() the
+      turn after, not four later); life saving during a take-off
+      (unchanged: the helm stays on); rising as a human zombie (the
+      helm finishes, "You finish your dressing maneuver."); ordinary
+      gauntlets interrupted (unchanged). H-DELTA (3 games, the
+      unfixed build against the final 2e0cd217): a helm of telepathy
+      stolen mid-donning leaves the flag 1 and Dex +3 kept on the
+      old build, 0 and given back on the new; a +3 dwarvish helm of
+      excellence stolen mid-donning costs Ch 3 on the old build and
+      nothing on the new; the Hand and nymph leg again. 0.9.3 has
+      all of it (read, not run): frozen-unfixed, in the archive
+      entries.
+- [ ] LOW: dragon scales or scaled mail still going on when the hero
+      merges with them (minted 2026-12-11, session 390, the
+      reviewer's find on the interrupted donning slice; RULED its
+      own row, not folded). polyself()'s merge arm (src/polyself.c)
+      moves the armor from its slot to `uskin` ("You merge with your
+      scaly armor.") without finishing or cancelling a donning in
+      progress, so `ga.afternmv` stays Cloak_on or Armor_on and
+      fires on an empty slot. SEEN (battery H-DELTA leg D4, final
+      build): red dragon scales, delay 5, a genetic engineer's hit
+      in the first move: "You merge with your scaly armor.  You turn
+      into a red dragon!", then as a dragon afternmv = Cloak_on and
+      multi -5, and five turns later "You finish your dressing
+      maneuver." with Cloak_on() returning at its empty-slot test.
+      Back in human form ("Your skin returns to its original form.")
+      the scales are worn and give fire resistance (setworn()'s
+      grant) but `known` stays 0: "a set of red dragon scales (being
+      worn)", no +0. BY READING the rest of the `_on()` is missing
+      too: oprops_on() for a piece with object properties,
+      dragon_armor_handling() and gold scales' light for scaled
+      mail; a later `_off()` then undoes what was never given (an
+      "of excellence" suit: Charisma, with no flag set to stop it).
+      Reach: a monster's polymorph (a genetic engineer, a zapped
+      wand) in the 3 to 5 moves; not gray or chromatic scales, which
+      give magic resistance. FIX SHAPES the reviewer named:
+      finish_don() ahead of the merge (it runs Armor_on() or
+      Cloak_on() inside polyself(), which can change the hero's
+      state: read the slot again after), or make up for it in
+      skinback(). Check 0.9.3 for the same.
+- [ ] LOW: session 390's residue, the interrupted donning slice
+      (minted 2026-12-11). Record only unless a line says otherwise;
+      none is a regression of the slice.
+      (a) A knockback in the attack sequence that kills and saves
+      the hero swallows "You survived that attempt on your life.":
+      hurtle() (dothrow.c) sets `gn.nomovemsg = ""` over savelife()'s
+      line. Seen in all three life-saving legs of H-POST (a
+      minotaur), the unchanged take-off leg included; H-PRE, with no
+      knockback rolled, printed it. hurtle()'s lines are vanilla's.
+      (b) Since BUG-3600 a donning that savelife() leaves pending
+      can still be interrupted later in the same turn (a second
+      attacker's stop_donning()), which zeroes multi and that line
+      with it. As vanilla 5.0 (the reviewer's L1).
+      (c) hurtle_step()'s wall-of-water arm (dothrow.c) writes
+      `gm.multi = 0` bare, freeing a hero knocked back while donning
+      with `ga.afternmv` still parked; the next `W`, prayer or meal
+      overwrites it and the piece stays worn without its effects.
+      By reading (the reviewer's L4); the class of session 379's
+      residue.
+      (d) A hangup save taken while `gm.multi < 0` carries neither
+      `ga.afternmv` nor `gm.multi` (not in save.c), so a piece going
+      on restores as worn with its `_on()` never run. By reading;
+      vanilla's.
+      (e) savelife()'s cancel_don() also drops any other parked
+      callback (stealarm, eatmdone, unfaint). Unchanged.
+      (f) remove_worn_item()'s Hand arm is defensive: the reviewer
+      found no caller that can hand it a Hand still going on and
+      then move or delete it; retouch_object()'s loseit path was not
+      proved shut.
+      (g) A crystal helm of brilliance (GEMSTONE) is a "hat" in
+      every line ("You finish taking off your hat.", "Shall I remove
+      your hat"): is_hard() lists no gemstone, on 0.9.3 too, though
+      hard_helmet()'s comment says any rigid material is a helm.
+      Three testers' lines.
+      (h) The Hand's merge text says "your left hand" and the
+      take-off refusal "your left arm" whatever the hero's
+      handedness; one game read "weapon in left hand" with the Hand
+      on (not checked before it went on).
+      (i) Taking off red dragon scales prints "your set of dragon
+      scales", without the color.
+      (j) Lore: a ^W wish for the Hand asked no "Deal with previous
+      owner?" in eleven wishes and can arrive cursed or enchanted; a
+      genesis'd incubus may drink a potion instead of seducing; with
+      polymorph control the answer still gives a new human body 1
+      time in 5 (vanilla's roll); the status line's AC does not
+      count a piece until the move it is put on in has ended.
+      (k) "welcome to NetHack!" in the welcome line is the re-brand
+      row's.
 - [ ] LOW: three notes on passive()'s dragon-scaled armor section
       (minted 2026-12-09, session 387; the reviewer's and the
       census's, by reading, NOT RUN). (a) The section sits after
@@ -48951,6 +49101,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-10 | The Master Key of Thievery whispers twice on #apply: f30790c8d ("5.0 Master Key of Thievery bug") added `if (pick && pick->oartifact) (void) arti_speak(pick);` to lock.c pick_lock() so that autounlock whispers a rumor as #apply does, but doapply() (apply.c) still calls arti_speak(obj) at its tail for every applied artifact, so a key applied by hand whispers when the picking starts and again when the command ends. Seen in play on a build of the merged upstream text (session 389, battery leg K1: two "whispers:" lines and two rumors for one #apply; one on the build before and one on the fixed build). Still so at e555af127. | fixed on the branch (BUG-3596, 3b7ef04b5: the new call runs for autounlock only); not sent; no patch cut; triage pending |
 | 2026-12-10 | tty: the deferred resize wipes a waiting --More--. Since 21412d67f winch_handler() only counts and tty_nhgetch() runs resize_tty() before its next read. When that read is more()'s wait, resize_tty() clears the screen and puts gt.toplines back without the "--More--" marker and leaves the cursor on the map: the game waits for space with nothing on screen saying so. Reached by resizing and then pressing any key whose command ends in a --More-- (session 389, battery, three times; the byte log shows the marker written and the clear-screen straight after it). Before 21412d67f the same loss needed a resize while the --More-- was already up (seen on the old build). | fixed on the branch (BUG-3597, 1f4ccf839: tty_nhgetch() leaves a pending resize alone while ttyDisplay->inmore is set); not sent; no patch cut; triage pending |
 | 2026-12-10 | The fatal-signal handler loops for ever when the crash trace itself faults: panictrace_handler() (report.c) calls NH_abort(), which sets its static `aborting` and runs the trace; a fault in the trace - backtrace()'s unwinder on a smashed stack - is a second, different signal, the handler runs again, NH_abort() returns at once, and returning from the handler of a synchronous fault runs the faulting instruction again. "Signal received." without end at 100% CPU, no paniclog line, the process never exits. Seen twice on the branch after stack-protector aborts (sessions 353 and 389), then FORCED on unmodified upstream ed4c9bd12 with gdb (break at NH_panictrace_libc, SIGABRT or SIGFPE first, the frame's saved return address overwritten): the loop before, three lines and status 134 after. A fault in the trace panic() starts loops the same way (the reviewer's model). PANICTRACE is on for any Linux or macOS build with CRASHREPORT and for every non-release build. | fixed on the branch (BUG-3598, 089f52feb: a second entry of the handler restores the default actions and aborts); patch cut 2026-12-10 against ed4c9bd12, /root/nh50-panictrace-handler-loop.patch; crash class (hang); not sent |
+| 2026-12-11 | Helmet_off() (do_wear.c) leaves `svc.context.takeoff.cancelled_don` set when the helm is a helm of telepathy: that arm calls setworn() and see_monsters() and then does `return 0`, skipping the tail's `cancelled_don = FALSE` (session 390; the code reviewer's find, then SEEN on the branch's old build, whose arm is vanilla's with EvilHack's helm of caution beside it; vanilla read at the base e555af127 and at ed4c9bd12, not run). The helm has oc_delay 1. A nymph's theft in that move goes steal() -> stop_donning() -> cancel_don(), which sets the flag, -> remove_worn_item() -> Helmet_off(), and the flag stays set (it is in `svc.context`, so through a save too). The next armor piece taken off then skips its undo: gauntlets of dexterity keep their bonus (seen: Dx 15 stays 15 when +3 gauntlets come off), a helm of brilliance its Int and Wis, a cornuthaum its Charisma change, and levitation boots come off with no float_down(). The HELM_OF_SPEED arm beside it calls setworn() early too and then breaks to the tail. | fixed on the branch (BUG-3601, commit pending: the arm clears the flag before it returns); no patch cut; triage pending |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -49728,6 +49879,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-10 | Upstream catch-up 7 (Phase 2 session 389, "resume phase 2"; AskUserQuestion x3 with six questions - three as recommended, two against the recommendation, one asked without one; plan approved). (0) UPSTREAM, checked at the start: NetHack-5.0 at e555af127, twelve commits past the base c9f1621c2, seven of them new since session 388 - bfda53a34 (the build fix for 88bd60674), 21412d67f (tty: winch_handler() no longer calls resize_tty(), and tty_putstatusfield() bounds x and y from below), ea340ca52 (getwindowsz() clamps the terminal's size), eb19fead6 (wiz_load_splua()'s suffix), 829037812 and e555af127 (savedsym_strbuf() and a length check in parsesymbols()), febae73c2 (PDCursesMod 4.5.4 for the Visual Studio route). Read against the branch: the resize inside the signal handler and the SYMBOLS save buffer were both still on the branch; the clamp and the loader guard it had in its own form. (1) MERGE NOW, the trigger being a crash fix the branch lacks (rejected: hold and hand-port the two fixes, the recommendation; hold, port nothing). (2) THE SESSION'S PICK after the merge: the themed wall and floor colors with the door-material row (rejected: session 387's two LOW rows; four small hardening rows; the sysconf leftovers). (3) THE MASTER KEY OF THIEVERY WHISPERS ONCE ON EITHER PATH: upstream f30790c8d's arti_speak() call in pick_lock() is kept for autounlock only, since doapply()'s tail already speaks for #apply (rejected: 0.9.3's shape, #apply only with autounlock silent, the recommendation; upstream as is, two whispers on #apply). (4) THE WIZARD-MODE LUA LOADERS TAKE UPSTREAM'S SUFFIX RULE, as recommended (rejected: the branch's guard). (5) A RESIZE NEVER WIPES A --MORE--, asked after the battery showed it three times: with upstream's deferral the redraw ran at the next key wait, and when that wait was a --More-- the marker was cleared and the game waited with nothing saying so; tty_nhgetch() now leaves a pending resize alone while more() waits, as recommended (rejected: leave it as upstream's, with an upstream row). (6) THE CRASH-HANDLER LOOP IS THE NEXT SLICE, before the colors, as recommended: the battery's before leg hit it a second time and it is now traced to NH_abort()'s early return inside a re-entered fatal-signal handler (rejected: its own MED row with the colors first; leave it in session 353's residue row). Not asked, named in the plan: botl.c, ioctl.c and cursmesg.c take upstream's wording of the same fix and options.c keeps the branch's side; the battery and the port builds, approved with the plan. |
 | 2026-12-10 | The fatal-signal handler's loop (Phase 2 session 389, second slice; AskUserQuestion x2 with one question asked twice; plan approved). (0) UPSTREAM, read again mid-session: NetHack-5.0 at ed4c9bd12, one commit past the base e555af127 (shuffle_customizations() in glyphs.c rewritten to copy its strings; by reading it leaves a freed pointer in a slot that gets nothing - item (j) of the session's residue row). No trigger; held with no question. CI run 48644738477 on the catch-up's push: all nine jobs green, windows-vs with PDCursesMod 4.5.4. (1) THE SLICE was ruled in the catch-up's round: this before the colors. (2) NO HOT PATCH FOR 0.9.3. Asked first on a wrong premise - "the loop is in 0.9.3 too, by reading" - and ruled "cut v6". Before cutting it the build gate was read: 0.9.3's frozen head is NH_STATUS_RELEASED, PANICTRACE is undefined, and nothing installs the handler in a released build. Asked again the same hour with that fact: DROP v6, as recommended (rejected: cut it anyway for a build with PANICTRACE forced on). Not asked, named in the plan: the fix's shape (a counter in the handler, NH_abort() left alone) over the reviewer's later, untested alternative (restore the default actions at the top of NH_abort()); the second message's text; the gdb battery on the branch and on scratch builds of upstream, approved with the plan. |
 | 2026-12-11 | Themed and material colors (Phase 2 session 389, third slice, the session's pick; AskUserQuestion x2 with two questions, one as recommended and one asked without a recommendation; plan approved). (1) IN THE PLAN, approved with it: sixteen colors now - Vlad's walls orange and materials by 0.9.3's own 16-color table, the 256 shades left to the customcolor row; the material color in every menu that shows an object's glyph, eleven sites against 0.9.3's three; the curses permanent inventory, which shows no glyph on 5.0, left as residue; the Sokoban prize's bright green, deferred here on 2026-08-02. (2) THE WIZARD'S TOWER STAYS GRAY: the plan listed 0.9.3's magenta there, and the reviewer and then the battery showed that rule dead on 0.9.3 since the 2023 Tower overhaul (gray in play on both trees). Asked with both shapes spelled out: gray as 0.9.3 plays, the dead test not ported (rejected: magenta for the whole Tower, the 2019 rule's aim). (3) THE HERO'S @ IS WHITE AGAIN, folded in as its own commit, as recommended: a 0.9.3 rule (05c746610) outside the slice's rows, found by the battery (rejected: a MED row for later). Not asked: one added line per menu site instead of the plan's replacement helper, same effect, said in the hand-off; the reviewer's one LOW, fixed; the batteries and the 0.9.3 reference build, approved with the plan. |
+| 2026-12-11 | The interrupted donning slice (Phase 2 session 390, "resume phase 2", first slice; AskUserQuestion x6 with nine questions, all as recommended; plan approved). (0) START: tree clean and level with origin at 439dedf5d, CI run 48689592048 green, upstream still at ed4c9bd12 (held, no question). (1) THE PICK, multi-select: all four offered LOW rows, in this order - the thief and the Hand of Vecna, toggle_bool_option(), the NON_PM lookups, the burning saddle. (2) REPRODUCE FIRST, one tester on the unfixed build: the row's route and the three sibling routes found reading (rejected: the row's route only; plan from the reading). (3) THE HAND OF VECNA FINISHES GOING ON when an interruption lands in its one move: no "You stop putting on" line, and nothing takes it off, as 0.9.3 means (rejected: the interruption takes it off, a one-move window to lose it). (4) A PIECE GOING ON WHEN LIFE IS SAVED FINISHES when the hero can move again, as vanilla 5.0, and so does one that still fits a hero risen from the grave; a piece coming off stays on (rejected: it comes off again; leave it and record). (5) REVIEW FOLDS: Helmet_off()'s helm of telepathy arm and oprops_off()'s excellence undo, both the reviewer's and both the same leak, folded under the siblings rule with no question; their delta legs asked and launched (rejected: wait for the POST battery; skip). THE MERGED SCALES get their own LOW row (rejected: fold into this slice). (6) Asked while the batteries ran, for the later slices: launch the toggle_bool_option() and saddle reproductions in parallel (launched; rejected: one at a time; skip); their two rulings are in those slices' rows. Not asked: the reviewer's comment note, reworded; cancel_don() keeps vanilla's text and don_in_progress() repeats its list, said in a comment. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
