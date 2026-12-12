@@ -83,6 +83,9 @@ staticfn void nohandglow(struct monst *) NONNULLARG1;
 staticfn void first_weapon_hit(struct obj *) NONNULLARG1;
 staticfn boolean shade_aware(struct obj *) NO_NNARGS;
 staticfn boolean unarmed_hits_shade(void);
+staticfn boolean touch_disintegrates(struct monst *) NONNULLARG1;
+staticfn int passive_worn(struct monst *, struct obj *, boolean, uchar,
+                          boolean) NONNULLARG1;
 
 #define PROJECTILE(obj) ((obj) && is_ammo(obj))
 /* kills with a wielded weapon before its enchantment can become known */
@@ -1229,8 +1232,7 @@ hitum(struct monst *mon, struct attack *uattk)
         && !((Race_if(PM_CENTAUR) || Race_if(PM_TORTLE))
              && ((touch_petrifies(mon->data) && !Stone_resistance)
                  || (how_resistant(DISINT_RES) < 50
-                     && (mon->data == &mons[PM_BLACK_DRAGON]
-                         || mon->data == &mons[PM_ANTIMATTER_VORTEX]))))
+                     && touch_disintegrates(mon))))
         /* suppress manually via forcefight */
         && !svc.context.forcefight) {
         if (uarm) {
@@ -9136,8 +9138,7 @@ hmonas(struct monst *mon, int as, boolean weapon_attacks)
                         && were_beastie(monsndx(mon->data)) == u.ulycn
                         && !Role_if(PM_CAVE_DWELLER))
                     || (how_resistant(DISINT_RES) < 50
-                        && (mon->data == &mons[PM_BLACK_DRAGON]
-                            || mon->data == &mons[PM_ANTIMATTER_VORTEX]))))
+                        && touch_disintegrates(mon))))
                 break;
             /* never eat brains while engulfed */
             if (maybe_polyd(is_illithid(gy.youmonst.data),
@@ -9159,8 +9160,7 @@ hmonas(struct monst *mon, int as, boolean weapon_attacks)
                     || noncorporeal(mon->data)
                     || mon->data == &mons[PM_GREEN_SLIME]
                     || (how_resistant(DISINT_RES) < 50
-                        && (mon->data == &mons[PM_BLACK_DRAGON]
-                            || mon->data == &mons[PM_ANTIMATTER_VORTEX]))))
+                        && touch_disintegrates(mon))))
                 break;
             /* never eat brains while engulfed */
             if (maybe_polyd(is_zombie(gy.youmonst.data),
@@ -9186,8 +9186,7 @@ hmonas(struct monst *mon, int as, boolean weapon_attacks)
                 && ((touch_petrifies(mon->data) && !Stone_resistance)
                     || noncorporeal(mon->data)
                     || (how_resistant(DISINT_RES) < 50
-                        && (mon->data == &mons[PM_BLACK_DRAGON]
-                            || mon->data == &mons[PM_ANTIMATTER_VORTEX]))))
+                        && touch_disintegrates(mon))))
                 break;
             tmp = find_roll_to_hit(mon, mattk->aatyp, (struct obj *) 0,
                                    &attknum, &armorpenalty);
@@ -9658,8 +9657,7 @@ passive(
     struct permonst *ptr = mon->data;
     /* passive attacks come from the racial overlay's matrix */
     struct attack *mattk = has_erac(mon) ? ERAC(mon)->mattk : ptr->mattk;
-    struct obj *passive_armor;
-    int i, t, tmp;
+    int i, tmp, res;
     int mhit = mhitb ? M_ATTK_HIT : M_ATTK_MISS;
     int malive = maliveb ? M_ATTK_HIT : M_ATTK_MISS;
     /* the counter-effects below can destroy the object weapon points
@@ -9675,8 +9673,14 @@ passive(
     }
 
     for (i = 0;; i++) {
-        if (i >= NATTK)
-            return (malive | mhit); /* no passive attacks */
+        if (i >= NATTK) {
+            /* only a monster with every attack slot in use gets here
+               (an empty slot is AT_NONE and ends the search above);
+               what it wears can still answer */
+            res = passive_worn(mon, weapon, mhitb, aatyp,
+                               wep_was_destroyed);
+            return res ? res : (malive | mhit);
+        }
         if (mattk[i].aatyp == AT_NONE)
             break; /* try this one */
     }
@@ -9870,6 +9874,10 @@ passive(
                 }
             } else if (aatyp == AT_WEAP || aatyp == AT_CLAW
                        || aatyp == AT_MAGC || aatyp == AT_TUCH) {
+                /* the damage above can have ended a polymorph, and the
+                   old form's weapon can have been dropped with it */
+                if (weapon && !o_on(wep_id, gi.invent))
+                    weapon = (struct obj *) 0;
                 (void) passive_obj(mon, weapon, &(mattk[i]));
             }
         }
@@ -10109,6 +10117,50 @@ passive(
     if (weapon && !o_on(wep_id, gi.invent))
         weapon = (struct obj *) 0;
 
+    res = passive_worn(mon, weapon, mhitb, aatyp, wep_was_destroyed);
+    return res ? res : (malive | mhit);
+}
+
+/* is an unprotected touch of this monster a disintegration risk: a black
+   dragon's hide, an antimatter vortex, or black-dragon-scaled armor */
+staticfn boolean
+touch_disintegrates(struct monst *mon)
+{
+    struct obj *suit;
+
+    if (mon->data == &mons[PM_BLACK_DRAGON]
+        || mon->data == &mons[PM_ANTIMATTER_VORTEX])
+        return TRUE;
+    suit = which_armor(mon, W_ARM);
+    return (boolean) (suit && Is_dragon_scaled_armor(suit)
+                      && Dragon_armor_to_scales(suit)
+                         == BLACK_DRAGON_SCALES);
+}
+
+/* what the monster wears strikes back at the hero's hit: dragon-scaled
+   body armor and Dragonbane. passive() runs this whether or not the
+   monster has a passive attack of its own; the result is
+   M_ATTK_DEF_DIED when one of the armor's two instant deaths was
+   survived, else 0 */
+staticfn int
+passive_worn(
+    struct monst *mon,
+    struct obj *weapon, /* as passive()'s; Null when it is gone */
+    boolean mhitb,
+    uchar aatyp,
+    boolean wep_was_destroyed)
+{
+    struct obj *passive_armor;
+    int t;
+    /* the armor's damage can end the hero's form and take the weapon
+       out of the pack with it; used to look the weapon up again */
+    unsigned wep_id = weapon ? weapon->o_id : 0;
+
+    /* a wearer the blow killed answers nothing; a kick gets here before
+       the dead monster has dropped what it wore */
+    if (DEADMONSTER(mon))
+        return 0;
+
     /* humanoid monsters wearing various dragon-scaled armor */
     if ((passive_armor = which_armor(mon, W_ARM)) != 0) {
         t = rnd(6) + 1;
@@ -10182,6 +10234,10 @@ passive(
                         }
                     }
                 }
+                /* that damage can have ended a polymorph, and the old
+                   form's weapon can have been dropped with it */
+                if (weapon && !o_on(wep_id, gi.invent))
+                    weapon = (struct obj *) 0;
                 if (!rn2(12)) {
                     if (!(uwep || (u.twoweap && uswapwep))
                         && !wep_was_destroyed
@@ -10219,10 +10275,9 @@ passive(
                         break;
                     } else if (aatyp == AT_WEAP || aatyp == AT_CLAW
                                || aatyp == AT_MAGC || aatyp == AT_TUCH) {
-                        /* the worn Hand of Vecna is part of the hero's
-                           body, as disintegrate_arm() has it */
-                        if (weapon == uarmg
-                            && is_art(weapon, ART_HAND_OF_VECNA)) {
+                        /* the Hand of Vecna is spared worn or wielded,
+                           as passive_obj() has it */
+                        if (is_art(weapon, ART_HAND_OF_VECNA)) {
                             break;
                         } else if (obj_resists(weapon, 0, 0)) {
                             pline_The("%s %s and cannot be disintegrated.",
@@ -10356,15 +10411,16 @@ passive(
             }
         }
     }
-    /* Dragonbane sears the dragon-shaped hero who attacks its wearer */
-    if ((passive_armor = which_armor(mon, W_ARMG)) != 0
+    /* Dragonbane sears the dragon-shaped hero whose blow lands on its
+       wearer */
+    if (mhitb && (passive_armor = which_armor(mon, W_ARMG)) != 0
         && passive_armor->otyp == GLOVES
         && is_art(passive_armor, ART_DRAGONBANE)
         && is_dragon(gy.youmonst.data) && !rn2(3)) {
         pline("Dragonbane sears your scaly hide!");
         mdamageu(mon, rnd(6) + 2);
     }
-    return (malive | mhit);
+    return 0;
 }
 
 /*

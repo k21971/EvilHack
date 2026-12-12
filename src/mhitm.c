@@ -2192,7 +2192,7 @@ passivemm(
         }
     }
     /* Dragonbane sears the dragon that just struck its wearer */
-    if ((passive_armor = which_armor(mdef, W_ARMG)) != 0
+    if (mhitb && (passive_armor = which_armor(mdef, W_ARMG)) != 0
         && passive_armor->otyp == GLOVES
         && passive_armor->oartifact == ART_DRAGONBANE
         && is_dragon(magr->data) && !rn2(3)) {
