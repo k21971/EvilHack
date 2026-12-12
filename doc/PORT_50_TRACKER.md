@@ -17,7 +17,52 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-11, session 390, second to
+- Phase 2 status (refreshed 2026-12-12, session 391, second slice:
+  ONE LOW ROW CLOSED - LOOSE ENDS IN A MONSTER'S DRAGON-SCALED
+  ARMOR, ON A PREMISE THAT TURNED OUT WRONG. The row said a
+  monster's scaled suit never answers the hero's melee hit, and
+  the maintainer ruled that it should. The battery's first leg, on
+  the build before any change, showed it answering 19 hits in 60:
+  it always has, on 0.9.3 too (an empty attack slot ends
+  passive()'s search just as a passive attack does). Told, the
+  maintainer kept the small helper and the ruling as what already
+  plays. What the slice fixes came from the review, each ruled:
+  a vampire's or draugr's bite, an illithid's tentacle, a demon's
+  sting and a centaur or tortle Monk's kick, which fire by
+  themselves, are held back from a black-scaled wearer as from a
+  black dragon (1 landed automatic attack in 120 was an instant
+  disintegration); a wearer killed by a kick no longer answers
+  through its suit; Dragonbane sears a dragon, hero or monster,
+  only when the blow landed (a change from 0.9.3); a wielded Hand
+  of Vecna is spared by black scales; the weapon is looked up
+  again after damage that can end a polymorph. Five tester runs,
+  every leg inside its computed bound. One LOW closed, two
+  minted: the residue row and a crash-class lead, kickdmg()
+  running passive() before killed(), which fits the open
+  "Freed: cockatrice" capture. NEXT: no slice has a ruling behind
+  it - pick from the LOW rows; that lead is the strongest -
+  the first slice, 2026-12-11:
+  ONE LOW ROW CLOSED - DRAGON ARMOR STILL GOING ON, OR COMING OFF,
+  WHEN THE HERO MERGES WITH IT. A polymorph that merged the hero
+  with dragon scales or a scaled suit moved the piece into the
+  skin without settling what was under way for it. A piece still
+  going on came back worn without its effects (no speed from blue
+  scales, no light from gold, not identified); one coming off
+  fired its take-off on an empty slot; and one still queued in an
+  interrupted `A` made the next `A` as a dragon report "cursed
+  without otmp". All seen on the unfixed build, and the first and
+  last on unmodified vanilla too. Now the piece is settled before
+  the merge: a put-on finishes, a take-off is dropped. The review
+  found the first build freeing a hero who had fallen asleep on
+  top of the put-on and dropping a prayer begun after an
+  interrupted `A`; both were seen on that build and are gone on
+  the final one. Ruled: no fall at a merge - a flying winged hero
+  who merges with a hard scaled suit keeps flying as the dragon
+  (the first shape dropped her in the water below). Nine tester
+  runs, 31 games, every leg as expected. One upstream patch cut.
+  One LOW closed, one minted, its residue row. Upstream held at
+  436c447ef -
+  session 390 the same day, second to
   fourth slices, one plan: THREE LOW ROWS CLOSED - THE SPACE KEY'S
   BINDING, THE BURNT SADDLE, THE CORPSE-TYPE LOOKUPS. (1) A toggle
   bound to the space key: pressing it read the binding's option
@@ -1243,8 +1288,14 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
-  prefix; 83 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 82 LOW;
-  recounted 2026-12-11, session 390, second to fourth slices: the
+  prefix; 84 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 83 LOW;
+  recounted 2026-12-12, session 391, second slice: the three
+  notes on passive()'s dragon-scaled armor closed, two LOW
+  minted (the slice's residue row; kickdmg() running passive()
+  before killed());
+  the first slice, 2026-12-11: the merged
+  scales LOW closed, one LOW minted, its residue row;
+  session 390 the same day, second to fourth slices: the
   toggle_bool_option() and burnt saddle LOW rows closed (the
   NON_PM lookups row is Phase 5's and is not in this count), one
   LOW minted, their residue row;
@@ -1326,7 +1377,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  861 rows closed, 83 open
+  863 rows closed, 84 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -39850,7 +39901,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       whether master's shape stands (0.9.3 has the same lines) or
       the rider falls as in vanilla.
       CLOSED 2026-12-11, session 390's third slice (BUG-3605,
-      BUG-3606; commit pending; plan
+      BUG-3606; 98b37d8c2; plan
       /root/.claude/plans/bugfix-session-390-slices-2-4.md).
       SEEN FIRST (battery S-PRE, a Knight on a tame red dragon
       zapping a wand of opening down): over floor and over water
@@ -40106,7 +40157,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       copy p into a local buffer first, or break after the match.
       Same family as BUG-3505. Upstream row 2026-12-03.
       CLOSED 2026-12-11, session 390's second slice (BUG-3603,
-      BUG-3604; commit pending; plan
+      BUG-3604; 5ac5f3690; plan
       /root/.claude/plans/bugfix-session-390-slices-2-4.md).
       SEEN FIRST (battery T-PRE, an AddressSanitizer build of
       unmodified HEAD): space bound through #optionsfull's "bind
@@ -40709,7 +40760,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       nothing on the new; the Hand and nymph leg again. 0.9.3 has
       all of it (read, not run): frozen-unfixed, in the archive
       entries.
-- [ ] LOW: dragon scales or scaled mail still going on when the hero
+- [x] LOW: dragon scales or scaled mail still going on when the hero
       merges with them (minted 2026-12-11, session 390, the
       reviewer's find on the interrupted donning slice; RULED its
       own row, not folded). polyself()'s merge arm (src/polyself.c)
@@ -40737,6 +40788,159 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       Cloak_on() inside polyself(), which can change the hero's
       state: read the slot again after), or make up for it in
       skinback(). Check 0.9.3 for the same.
+      CLOSED 2026-12-11, session 391's first slice (BUG-3609,
+      BUG-3610, BUG-3611; d05947d87; plan
+      /root/.claude/plans/bugfix-merged-scales-unfinished-donning.md).
+      THE READING widened it: the merge arm is one of two places
+      that write a worn armor slot without setworn() (skinback() is
+      the other), so a take-off under way was not settled either.
+      `T` on worn scales fired Cloak_off() on the empty slot ("You
+      finish taking off your set of dragon scales." with nothing
+      taken off), and a slot still queued in an interrupted `A`
+      stayed in `svc.context.takeoff`: `A` as a dragon said "You
+      continue disrobing." and do_takeoff() called cursed() on a
+      null pointer, impossible "cursed without otmp". All of it SEEN
+      on the unfixed build (PRE, fc841dd8, five games): a blue-scaled
+      suit with no speed and a "You slow down." at take-off for
+      speed never given, gold scales never lit and never
+      identified, the helpless dragon and the take-off line, and
+      the impossible with its paniclog line on two `A` routes.
+      FIX: polyself() calls the new settle_don() (do_wear.c) for
+      the merging piece and then merges only if the same object is
+      still in the same slot; the light state is read after that.
+      settle_don() finishes a put-on of that slot through
+      finish_don(), drops a take-off of it, and takes the slot out
+      of an interrupted `A`. That shape needed no ruling: session
+      390 ruled twice that a piece which stays on finishes going
+      on. RULED 2026-12-11 (AskUserQuestion, as recommended): NO
+      FALL AT A MERGE. Finishing a hard suit folds a flying hero's
+      big wings for an instant, and on the second build that
+      dropped her into what was below - seen over a pool, and by
+      the reviewer's reading a hero helpless for another reason
+      and not asleep drowned outright (rejected: keep the fall as
+      built). The settling now runs under the deferred-landing
+      guard the scale meld uses (`iflags.in_lava_effects`): the
+      landing waits for the move loop, which drops it for a hero
+      who is aloft again; she falls only if the merge did not
+      happen. As 0.9.3 at that moment.
+      REVIEW: evilhack-code-reviewer CONDITIONAL PASS on the first
+      build, one MEDIUM, FOLDED on session 379's precedent
+      (BUG-3557) without a question: finish_don() freed the hero
+      and cleared the parked callback whoever owned them. Both
+      halves were then seen on that build (DELTA-OLD): a hero who
+      fell asleep on top of the put-on woke at the merge with no
+      "You wake up.", and a prayer begun after an interrupted `A`
+      never finished. finish_don() now frees the hero only while
+      the delay is still the put-on's own (a pointer test on
+      `gm.multi_reason`, as leave_shell() does) and settle_don()
+      acts only on the slot's own callback (BUG-3611; the Hand of
+      Vecna's three callers get the same test). Narrow re-review
+      of the fold: PASS, two LOW (the residue row's item (c); the
+      landing inside the settling, asked and ruled above). Its
+      read of the guard: PASS, five notes (the residue row).
+      BATTERY, nine tester runs, 31 games, every leg as expected:
+      PRE (unfixed fc841dd8); POST-A and POST-B on the first fixed
+      build 44d890b0 (red scales, the blue-scaled suit's speed,
+      gold scales' light, fully worn scales, the "Become a red
+      dragon?" question answered n and y, `T`, both `A` routes);
+      DELTA-OLD against DELTA-NEW on the second build 02058a14
+      (the three ordinary routes again, the sleeper staying asleep
+      and waking when the sleep ran out, the prayer ending "You
+      finish your prayer.  You feel that Tyr is displeased."); the
+      winged merge, an aasimar flying over a pool putting on
+      red-scaled plate mail: E8 on the second build (she falls in,
+      rusts her gear, crawls out and THEN merges) and F on the
+      final build 22ad4c49 ("You fold your wings under your suit.
+      You merge with your scaly armor.  You turn into a red
+      dragon!", still over the pool and flying, nothing rusted,
+      the deferred landing dropped at the next move), with the
+      red scales' ordinary route again. An aasimar's racial magic
+      resistance stops a genetic engineer's polymorph (19 hits,
+      none landed), so the winged legs cleared it by gdb. Every
+      paniclog empty but PRE's two impossible lines.
+      VANILLA: the same on unmodified upstream 436c447ef, seen
+      there by testers V and V-DELTA (dragon scale mail going on:
+      no speed, not identified; the interrupted `A`: the
+      impossible); upstream row 2026-12-11, one patch cut.
+      0.9.3: the same merge arm, take_off() and cursed(), read and
+      not run; frozen-unfixed.
+- [ ] LOW: session 391's residue, the merged scales slice (minted
+      2026-12-11). Record only unless a line says otherwise; none
+      is a regression of the slice.
+      (a) break_armor()'s nine `if (donning(otmp)) cancel_don();`
+      arms do on every other polymorph what the first build did at
+      the merge: they wake a hero who fell asleep on top of a
+      put-on, and after an interrupted `A` that names a slot they
+      drop whatever callback is parked (a prayer never finishes).
+      Vanilla's, by the reviewer's reading (its M1 share and note
+      N1), not run. A vanilla lead: run it on unmodified upstream
+      before a row in the upstream table.
+      (b) An interrupted `A` survives the other form changes:
+      doddoremarm() resumes ("You continue disrobing.") ahead of
+      its shell, wildshape and shapechange refusals, and
+      druid_wildshape() and vampire_shapechange() call polymon()
+      with nothing calling reset_remarm(), so `A` after #wildshape
+      takes off gear the form is meant to keep. The same on 0.9.3.
+      The reviewer's L1, by reading; a rule bypass, not a crash.
+      (c) hurtle() rewrites `gm.multi_reason` on a hero knocked
+      back while dressing without lengthening the delay, so
+      finish_don() reads that hero as not owning the delay: the
+      piece still gets its effects at the merge, but the dragon
+      keeps the rest of the delay. By reading (the reviewer's
+      wrinkle); the careful side.
+      (d) What the guard around the settling leaves, the
+      reviewer's notes, by reading: the sea dragon does not fly,
+      so a winged hero merging with sea-scaled armor still comes
+      down, in dragon form (the same before the slice; not run);
+      the second look does not ask `Unchanging` again (the only
+      source inside is sentient_arise() on a death in there; no
+      producer found, `|| Unchanging` would shut it); its
+      `uskin ||` test and finish_don()'s cancel arm can no longer
+      be reached and stay as belts; two guarded returns make no
+      landing request (polyman()'s pool arm, Boots_off()'s water
+      walking arm over lava) and a relocation by life saving
+      skips its arrival effects - all need a light-hating form
+      ended by the light of the suit being merged, and the first
+      two are shared with the existing guards.
+      (e) Not new in kind, the reviewer's N3 and N4: the hero arm
+      of mhitm_ad_poly() does not look at the attacker again after
+      mon_poly(), and a landing inside the merge is one more way
+      for a land mine to go off inside that call;
+      seffect_enchant_armor() scales `u.mtimedone` after
+      polyself(POLY_DRACONIAN) whatever happened.
+      (f) An aasimar has magic resistance from experience level 4,
+      so no monster's polymorph reaches her and the winged landing
+      inside a merge needs another big-winged hero (a crowned
+      Infidel, a winged form) or a potion's vapors.
+      (g) cancel_don() leaves `gm.multi_reason` as it was (it read
+      "praying" with multi 0 after the dropped prayer on the first
+      build), and `svc.context.takeoff.disrobing` keeps its text
+      after `what` and `mask` are zero. Vanilla's; no reader found.
+      (h) Testers' lines, not chased: back from a gold dragon the
+      game says "Your set of gold dragon scales shines much
+      brighter."; as a dragon `A` offers the merged piece as
+      "(embedded in your skin)" (not selected in any leg); after
+      the unfixed build's Armor_off() on an empty slot
+      check_flight_landing() ran with was_flying 1 and the dragon
+      kept flying; a wished "blessed" suit shows no bless state;
+      on vanilla `A` as a dragon offers Weapons and Armor with
+      nothing wielded or worn.
+      (i) Lore: the meld line ends "into your suit!" for studded
+      armor and "into your mail!" for plate mail; the wish names
+      are "dwarvish helm", "leather gloves" and "studded armor"
+      (shown as "leather studded armor"); gdb needs `gy.youmonst`;
+      a tracer that unfreezes the engineer at attach and refreezes
+      it at polyself() staged every leg at the first try, and a
+      second tracer in the same game needs the engineer killed
+      first; the amulet of restful sleep's timer is the low bits
+      of `u.uprops[SLEEPY].intrinsic` (2 puts the sleep inside a
+      five-move put-on); an unwelcome prayer ("Force the gods to
+      be pleased?" n) is not protected and can be hit; 5.0's
+      "Tip: Farlooking" window swallows the first getpos key of a
+      game; a foreground `sleep 150` is refused by the harness.
+      (j) Upstream stood at 436c447ef all session (two commits
+      past the base, no trigger, held with no question); the patch
+      is cut against it.
 - [ ] LOW: session 390's residue, the interrupted donning slice
       (minted 2026-12-11). Record only unless a line says otherwise;
       none is a regression of the slice.
@@ -40854,7 +41058,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       436c447ef (Qt6 ARM64 build warnings, win/Qt only): no
       trigger, held. The two patches cut today are against it; the
       crash-handler patch of 2026-12-10 is against ed4c9bd12.
-- [ ] LOW: three notes on passive()'s dragon-scaled armor section
+- [x] LOW: three notes on passive()'s dragon-scaled armor section
       (minted 2026-12-09, session 387; the reviewer's and the
       census's, by reading, NOT RUN). (a) The section sits after
       passive()'s "no passive attacks" return, on 0.9.3 too, so a
@@ -40870,6 +41074,155 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       already gone (uswapwep or uarms with no uwep and no gloves)
       and did not trace it. (b) and (c) cannot be reached while (a)
       stands and no AT_NONE monster wears the armor.
+      CLOSED 2026-12-12, session 391's second slice (BUG-3612 to
+      BUG-3616; fe6d5a2f1; plan
+      /root/.claude/plans/bugfix-passive-dragon-armor-answers.md).
+      NOTE (a) WAS WRONG, AND SO WAS THE RULING QUESTION ASKED ON
+      IT. An unused attack slot is all zeros and AT_NONE is 0, so
+      passive()'s search for a passive attack stops at the first
+      EMPTY slot and goes on to the armor block; the "no passive
+      attacks" return is taken only by a monster with all six
+      slots in use, and a scan of mons[] finds none. The armor has
+      answered the hero all along, on 0.9.3 too. The battery's PRE
+      leg showed it on the build before the slice: a knight in a
+      red-scaled suit answered 19 of 60 landed hits, and
+      Dragonbane seared a dragon-shaped hero. The maintainer had
+      ruled "the armor answers" on the wrong premise; told, and
+      asked again, the ruling stands as what already plays and the
+      helper is KEPT: passive_worn() holds the suit and Dragonbane
+      blocks, and passive() runs it from the six-slot return too
+      (no change in play today).
+      WHAT THE SLICE REALLY FIXES, each ruled after the review
+      (CONDITIONAL PASS, the diff clean, two rulings needed):
+      (1) the hero's AUTOMATIC extra attacks - a vampire's or
+      draugr's bite, an illithid's tentacle, a demon's sting, a
+      centaur or tortle Monk's free kick - are held back from a
+      black-scaled wearer under 50% disintegration resistance, as
+      they are from a black dragon (touch_disintegrates(), new).
+      Seen on the first build: a vampire's bites drew 13 "You
+      partially disintegrate!" in one fight, 1 landed bite in 120
+      being fatal by the code. (2) A wearer the blow KILLED answers
+      nothing: only a kick reaches the armor before the dead
+      monster has dropped it (kickdmg() runs passive() before
+      killed()); seen, two of four killing kicks answered. (3)
+      DRAGONBANE sears on a landed blow only, hero and monster
+      side (ruled against the recommendation, and confirmed when
+      re-asked: a change from 0.9.3 on both sides); seen before,
+      10 of 24 sears on misses and on the breath and engulf slots.
+      (4) Note (b): black scales spare a wielded Hand of Vecna,
+      seen. (5) Note (c) and its sibling in the black dragon
+      hide's own arm: the weapon is looked up again after damage
+      that can end a polymorph; by reading.
+      BUILD WITH THE RULINGS (S2-DELTA-NEW, 2cc9e93e): 13 killing
+      kicks, no answer after any; the vampire's bite against the
+      black suit never lands or shows (the code still logs a
+      passive() pass for it with the hit flag false, which the
+      brief had not expected), and is back against a red suit, 19
+      landed in 28; Dragonbane: no sear on 40 forced misses, 8
+      sears in 40 landed blows and none after 75 missed passes;
+      the red leg again, 10 answers in 30 landed hits.
+      BATTERY, five tester runs, 12 games: S2-PRE, S2-POST-A,
+      S2-POST-B, S2-DELTA-OLD and S2-DELTA-NEW; the six plain
+      colors and black inside their computed bounds on the first
+      build (one pass per attack, nothing on misses, an acid
+      blob's own passive unchanged).
+      Narrow re-review of the folds: PASS, three LOW (residue).
+      Every paniclog empty. The installed binary 77bbfc96 is the
+      tested 2cc9e93e with one comment reworded. 0.9.3: all five,
+      read and not run; frozen-unfixed. No upstream row: vanilla
+      has no such armor.
+- [ ] LOW: session 391's residue, the scaled armor slice (minted
+      2026-12-12). Record only unless a line says otherwise; none
+      is a regression of the slice.
+      (a) One engulf corner still reaches the black arm with no
+      hold-back: a Druid in giant anaconda form whose engulf leaves
+      the wearer alive (slow digestion, or a unique). The usual 1
+      in 120. The reviewer's L-A, by reading; a fifth site if
+      wanted.
+      (b) The PET'S hold-back is the untouched twin:
+      acceptable_pet_target() (dogmove.c) still names only the
+      black dragon and the antimatter vortex, so a pet without
+      disintegration resistance goes on attacking a black-scaled
+      wearer (its gear at 1 in 12, itself at 1 in 40 per answer,
+      through passivemm()). Not new; the same on 0.9.3.
+      touch_disintegrates() is static to uhitm.c. A ruling if
+      pets are to be held back too.
+      (c) In passivemm() the landed-blow test for Dragonbane is
+      mattackm()'s `strike`, which is also true for a spell that
+      went off beside the wearer and for an engulf that
+      engulf_target() then refused: a celestial dragon casting
+      next to a Dragonbane wearer is still seared. The suit block
+      two lines above uses the same signal. The reviewer's L-C.
+      (d) The reviewer's notes: a life-saved wearer answers a
+      killing weapon blow but not a killing kick; passivemm() has
+      no dead-defender test (only the defeated Ice Queen keeps her
+      gear while dead, and she has no suit); a held-back bite
+      tells the player that an unseen suit is black-scaled; a
+      comment in hitum() says kick_monster() refuses the
+      bare-skinned kick, and nothing in dokick.c does; yellow
+      scales corrode `uwep` whatever struck (a kick, a shield
+      bash); a wearer no longer on the map still answers;
+      max_passive_dmg() does not count suits, so pets walk into
+      them; passive_disint_gear() (mhitu.c) has no artifact or
+      erodeproof save for a monster's wielded weapon.
+      (e) Play facts the battery measured, for anyone tuning: a
+      yellow-scaled wearer corroded an iron spear away in 10
+      landed hits (each answer corrodes the wielded weapon 2
+      times in 3, with destruction allowed); ordinary daggers were
+      disintegrated by black scales at landed hits 4 and 8 of 13
+      in one game and once in 32 in another (1 landed hit in 40
+      by the code); gray's cancellation took a worn +3 shield to
+      +0.
+      (f) Testers' lines, not chased: "Alexandria the invisible
+      Kuge's gloves fracture and shatters!" (a plural subject);
+      "You feed on its lifeblood." of a named female Paladin; a
+      displaced image spends the swing with no passive() pass; a
+      knight's steed is off the map and #wizkill cannot pick it,
+      yet it attacks; boulders appeared where three of four
+      samurai removed with the m-prefixed #wizkill had stood ("The
+      boulder triggers and plugs a trap door."); the welcome line
+      still says NetHack (the re-brand row's).
+      (g) Lore: a "frozen" target does not stay frozen under
+      attack - mon_maybe_unparalyze() frees it 1 swing in 10, and
+      it then drinks its potions and zaps its wands (a wand of
+      death in one game): write `movement = -30000` as well, or
+      refreeze from the tracer at every pass; genesis'd player
+      monsters at hero level 30 DO come with scaled suits, about
+      half the samurai with no suit at all, every one with gloves,
+      and knights mounted on a steed that attacks; a red dragon's
+      engulf digests any wearer smaller than huge; a count before
+      `F` gives one attack; COLD_RES is 2 and SLEEP_RES 3;
+      `u.uhitinc` is the to-hit lever both ways (-100 for misses,
+      +26 against AC -32); `^G` takes a count ("8 samurai"); a
+      held-back automatic attack still makes hmonas()'s passive()
+      call, with the hit flag false, so a tracer counts a pass
+      for it; `u.uhunger` at 1500 or more stops a dragon-shaped
+      hero's engulf from swallowing.
+- [ ] LOW, crash class: kickdmg() runs passive() before killed(),
+      so a hero killed by the passive answer to a KILLING kick ends
+      the game with the kicked monster dead and not detached
+      (minted 2026-12-12, session 391, the reviewer's lead on the
+      scaled armor slice; by reading, not reproduced; vanilla's
+      order, the same on 0.9.3). kickdmg() (src/dokick.c):
+      damage_mon(), then `passive(mon, uarmf, TRUE,
+      !DEADMONSTER(mon), AT_KICK, FALSE)`, then killed(mon). On
+      every weapon route killed() runs first. The slice shut the
+      window for what the monster WEARS (BUG-3613). It stays open
+      for the monster's own passive: a barefoot killing kick on a
+      cockatrice (AD_STON -> done_in_by()), an acid blob or a
+      black dragon through mdamageu(), the Oracle's missiles, a
+      gray dragon's cancellation through selftouch(). If the hero
+      dies for good there, dmonsfree() (from savebones() or
+      freedynamicdata()) frees the monster undetached: the "N
+      removed != M pending" impossible, its pack neither dropped
+      nor saved; a hangup at the passive's --More-- saves a dead
+      monster with a pack. This order fits the OPEN capture in
+      memory `pattern-dmonsfree-freed-without-detach` ("Freed:
+      cockatrice, 1 removed / 0 pending"). TO DO: reproduce it (a
+      cockatrice at 1 hit point, a barefoot kick, no life saving,
+      read the paniclog), then plan - killed() ahead of passive()
+      changes which passives a kick-killed monster still gets, so
+      it needs a ruling and an upstream row.
 - [x] MED: a tortle shell outlasts the form that has it (minted
       2026-12-06, session 378, by the second reviewer of the HP
       regeneration slice; by reading, not run; 0.9.3 has it too). A
@@ -47973,7 +48326,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       not panic relmon(); it would go to migrating_mons with
       MON_DETACH set and miss dmonsfree()'s purge count.
       CLOSED 2026-12-11, session 390's fourth slice (BUG-3607,
-      BUG-3608; commit pending; plan
+      BUG-3608; fc631783e; plan
       /root/.claude/plans/bugfix-session-390-slices-2-4.md). THE
       SWEEP: 112 of the 114 raw `mons[...corpsenm]` forms in 34
       files now go through safe_touch_petrifies() and safe_mons(),
@@ -49252,7 +49605,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-02 | Lesser candidates from the Amiga baseline, both in vanilla's sys/amiga (byte-identical on the branch) and both reported by GCC 16.2 as warnings; read, not run: amii_create_nhwindow() (winfuncs.c) does `memcpy(wd->wintags, wintags, sizeof(wd->wintags))`, 40 bytes (MAXWINTAGS 5) out of the three-entry global wintags[], 24 bytes - a 16-byte read past the array each time a map, status, text or menu window is made (the copy ends in TAG_END before the stray bytes, so nothing reads them); and saveDiskPrompt() (amidos.c) does `strncpy(gs.SAVEF, bp, PATHLEN)`, 130 bytes into the 80-byte SAVEF, but nothing in the tree calls saveDiskPrompt() | not fixed on the branch; not sent; minor, do not join the send queue on their own |
 | 2026-12-03 | NOTE, nothing to send: upstream 6406df649 (handler_rebind_keys_add() read a freed binding when a key was unbound and never reported a rebind) and 2651e0485 (u_entered_shop() emptied the whole shop list for an untended shop, so a tended shop on the same shared square never saw the hero leave) were HAND-PORTED with upstream's text unchanged (BUG-3505, BUG-3506; session 366, held merge, upstream head 8ce073970). At the catch-up merge both should merge clean; keep the branch's reworded comment in u_entered_shop(). Their doc/fixes5-0-1.txt lines were NOT taken and arrive with the merge. Also not taken: 368505663 (util/tile2pict.c, the classic Mac port crashed at startup on an odd-length PICT), 9ab711543 (wintty.c, Windows Terminal test), 8ce073970 (depend.awk) | on the branch (7c3c16344, f2e344e4f); audit at the next catch-up |
 | 2026-12-03 | potionhit() (src/potion.c) takes the shopkeeper for a broken unpaid potion from `shop_keeper(*in_rooms(u.ux, u.uy, SHOPBASE))`, the first shop of the hero's square, then clears `obj->unpaid` when he is null or passes HIS mpeaceful to stolen_value(). On a square two shops share (a gap dug in their wall) that can be the other shop. Since upstream's own 2651e0485 leaves the tended shop in u.ushops there, the block now runs: with the first shop's keeper dead, "onbill: paid obj on bill?" from obfree(); with him alive, hostile and out of his shop, the potion's own peaceful keeper is treated as robbed ("you are a thief!", hot_pursuit(), angry_guards()). Seen in play on the branch with the shop-list fix alone (Minetown minetn-2, the food shop's potion thrown at a newt from the gap, in a column where in_rooms() lists the tool shop first); vanilla has the same line but was not run. Fix on the branch: `find_objowner(obj, u.ux, u.uy)` (BUG-3507) | fixed on the branch (55bf57eba); not sent; needs upstream head (2651e0485 or later) to reach; triage pending |
-| 2026-12-03 | toggle_bool_option() (src/options.c) keeps using its argument after it is freed: with the space key bound to `toggle(rest_on_space)`, dotoggleoption() passes the binding's own param string, parseoptions() reaches update_rest_on_space() -> cmdbind_add(), which frees that param (or the whole binding), and the loop, which has no break, goes on calling strlen() and strncmpi() on it. Read against the bodies on the branch and in vanilla at ce63d5726, not run | fixed on the branch (BUG-3603, commit pending: the function matches on a copy of the name, so a prefix still flips every option it matches). SEEN 2026-12-11, session 390, on an AddressSanitizer build of the branch with the binding made in the game (heap-use-after-free, READ in toggle_bool_option, freed by cmdbind_add, allocated in bind_key); an rc binding never got that far before the row of 2026-12-11 below was fixed. Patch cut 2026-12-11 against 436c447ef, ONE patch with that row, /root/nh50-toggle-space-binding.patch; memory safety; not sent |
+| 2026-12-03 | toggle_bool_option() (src/options.c) keeps using its argument after it is freed: with the space key bound to `toggle(rest_on_space)`, dotoggleoption() passes the binding's own param string, parseoptions() reaches update_rest_on_space() -> cmdbind_add(), which frees that param (or the whole binding), and the loop, which has no break, goes on calling strlen() and strncmpi() on it. Read against the bodies on the branch and in vanilla at ce63d5726, not run | fixed on the branch (BUG-3603, 5ac5f3690: the function matches on a copy of the name, so a prefix still flips every option it matches). SEEN 2026-12-11, session 390, on an AddressSanitizer build of the branch with the binding made in the game (heap-use-after-free, READ in toggle_bool_option, freed by cmdbind_add, allocated in bind_key); an rc binding never got that far before the row of 2026-12-11 below was fixed. Patch cut 2026-12-11 against 436c447ef, ONE patch with that row, /root/nh50-toggle-space-binding.patch; memory safety; not sent |
 | 2026-12-03 | Lesser candidates left by upstream 2651e0485's shape, read and not run (the session 366 residue row has them): u_entered_shop() handles only the first letter of u.ushops_entered, so once an untended first shop is removed on a shared square the second shop is never entered (no greeting, no ACH_SHOP; a keeper who comes home is not re-entered by after_shk_move()); and after_shk_move()'s forced check_special_room() can start from a non-empty list and repeat the door warning | not fixed on the branch; not sent; minor, do not join the send queue on their own |
 | 2026-12-03 | Lesser candidates from the dumplog residue (session 366), vanilla text on the branch: show_achievements() (src/insight.c) skips its blank line in a dump, where every window is WIN_ERR, so the text dump runs "Achievements:" straight on from the last conduct line (fixed on the branch for the text dump, BUG-3510; seen in play); reveal_paths() (src/files.c) leaves `code` unused and `fqn` set but unused in a build without SYSCF (read, not built) | the first fixed on the branch (38f87bd0a), the second not; not sent; cosmetic, do not join the send queue on their own |
 | 2026-12-03 | Lesser candidates from platform slice (b) (session 366), all vanilla text: (1) win/X11/winstat.c declares col1_indices, col2_indices and characteristics_indices `[13 - 2]`, eleven ints, for nine rows and the -1 marker, and init_column() then stores two widths behind the marker, the second one past the end of the array (read and counted; harmless by alignment padding; fixed on the branch by the ten-row resize, BUG-3513); (2) win/Qt/qt_stat.cpp never hides vline1 when statuslines is 3, where it is in no layout, so a short grey line shows at the top left of the status pane (seen on the branch before the fix; BUG-3514); (3) in X11's fancy status the condition columns start one row above the value columns and have taller rows, so the grid in winstat.c's own layout comment is not what is drawn (seen on the branch, the condition part of the file being vanilla's; not fixed) | (1) and (2) fixed on the branch (799a542a5, ae5c107ee), (3) not; not sent; minor, do not join the send queue on their own |
@@ -49307,8 +49660,9 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-10 | The Master Key of Thievery whispers twice on #apply: f30790c8d ("5.0 Master Key of Thievery bug") added `if (pick && pick->oartifact) (void) arti_speak(pick);` to lock.c pick_lock() so that autounlock whispers a rumor as #apply does, but doapply() (apply.c) still calls arti_speak(obj) at its tail for every applied artifact, so a key applied by hand whispers when the picking starts and again when the command ends. Seen in play on a build of the merged upstream text (session 389, battery leg K1: two "whispers:" lines and two rumors for one #apply; one on the build before and one on the fixed build). Still so at e555af127. | fixed on the branch (BUG-3596, 3b7ef04b5: the new call runs for autounlock only); not sent; no patch cut; triage pending |
 | 2026-12-10 | tty: the deferred resize wipes a waiting --More--. Since 21412d67f winch_handler() only counts and tty_nhgetch() runs resize_tty() before its next read. When that read is more()'s wait, resize_tty() clears the screen and puts gt.toplines back without the "--More--" marker and leaves the cursor on the map: the game waits for space with nothing on screen saying so. Reached by resizing and then pressing any key whose command ends in a --More-- (session 389, battery, three times; the byte log shows the marker written and the clear-screen straight after it). Before 21412d67f the same loss needed a resize while the --More-- was already up (seen on the old build). | fixed on the branch (BUG-3597, 1f4ccf839: tty_nhgetch() leaves a pending resize alone while ttyDisplay->inmore is set); not sent; no patch cut; triage pending |
 | 2026-12-10 | The fatal-signal handler loops for ever when the crash trace itself faults: panictrace_handler() (report.c) calls NH_abort(), which sets its static `aborting` and runs the trace; a fault in the trace - backtrace()'s unwinder on a smashed stack - is a second, different signal, the handler runs again, NH_abort() returns at once, and returning from the handler of a synchronous fault runs the faulting instruction again. "Signal received." without end at 100% CPU, no paniclog line, the process never exits. Seen twice on the branch after stack-protector aborts (sessions 353 and 389), then FORCED on unmodified upstream ed4c9bd12 with gdb (break at NH_panictrace_libc, SIGABRT or SIGFPE first, the frame's saved return address overwritten): the loop before, three lines and status 134 after. A fault in the trace panic() starts loops the same way (the reviewer's model). PANICTRACE is on for any Linux or macOS build with CRASHREPORT and for every non-release build. | fixed on the branch (BUG-3598, 089f52feb: a second entry of the handler restores the default actions and aborts); patch cut 2026-12-10 against ed4c9bd12, /root/nh50-panictrace-handler-loop.patch; crash class (hang); not sent |
-| 2026-12-11 | Helmet_off() (do_wear.c) leaves `svc.context.takeoff.cancelled_don` set when the helm is a helm of telepathy: that arm calls setworn() and see_monsters() and then does `return 0`, skipping the tail's `cancelled_don = FALSE` (session 390; the code reviewer's find, then SEEN on the branch's old build, whose arm is vanilla's with EvilHack's helm of caution beside it; vanilla read at the base e555af127 and at ed4c9bd12, not run). The helm has oc_delay 1. A nymph's theft in that move goes steal() -> stop_donning() -> cancel_don(), which sets the flag, -> remove_worn_item() -> Helmet_off(), and the flag stays set (it is in `svc.context`, so through a save too). The next armor piece taken off then skips its undo: gauntlets of dexterity keep their bonus (seen: Dx 15 stays 15 when +3 gauntlets come off), a helm of brilliance its Int and Wis, a cornuthaum its Charisma change, and levitation boots come off with no float_down(). The HELM_OF_SPEED arm beside it calls setworn() early too and then breaks to the tail. | fixed on the branch (BUG-3601, commit pending: the arm clears the flag before it returns); patch cut 2026-12-11 against 436c447ef, /root/nh50-helmet-off-cancelled-don.patch; not sent |
-| 2026-12-11 | An rc-file binding of the space key is rewritten at start-up: initoptions_finish() calls update_rest_on_space() (cmd.c) after the rc file is read, and with rest_on_space off it calls cmdbind_add(' ', unrestonspace, FALSE) for the command that is already bound, whose in-place arm frees the binding's `param` and sets `userbind` FALSE (session 390; SEEN on the branch, whose six binding functions are byte for byte upstream's at 436c447ef). `BIND=<space>:toggle(autopickup)` comes out as toggle with no parameter and space prints "Use #optionsfull to set any option instead."; any rc binding of space, `BIND=<space>:search` included, is left out of get_changed_key_binds(), so "view changed key binds" does not list it and #saveoptions does not write it. A number_pad line after the BIND line, or a number_pad change in the game, goes the same way through reset_commands(). Not covered by the fix, seen: after rest_on_space has been switched on and then off in one game the space binding comes back with no parameter and no user mark. The reviewer's neighbours in reset_commands(), by reading: its restore loop overwrites a user's binding on a former direction key in place, its backup loop keeps only `cmd`, and M-2 stays unbound after number_pad on then off. | fixed on the branch (BUG-3604, commit pending: update_rest_on_space() returns when the binding already holds the command it would set); patch cut 2026-12-11 against 436c447ef, ONE patch with the toggle_bool_option() row of 2026-12-03 because this fix makes that freed read reachable from an rc line, /root/nh50-toggle-space-binding.patch; not sent |
+| 2026-12-11 | Helmet_off() (do_wear.c) leaves `svc.context.takeoff.cancelled_don` set when the helm is a helm of telepathy: that arm calls setworn() and see_monsters() and then does `return 0`, skipping the tail's `cancelled_don = FALSE` (session 390; the code reviewer's find, then SEEN on the branch's old build, whose arm is vanilla's with EvilHack's helm of caution beside it; vanilla read at the base e555af127 and at ed4c9bd12, not run). The helm has oc_delay 1. A nymph's theft in that move goes steal() -> stop_donning() -> cancel_don(), which sets the flag, -> remove_worn_item() -> Helmet_off(), and the flag stays set (it is in `svc.context`, so through a save too). The next armor piece taken off then skips its undo: gauntlets of dexterity keep their bonus (seen: Dx 15 stays 15 when +3 gauntlets come off), a helm of brilliance its Int and Wis, a cornuthaum its Charisma change, and levitation boots come off with no float_down(). The HELM_OF_SPEED arm beside it calls setworn() early too and then breaks to the tail. | fixed on the branch (BUG-3601, a3494d561: the arm clears the flag before it returns); patch cut 2026-12-11 against 436c447ef, /root/nh50-helmet-off-cancelled-don.patch; not sent |
+| 2026-12-11 | An rc-file binding of the space key is rewritten at start-up: initoptions_finish() calls update_rest_on_space() (cmd.c) after the rc file is read, and with rest_on_space off it calls cmdbind_add(' ', unrestonspace, FALSE) for the command that is already bound, whose in-place arm frees the binding's `param` and sets `userbind` FALSE (session 390; SEEN on the branch, whose six binding functions are byte for byte upstream's at 436c447ef). `BIND=<space>:toggle(autopickup)` comes out as toggle with no parameter and space prints "Use #optionsfull to set any option instead."; any rc binding of space, `BIND=<space>:search` included, is left out of get_changed_key_binds(), so "view changed key binds" does not list it and #saveoptions does not write it. A number_pad line after the BIND line, or a number_pad change in the game, goes the same way through reset_commands(). Not covered by the fix, seen: after rest_on_space has been switched on and then off in one game the space binding comes back with no parameter and no user mark. The reviewer's neighbours in reset_commands(), by reading: its restore loop overwrites a user's binding on a former direction key in place, its backup loop keeps only `cmd`, and M-2 stays unbound after number_pad on then off. | fixed on the branch (BUG-3604, 5ac5f3690: update_rest_on_space() returns when the binding already holds the command it would set); patch cut 2026-12-11 against 436c447ef, ONE patch with the toggle_bool_option() row of 2026-12-03 because this fix makes that freed read reachable from an rc line, /root/nh50-toggle-space-binding.patch; not sent |
+| 2026-12-11 | polyself()'s merge arm (polyself.c) moves worn dragon scale mail from `uarm` to `uskin` with a bare pointer write, not through setworn(), so a put-on or take-off still under way is not settled (session 391; SEEN on unmodified upstream 436c447ef, testers V and V-DELTA, seven games, unpatched against patched scratch builds). (1) Going on: the mail has oc_delay 5; a genetic engineer's hit in those moves merges the hero ("Your blue scale mail reverts to scales as you merge with them."), the hero is a helpless dragon for the rest of the delay, Armor_on() then returns at `if (!uarm)`, and back in human form the scales are worn with `known` 0 and dragon_armor_handling() never run - blue gives no speed, and taking it off prints "You slow down." (2) Queued in an interrupted `A`: `svc.context.takeoff.what` and `.mask` keep WORN_ARMOR, `A` as the dragon says "You continue disrobing." and do_takeoff() calls cursed() on a null `uarm`: impossible "cursed without otmp", a paniclog line. (3) Coming off with `T`: Armor_off() fires on the empty slot after the delay (by reading on vanilla; seen on the branch, whose scales are cloaks). Not covered, vanilla's and by reading only: break_armor()'s `if (donning(otmp)) cancel_don();` arms wake a sleeper and drop an unrelated parked callback after an interrupted `A` (session 391's residue row, item (a)). No upstream issue or PR names the merge, Armor_on() or the impossible (searched 2026-12-11) | fixed on the branch (BUG-3609, BUG-3610, d05947d87: settle_don() ahead of the merge); patch cut 2026-12-11 against 436c447ef, /root/nh50-merge-armor-donning.patch (unmul("") for a parked Armor_on(), cancel_don() for a parked Armor_off(), `takeoff.what` and the mask bit cleared; the revised patch's three routes ran on a scratch build); not sent |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -50088,6 +50442,8 @@ trees, different content - Phase 0 rename).
 | 2026-12-11 | Themed and material colors (Phase 2 session 389, third slice, the session's pick; AskUserQuestion x2 with two questions, one as recommended and one asked without a recommendation; plan approved). (1) IN THE PLAN, approved with it: sixteen colors now - Vlad's walls orange and materials by 0.9.3's own 16-color table, the 256 shades left to the customcolor row; the material color in every menu that shows an object's glyph, eleven sites against 0.9.3's three; the curses permanent inventory, which shows no glyph on 5.0, left as residue; the Sokoban prize's bright green, deferred here on 2026-08-02. (2) THE WIZARD'S TOWER STAYS GRAY: the plan listed 0.9.3's magenta there, and the reviewer and then the battery showed that rule dead on 0.9.3 since the 2023 Tower overhaul (gray in play on both trees). Asked with both shapes spelled out: gray as 0.9.3 plays, the dead test not ported (rejected: magenta for the whole Tower, the 2019 rule's aim). (3) THE HERO'S @ IS WHITE AGAIN, folded in as its own commit, as recommended: a 0.9.3 rule (05c746610) outside the slice's rows, found by the battery (rejected: a MED row for later). Not asked: one added line per menu site instead of the plan's replacement helper, same effect, said in the hand-off; the reviewer's one LOW, fixed; the batteries and the 0.9.3 reference build, approved with the plan. |
 | 2026-12-11 | The interrupted donning slice (Phase 2 session 390, "resume phase 2", first slice; AskUserQuestion x6 with nine questions, all as recommended; plan approved). (0) START: tree clean and level with origin at 439dedf5d, CI run 48689592048 green, upstream still at ed4c9bd12 (held, no question). (1) THE PICK, multi-select: all four offered LOW rows, in this order - the thief and the Hand of Vecna, toggle_bool_option(), the NON_PM lookups, the burning saddle. (2) REPRODUCE FIRST, one tester on the unfixed build: the row's route and the three sibling routes found reading (rejected: the row's route only; plan from the reading). (3) THE HAND OF VECNA FINISHES GOING ON when an interruption lands in its one move: no "You stop putting on" line, and nothing takes it off, as 0.9.3 means (rejected: the interruption takes it off, a one-move window to lose it). (4) A PIECE GOING ON WHEN LIFE IS SAVED FINISHES when the hero can move again, as vanilla 5.0, and so does one that still fits a hero risen from the grave; a piece coming off stays on (rejected: it comes off again; leave it and record). (5) REVIEW FOLDS: Helmet_off()'s helm of telepathy arm and oprops_off()'s excellence undo, both the reviewer's and both the same leak, folded under the siblings rule with no question; their delta legs asked and launched (rejected: wait for the POST battery; skip). THE MERGED SCALES get their own LOW row (rejected: fold into this slice). (6) Asked while the batteries ran, for the later slices: launch the toggle_bool_option() and saddle reproductions in parallel (launched; rejected: one at a time; skip); their two rulings are in those slices' rows. Not asked: the reviewer's comment note, reworded; cancel_don() keeps vanilla's text and don_in_progress() repeats its list, said in a comment. |
 | 2026-12-11 | The space key's binding, the burnt saddle and the NON_PM lookups (Phase 2 session 390, second to fourth slices; ONE plan for the three, approved; AskUserQuestion x1 with one question, as recommended, beside the two rulings asked while slice 1's batteries ran and counted in the row above). (0) UPSTREAM moved one commit mid-session, to 436c447ef (Qt6 ARM64 build warnings, win/Qt only): no trigger, held with no question. (1) THE RIDER FALLS when the steed's saddle is destroyed as it drops, over lava and open air as over floor and water, and as vanilla 5.0 (rejected: 0.9.3's shape stands, the rider staying mounted bareback and the sanity checker taught to accept it; 0.9.3's exemption came in with a use-after-free fix, not as a gameplay decision). (2) THE SPACE BINDING: the small fix is folded - update_rest_on_space() leaves the binding alone when it already holds the right command (rejected: record only; the full fix that also remembers the parameter and the user mark while rest_on_space is on). (3) REVIEW FOLDS, delta legs asked and launched (rejected: the sacrifice leg only; skip): 0.9.3's bail for a corpse whose type and race are both invalid, ported to offer_corpse() because the sweep's human fallback is the one 0.9.3 deliberately avoids there; and the summoned-monster wink-out loop in m_calcdistress(), which the saddle fix reaches in two more places. Not asked, said in the plan or the hand-off: the sweep converts creation-time sites 0.9.3 left raw, for one simple check; drain_level() and two comments from the reviews; ONE upstream patch for the two binding fixes where the plan said two, by the standing ruling of 2026-10-28 (the second fix makes the first bug reachable from an rc line), and one for Helmet_off(); #saveoptions was not run in any leg (it would write the account's rc file). |
+| 2026-12-11 | The merged scales slice (Phase 2 session 391, "resume phase 2", first slice; AskUserQuestion x2 with two questions, the pick answered with two of its four options and the other as recommended; plan approved). (0) START: tree clean and level with origin at 2f617a652, CI run 48808190633 green, upstream still at 436c447ef, two commits past the base (held, no question). (1) THE PICK, multi-select: the merged scales (recommended) and the three notes on passive()'s dragon-scaled armor section, in that order (not taken: the residue leads of sessions 388 to 390; the sysconf leftovers). (2) IN THE PLAN, approved with it: the piece is settled BEFORE the merge - a put-on finishes now, a take-off is dropped, an interrupted `A` forgets the slot - on session 390's two rulings that a piece which stays on finishes going on (not chosen: making up for it in skinback(), which needs saved state for the length of the form and leaves the piece's secondary effects out while merged); approval of the plan was the go-ahead for the test games. (3) NOT ASKED, the coordinator's calls, each on a standing precedent: the reviewer's MEDIUM (finish_don() freeing a hero whose helplessness is not the put-on's own, and dropping an unrelated callback) was FOLDED as session 379's was (BUG-3557), which took the fix into do_wear.c where the plan had said polyself.c only, and changes finish_don() for the Hand of Vecna's three callers too (ordinary path unchanged); a delta battery ran old against new for it. The winged-landing leg cleared an aasimar's racial magic resistance by gdb to get the polymorph to land - a lever on a precondition, named in the row. The upstream patch was cut in a revised shape that leaves an unrelated callback alone, and its three routes were run again. (4) NO FALL AT A MERGE, asked after the re-review (PASS) raised it as a ruling: on the second build, finishing a hard scaled suit inside the merge folded a flying hero's wings for an instant and dropped her into what was below (seen over a pool; by reading, an outright drowning for a hero helpless and not asleep). Ruled as recommended: the settling runs under the existing deferred-landing guard, so she merges and keeps flying, as 0.9.3 at that moment (rejected: keep the fall as built and tested). The winged leg and one ordinary leg were run again and the reviewer read the guard (PASS). (5) 0.9.3: read, not run; frozen-unfixed. |
+| 2026-12-11 | The scaled armor slice (Phase 2 session 391, second slice; AskUserQuestion x3 with six questions - four as recommended, one against, one asked without a recommendation; plan approved, then corrected). (1) ASKED ON A WRONG PREMISE, MINE: the row's note (a), by reading since session 387, said a monster's dragon-scaled suit answers the hero only when the monster has a passive attack of its own. Offered: the armor answers by itself (recommended), the same without the instant kills, leave as 0.9.3 plays; ruled the first, and the plan was approved on it. (2) REFUTED BY THE BATTERY'S PRE LEG: on the build before the change the suit answered 19 of 60 landed hits and Dragonbane seared a dragon-shaped hero. An unused attack slot is all zeros and AT_NONE is 0, so passive()'s search stops at the first EMPTY slot and goes on to the armor block; its early return is taken only by a monster with all six slots in use, and none exists. The armor has answered all along, on 0.9.3 too, and the ruling described what already plays. (3) RE-ASKED WITH THE TRUE PREMISE: the helper that also runs the block from the early return is KEPT (no change in play today; rejected: drop it and land only the fixes). (4) FROM THE REVIEW (CONDITIONAL PASS on two rulings), three questions: the hero's AUTOMATIC extra attacks (a vampire's or draugr's bite, an illithid's tentacle, a demon's sting, a centaur or tortle Monk's free kick) are HELD BACK from a black-scaled wearer under 50% disintegration resistance, as from a black dragon (rejected: leave them, 1 landed automatic attack in 120 fatal); a wearer the blow KILLED answers nothing, which only a kick could reach (rejected: it answers on a kick); DRAGONBANE SEARS ON A LANDED BLOW ONLY, BOTH SIDES - against the recommendation (hero side only), and confirmed when re-asked with the true premise that the hero side had been live on 0.9.3 too, so both sides change from 0.9.3 (rejected: every attempt as 0.9.3; hero side only). (5) NOT ASKED: the reviewer's L3 (the same weapon look-up in passive()'s own disintegration arm) and L4 (annotations, a comment) were taken; the two notes of the row (the Hand of Vecna wielded; the weapon looked up again) were part of the first ruled option. (6) LESSON, recorded for the memory update: a "this code never runs" premise read off a gate goes to a PRE leg or to the data the gate reads BEFORE a ruling is asked on it. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
