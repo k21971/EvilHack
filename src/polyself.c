@@ -23,6 +23,7 @@
 
 staticfn void check_strangling(boolean, boolean);
 staticfn void polyman(const char *, const char *);
+staticfn struct obj **dragon_merge_slot(void);
 staticfn void dropp(struct obj *);
 staticfn void useupp(struct obj *, unsigned);
 staticfn void break_armor(void);
@@ -917,6 +918,19 @@ vampire_shapechange(void)
     return;
 }
 
+/* the worn slot holding the dragon armor a polymorph merges the hero
+   with: a dragon-scaled suit, else bare scales worn as a cloak (giants
+   can wear them with no suit under); null when there is none */
+staticfn struct obj **
+dragon_merge_slot(void)
+{
+    if (uarm && Is_dragon_scaled_armor(uarm))
+        return &uarm;
+    if (uarmc && Is_dragon_scales(uarmc))
+        return &uarmc;
+    return (struct obj **) 0;
+}
+
 void
 polyself(int psflags)
 {
@@ -1103,15 +1117,10 @@ polyself(int psflags)
                     return;
             }
             if (!(svm.mvitals[mntmp].mvflags & G_GENOD)) {
-                /* a dragon-scaled suit, else bare scales worn as a
-                   cloak (giants can wear them with no suit under) */
-                struct obj **mergarm =
-                    (uarm && Is_dragon_scaled_armor(uarm)) ? &uarm
-                    : (uarmc && Is_dragon_scales(uarmc)) ? &uarmc
-                      : (struct obj **) 0;
-                unsigned was_lit = mergarm ? (*mergarm)->lamplit : 0;
-                int arm_light = (mergarm && artifact_light(*mergarm))
-                                    ? arti_light_radius(*mergarm) : 0;
+                struct obj **mergarm = dragon_merge_slot();
+                struct obj *mergobj;
+                unsigned was_lit;
+                int arm_light;
 
                 if (uskin) {
                     impossible("Already merged with some armor!");
@@ -1120,6 +1129,28 @@ polyself(int psflags)
                     impossible("No dragon armor / dragon cloak to merge?");
                     return;
                 }
+                /* the armor leaves its slot without setworn() and
+                   skinback() will return it as worn, so settle a put-on
+                   or take-off still under way for it: a piece going on
+                   gets its effects now and one coming off stays on */
+                mergobj = *mergarm;
+                /* finishing a hard suit folds big wings, but the suit is
+                   skin again a moment later: hold the landing for the
+                   move loop, which skips a hero who is aloft again */
+                iflags.in_lava_effects++;
+                settle_don(mergobj);
+                iflags.in_lava_effects--;
+                /* a put-on's last step can still take the armor away
+                   again (the scales' light ending a light-hating form):
+                   merge only with the piece that was settled */
+                if (uskin || dragon_merge_slot() != mergarm
+                    || *mergarm != mergobj)
+                    return;
+                /* read after the put-on has finished: its last step is
+                   what lights the scales */
+                was_lit = (*mergarm)->lamplit;
+                arm_light = artifact_light(*mergarm)
+                                ? arti_light_radius(*mergarm) : 0;
                 /* allow G_EXTINCT */
                 You("merge with your scaly armor.");
                 /* dragon scales remain intact as uskin */

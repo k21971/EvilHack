@@ -836,6 +836,7 @@ extern void cancel_doff(struct obj *, long) NONNULLARG1;
 extern void cancel_don(void);
 extern boolean don_in_progress(void);
 extern void finish_don(void);
+extern void settle_don(struct obj *) NONNULLARG1;
 extern int stop_donning(struct obj *); /* doseduce() calls with NULL */
 extern boolean u_big_wings(void);
 extern void check_wings(boolean);

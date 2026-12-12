@@ -21,6 +21,12 @@ static NEARDATA const long takeoff_order[] = {
     WORN_SHIRT,  WORN_BOOTS, W_SWAPWEP,   W_QUIVER,    0L
 };
 
+/* gm.multi_reason for a delayed put-on and for a delayed take-off; while
+   it still points here the helplessness is that action's own, and not a
+   sleep, a paralysis or life saving that has taken the delay over */
+static const char dressing_reason[] = "dressing up",
+                  disrobing_reason[] = "disrobing";
+
 staticfn void on_msg(struct obj *);
 staticfn void toggle_stealth(struct obj *, long, boolean);
 staticfn int Armor_on(void);
@@ -2654,10 +2660,49 @@ don_in_progress(void)
 void
 finish_don(void)
 {
-    if (don_in_progress())
-        unmul(""); /* frees the hero without a line; runs the _on() */
-    else
+    if (!don_in_progress()) {
         cancel_don();
+    } else if (gm.multi < 0 && gm.multi_reason == dressing_reason) {
+        unmul(""); /* frees the hero without a line; runs the _on() */
+    } else {
+        /* a sleep, a paralysis or life saving has taken the delay over:
+           the piece gets its effects and the hero stays as helpless as
+           that left them, with its message still to come */
+        int (*f)(void) = ga.afternmv;
+
+        ga.afternmv = (int (*)(void)) 0;
+        (void) (*f)();
+        update_inventory();
+    }
+}
+
+/* the hero is merging with worn dragon armor: the suit or cloak leaves
+   its slot without setworn() and skinback() returns it as worn, so
+   settle what is under way for that piece and nothing else: a put-on
+   gets its effects now, a take-off is dropped (the hero is freed only
+   while the delay is still that take-off's own) and an interrupted 'A'
+   forgets the piece */
+void
+settle_don(struct obj *otmp)
+{
+    boolean suit = (otmp == uarm);
+    long slotbit = suit ? W_ARM : W_ARMC;
+
+    if (!ga.afternmv) {
+        ; /* nothing parked */
+    } else if (ga.afternmv == (suit ? Armor_on : Cloak_on)) {
+        finish_don();
+    } else if (ga.afternmv == (suit ? Armor_off : Cloak_off)) {
+        if (gm.multi < 0 && gm.multi_reason == disrobing_reason)
+            cancel_don();
+        else
+            ga.afternmv = (int (*)(void)) 0;
+    }
+    if (svc.context.takeoff.what == slotbit) {
+        svc.context.takeoff.what = 0L;
+        svc.context.takeoff.delay = 0;
+    }
+    svc.context.takeoff.mask &= ~slotbit;
 }
 
 /* called by steal() during theft from hero; interrupt donning/doffing */
@@ -2932,7 +2977,7 @@ armoroff(struct obj *otmp)
        delays and which didn't; now both are handled for all types */
     if (delay) {
         nomul(delay);
-        gm.multi_reason = "disrobing";
+        gm.multi_reason = disrobing_reason;
         switch (armcat) {
         case ARM_SUIT:
             what = suit_simple_name(otmp);
@@ -3559,7 +3604,7 @@ accessory_or_armor_on(struct obj *obj)
         delay = -objects[obj->otyp].oc_delay;
         if (delay) {
             nomul(delay);
-            gm.multi_reason = "dressing up";
+            gm.multi_reason = dressing_reason;
             if (obj == uarmg && obj->oartifact == ART_HAND_OF_VECNA) {
                 if (u.ualign.type == A_NONE)
                     com_pager("vecna_hand_evil");
