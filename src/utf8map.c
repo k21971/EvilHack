@@ -3,7 +3,7 @@
 /* NetHack may be freely redistributed.  See license for details. */
 
 #include "hack.h"
-#ifdef TTY_PERM_INVENT
+#if defined(TTY_GRAPHICS) && defined(TTY_PERM_INVENT)
 #include "wintty.h"
 #endif
 
