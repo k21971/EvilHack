@@ -46,6 +46,7 @@ staticfn int parse_id(const char *id, struct find_struct *findwhat);
 staticfn int glyph_find_core(const char *id, struct find_struct *findwhat);
 staticfn char *fix_glyphname(char *str);
 staticfn void shuffle_customizations(void);
+staticfn void reshow_shuffled_objects(void);
 /* staticfn void purge_custom_entries(enum graphics_sets which_set); */
 
 staticfn void
@@ -771,6 +772,46 @@ maybe_shuffle_customizations(void)
     if (iflags.pending_customizations) {
         shuffle_customizations();
         iflags.pending_customizations = 0;
+        reshow_shuffled_objects();
+    }
+}
+
+/* The map is drawn once before the shuffle runs, and each cell keeps a
+   copy of its glyph's customization. For an object that copy now shows
+   the look from before and points at memory the shuffle freed, so fetch
+   the shuffled fields again and have the cell printed again. Not
+   docrt(): it would put --More-- after the message on screen */
+staticfn void
+reshow_shuffled_objects(void)
+{
+    coordxy x, y;
+    int glyph;
+#ifndef UNBUFFERED_GLYPHINFO
+    glyph_info fresh;
+#endif
+
+    for (y = 0; y < ROWNO; y++) {
+        for (x = 1; x < COLNO; x++) {
+            glyph = gg.gbuf[y][x].glyphinfo.glyph;
+            if (!((glyph >= GLYPH_OBJ_OFF
+                   && glyph < GLYPH_OBJ_OFF + NUM_OBJECTS)
+                  || (glyph >= GLYPH_OBJ_PILETOP_OFF
+                      && glyph < GLYPH_OBJ_PILETOP_OFF + NUM_OBJECTS)))
+                continue;
+#ifndef UNBUFFERED_GLYPHINFO
+            map_glyphinfo(x, y, glyph, 0, &fresh);
+#ifdef ENHANCED_SYMBOLS
+            gg.gbuf[y][x].glyphinfo.gm.u = fresh.gm.u;
+#endif
+            gg.gbuf[y][x].glyphinfo.gm.customcolor = fresh.gm.customcolor;
+            gg.gbuf[y][x].glyphinfo.gm.color256idx = fresh.gm.color256idx;
+#endif
+            gg.gbuf[y][x].gnew = 1;
+            if (gg.gbuf_start[y] > x)
+                gg.gbuf_start[y] = x;
+            if (gg.gbuf_stop[y] < x)
+                gg.gbuf_stop[y] = x;
+        }
     }
 }
 
@@ -901,6 +942,11 @@ shuffle_customizations(void)
                     obj_glyphs[idx].customcolor != 0) {
                     duplicate[idx] = i;
 #ifdef ENHANCED_SYMBOLS
+                    /* tmp_u[i] holds a copy, so the original goes */
+                    if (obj_glyphs[idx].u != NULL) {
+                        free((genericptr_t) obj_glyphs[idx].u->utf8str);
+                        free((genericptr_t) obj_glyphs[idx].u);
+                    }
                     obj_glyphs[idx].u = NULL;
 #endif
                     obj_glyphs[idx].customcolor = 0;
@@ -914,6 +960,8 @@ shuffle_customizations(void)
             if (obj_glyphs[i].u != NULL) {
                 free((genericptr_t) obj_glyphs[i].u->utf8str);
                 free((genericptr_t) obj_glyphs[i].u);
+                /* stays empty unless a copy is waiting for this slot */
+                obj_glyphs[i].u = NULL;
             }
             if (tmp_u[i] != NULL && tmp_u[i]->utf8str) {
                 obj_glyphs[i].u = (struct unicode_representation *) alloc(
