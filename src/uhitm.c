@@ -10156,8 +10156,8 @@ passive_worn(
        out of the pack with it; used to look the weapon up again */
     unsigned wep_id = weapon ? weapon->o_id : 0;
 
-    /* a wearer the blow killed answers nothing; a kick gets here before
-       the dead monster has dropped what it wore */
+    /* a wearer the blow killed answers nothing; only a defeated Ice
+       Queen, who is not detached, still wears anything then */
     if (DEADMONSTER(mon))
         return 0;
 

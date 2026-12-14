@@ -43,7 +43,7 @@ kickdmg(struct monst *mon, boolean clumsy)
     int dmg = (ACURRSTR + ACURR(A_DEX) + ACURR(A_CON)) / 15;
     int specialdmg, kick_skill = P_NONE;
     struct obj *hated_obj = (struct obj *) 0;
-    boolean trapkilled = FALSE;
+    boolean trapkilled = FALSE, destroyed;
 
     if (uarmf && uarmf->otyp == KICKING_BOOTS)
         dmg += 5;
@@ -141,9 +141,15 @@ kickdmg(struct monst *mon, boolean clumsy)
         }
     }
 
-    (void) passive(mon, uarmf, TRUE, !DEADMONSTER(mon), AT_KICK, FALSE);
-    if (DEADMONSTER(mon) && !trapkilled)
+    /* a monster the kick killed goes through killed() before its body
+       answers, as on every weapon blow: a hero who dies of that answer
+       must not leave it dead with its death routine still to run. one
+       that life saving brought back, or that rose in its own shape,
+       still answers as a dead monster does, as it does to a weapon hit */
+    destroyed = DEADMONSTER(mon);
+    if (destroyed && !trapkilled)
         killed(mon);
+    (void) passive(mon, uarmf, TRUE, !destroyed, AT_KICK, FALSE);
 
     /* may bring up a dialog, so put this after all messages */
     if (kick_skill != P_NONE) /* exercise proficiency */
