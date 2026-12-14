@@ -17,7 +17,30 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-14, session 392: UPSTREAM
+- Phase 2 status (refreshed 2026-12-14, session 393: ONE LOW ROW
+  CLOSED - A KICK THAT KILLED A MONSTER RAN ITS ANSWER BEFORE
+  killed(). kickdmg() called passive() first, so a hero who died of
+  the answer - a barefoot kick on a nearly dead cockatrice, the
+  acid of a blob at 1 hit point - left the monster dead and never
+  detached: the game ended with "dmonsfree: 1 removed != 0
+  pending" and "Program in disorder!" after the death screens, and
+  the monster was gone from the bones with no corpse and none of
+  its items. Seen on the unfixed build, on unmodified vanilla and
+  through the Monk's automatic extra kick; it is the producer of
+  the open May capture (a 0.9.3 Monk petrified on Mines' End nine
+  seconds before that line, by the server's public log). Ruled:
+  the monster is killed first and answers afterwards, as on every
+  weapon blow; a shapeshifter in cockatrice shape rises first, as
+  to a punch; one that life saving brings back answers as a dead
+  one, as before. Reviewer PASS; twenty games after the fix (two
+  builds, with their unfixed and vanilla legs), every leg inside
+  its claim. The upstream patch is cut,
+  not sent. Upstream itself moved twelve commits (its build break
+  repaired, its own answer to the Windows GUI include); no
+  trigger, the pin stayed. One LOW closed, one minted, the
+  residue row. NEXT: no slice has a ruling behind it - pick from
+  the LOW rows -
+  session 392, the same day: UPSTREAM
   CATCH-UP 8, NO PHASE 2 ROW CLOSED. Official NetHack-5.0 moved 48
   commits in three days; the merge at 31fd929e8 (50 past the old
   base) brings fixes the branch lacked, each seen on the build
@@ -1317,7 +1340,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
   prefix; 85 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 84 LOW;
-  recounted 2026-12-14, session 392, upstream catch-up 8: no
+  recounted 2026-12-14, session 393: the kickdmg() row closed,
+  one LOW minted (its residue row);
+  session 392 the same day, upstream catch-up 8: no
   Phase 2 row closed, one LOW minted (the catch-up's residue row;
   the merge itself has Phase 4's catch-up 8 row and 3DS row and
   four Upstream-reportable rows);
@@ -1409,7 +1434,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  863 rows closed, 85 open
+  864 rows closed, 85 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -41230,7 +41255,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       call, with the hit flag false, so a tracer counts a pass
       for it; `u.uhunger` at 1500 or more stops a dragon-shaped
       hero's engulf from swallowing.
-- [ ] LOW, crash class: kickdmg() runs passive() before killed(),
+- [x] LOW, crash class: kickdmg() runs passive() before killed(),
       so a hero killed by the passive answer to a KILLING kick ends
       the game with the kicked monster dead and not detached
       (minted 2026-12-12, session 391, the reviewer's lead on the
@@ -41255,6 +41280,97 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       read the paniclog), then plan - killed() ahead of passive()
       changes which passives a kick-killed monster still gets, so
       it needs a ruling and an upstream row.
+      CLOSED 2026-12-14 (session 393, BUG-3624, a6a1fb9d9).
+      REPRODUCED FIRST, on the installed 0148269c (battery T393, 4
+      games): a frozen cockatrice at 1 hit point, a barefoot
+      Valkyrie, #kick - "You kick the cockatrice.  You turn to
+      stone...", and with "Die?" y the game ends with "dmonsfree:
+      1 removed != 0 pending on level 1, the Dungeons of Doom
+      [2mons] Freed: cockatrice(39,10) Undetached:1
+      cockatrice(39,10) m_id=52 mstate=0x0 mhp=-2" in the paniclog
+      and raw on the terminal with "Program in disorder!" (from
+      freedynamicdata() with bones declined, from savebones() with
+      bones saved); an acid blob against a hero at 1 hit point the
+      same; "Die?" n writes nothing. The same on UNMODIFIED VANILLA
+      (000689360, 3 games: "dmonsfree: 1 removed doesn't match 0
+      pending"), and through the Monk's automatic extra kick.
+      THE MAY CAPTURE IS THIS: its line has no [MOVELOOP] tag (the
+      exit path, on a level that takes no bones), and the server's
+      public xlogfile has a 0.9.3 aasimar Monk "petrified by a
+      cockatrice" on Mines' End nine seconds before it; whether by
+      #kick or the automatic kick the log cannot say.
+      RULED, three rounds: (1) KILL FIRST, THEN THE ANSWER - the
+      order of every weapon blow and of the polymorphed kick -
+      over "a kick-killed monster answers nothing" and "record
+      only". Asked again when the review showed two clauses of my
+      option text wrong: (2) a chameleon, doppelganger or
+      sandestin in a borrowed cockatrice shape RISES FIRST
+      (mondead() -> vamprises()), so the barefoot kick no longer
+      stones the hero, as a bare-handed punch on it already works
+      in both trees - over keeping the kick deadly there; (3) a
+      kicked monster that life saving brings back answers AS A
+      DEAD ONE, as on 0.9.3 and as an ordinary weapon hit
+      (hmon_hitmon() returns `destroyed`) - over the first build's
+      "as a living one"; only Mephistopheles has a living-only
+      passive and can wear an amulet.
+      FIX: kickdmg() reads `destroyed = DEADMONSTER(mon)`, calls
+      killed() and then passive() with `!destroyed`; a comment in
+      passive_worn() no longer describes the old order.
+      IN PLAY: "You kick the cockatrice.  You kill the
+      cockatrice!  You turn to stone..."; the kill is credited;
+      the corpse and the monster's items are on the floor and in
+      the bones (a dagger given to the cockatrice lay on its
+      square in the reloaded bones level).
+      TESTS: reviewer PASS, four LOW (two comment wordings folded,
+      the parity fact that became ruling (3), housekeeping); it
+      read every damage_mon() caller, raw mhp writer and zhitm()
+      caller and found no sibling. Testers A and B on the first
+      build (88237fb6, 12 games with their PRE and vanilla legs)
+      and on the final one (8dadeb6a, installed; 8 games): every
+      leg PASS, every paniclog of a fixed build empty; the
+      shapeshifter leg on the final build rises ("The seemingly
+      dead cockatrice suddenly transforms and rises as a
+      chameleon!") and on the unfixed one stones the hero and
+      writes the line. Brief errors, mine, none a code fault: the
+      kill line prints before life saving on every build; a Monk
+      is stoning resistant from level 25; `^G` samurai wear no
+      suit; kicks miss knights without an accuracy ring.
+      0.9.3: the same two lines, frozen-unfixed, no hot patch
+      proposed (it fires only for a hero already dead). Upstream:
+      the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: session 393's residue, the kick fix (minted
+      2026-12-14). Record only; none is a regression of the fix.
+      (a) Vanilla's, wizard mode only, seen by watchpoint in three
+      games: loot_xname() (invent.c) clears
+      program_state.something_worth_saving around its
+      cxname_singular() call and then sets it to 1 without looking
+      at what it was, so after really_done() has cleared the flag
+      the dumplog's pack sort (dump_everything() ->
+      display_inventory() -> sortloot()) turns it back on. A later
+      impossible() then says "(Saving and reloading may fix this
+      problem.)" on a finished game, and a panic there would try
+      an error save. The branch shows it because its sysconf
+      writes a dumplog; vanilla's desktop build writes none and
+      printed the bare "Program in disorder!". No patch cut.
+      (b) Intended design, recorded because a player died of it:
+      the Monk's automatic extra kick (hitum(), Master martial
+      arts, 1 attack in 3) is held back from a deadly target only
+      for centaurs and tortles, who cannot wear boots; a barefoot
+      Monk of any other race kicks a cockatrice with it. From
+      level 25 a Monk resists stoning (attrib.c).
+      (c) passive_worn()'s `DEADMONSTER(mon)` test is live for one
+      monster now: a defeated Ice Queen, whom mondead() does not
+      detach, wearing a dragon-scaled suit she picked up. By
+      reading (the reviewer's); her own kit has no body armor.
+      (d) A life-saved wearer of a dragon-scaled suit answers
+      through the suit on the kick, as on a weapon hit:
+      passive_worn() tests the monster, not the caller's `malive`.
+      Seen on the first build ("You are suddenly very hot!") and
+      reached again on the final one. 0.9.3's kick could not show
+      it: its passive ran before the kill.
+      (e) Vanilla's "Die?" n line is "OK, so you don't die." for
+      a stoning too; the branch's "don't turn to stone" is
+      EvilHack's. Comparison only.
 - [ ] LOW: session 392's residue, upstream catch-up 8 (minted
       2026-12-14). Record only unless a line says otherwise; none
       is a regression of the merge.
@@ -49888,6 +50004,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-14 | #adjust's undo still loses the split-off half of a stack of revivable corpses or of flavored mail (session 392, catch-up 8; SEEN on the branch merged up to 31fd929e8 with upstream's mergable() unchanged, and for mail on the build before the merge; not run on an unmodified upstream build). a3705256c (GitHub #1780) gave mergable() the exception splitting_obj_exception() for hatching eggs only. doorganize_core()'s `(void) merged(&splitting, &obj); /* undo split */` fails the same way for a corpse whose kind is_reviver() (the arm beside the egg test) and for a scroll of mail with spe > 0 whose two halves' o_ids differ in parity (the MAIL_STRUCTURES arm): the half taken out by extract_nobj() stays OBJ_FREE, with the timers obj_split_timers() copied for a corpse. Repro: 52 letters in use, a wished "3 troll corpses" (or "scroll of mail" made a stack of 2), `#adjust`, count 2 (1), the stack, and another stack's letter: "Your pack is too full." and the stack is short, the other half in no list with a REVIVE_MON or ROT_CORPSE timer queued. With such halves present `S` panicked on the branch, "obj_is_local: unhandled object location 0" from save_timers(), and the panic save panicked again (the half it named was a zombifying corpse's, EvilHack's own kind; a troll corpse's half was in the same state). ESC at the "Split N to what" prompt leaves two stacks on one letter. | fixed on the branch (BUG-3617, BUG-3619, eaeb68778: the helper is the plain parent / child id test and guards the reviver and mail arms as well as the egg one; BUG-3618 is the same for EvilHack's own zombifying corpses); crash class for corpses; not sent; no patch cut |
 | 2026-12-14 | Notes from catch-up 8's read of upstream 31fd929e8, none a patch by itself (session 392). (1) plname_from_file() (files.c, d40266813): `char *targetfile` takes fqname()'s `const char *` result, a discarded-qualifier warning on a VAR_PLAYGROUND build; the branch declares it const. (2) c51286bea's comment says exit() runs "no atexit" in the forked child; exit() does run atexit handlers and flushes stdio, _exit() is the call that does not (the reviewer's reading; no handler is registered in the files the branch builds). (3) ttyinv_fixup_gm() (wintty.c, 31fd929e8) names a local `gm`, shadowing the instance global; expect a shadow warning where -Wshadow is on. (4) 8f90166d5, one commit past the pin, uses `otmp3` in meatcorpse() (mon.c), where only `otmp` exists: it does not compile (gcc -fsyntax-only on upstream's tree). (5) By reading: shuffle_customizations() runs after every apply_customizations(), and reset_customcolors() / reset_customsymbols() apply only half, so the second shuffle permutes already-shuffled slots; and clear_symsetentry() purges a set's custom entries, so the config file's glyph lines do not survive `symset` changed away and back (the second seen on the branch). | notes; (1) carried as a one-word local edit in the merge commit; (4) is why the pin stayed - take upstream's repair at the next catch-up; nothing to send |
 | 2026-12-14 | Windows, the makefile routes: utf8map.c's new include breaks the GUI program's build (session 392, catch-up 8; SEEN in the branch's CI, run 49200129777, on the nmake and MinGW jobs; the makefile lines and windconf.h are upstream's there, so upstream's own nmake and MinGW builds should stop the same way - not checked on upstream's CI). 31fd929e8 added `#ifdef TTY_PERM_INVENT` / `#include "wintty.h"` to src/utf8map.c for ttyinv_fixup_gm(). include/windconf.h defines TTY_PERM_INVENT for both programs and NO_TERMS only under WIN32CON; NetHackW is compiled with -DNOTTYGRAPHICS, so wintty.h's `#ifndef NO_TERMS` arm runs and `#include <curses.h>` fails: "../include/wintty.h:310:10: fatal error: curses.h: No such file or directory" at o/nethackw/utf8map.o (MinGW), C1083 on the same line (nmake). GNUmakefile and Makefile.nmake give PDCurses's directory to the curses objects only; vs/NetHackW/NetHackW.vcxproj puts `$(PDCURSES)` on the whole project's include path, so the Visual Studio build goes through. The call itself is under `#if defined(TTY_GRAPHICS) && defined(TTY_PERM_INVENT)`, and files.c, questpgr.c and windows.c guard the same include with TTY_GRAPHICS. | fixed on the branch (BUG-3623, bddc28b20: the include takes the call's condition; CI run 49201388600 green on all three Windows jobs); a build break, one line; not sent; no patch cut; check upstream's head first |
+| 2026-12-14 | A kick that kills the target runs its passive counterattack before killed() (session 393; SEEN on unmodified upstream 000689360, a scratch linux.501 build, 3 games unpatched and 4 patched). kickdmg() (dokick.c) ends `(void) passive(mon, uarmf, TRUE, !DEADMONSTER(mon), AT_KICK, FALSE); if (DEADMONSTER(mon) && !trapkilled) killed(mon);`. A barefoot Valkyrie's #kick on a cockatrice at 1 hit point: "You kick the cockatrice.  You turn to stone...", passive()'s AD_STON arm calls done_in_by(), and with "Die?" y killed() is never reached - the cockatrice is still on fmon with mhp < 1 and never detached. At exit freedynamicdata()'s dmonsfree() frees it: "dmonsfree: 1 removed doesn't match 0 pending on level 1, the Dungeons of Doom" in the paniclog and on the terminal with "Program in disorder!"; with bones saved the same line comes from savebones() over the map, and the bones hold neither its corpse nor its inventory. Any passive that harms the hero from a just-killed monster does it (acid through mdamageu(), the Oracle's missiles, disintegration). Every other attack by the hero kills first (hmon_hitmon(), damageum(), the polymorphed kick loop in kick_monster()). Patched: "You kick the cockatrice.  You kill the cockatrice!  You turn to stone...", killed() -> m_detach() before passive(), no paniclog file. The patch reads DEADMONSTER() before killed() so that a target revived by life saving is still passed as not alive, as hmon_hitmon() does for a weapon hit and as kickdmg() did. No upstream issue or PR searched for yet - do that before sending | fixed on the branch (BUG-3624, a6a1fb9d9); patch cut 2026-12-14 against 000689360, /root/nh50-kick-killed-before-passive.patch (cutpatch.sh: clean tty and curses build, reads back through git mailinfo); not sent |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -50670,6 +50787,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-11 | The merged scales slice (Phase 2 session 391, "resume phase 2", first slice; AskUserQuestion x2 with two questions, the pick answered with two of its four options and the other as recommended; plan approved). (0) START: tree clean and level with origin at 2f617a652, CI run 48808190633 green, upstream still at 436c447ef, two commits past the base (held, no question). (1) THE PICK, multi-select: the merged scales (recommended) and the three notes on passive()'s dragon-scaled armor section, in that order (not taken: the residue leads of sessions 388 to 390; the sysconf leftovers). (2) IN THE PLAN, approved with it: the piece is settled BEFORE the merge - a put-on finishes now, a take-off is dropped, an interrupted `A` forgets the slot - on session 390's two rulings that a piece which stays on finishes going on (not chosen: making up for it in skinback(), which needs saved state for the length of the form and leaves the piece's secondary effects out while merged); approval of the plan was the go-ahead for the test games. (3) NOT ASKED, the coordinator's calls, each on a standing precedent: the reviewer's MEDIUM (finish_don() freeing a hero whose helplessness is not the put-on's own, and dropping an unrelated callback) was FOLDED as session 379's was (BUG-3557), which took the fix into do_wear.c where the plan had said polyself.c only, and changes finish_don() for the Hand of Vecna's three callers too (ordinary path unchanged); a delta battery ran old against new for it. The winged-landing leg cleared an aasimar's racial magic resistance by gdb to get the polymorph to land - a lever on a precondition, named in the row. The upstream patch was cut in a revised shape that leaves an unrelated callback alone, and its three routes were run again. (4) NO FALL AT A MERGE, asked after the re-review (PASS) raised it as a ruling: on the second build, finishing a hard scaled suit inside the merge folded a flying hero's wings for an instant and dropped her into what was below (seen over a pool; by reading, an outright drowning for a hero helpless and not asleep). Ruled as recommended: the settling runs under the existing deferred-landing guard, so she merges and keeps flying, as 0.9.3 at that moment (rejected: keep the fall as built and tested). The winged leg and one ordinary leg were run again and the reviewer read the guard (PASS). (5) 0.9.3: read, not run; frozen-unfixed. |
 | 2026-12-11 | The scaled armor slice (Phase 2 session 391, second slice; AskUserQuestion x3 with six questions - four as recommended, one against, one asked without a recommendation; plan approved, then corrected). (1) ASKED ON A WRONG PREMISE, MINE: the row's note (a), by reading since session 387, said a monster's dragon-scaled suit answers the hero only when the monster has a passive attack of its own. Offered: the armor answers by itself (recommended), the same without the instant kills, leave as 0.9.3 plays; ruled the first, and the plan was approved on it. (2) REFUTED BY THE BATTERY'S PRE LEG: on the build before the change the suit answered 19 of 60 landed hits and Dragonbane seared a dragon-shaped hero. An unused attack slot is all zeros and AT_NONE is 0, so passive()'s search stops at the first EMPTY slot and goes on to the armor block; its early return is taken only by a monster with all six slots in use, and none exists. The armor has answered all along, on 0.9.3 too, and the ruling described what already plays. (3) RE-ASKED WITH THE TRUE PREMISE: the helper that also runs the block from the early return is KEPT (no change in play today; rejected: drop it and land only the fixes). (4) FROM THE REVIEW (CONDITIONAL PASS on two rulings), three questions: the hero's AUTOMATIC extra attacks (a vampire's or draugr's bite, an illithid's tentacle, a demon's sting, a centaur or tortle Monk's free kick) are HELD BACK from a black-scaled wearer under 50% disintegration resistance, as from a black dragon (rejected: leave them, 1 landed automatic attack in 120 fatal); a wearer the blow KILLED answers nothing, which only a kick could reach (rejected: it answers on a kick); DRAGONBANE SEARS ON A LANDED BLOW ONLY, BOTH SIDES - against the recommendation (hero side only), and confirmed when re-asked with the true premise that the hero side had been live on 0.9.3 too, so both sides change from 0.9.3 (rejected: every attempt as 0.9.3; hero side only). (5) NOT ASKED: the reviewer's L3 (the same weapon look-up in passive()'s own disintegration arm) and L4 (annotations, a comment) were taken; the two notes of the row (the Hand of Vecna wielded; the weapon looked up again) were part of the first ruled option. (6) LESSON, recorded for the memory update: a "this code never runs" premise read off a gate goes to a PRE leg or to the data the gate reads BEFORE a ruling is asked on it. |
 | 2026-12-14 | Upstream catch-up 8 (Phase 2 session 392, "resume phase 2"; AskUserQuestion x2 with two questions, both as recommended; one ruling given unasked; plan approved). (0) START: tree clean and pushed, CI green on 9a2793804; upstream fetched: 31fd929e8, 50 commits past the base e555af127, 48 of them new in three days. (1) THE PICK, three options: MERGE NOW (recommended; taken) over hand-porting the saved-game overflow, the save deletion and the #adjust egg loss, and over holding for the kickdmg() lead. (2) UNASKED, while the trial was being read, the maintainer on 8790cae03 ("Tone down monster summoning effects"): not agreed with, "another alex smith commit that misses the point and goes against our PR to address the monster summoning issue" - NOTHING OF IT COMES IN (mcast_insects()'s smaller count, the cooldown after the nasties spell). (3) RIDERS, three options with the turn numbers of each: KEEP THE BRANCH AS IT IS (recommended; taken) - Death from turn 6, the others from 12, 1 in 3, by 67, 5.0.0's timing - over 0.9.3's (all three from 12) and over upstream 489ac7380's slowdown (12 and 18, 1 in 4). (4) IN THE PLAN, approved as written: upstream's form of the curses menu-key repair with the branch's key-code bound kept, one difference in play named and flagged for veto (a display-only menu no longer closes on the selection keys); the price-quote term taken; the wand table kept without a question; the 3DS port's files taken as upstream's with a Phase 4 row for building and naming it; two follow-ups (the #adjust undo for corpses, the glyph shuffle), which the review grew to three and to a wider form each. (5) NO QUESTION, by the standing rules: the pin held when upstream's next commit turned out not to compile; the reviewer's cheap siblings folded (the mail arm, the compress child's third exit). (6) LESSONS for the memory update: a fix that frees what upstream leaked needs a census of every COPY of the pointer first (the map buffer held one per drawn cell; the reviewer found it, the first sanitizer battery had passed); docrt() is not a free redraw - cls() flushes the message line - so read a redraw helper's body before calling it from a new place; `cp -p` of an edited source into a built scratch tree keeps the old mtime and make then rebuilds nothing (two sanitizer binaries came out byte-equal until the files were touched). (7) AFTER THE PUSH, no question: CI's two red Windows jobs were upstream's own slip in the pinned commit (an include of wintty.h in the GUI program); repaired in one line without re-entering plan mode, said so in the hand-off, and committed by the maintainer (bddc28b20). The reviewer had answered that very question "clean", reading NO_TERMS as defined for the GUI build; it is WIN32CON's only - a "harmless on that platform" answer needs the config header's own lines quoted, and the Windows makefile routes compile each program with its own include path. |
+| 2026-12-14 | The kick fix (Phase 2 session 393, "resume phase 2"; AskUserQuestion x4 with six questions - the pick with the hot patch check, the vanilla launch, the fix shape, two re-asks on corrected premises - all as recommended; plan approved). (0) START: tree clean and pushed at 2b351978b, CI runs 49201388600 and 49202042835 green, installed binary 0148269c, var/save empty. UPSTREAM fetched: NetHack-5.0 at 000689360, twelve commits past the base 31fd929e8 - 7bd0cb345 repairs the meatcorpse() line that did not compile (the next merge no longer breaks the build), 4b7f2e17e is upstream's own answer to the Windows GUI include (NO_TERMCAP_HEADERS in windconf.h, where the branch's bddc28b20 guards the include in utf8map.c: read both at the next merge), a monster pickup message, a cast in files.c, and clang-format passes over ten Qt files the branch does not edit; no trigger, HELD without a question. (1) THE PICK: the kick crash lead, over the 3DS port, the sysconf leftovers and the callee-set census. (2) 0.9.3 HOT PATCH v5 IS LIVE (the maintainer, asked): production = master + v1..v5. (3) THE VANILLA LEG, asked while the branch tester ran: launch now, over waiting and over "by reading". (4) THE FIX SHAPE: KILL FIRST, THEN THE ANSWER, over "a kick-killed monster answers nothing" and "record only". (5) RE-ASKED when the review showed two clauses of that option's text wrong, both mine: a chameleon, doppelganger or sandestin in a borrowed cockatrice shape RISES FIRST, as to a bare-handed punch, over keeping the kick deadly there; a kicked monster that life saving brings back answers AS A DEAD ONE, as on 0.9.3 and as a weapon hit, over the first build's "as a living one". (6) IN THE PLAN, approved with it: the batteries' go-ahead by purpose (the POST battery on the branch and on the scratch vanilla build, a confirming pass, a delta pass for a fold that changes behavior), the upstream patch cut and not sent, no hot patch proposed for 0.9.3. LESSON: "as X already does" in an option is a claim about X - read X's own return (hmon_hitmon() returns `destroyed`, whatever killed() did afterwards) and every early arm of the death routine (mondead()'s life saving and rising arms) before writing it; both corrections came from the review, after the ruling. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
