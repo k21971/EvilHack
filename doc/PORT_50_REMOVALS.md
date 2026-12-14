@@ -897,6 +897,23 @@ tracker; sNNN = port session.
   hero in normal form is always white and player monsters keep
   their own yellow. The Rogue level keeps 5.0's rule (ruled s389,
   8c7b34c28).
+- [x] Summoning toned down to make up for the cast rate (upstream
+  8790cae03, 2026-12-13; it arrived with catch-up 8 and was never
+  played on the branch): summon insects making at most a quarter of
+  the caster's level, never fewer than 2, and 4 added to a caster's
+  spell cooldown after summon nasties while that cooldown is below
+  a roll of rn2(10) -> neither.
+  The branch fixed the rate itself where the spell is picked
+  (BUG-3164 to 3170; PR #1745 upstream), so insects stay at 0.9.3's
+  half the level, never fewer than 3. A catch-up hunk on those lines
+  of mcast_insects() or at the end of the nasties spell is dropped
+  (ruled s392, the maintainer unasked; d7662ebc0).
+- [x] Riders reviving later (upstream 489ac7380, 2026-12-13, arrived
+  with catch-up 8 and never played): Death from turn 12 and the other
+  three from turn 18, 1 chance in 4 each turn -> 5.0.0's timing kept:
+  Death from 6, the others from 12, 1 in 3, always by 67.
+  rider_revival_time() is as it was; a catch-up hunk there keeps the
+  branch's numbers (ruled s392, d7662ebc0).
 
 ### 2.4 Text and logs
 
