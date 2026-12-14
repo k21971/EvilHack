@@ -4895,20 +4895,22 @@ mergable(
             return FALSE;
     }
 
-    /* hatching eggs don't merge, with one exception;
-       revivable corpses don't merge */
+    /* hatching eggs don't merge and neither do revivable corpses,
+       with one exception */
     if (((obj->otyp == EGG && (obj->timed || otmp->timed))
-         && !splitting_obj_exception(obj, otmp))
-        || (obj->otyp == CORPSE && otmp->corpsenm >= LOW_PM
-            && is_reviver(&safe_mons(otmp->corpsenm))))
+         || (obj->otyp == CORPSE && otmp->corpsenm >= LOW_PM
+             && is_reviver(&safe_mons(otmp->corpsenm))))
+        && !splitting_obj_exception(obj, otmp))
         return FALSE;
 
     /* nor does a corpse that is about to rise as a zombie: merging
        stops the absorbed corpse's timers, which would keep it down and
-       rid a zombie's kill of the sickness it carries */
+       rid a zombie's kill of the sickness it carries; the same
+       exception applies */
     if (obj->otyp == CORPSE
         && ((obj->timed && obj_has_timer(obj, ZOMBIFY_MON))
-            || (otmp->timed && obj_has_timer(otmp, ZOMBIFY_MON))))
+            || (otmp->timed && obj_has_timer(otmp, ZOMBIFY_MON)))
+        && !splitting_obj_exception(obj, otmp))
         return FALSE;
 
     /* allow candle merging only if their ages are close */
@@ -4972,7 +4974,9 @@ mergable(
         /* wished or bones mail and hand written stamped scrolls
            each have two flavors; spe keeps them separate from each
            other but we want to keep their flavors separate too */
-        && obj->spe > 0 && (obj->o_id % 2) != (otmp->o_id % 2))
+        && obj->spe > 0 && (obj->o_id % 2) != (otmp->o_id % 2)
+        /* a split gives the new half an id of its own */
+        && !splitting_obj_exception(obj, otmp))
         return FALSE;
 #endif
 
@@ -4986,11 +4990,15 @@ mergable(
     return TRUE;
 }
 
+/* are these two the halves of the stack that was just split? A stack
+   that never merges (hatching eggs, corpses that will rise, flavored
+   mail) still has to go back together when the split is undone; the
+   ids are cleared before anything else gets to move */
 staticfn boolean
 splitting_obj_exception(struct obj *obj, struct obj *otmp)
 {
-    if ((svc.context.objsplit.parent_oid != 0 && svc.context.objsplit.child_oid != 0)
-        && obj->otyp == EGG && (obj->timed || otmp->timed)) {
+    if (svc.context.objsplit.parent_oid != 0
+        && svc.context.objsplit.child_oid != 0) {
         boolean obj_isparent = (obj->o_id == svc.context.objsplit.parent_oid),
             obj_ischild = (obj->o_id == svc.context.objsplit.child_oid),
             otmp_isparent = (otmp->o_id == svc.context.objsplit.parent_oid),
