@@ -1511,16 +1511,15 @@ curs_nonselect_menu_action(
            key) is never a menu control key */
         int cmd = (menucmd <= 0 || menucmd >= 255)
                   ? MENUCMD_NONE : get_menu_key_cmd(menucmd);
-        /* paging and searching never close a menu by themselves */
-        boolean navigation = (cmd == MENUCMD_FIRST_PAGE
-                              || cmd == MENUCMD_LAST_PAGE
-                              || cmd == MENUCMD_NEXT_PAGE
-                              || cmd == MENUCMD_PREVIOUS_PAGE
-                              || cmd == MENUCMD_SEARCH);
 
-	switch (cmd) {
+        switch (cmd) {
         case MENUCMD_NONE:
-            /* not a menu control key: a selection menu ignores it */
+            /* unbound or unhandled key: informational menus (e.g. #overview)
+               close on it, selection menus ignore it */
+            if (how == PICK_NONE) {
+                *num_selected_p = 0;
+                dismiss = TRUE;
+            }
             break;
         case MENUCMD_FIRST_PAGE:
             if (*curpage_p != 1) {
@@ -1587,13 +1586,6 @@ curs_nonselect_menu_action(
         break;
         } /* case MENUCMD_SEARCH */
         default:
-            break;
-        }
-
-        /* any other key closes a display-only menu */
-        if (how == PICK_NONE && !navigation) {
-            *num_selected_p = 0;
-            dismiss = TRUE;
             break;
         }
     }   /* default */
