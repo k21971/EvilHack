@@ -2037,7 +2037,7 @@ docompress_file(const char *filename, boolean uncomp)
         }
         if (setgid(getgid()) == -1 || setuid(getuid()) == -1) {
             perror("Failed to drop privileges");
-            nh_terminate(EXIT_FAILURE);
+            exit(EXIT_FAILURE); /* forked child, no tear down */
         }
         (void) execv(args[0], (char *const *) args);
         perror((char *) 0);
