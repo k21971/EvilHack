@@ -1119,8 +1119,9 @@ parse_escape_sequence(int key, boolean *keypadnum)
             ret -= ('l' - ',');     /* keypad comma, period, or minus */
         else
             ret = C('M');           /* keypad <enter> */
-    } else if (ret != ERR && ret <= 255) {
-        /* ESC <something>; effectively 'altmeta' behind player's back */
+    } else if (ret != ERR && ret <= 255 && ret != '\177') {
+        /* ESC <something>; effectively 'altmeta' behind player's back;
+           not ESC DEL, whose meta value can be the same number as ERR */
         ret = M(ret);               /* Meta key support for most terminals */
     } else {
         ret = '\033';               /* Just an escape character */
