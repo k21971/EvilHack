@@ -17,7 +17,28 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-16, session 394: UPSTREAM
+- Phase 2 status (refreshed 2026-12-16, session 395: ONE LOW ROW
+  CLOSED - CURSES: ALT+SHIFT+O THREW AWAY EVERY LATER WISH. The
+  row was a September find by reading: in curses a lone ESC O (the
+  #overview key) set iflags.term_gone, upstream's "terminal is
+  gone" flag of 2025, and nothing clears it. Seen first, on the
+  installed build and on unmodified upstream: a zapped wand of
+  wishing loses its charge, the answer gives nothing and the
+  prompt returns before every command until a save and restore;
+  a "no" at the swim prompt is free. The fix is one line in
+  parse_escape_sequence(). Three review passes then found seven
+  more places that set the same flag on a live terminal, each
+  ruled "fix now" as its own commit, the flag itself left
+  permanent: ESC DEL on a vt100-type terminal, the byte 0xFF read
+  back as -1 in five places (the tty line reader, the curses #
+  prompt, the curses count push-back, tty's nested read, the
+  MS-DOS and Atari key readers) and the fuzzer's own random key.
+  Six of the eight were seen in play before their fix and gone
+  after it, on the branch and on upstream; the port readers and
+  the fuzzer key are by reading and a build. Eight upstream
+  patches cut, none sent. One LOW minted, the residue row. NEXT:
+  no slice has a ruling behind it - pick from the LOW rows -
+  session 394, 2026-12-16: UPSTREAM
   CATCH-UP 9, NO PHASE 2 ROW CLOSED. Official NetHack-5.0 moved 37
   commits past the base in two days, most of them a reformatting
   of the Qt sources; the merge at 332f0fd13 (69af31854) was the
@@ -1363,7 +1384,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
   prefix; 86 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 85 LOW;
-  recounted 2026-12-16, session 394, upstream catch-up 9: no
+  recounted 2026-12-16, session 395: the curses lone ESC-O row
+  closed, one LOW minted (its residue row; eight
+  Upstream-reportable rows);
+  session 394 the same day, upstream catch-up 9: no
   Phase 2 row closed, one LOW minted (the catch-up's residue row;
   the merge itself has Phase 4's catch-up 9 row and updates three
   Upstream-reportable rows);
@@ -1461,7 +1485,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  864 rows closed, 86 open
+  865 rows closed, 86 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -29146,7 +29170,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       the count, the livelog lines and the wishtracker call moved
       into tally_wish(). The rulings above stand (the catch-up 5 row
       in Phase 4 has the battery).
-- [ ] LOW: curses sets iflags.term_gone on a lone ESC-O and never
+- [x] LOW: curses sets iflags.term_gone on a lone ESC-O and never
       clears it (upstream 5.0; minted 2026-09-30, session 161,
       Plan-agent find by code reading; needs a live curses repro).
       win/curses/cursmisc.c: when ESC O arrives with no third
@@ -29161,6 +29185,56 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       zap a wand of wishing. If confirmed, fix in the branch and ship
       an upstream patch (cross-variant delivery). LOW until
       reproduced.
+      CLOSED 2026-12-16 (session 395, BUG-3625, commit pending).
+      REPRODUCED FIRST, on the installed 1e2b299c (battery TG,
+      curses, six games, no gdb before the screen evidence): a
+      wished wand of wishing, `M-O`, zap - the answer gives
+      nothing, the wand goes (0:3) -> (0:2), and the prompt is
+      back at once and then before every command (eight prompts,
+      four answered with Escape; nothing in the inventory, the
+      livelog or the wishtracker); term_gone 1, resume_wish 1; a
+      save and restore brings the prompt back and the wish is
+      granted. ESC alone, ESC then `O` two seconds apart and `M-o`
+      do not set it. The write is cursmisc.c's ERR arm with
+      key=27. The row's "only ever read by makewish()" was out of
+      date: the branch's swim_declined() reads it too, and after
+      `M-O` a "no" at the swim prompt printed nothing. The same on
+      UNMODIFIED UPSTREAM 332f0fd13 (scratch build, battery TGV).
+      REFUTED, mine: a second route through the byte 0x8F - `SS3`
+      is `M(C('O'))`, -113 under NHSTDC, and never matches.
+      FIX: the one line removed from parse_escape_sequence(); the
+      ERR there is the function's own 10 ms wait running out, and
+      a terminal that is really gone fails the caller's next read
+      too.
+      THE REVIEW FOUND SEVEN MORE PRODUCERS of the same stuck flag
+      over three passes, all vanilla's, each ruled "fix now" as
+      its own commit (three AskUserQuestion rounds; the flag
+      itself stays permanent, PRODUCERS ONLY): ESC DEL in curses
+      on a vt100-type terminal, M(127) being -1 (BUG-3626, commit
+      pending); the byte 0xFF at a tty text prompt (BUG-3627,
+      commit pending), at the curses `#` prompt (BUG-3628, commit
+      pending), pushed back after a curses count (BUG-3629, commit
+      pending) and in tty's nested read under Ctrl-C's quit
+      question (BUG-3630, commit pending) - a key held in a char
+      reads as -1 when widened; the MS-DOS and Atari tgetch()
+      (BUG-3631, commit pending; by reading, both ports
+      cross-built, not played); the fuzzer's random key (BUG-3632,
+      commit pending; by reading and a build).
+      TESTS: seven tester runs on the branch and on unmodified
+      against patched upstream, every claim held: each fault of
+      BUG-3625 to BUG-3630 seen on the build before its fix and
+      gone on the build after it; a real terminal loss at the tty
+      wish prompt, the curses wish prompt and the curses `#`
+      prompt still saves, and the wish prompt returns on restore,
+      the same before and after; swim: 12 of 12 declines print
+      the line again; every paniclog absent. Reviewer PASS WITH
+      NOTES three times, nothing blocking. The battery-tested
+      binary (96508f9b) and the installed one (aff30118) differ
+      in three code bytes: the fuzzer fix's two loads and a line
+      constant.
+      UPSTREAM: eight patches cut against 332f0fd13, stacking in
+      both orders, none sent (the Upstream-reportable rows of
+      2026-12-16). 0.9.3 has no such flag.
 - [x] MED: monmove.c onscary() lacks master's scare-immune list
       PORTED 2026-09-19 (session 131, commits `Fix: onscary() lost
       master's scare-immune list.` = d66ed7168 and `Fix: mindless and
@@ -41365,6 +41439,59 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: session 395's residue, the stuck "terminal gone" flag
+      (minted 2026-12-16). Record only; all of it is vanilla's and
+      none is a regression of the eight fixes.
+      (a) The flag stays permanent, by ruling (asked twice,
+      PRODUCERS ONLY): one false alarm still lasts until a save and
+      restore. Known remaining producer: a tester's gdb attach
+      while the game sits in its read. Not read for the char
+      widening: the Windows console key handlers and the PDCurses
+      library.
+      (b) `case SS3:` in curses_convert_keys() and the `key == SS3`
+      tests in parse_escape_sequence() are dead code: SS3 is
+      `M(C('O'))`, -113 under NHSTDC, and getch() returns 143 for
+      the byte. Making it live would turn the last byte of UTF-8
+      letters such as Cyrillic ya (d1 8f) into a keypad prefix.
+      (c) parse_escape_sequence(), by reading (the reviewer's):
+      after ESC the bytes 128..255 lose their top bit (ESC and a
+      UTF-8 lead byte 0xc3 become 'C'); a KEY_* read inside the
+      10 ms wait is eaten (ESC then Backspace under xterm loses
+      the Backspace); its two raw getch() calls pass by the fuzzer
+      hook, so a fuzzed ESC costs 10 ms of real read; the y/n
+      dialog converts the same key twice, so a plain ESC there
+      waits a second 10 ms and can swallow a following key.
+      (d) curses and a resize, seen in battery TG's sixth game:
+      with a menu open the whole screen goes blank, and after the
+      menu closes the message window is drawn short and the status
+      window stays missing until the next resize (`^R` does not
+      bring it back); at `>>` a resize acts as Escape and the rest
+      of the queued messages are never shown and are not in `^P`;
+      at a y/n question it answers with ESC's choice. KEY_RESIZE
+      becomes ESC in curses_convert_keys().
+      (e) After a hangup at the wish prompt the saved message
+      history sometimes holds a "You may wish for an object." that
+      was never on the screen: makewish() is entered once more
+      before the hangup save. It varies from run to run, on the
+      branch and on vanilla, before and after the fixes.
+      (f) `^A` replay reads through pgetchar(), so a typed 0xFF
+      there is EOF for readchar_core(); one is harmless, 21 in a
+      row reach hangup(0). It does not touch the flag.
+      (g) BUG-3629's side effect, by reading: a META key typed
+      after a count is pushed back as 128..254, so the line reader
+      now stores it as a text byte and a menu or the perm_invent
+      scroll prompt now runs a menu command bound to it; both
+      ignored it before.
+      (h) NOT RUN: BUG-3631 on MS-DOS and the Atari (both
+      cross-built; no key code 0xFF could be typed), BUG-3632 under
+      the fuzzer, BUG-3626's command-prompt half (21 ESC DEL in a
+      row reaching hangup(0), the reviewer's reading), the popup
+      getlin with popup_dialog on (rider on Phase 4's fuzzer hook
+      row).
+      (i) Vanilla, comparison only: a wish that merges into a
+      stack prints no period ("e - a dagger"), prinv()'s wording;
+      a `d` stood next to the hero in a few vanilla games started
+      with pettype:none, not looked into.
 - [ ] LOW: session 394's residue, upstream catch-up 9 (minted
       2026-12-16). Record only; none is a regression of the merge.
       (a) After a restore a gem with a borrowed look shows the
@@ -48232,6 +48359,12 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       a8782c966); a player never meets it. Fix with the harness:
       0.9.3's loop, or popup_dialog on the fuzzer's don't-toggle list
       (options.c holds only silent and perm_invent there).
+      RIDER (2026-12-16, session 395, the reviewer on BUG-3625):
+      that wgetnstr() path has no lost-terminal test either - no
+      ERR arm sets iflags.term_gone - so with popup_dialog on a
+      terminal lost at the wish prompt is caught only by the
+      hangup flag or by the forfeit question's own read. The
+      rewrite needs an ERR arm.
 
 ## Phase 5 - Bugfix triage sweep
 
@@ -50180,6 +50313,14 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-14 | Notes from catch-up 8's read of upstream 31fd929e8, none a patch by itself (session 392). (1) plname_from_file() (files.c, d40266813): `char *targetfile` takes fqname()'s `const char *` result, a discarded-qualifier warning on a VAR_PLAYGROUND build; the branch declares it const. (2) c51286bea's comment says exit() runs "no atexit" in the forked child; exit() does run atexit handlers and flushes stdio, _exit() is the call that does not (the reviewer's reading; no handler is registered in the files the branch builds). (3) ttyinv_fixup_gm() (wintty.c, 31fd929e8) names a local `gm`, shadowing the instance global; expect a shadow warning where -Wshadow is on. (4) 8f90166d5, one commit past the pin, uses `otmp3` in meatcorpse() (mon.c), where only `otmp` exists: it does not compile (gcc -fsyntax-only on upstream's tree). (5) By reading: shuffle_customizations() runs after every apply_customizations(), and reset_customcolors() / reset_customsymbols() apply only half, so the second shuffle permutes already-shuffled slots; and clear_symsetentry() purges a set's custom entries, so the config file's glyph lines do not survive `symset` changed away and back (the second seen on the branch). | notes; (1) carried as a one-word local edit in the merge commit; (4) is why the pin stayed - take upstream's repair at the next catch-up; nothing to send. UPDATE 2026-12-16 (session 394, catch-up 9, 69af31854): (1) upstream cast the result itself (000689360) and the branch's `const` went back to `char *`; (3) the local `gm` is gone (4e752efe5, 5bee77114 - the function is ttyinv_fixup_gi() now); (4) repaired by 7bd0cb345, taken. (2) and (5) stand |
 | 2026-12-14 | Windows, the makefile routes: utf8map.c's new include breaks the GUI program's build (session 392, catch-up 8; SEEN in the branch's CI, run 49200129777, on the nmake and MinGW jobs; the makefile lines and windconf.h are upstream's there, so upstream's own nmake and MinGW builds should stop the same way - not checked on upstream's CI). 31fd929e8 added `#ifdef TTY_PERM_INVENT` / `#include "wintty.h"` to src/utf8map.c for ttyinv_fixup_gm(). include/windconf.h defines TTY_PERM_INVENT for both programs and NO_TERMS only under WIN32CON; NetHackW is compiled with -DNOTTYGRAPHICS, so wintty.h's `#ifndef NO_TERMS` arm runs and `#include <curses.h>` fails: "../include/wintty.h:310:10: fatal error: curses.h: No such file or directory" at o/nethackw/utf8map.o (MinGW), C1083 on the same line (nmake). GNUmakefile and Makefile.nmake give PDCurses's directory to the curses objects only; vs/NetHackW/NetHackW.vcxproj puts `$(PDCURSES)` on the whole project's include path, so the Visual Studio build goes through. The call itself is under `#if defined(TTY_GRAPHICS) && defined(TTY_PERM_INVENT)`, and files.c, questpgr.c and windows.c guard the same include with TTY_GRAPHICS. | fixed on the branch (BUG-3623, bddc28b20: the include takes the call's condition; CI run 49201388600 green on all three Windows jobs); a build break, one line; not sent; no patch cut; check upstream's head first. UPDATE 2026-12-16 (session 394, catch-up 9, 69af31854): FIXED UPSTREAM ITS OWN WAY - 4b7f2e17e defines NO_TERMCAP_HEADERS in windconf.h for every Windows program, so wintty.h declares the termcap functions itself instead of including curses.h. Taken with the merge, and utf8map.c's include is vanilla's `#ifdef TTY_PERM_INVENT` again (bddc28b20's condition dropped). Nothing to send; the three Windows jobs of the merge's CI run are the check |
 | 2026-12-14 | A kick that kills the target runs its passive counterattack before killed() (session 393; SEEN on unmodified upstream 000689360, a scratch linux.501 build, 3 games unpatched and 4 patched). kickdmg() (dokick.c) ends `(void) passive(mon, uarmf, TRUE, !DEADMONSTER(mon), AT_KICK, FALSE); if (DEADMONSTER(mon) && !trapkilled) killed(mon);`. A barefoot Valkyrie's #kick on a cockatrice at 1 hit point: "You kick the cockatrice.  You turn to stone...", passive()'s AD_STON arm calls done_in_by(), and with "Die?" y killed() is never reached - the cockatrice is still on fmon with mhp < 1 and never detached. At exit freedynamicdata()'s dmonsfree() frees it: "dmonsfree: 1 removed doesn't match 0 pending on level 1, the Dungeons of Doom" in the paniclog and on the terminal with "Program in disorder!"; with bones saved the same line comes from savebones() over the map, and the bones hold neither its corpse nor its inventory. Any passive that harms the hero from a just-killed monster does it (acid through mdamageu(), the Oracle's missiles, disintegration). Every other attack by the hero kills first (hmon_hitmon(), damageum(), the polymorphed kick loop in kick_monster()). Patched: "You kick the cockatrice.  You kill the cockatrice!  You turn to stone...", killed() -> m_detach() before passive(), no paniclog file. The patch reads DEADMONSTER() before killed() so that a target revived by life saving is still passed as not alive, as hmon_hitmon() does for a weapon hit and as kickdmg() did. No upstream issue or PR searched for yet - do that before sending | fixed on the branch (BUG-3624, a6a1fb9d9); patch cut 2026-12-14 against 000689360, /root/nh50-kick-killed-before-passive.patch (cutpatch.sh: clean tty and curses build, reads back through git mailinfo); not sent |
+| 2026-12-16 | curses: a lone ESC O sets `iflags.term_gone` for good (session 395; SEEN on unmodified upstream 332f0fd13, a scratch linux.501 build, battery TGV, and on the branch). parse_escape_sequence() (win/curses/cursmisc.c) reads on with timeout(10) after ESC; for `ESC O` with no third character the second getch() returns ERR, and e240efa10 ("Restoring a game can return to the wishing prompt") put `iflags.term_gone = 1;` in that arm, where ERR means the wait ran out. Nothing clears the flag. Alt+Shift+O (#overview), then a zapped wand of wishing: "You may wish for an object." / "For what do you wish?", no object, the wand (0:1) -> (0:0), the prompt back at once and before every later command; term_gone 1, resume_wish 1; a save and restore brings the prompt back and the wish is granted. ESC alone, ESC then `O` apart and M-o do not set it. Patched: granted at once, flag 0; a terminal really lost at the wish prompt (the game's window killed) saves and resumes the same on both builds, through the line reader's own ERR arm. No upstream issue or PR found (gh search 2026-12-16) | fixed on the branch (BUG-3625, commit pending); patch cut 2026-12-16 against 332f0fd13, /root/nh50-curses-esc-o-term-gone.patch (cutpatch.sh: clean tty and curses build, reads back through git mailinfo); not sent |
+| 2026-12-16 | curses: ESC DEL is read as a failed read (session 395, the code reviewer's find; SEEN on unmodified upstream 332f0fd13, battery TGV-DELTA, and on the branch). parse_escape_sequence() ends `else if (ret != ERR && ret <= 255) ret = M(ret);` and `M(127)` is -1, the same number as ERR; curses_convert_keys() passes it through and the y/n dialog, the line reader, the `>>` wait and the `#` prompt each set `iflags.term_gone` on it (the y/n dialog also answers with the prompt's default). It needs a terminal type whose kbs is not DEL (vt100, vt220, ansi: kbs=^H); on xterm, tmux, screen and linux types ncurses turns the DEL into KEY_BACKSPACE and the function already returns ESC. Under TERM=vt100: ESC DEL (Alt+Backspace) at "Really save?" closes it, the next wish is thrown away and asked again, term_gone 1. Patched (`&& ret != '\177'`, so ESC DEL is a plain ESC): the wish is granted, flag 0 | fixed on the branch (BUG-3626, commit pending); patch cut 2026-12-16 against 332f0fd13, /root/nh50-curses-esc-del-err.patch (cutpatch.sh); not sent |
+| 2026-12-16 | tty: the byte 0xFF at a text prompt sets `iflags.term_gone` (session 395, the reviewer's find; SEEN on unmodified upstream 332f0fd13, battery TGV-DELTA, and on the branch). hooked_tty_getlin() (win/tty/getline.c) does `c = pgetchar();` and pgetchar() (cmd.c) returns `(char) ch`, so a typed 0xFF (y-diaeresis in Latin-1, an 8-bit Alt+Backspace) is -1 on a signed-char build; e240efa10 added `if (c == EOF) iflags.term_gone = 1;`. A real EOF never arrives there as EOF: tty_nhgetch() sets the flag itself and returns ESC. At the tty wish prompt the byte (tmux `send-keys -H ff`; it is not stripped) closes the prompt and it comes back before every command, term_gone 1. Patched (the two lines removed; the block is e240efa10's parent again): the prompt closes as for ESC - vanilla hands out a random object for the escaped wish, "f - a red gem." - and does not return, flag 0; a terminal really lost at the tty wish prompt saves and resumes the same on both builds | fixed on the branch (BUG-3627, commit pending); patch cut 2026-12-16 against 332f0fd13, /root/nh50-tty-getlin-ff-term-gone.patch (cutpatch.sh); not sent |
+| 2026-12-16 | curses: the byte 0xFF at the `#` prompt sets `iflags.term_gone` (session 395, the reviewer's find; SEEN on unmodified upstream 332f0fd13, battery TGV-DELTA, and on the branch). curses_ext_cmd() (win/curses/cursdial.c) does `letter = pgetchar();` then `if (letter == ERR) iflags.term_gone = 1;` - pgetchar()'s char makes the byte equal to ERR. The prompt closes at once and the next wish is thrown away and asked again. Patched (`letter = nhgetch();`, an int): the prompt stays open with the byte as a character, drawn "# ~?", Escape prints "#~?: unknown extended command.", the wish is granted; a real ERR still arrives as -1 and still sets the flag | fixed on the branch (BUG-3628, commit pending); patch cut 2026-12-16 against 332f0fd13, /root/nh50-curses-extcmd-ff-term-gone.patch (cutpatch.sh); not sent |
+| 2026-12-16 | curses: the key that ends a count is pushed back as a char (session 395, the reviewer's find; SEEN on unmodified upstream 332f0fd13, battery TGV-DELTA2, and on the branch). curses_get_count() (win/curses/cursmisc.c) does `current_char = get_count(...)` (a char) and `ungetch(current_char);`, so a typed 0xFF goes back as -1 and the next curses read takes it for ERR. With menustyle:traditional: `D`, `)`, at "e - 5 daggers? [yn#aq] (n)" type 2 and the byte: "You drop 2 daggers.  f - 3 arrows? [yn#aq] (n)" and at once "That was all." - the next question answered itself - and the next wish is thrown away, term_gone 1. Patched (`ungetch((int) (uchar) current_char)`): the arrows question stays open, the wish is granted, flag 0; `2` then `n` still works | fixed on the branch (BUG-3629, commit pending); patch cut 2026-12-16 against 332f0fd13, /root/nh50-curses-count-ungetch-ff.patch (cutpatch.sh); not sent |
+| 2026-12-16 | tty: the nested key read widens a char (session 395, the reviewer's find; SEEN on unmodified upstream 332f0fd13, battery TGV-DELTA2, and on the branch). tty_nhgetch() (win/tty/wintty.c), entered while a read is already waiting, reads one byte into `char nestbuf` and returns `(int) nestbuf`: 0xFF is EOF, `iflags.term_gone = 1`, ESC. Ctrl-C at the command prompt raises "Really quit without saving? [yn] (n)" from the SIGINT handler; answered with the byte, the question closes, the next wish is thrown away and asked again, term_gone 1. Patched (`(int) (uchar) nestbuf`, what getchar() gives on the ordinary path): the byte is no answer and the question waits for y or n; the wish is granted, flag 0 | fixed on the branch (BUG-3630, commit pending); patch cut 2026-12-16 against 332f0fd13, /root/nh50-tty-nested-read-ff.patch (cutpatch.sh); not sent |
+| 2026-12-16 | MS-DOS and Atari: tgetch() returns -1 for key code 0xFF (session 395, the reviewer's find; BY READING ONLY - both ports cross-built on the branch with the change, neither played). sys/msdos/msdos.c and sys/atari/tos.c hold the key in `char ch` and return `((ch == '\r') ? '\n' : ch)` as an int; tty_nhgetch() takes -1 for EOF and sets `iflags.term_gone` on ports that have no terminal to lose. Reach by reading: MS-DOS with the BIOS option off (BIOSgetch() loops on 0xFF), Atari with it on (DOSgetch() masks to 7 bits). The patch returns `(int) (uchar) ch`; Alt keys then arrive as 128..255, as they do from the Windows console and from getchar(), and the core narrows to char | fixed on the branch (BUG-3631, commit pending); patch cut 2026-12-16 against 332f0fd13, /root/nh50-msdos-atari-tgetch-ff.patch (cutpatch.sh; the two files are not compiled by its Linux build); not sent |
+| 2026-12-16 | The fuzzer's random key 0xFF is read as a lost terminal (session 395, the reviewer's find; by reading and a build, the fuzzer not run). randomkey() (cmd.c) returns char and its "any char" case rolls up to 255 with eight_bit_tty on; `i = randomkey();` in tty_nhgetch() and `ch = randomkey();` in curses_getch() widen 0xFF to -1, EOF or ERR, and `iflags.term_gone` sticks: for the rest of that run makewish() returns before readobjnam(). The patch widens through `(uchar)` at both sites | fixed on the branch (BUG-3632, commit pending); patch cut 2026-12-16 against 332f0fd13, /root/nh50-fuzzer-key-ff-term-gone.patch (cutpatch.sh); not sent |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -50964,6 +51105,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-14 | Upstream catch-up 8 (Phase 2 session 392, "resume phase 2"; AskUserQuestion x2 with two questions, both as recommended; one ruling given unasked; plan approved). (0) START: tree clean and pushed, CI green on 9a2793804; upstream fetched: 31fd929e8, 50 commits past the base e555af127, 48 of them new in three days. (1) THE PICK, three options: MERGE NOW (recommended; taken) over hand-porting the saved-game overflow, the save deletion and the #adjust egg loss, and over holding for the kickdmg() lead. (2) UNASKED, while the trial was being read, the maintainer on 8790cae03 ("Tone down monster summoning effects"): not agreed with, "another alex smith commit that misses the point and goes against our PR to address the monster summoning issue" - NOTHING OF IT COMES IN (mcast_insects()'s smaller count, the cooldown after the nasties spell). (3) RIDERS, three options with the turn numbers of each: KEEP THE BRANCH AS IT IS (recommended; taken) - Death from turn 6, the others from 12, 1 in 3, by 67, 5.0.0's timing - over 0.9.3's (all three from 12) and over upstream 489ac7380's slowdown (12 and 18, 1 in 4). (4) IN THE PLAN, approved as written: upstream's form of the curses menu-key repair with the branch's key-code bound kept, one difference in play named and flagged for veto (a display-only menu no longer closes on the selection keys); the price-quote term taken; the wand table kept without a question; the 3DS port's files taken as upstream's with a Phase 4 row for building and naming it; two follow-ups (the #adjust undo for corpses, the glyph shuffle), which the review grew to three and to a wider form each. (5) NO QUESTION, by the standing rules: the pin held when upstream's next commit turned out not to compile; the reviewer's cheap siblings folded (the mail arm, the compress child's third exit). (6) LESSONS for the memory update: a fix that frees what upstream leaked needs a census of every COPY of the pointer first (the map buffer held one per drawn cell; the reviewer found it, the first sanitizer battery had passed); docrt() is not a free redraw - cls() flushes the message line - so read a redraw helper's body before calling it from a new place; `cp -p` of an edited source into a built scratch tree keeps the old mtime and make then rebuilds nothing (two sanitizer binaries came out byte-equal until the files were touched). (7) AFTER THE PUSH, no question: CI's two red Windows jobs were upstream's own slip in the pinned commit (an include of wintty.h in the GUI program); repaired in one line without re-entering plan mode, said so in the hand-off, and committed by the maintainer (bddc28b20). The reviewer had answered that very question "clean", reading NO_TERMS as defined for the GUI build; it is WIN32CON's only - a "harmless on that platform" answer needs the config header's own lines quoted, and the Windows makefile routes compile each program with its own include path. |
 | 2026-12-14 | The kick fix (Phase 2 session 393, "resume phase 2"; AskUserQuestion x4 with six questions - the pick with the hot patch check, the vanilla launch, the fix shape, two re-asks on corrected premises - all as recommended; plan approved). (0) START: tree clean and pushed at 2b351978b, CI runs 49201388600 and 49202042835 green, installed binary 0148269c, var/save empty. UPSTREAM fetched: NetHack-5.0 at 000689360, twelve commits past the base 31fd929e8 - 7bd0cb345 repairs the meatcorpse() line that did not compile (the next merge no longer breaks the build), 4b7f2e17e is upstream's own answer to the Windows GUI include (NO_TERMCAP_HEADERS in windconf.h, where the branch's bddc28b20 guards the include in utf8map.c: read both at the next merge), a monster pickup message, a cast in files.c, and clang-format passes over ten Qt files the branch does not edit; no trigger, HELD without a question. (1) THE PICK: the kick crash lead, over the 3DS port, the sysconf leftovers and the callee-set census. (2) 0.9.3 HOT PATCH v5 IS LIVE (the maintainer, asked): production = master + v1..v5. (3) THE VANILLA LEG, asked while the branch tester ran: launch now, over waiting and over "by reading". (4) THE FIX SHAPE: KILL FIRST, THEN THE ANSWER, over "a kick-killed monster answers nothing" and "record only". (5) RE-ASKED when the review showed two clauses of that option's text wrong, both mine: a chameleon, doppelganger or sandestin in a borrowed cockatrice shape RISES FIRST, as to a bare-handed punch, over keeping the kick deadly there; a kicked monster that life saving brings back answers AS A DEAD ONE, as on 0.9.3 and as a weapon hit, over the first build's "as a living one". (6) IN THE PLAN, approved with it: the batteries' go-ahead by purpose (the POST battery on the branch and on the scratch vanilla build, a confirming pass, a delta pass for a fold that changes behavior), the upstream patch cut and not sent, no hot patch proposed for 0.9.3. LESSON: "as X already does" in an option is a claim about X - read X's own return (hmon_hitmon() returns `destroyed`, whatever killed() did afterwards) and every early arm of the death routine (mondead()'s life saving and rising arms) before writing it; both corrections came from the review, after the ruling. |
 | 2026-12-16 | Upstream catch-up 9 (Phase 2 session 394, begun 2026-12-15, "resume phase 2"; AskUserQuestion x1 with one question, as recommended; plan approved). (0) START: tree clean and pushed at 4d68af6ab, CI run 49406172093 green on all nine jobs, installed binary 8dadeb6a, var/save empty; upstream fetched: 332f0fd13, 37 commits past the base 31fd929e8 - 000689360 of session 393's check plus 25 more in a day. (1) THE PICK, four options: CATCH-UP 9 (recommended; taken) - upstream had reverted ed4c9bd12, the shuffle rewrite the branch patched in catch-up 8, so the branch was carrying a fix to dropped code - over the sysconf leftovers, the callee-set census and the 3DS port. No crash or gameplay fix the branch lacked was in the range; the trigger was the conflict growing. (2) IN THE PLAN, approved as written: upstream's shuffle whole, the branch's two frees out and the map refresh kept; src/zap.c the branch's (upstream's every-wish livelog line not taken: the branch has 0.9.3's "wished for"); upstream's text where both sides had fixed the same thing (the pickup comment, the cast in plname_from_file(), and - flagged for veto, not vetoed - vanilla's include in utf8map.c now that windconf.h defines NO_TERMCAP_HEADERS); the Qt lines put back in upstream's layout; the batteries' go-ahead with the plan. (3) NO QUESTION, by the standing rules: the reviewer's comment rewording folded (the object file byte-equal before and after); the restore's glyph and the curses copy recorded in the residue row, each shown or read to predate the merge; the pin held (upstream did not move). (4) LESSONS for the memory update: when upstream REVERTS a change the branch patched, the branch's patch hunks that do not touch the reverted lines merge clean and are wrong for the restored code - here a free one line below the restored hand-over, a use-after-free on every custom object glyph - so after a revert, diff the function against the pin's and remove every branch hunk that belonged to the reverted form; a positive control can be blind (the trap build faulted only when a gem kept its own look, 1 game of 3) - read the state that arms it before trusting a clean control. |
+| 2026-12-16 | The stuck "terminal gone" flag (Phase 2 session 395, "resume phase 2"; AskUserQuestion x4 with five questions - three as recommended, two taken wider than recommended; plan approved). (0) START: tree clean and pushed at e54f791e4, CI run 49683278052 green on all nine jobs, installed binary 1e2b299c, var/save empty; upstream fetched: 332f0fd13, nothing past the base. (1) THE PICK, four options: THE CURSES LOST-WISH ROW (recommended; taken - its text named the live curses repro as step 1, which covered the look-first launch) over the restored gem's glyph, the diagonal doorway hurtle and the sysconf leftovers. (2) THE PLAN, approved as written: one line out of parse_escape_sequence(), no reset of the flag, the batteries' go-ahead by purpose (the branch and a scratch build of unmodified and patched upstream, a confirming pass, a delta pass for a fold that changes behavior), the upstream patch cut and not sent. (3) AFTER THE FIRST REVIEW, two questions. Its three sibling producers (ESC DEL on a vt100-type terminal; the byte 0xFF at a tty text prompt; 0xFF at the curses # prompt): I recommended the first two and a LOW row for the third - ALL THREE TAKEN, each its own commit and upstream patch. And, asked again because the plan's "no other producer was found" was no longer true, whether the flag stays permanent: PRODUCERS ONLY (recommended; taken) over a reset at each wish and swim prompt. (4) AFTER THE DELTA REVIEW, three more of the 0xFF family (the curses count push-back; tty's nested read; the MS-DOS and Atari key readers): again I recommended two and a row - ALL THREE TAKEN. (5) AFTER THE SECOND DELTA REVIEW, the fuzzer's random key: FIX NOW (recommended; taken) over a LOW row. (6) NO QUESTION, by the standing rules: the reviewer's optional wording for one comment; the delta legs after each round of folds, covered by the plan's go-ahead; no play leg for the port readers (cross-built, cannot be played here) or for the fuzzer fix (inside the debug_fuzzer branches; the tested and the final binary differ in three code bytes). (7) LESSONS for the memory update: a flag that is set wherever a read returns ERR is only as good as each site's proof that ERR means a lost terminal there - asking the reviewer for every other writer reachable on a live terminal turned a one-line fix into eight; my own second route (the byte 0x8F) rested on a macro I had not expanded under the build's #ifdefs, and the tester refuted it by reading global.h; for same-class siblings offered as "two now, a row for the third" the maintainer took all of them, twice; a fix confined to fuzzer branches can be shown not to touch play by comparing the code sections of the tested and the final binary. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
