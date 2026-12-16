@@ -3305,9 +3305,7 @@ mpickstuff(struct monst *mtmp)
             if (cansee(mtmp->mx, mtmp->my)) {
                 /* call distant_name() for its possible side-effects even
                    if the result won't be printed; do it before the extract
-                   from floor and subsequent pickup by mtmp; name otmp3,
-                   the portion being taken - after a split, otmp is the
-                   portion staying behind */
+                   from floor and subsequent pickup by mtmp */
                 char *otmpname = distant_name(otmp3, doname);
 
                 if (flags.verbose)

@@ -49,6 +49,7 @@
 
 #define TIMED_DELAY
 
+
 /*
  * -----------------------------------------------------------------
  *  The remaining code shouldn't need modification.
@@ -70,6 +71,8 @@
                              Allow paths to be specified for HACKDIR,       \
                              LEVELDIR, SAVEDIR, BONESDIR, DATADIR,          \
                              SCOREDIR, LOCKDIR, CONFIGDIR, and TROUBLEDIR */
+#define NO_TERMCAP_HEADERS  /* GUI, NO_TERMS (console), pdcurses don't need
+			       the termcap headers */
 #ifdef WIN32CON
 #define NO_TERMS
 #define ASCIIGRAPH

@@ -1672,7 +1672,7 @@ plname_from_file(
     char *result = 0;
     int sfstatus = 0;
     boolean safe_to_recompress = FALSE;
-    const char *targetfile;
+    char *targetfile;
 
     Strcpy(gs.SAVEF, filename);
 #ifdef COMPRESS_EXTENSION
@@ -1688,7 +1688,7 @@ plname_from_file(
 
     targetfile =
 #ifdef VAR_PLAYGROUND
-        fqname(gs.SAVEF, SAVEPREFIX, 0);
+        (char *) fqname(gs.SAVEF, SAVEPREFIX, 0);
 #else
         gs.SAVEF;
 #endif

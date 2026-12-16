@@ -723,7 +723,7 @@ apply_customizations(
     struct customization_detail *details;
     struct symset_customization *sc;
     boolean at_least_one = FALSE,
-            do_colors = ((docustomize & do_custom_colors) != 0);
+        do_colors = ((docustomize & do_custom_colors) != 0);
 #ifdef ENHANCED_SYMBOLS
     boolean do_symbols = ((docustomize & do_custom_symbols) != 0);
 #endif
@@ -747,7 +747,7 @@ apply_customizations(
                                              details->content.urep.u.utf8str);
                     }
                 }
-#endif
+#endif  /* ENHANCED_SYMBOLS */
                 if (iflags.customcolors && do_colors) {
                     if (sc->custtype == custom_nhcolor) {
                         gmap = &glyphmap[details->content.ccolor.glyphidx];
@@ -778,9 +778,9 @@ maybe_shuffle_customizations(void)
 
 /* The map is drawn once before the shuffle runs, and each cell keeps a
    copy of its glyph's customization. For an object that copy now shows
-   the look from before and points at memory the shuffle freed, so fetch
-   the shuffled fields again and have the cell printed again. Not
-   docrt(): it would put --More-- after the message on screen */
+   the look from before, through a pointer the shuffle freed or gave to
+   another object, so fetch the shuffled fields again and have the cell
+   printed again. Not docrt(): it would put --More-- after the message */
 staticfn void
 reshow_shuffled_objects(void)
 {
@@ -891,7 +891,7 @@ shuffle_customizations(void)
         for (i = 0; i < NUM_OBJECTS; i++) {
             duplicate[i] = -1;
 #ifdef ENHANCED_SYMBOLS
-            tmp_u[i] =  (struct unicode_representation *) 0;
+            tmp_u[i] = (struct unicode_representation *) 0;
 #endif
             tmp_customcolor[i] = 0;
             tmp_color256idx[i] = 0;
@@ -915,25 +915,21 @@ shuffle_customizations(void)
                 tmp_customcolor[i] = other_customcolor;
                 tmp_color256idx[i] = other_color256idx;
 #ifdef ENHANCED_SYMBOLS
-                if (other && other->utf8str) {
+                if (other) {
                     tmp_u[i] = (struct unicode_representation *) alloc(
                         sizeof *tmp_u[i]);
-                    tmp_u[i]->utf8str =
+                    *tmp_u[i] = *other;
+                    if (other->utf8str != NULL) {
+                        tmp_u[i]->utf8str =
                             (uint8 *) dupstr((const char *) other->utf8str);
-                    tmp_u[i]->utf32ch = other->utf32ch;
+                    }
                 }
 #endif
             } else {
                 tmp_customcolor[i] = obj_glyphs[idx].customcolor;
                 tmp_color256idx[i] = obj_glyphs[idx].color256idx;
 #ifdef ENHANCED_SYMBOLS
-                if (obj_glyphs[idx].u && obj_glyphs[idx].u->utf8str) {
-                    tmp_u[i] = (struct unicode_representation *) alloc(
-                        sizeof *tmp_u[i]);
-                    tmp_u[i]->utf8str = (uint8 *) dupstr(
-                        (const char *) obj_glyphs[idx].u->utf8str);
-                    tmp_u[i]->utf32ch = obj_glyphs[idx].u->utf32ch;
-                }
+                tmp_u[i] = obj_glyphs[idx].u;
 #endif
                 if (
 #ifdef ENHANCED_SYMBOLS
@@ -942,11 +938,6 @@ shuffle_customizations(void)
                     obj_glyphs[idx].customcolor != 0) {
                     duplicate[idx] = i;
 #ifdef ENHANCED_SYMBOLS
-                    /* tmp_u[i] holds a copy, so the original goes */
-                    if (obj_glyphs[idx].u != NULL) {
-                        free((genericptr_t) obj_glyphs[idx].u->utf8str);
-                        free((genericptr_t) obj_glyphs[idx].u);
-                    }
                     obj_glyphs[idx].u = NULL;
 #endif
                     obj_glyphs[idx].customcolor = 0;
@@ -958,20 +949,10 @@ shuffle_customizations(void)
             /* Some glyphmaps may not have been transferred */
 #ifdef ENHANCED_SYMBOLS
             if (obj_glyphs[i].u != NULL) {
-                free((genericptr_t) obj_glyphs[i].u->utf8str);
-                free((genericptr_t) obj_glyphs[i].u);
-                /* stays empty unless a copy is waiting for this slot */
-                obj_glyphs[i].u = NULL;
+                free(obj_glyphs[i].u->utf8str);
+                free(obj_glyphs[i].u);
             }
-            if (tmp_u[i] != NULL && tmp_u[i]->utf8str) {
-                obj_glyphs[i].u = (struct unicode_representation *) alloc(
-                    sizeof *obj_glyphs[i].u);
-                obj_glyphs[i].u->utf8str =
-                    (uint8 *) dupstr((const char *) tmp_u[i]->utf8str);
-                obj_glyphs[i].u->utf32ch = tmp_u[i]->utf32ch;
-                free((genericptr_t) tmp_u[i]->utf8str);
-                free((genericptr_t) tmp_u[i]);
-            }
+            obj_glyphs[i].u = tmp_u[i];
 #endif
             obj_glyphs[i].customcolor = tmp_customcolor[i];
             obj_glyphs[i].color256idx = tmp_color256idx[i];
