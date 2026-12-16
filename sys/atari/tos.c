@@ -49,7 +49,8 @@ tgetch(void)
         ch = BIOSgetch();
     else
         ch = DOSgetch();
-    return ((ch == '\r') ? '\n' : ch);
+    /* a key code is never negative: 0xFF must not read as EOF */
+    return ((ch == '\r') ? '\n' : (int) (uchar) ch);
 }
 
 /*

@@ -86,7 +86,8 @@ tgetch(void)
     if (iflags.grmode && cursor_flag)
         HideCursor();
 #endif
-    return ((ch == '\r') ? '\n' : ch);
+    /* a key code is never negative: 0xFF must not read as EOF */
+    return ((ch == '\r') ? '\n' : (int) (uchar) ch);
 }
 #endif /* TTY_GRAPHICS */
 
