@@ -4297,10 +4297,12 @@ tty_nhgetch(void)
 #endif
         program_state.getting_char++;
 #ifdef UNIX
+        /* the nested read's byte is widened the way getchar() does it,
+           so that 0xFF is a key and not EOF */
         i = (program_state.getting_char == 1)
               ? tgetch()
               : ((read(fileno(stdin), (genericptr_t) &nestbuf, 1) == 1)
-                 ? (int) nestbuf : EOF);
+                 ? (int) (uchar) nestbuf : EOF);
 #else
         i = tgetch();
 #endif
