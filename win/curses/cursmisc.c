@@ -789,7 +789,9 @@ curses_get_count(int first_digit)
                               * number rather than waiting until 2nd digit */
                              GC_ECHOFIRST);
 
-    ungetch(current_char);
+    /* push the key back as a byte: get_count() returns a char, and
+       0xFF pushed back as -1 would be read as ERR */
+    ungetch((int) (uchar) current_char);
     if (current_char == '\033') {     /* Cancelled with escape */
         current_count = -1;
     }
