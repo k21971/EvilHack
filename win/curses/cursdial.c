@@ -476,7 +476,8 @@ curses_ext_cmd(void)
 
         curs_set(1);
         wrefresh(extwin);
-        letter = pgetchar(); /* pgetchar(cmd.c) implements do-again */
+        /* not pgetchar(): its char result can turn byte 0xFF into ERR */
+        letter = nhgetch();
         curs_set(0);
         prompt_width = (int) strlen(cur_choice);
 
