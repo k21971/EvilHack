@@ -17,7 +17,30 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-14, session 393: ONE LOW ROW
+- Phase 2 status (refreshed 2026-12-16, session 394: UPSTREAM
+  CATCH-UP 9, NO PHASE 2 ROW CLOSED. Official NetHack-5.0 moved 37
+  commits past the base in two days, most of them a reformatting
+  of the Qt sources; the merge at 332f0fd13 (69af31854) was the
+  maintainer's pick because upstream took back ed4c9bd12, the
+  glyph shuffle rewrite the branch had patched two days earlier,
+  and went back to handing the glyph pointers from slot to slot.
+  The trial merged one of the branch's two frees in cleanly beside
+  upstream's hand-over: every custom object glyph would have been
+  freed while still in use. Removed in the resolution; a sanitizer
+  build with the line left in read freed memory when the gem came
+  into view, the resolved build did not in tty or curses, through
+  a save and a restore. The map refresh after the shuffle stays.
+  Both sides had fixed three things - the monster pickup message,
+  a warning in plname_from_file(), the Windows GUI build - and the
+  three files are upstream's text again. Not taken: upstream's
+  livelog line for every wish; the branch has its own, in 0.9.3's
+  wording. The Qt files carry EvilHack's menu entries, status
+  fields and conditions in upstream's new layout. Reviewer PASS;
+  the five port builds clean. One LOW minted, the residue row: a
+  gem with a borrowed look shows the custom glyph under the first
+  prompt after a restore, before the merge as after it. NEXT: no
+  slice has a ruling behind it - pick from the LOW rows -
+  session 393, 2026-12-14: ONE LOW ROW
   CLOSED - A KICK THAT KILLED A MONSTER RAN ITS ANSWER BEFORE
   killed(). kickdmg() called passive() first, so a hero who died of
   the answer - a barefoot kick on a nearly dead cockatrice, the
@@ -1339,8 +1362,12 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
-  prefix; 85 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 84 LOW;
-  recounted 2026-12-14, session 393: the kickdmg() row closed,
+  prefix; 86 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 85 LOW;
+  recounted 2026-12-16, session 394, upstream catch-up 9: no
+  Phase 2 row closed, one LOW minted (the catch-up's residue row;
+  the merge itself has Phase 4's catch-up 9 row and updates three
+  Upstream-reportable rows);
+  session 393 on 2026-12-14: the kickdmg() row closed,
   one LOW minted (its residue row);
   session 392 the same day, upstream catch-up 8: no
   Phase 2 row closed, one LOW minted (the catch-up's residue row;
@@ -1434,7 +1461,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  864 rows closed, 85 open
+  864 rows closed, 86 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -2229,7 +2256,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
     the endgame plane order and the Convict / Infidel pet names
     turned out landed in Phase 3 and were ticked by session 310),
     and the standing per-subsystem archive sweep.
-  - 79 LOW: small parity rows, quirks and watch/record-only items.
+  - 85 LOW: small parity rows, quirks and watch/record-only items.
     Session 309 closed the session 302 record pair: a hero under the
     water with goggles sees through puddles and sewage, and a tiny
     hero under a puddle that dries up comes out at once
@@ -41338,6 +41365,56 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: session 394's residue, upstream catch-up 9 (minted
+      2026-12-16). Record only; none is a regression of the merge.
+      (a) After a restore a gem with a borrowed look shows the
+      custom glyph of its own slot until the first prompt is
+      answered: the map is drawn before moveloop_core() runs the
+      pending shuffle, so with `glyph:G_turquoise:U+25C6` a
+      turquoise that looks like a sapphire is drawn as the custom
+      glyph under the welcome --More-- and under wizard mode's
+      "keep the save file?" prompt, and as its plain `*` once the
+      prompt is answered (reshow_shuffled_objects() at the
+      shuffle). Seen in tty and curses on the merge build and,
+      byte for byte, on the build before it (8dadeb6a); a gem with
+      its own look does not change. Vanilla's order. A fix would
+      run the shuffle before the restore's first map draw.
+      (b) By reading, the reviewer's, confirmed in the source:
+      curses keeps its own copy of the glyph pointer per map cell
+      (curses_putch() stores map[y][x].unicode_representation in
+      win/curses/curswins.c; curses_draw_map() -> write_char()
+      reads it, reached from curses_cliparound()). After the
+      shuffle a cell showing a look that no object has holds a
+      freed pointer until the next flush prints the cells that
+      reshow_shuffled_objects() marked. No route found: the
+      shuffle follows start-up or an options command and nothing
+      clips the map before that flush. Vanilla's; narrower since
+      the merge (the rewrite freed every source). Not staged: the
+      leg would be curses in a terminal narrower than the map,
+      after a restore.
+      (c) A wished Grayswandir was "poisoned" in one of the two
+      wish games: mksobj_init()'s 1 in 100 roll for any poisonable
+      weapon, which on this branch and on 0.9.3 is every weapon
+      that is not a launcher or a bludgeon, artifacts included.
+      Not the merge's (mkobj.c and objnam.c are untouched).
+      (d) #conduct: upstream moved the failed-wish clause out of
+      the artifact clause (71668eb0c). Nothing changes here: only
+      a refused artifact wish counts as failed, and readobjnam()
+      has counted it as an artifact wish by then.
+      (e) NOT RUN: the Windows-only half (ttyinv_fixup_gi() and
+      the cells' glyphidx; a symset change with perm_invent on is
+      its only route), first compiled by the push's CI; Qt's
+      paperdoll at a new game with perm_invent off (20db8f100)
+      and the reformatted Qt status window and menus (the Qt6
+      build is clean; no display here); the classic Mac (no CI
+      job, by ruling; the range touches no file of its own); a
+      symset changed away and back in a game (session 392's row,
+      (b)).
+      (f) For the next battery on this code: a sanitizer build of
+      the trap faults only when one of the three gems keeps its
+      own look (2 of 3 control games had all three borrowed and
+      left no report); read objects[].oc_descr_idx by gdb at the
+      first map before trusting a clean game.
 - [ ] LOW: session 393's residue, the kick fix (minted
       2026-12-14). Record only; none is a regression of the fix.
       (a) Vanilla's, wizard mode only, seen by watchpoint in three
@@ -46022,6 +46099,104 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       the 3DS row below and a Phase 2 LOW residue row.
       Official_nh50 fast-forward and the CLAUDE.md repo table: at
       the hand-off.
+- [x] UPSTREAM CATCH-UP 9 to official 5.0.1 work-in-progress -
+      MERGED 2026-12-16 (session 394, begun 2026-12-15; the
+      maintainer's pick at the session's start; plan
+      doc/claude/maintenance-upstream-catchup-9.md).
+      Merge 69af31854 (parents 4d68af6ab + official 332f0fd13,
+      the 5.0.1 WIP head of 2026-12-15), merge base
+      31fd929e8. Source: official upstream through the `vanilla`
+      remote. Range 37 commits / 62 files, 48 of them under
+      win/Qt (clang-format); none is ours. No sysconf, tile file,
+      patchlevel.h, dat/, hints or saved-struct change in the
+      range. Trial (scratch bare clone, `merge-tree
+      --write-tree`): tree 2f74d0b5b, 6 conflicted files, 16
+      blocks. The pin did not move (fetched again before the
+      hand-off).
+      WHY NOW: 3446ff7d0 and 8d4615a0e take ed4c9bd12 back - the
+      shuffle_customizations() rewrite that catch-up 8 brought and
+      the branch patched (BUG-3620) - so the branch was carrying a
+      fix to code upstream had dropped.
+      WHAT IT BRINGS: the shuffle hands each slot's `u` pointer to
+      its new slot again and frees the slots no object uses;
+      8d4615a0e, c52d5e016, 4e752efe5 and 5bee77114,
+      free_all_glyphmap_u() calls ttyinv_fixup_gi() (the new
+      name) for every glyph after the free, and a tty inventory
+      cell records the glyph it shows (`glyphidx`) and is mapped
+      again (TTY_PERM_INVENT: Windows here); 4b7f2e17e,
+      NO_TERMCAP_HEADERS in windconf.h for every Windows program,
+      upstream's own repair of the GUI build break (BUG-3623);
+      8f90166d5 and 7bd0cb345, mpickstuff() names the part of a
+      stack a monster picked up (the branch had it) and
+      meatcorpse() compiles again; 000689360, a cast on fqname()'s
+      result in plname_from_file(); 71668eb0c, show_conduct()
+      prints the failed-wish count outside the artifact clause;
+      20db8f100, moveloop_preamble() calls update_inventory() for
+      Qt with perm_invent off (the paperdoll); four clang-format
+      merges over win/Qt and two .clang-format edits; the Files
+      list; two names in src/.gitignore.
+      NOT TAKEN, in the plan: 71668eb0c and eb7a231d7 in
+      tally_wish(), a "made a wish" livelog line for every wish.
+      The branch logs every wish already as "wished for", 0.9.3's
+      wording, and returns before the tally for a wizard-mode
+      terrain or trap wish. src/zap.c is byte-equal to the branch
+      tip before the merge.
+      RESOLUTIONS: src/glyphs.c takes upstream's last loop;
+      src/zap.c is ours; src/mon.c takes upstream's shorter
+      comment over the same `otmp3` line; win/Qt/qt_main.cpp,
+      qt_stat.cpp and qt_stat.h take upstream's layout with the
+      branch's lines put back in it (seven menu entries and the
+      whole-name cmdname_from_func() calls; the MC, TH, realtime
+      and padding fields and the MC row; wither, slow and phasing;
+      the SICK_ZOMBIE term), the if / else lists in upstream's
+      one-statement-a-line form.
+      Clean hunks changed by hand in the merge commit: (1) THE
+      TRAP - ort merged the branch's free of `obj_glyphs[idx].u`
+      (2bc64c791, right for the rewrite's copies) in cleanly one
+      line below upstream's restored `tmp_u[i] =
+      obj_glyphs[idx].u;`, so the pointer just handed over was
+      freed and then stored and freed again; removed, and the
+      function is byte-equal to the pin's.
+      reshow_shuffled_objects() stays (BUG-3621 is older than the
+      rewrite), its comment reworded: the copies point at memory
+      the shuffle freed or gave to another object. (2)
+      plname_from_file()'s `targetfile` is `char *` again;
+      upstream's cast answers the same warning. (3) utf8map.c's
+      include is vanilla's `#ifdef TTY_PERM_INVENT` again
+      (bddc28b20's condition dropped; flagged for veto in the
+      plan, not vetoed): with NO_TERMCAP_HEADERS wintty.h no
+      longer asks for curses.h.
+      IN PLAY: nothing on tty or curses. Qt fills its paperdoll at
+      the start of a game.
+      VERIFICATION: scratch build of the merge state, 0 warnings;
+      the 47 files only upstream changed equal the pin;
+      evilhack-code-reviewer PASS, three LOW (the superseded
+      archive entries, the comment, the curses copy - the residue
+      row); one tester, five legs: a sanitizer build WITH
+      the trap line read freed memory in tty_print_glyph(), freed
+      at shuffle_customizations(), in the one control game of
+      three where a gem kept its own look; the resolved sanitizer
+      build left no error or leak report in three games (tty with
+      a borrowed look, tty without, curses) through the `i` menu
+      over the gems, a save, a restore and ^R, the cells equal to
+      those before the save once the first prompt was answered;
+      wish livelog lines, wishtracker and #conduct identical on
+      the build before and after; a delta game on the build before
+      for the restore's glyph (the residue row, (a)). Every
+      paniclog empty. The X11, Qt6, MS-DOS, Amiga and Atari port
+      builds: 0 errors, baseline warnings, 3135 tiles. glyphs.o is
+      byte-equal before and after the comment's rewording. Real
+      tree: transplant check (the trial's conflict list and 62
+      files), 61 files staged, byte-equal to the scratch tree,
+      `make clean && make all` with 0 warnings, installed with
+      `SHELLDIR=` (md5 1e2b299c, built before the commit).
+      NOT RUN: Windows and macOS (CI at the push - the first
+      compile of wintty.c's cell changes and of utf8map.c with
+      vanilla's include again); the Qt program; the classic Mac.
+      Updated: three Upstream-reportable rows of 2026-12-14 (the
+      shuffle, the notes, the GUI include). Minted: a Phase 2 LOW
+      residue row. Official_nh50 fast-forward and the CLAUDE.md
+      repo table: at the hand-off.
 - [ ] MED: the Nintendo 3DS port is not built, named or tested
       (minted 2026-12-14, session 392; a PLATFORM PARITY rider -
       5.0 supports the platform since upstream 5e840bc69). The
@@ -50000,10 +50175,10 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-11 | Helmet_off() (do_wear.c) leaves `svc.context.takeoff.cancelled_don` set when the helm is a helm of telepathy: that arm calls setworn() and see_monsters() and then does `return 0`, skipping the tail's `cancelled_don = FALSE` (session 390; the code reviewer's find, then SEEN on the branch's old build, whose arm is vanilla's with EvilHack's helm of caution beside it; vanilla read at the base e555af127 and at ed4c9bd12, not run). The helm has oc_delay 1. A nymph's theft in that move goes steal() -> stop_donning() -> cancel_don(), which sets the flag, -> remove_worn_item() -> Helmet_off(), and the flag stays set (it is in `svc.context`, so through a save too). The next armor piece taken off then skips its undo: gauntlets of dexterity keep their bonus (seen: Dx 15 stays 15 when +3 gauntlets come off), a helm of brilliance its Int and Wis, a cornuthaum its Charisma change, and levitation boots come off with no float_down(). The HELM_OF_SPEED arm beside it calls setworn() early too and then breaks to the tail. | fixed on the branch (BUG-3601, a3494d561: the arm clears the flag before it returns); patch cut 2026-12-11 against 436c447ef, /root/nh50-helmet-off-cancelled-don.patch; not sent |
 | 2026-12-11 | An rc-file binding of the space key is rewritten at start-up: initoptions_finish() calls update_rest_on_space() (cmd.c) after the rc file is read, and with rest_on_space off it calls cmdbind_add(' ', unrestonspace, FALSE) for the command that is already bound, whose in-place arm frees the binding's `param` and sets `userbind` FALSE (session 390; SEEN on the branch, whose six binding functions are byte for byte upstream's at 436c447ef). `BIND=<space>:toggle(autopickup)` comes out as toggle with no parameter and space prints "Use #optionsfull to set any option instead."; any rc binding of space, `BIND=<space>:search` included, is left out of get_changed_key_binds(), so "view changed key binds" does not list it and #saveoptions does not write it. A number_pad line after the BIND line, or a number_pad change in the game, goes the same way through reset_commands(). Not covered by the fix, seen: after rest_on_space has been switched on and then off in one game the space binding comes back with no parameter and no user mark. The reviewer's neighbours in reset_commands(), by reading: its restore loop overwrites a user's binding on a former direction key in place, its backup loop keeps only `cmd`, and M-2 stays unbound after number_pad on then off. | fixed on the branch (BUG-3604, 5ac5f3690: update_rest_on_space() returns when the binding already holds the command it would set); patch cut 2026-12-11 against 436c447ef, ONE patch with the toggle_bool_option() row of 2026-12-03 because this fix makes that freed read reachable from an rc line, /root/nh50-toggle-space-binding.patch; not sent |
 | 2026-12-11 | polyself()'s merge arm (polyself.c) moves worn dragon scale mail from `uarm` to `uskin` with a bare pointer write, not through setworn(), so a put-on or take-off still under way is not settled (session 391; SEEN on unmodified upstream 436c447ef, testers V and V-DELTA, seven games, unpatched against patched scratch builds). (1) Going on: the mail has oc_delay 5; a genetic engineer's hit in those moves merges the hero ("Your blue scale mail reverts to scales as you merge with them."), the hero is a helpless dragon for the rest of the delay, Armor_on() then returns at `if (!uarm)`, and back in human form the scales are worn with `known` 0 and dragon_armor_handling() never run - blue gives no speed, and taking it off prints "You slow down." (2) Queued in an interrupted `A`: `svc.context.takeoff.what` and `.mask` keep WORN_ARMOR, `A` as the dragon says "You continue disrobing." and do_takeoff() calls cursed() on a null `uarm`: impossible "cursed without otmp", a paniclog line. (3) Coming off with `T`: Armor_off() fires on the empty slot after the delay (by reading on vanilla; seen on the branch, whose scales are cloaks). Not covered, vanilla's and by reading only: break_armor()'s `if (donning(otmp)) cancel_don();` arms wake a sleeper and drop an unrelated parked callback after an interrupted `A` (session 391's residue row, item (a)). No upstream issue or PR names the merge, Armor_on() or the impossible (searched 2026-12-11) | fixed on the branch (BUG-3609, BUG-3610, d05947d87: settle_don() ahead of the merge); patch cut 2026-12-11 against 436c447ef, /root/nh50-merge-armor-donning.patch (unmul("") for a parked Armor_on(), cancel_don() for a parked Armor_off(), `takeoff.what` and the mask bit cleared; the revised patch's three routes ran on a scratch build); not sent |
-| 2026-12-14 | Custom object glyphs read freed memory after the shuffle (session 392, catch-up 8; SEEN on an AddressSanitizer build of the branch merged up to 31fd929e8 with upstream's glyphs.c unchanged, 4 games of 4; not run on an unmodified upstream build). ed4c9bd12 rewrote shuffle_customizations() (glyphs.c) to copy: its last loop frees `obj_glyphs[i].u` for a slot that no object's oc_descr_idx points at and assigns a new one only `if (tmp_u[i] != NULL && tmp_u[i]->utf8str)`, so such a slot keeps the freed pointer; the non-duplicate arm copies the source and then sets `obj_glyphs[idx].u = NULL` without freeing it. A slot is unused when a gem borrowed a look (COPY_OBJ_DESCR() in o_init.c: turquoise, aquamarine, fluorite). Repro: `OPTIONS=symset:Enhanced1` and `OPTIONS=glyph:G_turquoise:U+25C6` (the same for G_aquamarine, G_fluorite and their piletop ids), start games until one of the three has another gem's look, wish for it and drop it: heap-use-after-free read in tty_print_glyph() when it comes into view, or in free_all_glyphmap_u() at save or #quit. SECOND HALF, older than the rewrite, seen on the branch before the merge as a wrong glyph: the map is drawn once before moveloop_core() runs the pending shuffle, show_glyph() copies the glyph_map entry with its `u` pointer into gg.gbuf and its change test does not compare `u`, so after a restore a gem with a borrowed look shows the custom glyph until its square is redrawn, and a reprint from gg.gbuf (tty's docorner() -> row_refresh() when a corner menu closes) reads whatever the shuffle freed - which is why freeing the copied sources alone is not a fix (seen: that build read freed memory under the first `i` after a restore), and docrt() after the shuffle is not one either (cls() flushes the message line, so the welcome line gains a --More--; seen). | fixed on the branch (BUG-3620, BUG-3621, 2bc64c791: the two frees, and reshow_shuffled_objects() takes `u`, customcolor and color256idx again for every gg.gbuf cell showing an object and marks it for printing); crash class; not sent; no patch cut; check upstream's head first - 31fd929e8's ttyinv_fixup_gm() is its fix for the neighbouring tty inventory copies |
+| 2026-12-14 | Custom object glyphs read freed memory after the shuffle (session 392, catch-up 8; SEEN on an AddressSanitizer build of the branch merged up to 31fd929e8 with upstream's glyphs.c unchanged, 4 games of 4; not run on an unmodified upstream build). ed4c9bd12 rewrote shuffle_customizations() (glyphs.c) to copy: its last loop frees `obj_glyphs[i].u` for a slot that no object's oc_descr_idx points at and assigns a new one only `if (tmp_u[i] != NULL && tmp_u[i]->utf8str)`, so such a slot keeps the freed pointer; the non-duplicate arm copies the source and then sets `obj_glyphs[idx].u = NULL` without freeing it. A slot is unused when a gem borrowed a look (COPY_OBJ_DESCR() in o_init.c: turquoise, aquamarine, fluorite). Repro: `OPTIONS=symset:Enhanced1` and `OPTIONS=glyph:G_turquoise:U+25C6` (the same for G_aquamarine, G_fluorite and their piletop ids), start games until one of the three has another gem's look, wish for it and drop it: heap-use-after-free read in tty_print_glyph() when it comes into view, or in free_all_glyphmap_u() at save or #quit. SECOND HALF, older than the rewrite, seen on the branch before the merge as a wrong glyph: the map is drawn once before moveloop_core() runs the pending shuffle, show_glyph() copies the glyph_map entry with its `u` pointer into gg.gbuf and its change test does not compare `u`, so after a restore a gem with a borrowed look shows the custom glyph until its square is redrawn, and a reprint from gg.gbuf (tty's docorner() -> row_refresh() when a corner menu closes) reads whatever the shuffle freed - which is why freeing the copied sources alone is not a fix (seen: that build read freed memory under the first `i` after a restore), and docrt() after the shuffle is not one either (cls() flushes the message line, so the welcome line gains a --More--; seen). | fixed on the branch (BUG-3620, BUG-3621, 2bc64c791: the two frees, and reshow_shuffled_objects() takes `u`, customcolor and color256idx again for every gg.gbuf cell showing an object and marks it for printing); crash class; not sent; no patch cut; check upstream's head first - 31fd929e8's ttyinv_fixup_gm() is its fix for the neighbouring tty inventory copies. UPDATE 2026-12-16 (session 394, catch-up 9, 69af31854): THE FIRST HALF IS GONE UPSTREAM - 3446ff7d0 and 8d4615a0e reverted ed4c9bd12, the shuffle hands the pointers over again, and the branch's two frees went with the merge (one of them merged in cleanly beside upstream's hand-over and would have freed a glyph still in use; removed in the resolution, a sanitizer build with it faulted). Nothing to send for BUG-3620. THE SECOND HALF IS STILL VANILLA'S at 332f0fd13, by reading: maybe_shuffle_customizations() refreshes no drawn cell, so gg.gbuf keeps the look from before the shuffle and, for a slot no object uses, the pointer its last loop freed. The patch to cut is that half alone (BUG-3621, reshow_shuffled_objects()); run it on unmodified upstream first |
 | 2026-12-14 | #adjust's undo still loses the split-off half of a stack of revivable corpses or of flavored mail (session 392, catch-up 8; SEEN on the branch merged up to 31fd929e8 with upstream's mergable() unchanged, and for mail on the build before the merge; not run on an unmodified upstream build). a3705256c (GitHub #1780) gave mergable() the exception splitting_obj_exception() for hatching eggs only. doorganize_core()'s `(void) merged(&splitting, &obj); /* undo split */` fails the same way for a corpse whose kind is_reviver() (the arm beside the egg test) and for a scroll of mail with spe > 0 whose two halves' o_ids differ in parity (the MAIL_STRUCTURES arm): the half taken out by extract_nobj() stays OBJ_FREE, with the timers obj_split_timers() copied for a corpse. Repro: 52 letters in use, a wished "3 troll corpses" (or "scroll of mail" made a stack of 2), `#adjust`, count 2 (1), the stack, and another stack's letter: "Your pack is too full." and the stack is short, the other half in no list with a REVIVE_MON or ROT_CORPSE timer queued. With such halves present `S` panicked on the branch, "obj_is_local: unhandled object location 0" from save_timers(), and the panic save panicked again (the half it named was a zombifying corpse's, EvilHack's own kind; a troll corpse's half was in the same state). ESC at the "Split N to what" prompt leaves two stacks on one letter. | fixed on the branch (BUG-3617, BUG-3619, eaeb68778: the helper is the plain parent / child id test and guards the reviver and mail arms as well as the egg one; BUG-3618 is the same for EvilHack's own zombifying corpses); crash class for corpses; not sent; no patch cut |
-| 2026-12-14 | Notes from catch-up 8's read of upstream 31fd929e8, none a patch by itself (session 392). (1) plname_from_file() (files.c, d40266813): `char *targetfile` takes fqname()'s `const char *` result, a discarded-qualifier warning on a VAR_PLAYGROUND build; the branch declares it const. (2) c51286bea's comment says exit() runs "no atexit" in the forked child; exit() does run atexit handlers and flushes stdio, _exit() is the call that does not (the reviewer's reading; no handler is registered in the files the branch builds). (3) ttyinv_fixup_gm() (wintty.c, 31fd929e8) names a local `gm`, shadowing the instance global; expect a shadow warning where -Wshadow is on. (4) 8f90166d5, one commit past the pin, uses `otmp3` in meatcorpse() (mon.c), where only `otmp` exists: it does not compile (gcc -fsyntax-only on upstream's tree). (5) By reading: shuffle_customizations() runs after every apply_customizations(), and reset_customcolors() / reset_customsymbols() apply only half, so the second shuffle permutes already-shuffled slots; and clear_symsetentry() purges a set's custom entries, so the config file's glyph lines do not survive `symset` changed away and back (the second seen on the branch). | notes; (1) carried as a one-word local edit in the merge commit; (4) is why the pin stayed - take upstream's repair at the next catch-up; nothing to send |
-| 2026-12-14 | Windows, the makefile routes: utf8map.c's new include breaks the GUI program's build (session 392, catch-up 8; SEEN in the branch's CI, run 49200129777, on the nmake and MinGW jobs; the makefile lines and windconf.h are upstream's there, so upstream's own nmake and MinGW builds should stop the same way - not checked on upstream's CI). 31fd929e8 added `#ifdef TTY_PERM_INVENT` / `#include "wintty.h"` to src/utf8map.c for ttyinv_fixup_gm(). include/windconf.h defines TTY_PERM_INVENT for both programs and NO_TERMS only under WIN32CON; NetHackW is compiled with -DNOTTYGRAPHICS, so wintty.h's `#ifndef NO_TERMS` arm runs and `#include <curses.h>` fails: "../include/wintty.h:310:10: fatal error: curses.h: No such file or directory" at o/nethackw/utf8map.o (MinGW), C1083 on the same line (nmake). GNUmakefile and Makefile.nmake give PDCurses's directory to the curses objects only; vs/NetHackW/NetHackW.vcxproj puts `$(PDCURSES)` on the whole project's include path, so the Visual Studio build goes through. The call itself is under `#if defined(TTY_GRAPHICS) && defined(TTY_PERM_INVENT)`, and files.c, questpgr.c and windows.c guard the same include with TTY_GRAPHICS. | fixed on the branch (BUG-3623, bddc28b20: the include takes the call's condition; CI run 49201388600 green on all three Windows jobs); a build break, one line; not sent; no patch cut; check upstream's head first |
+| 2026-12-14 | Notes from catch-up 8's read of upstream 31fd929e8, none a patch by itself (session 392). (1) plname_from_file() (files.c, d40266813): `char *targetfile` takes fqname()'s `const char *` result, a discarded-qualifier warning on a VAR_PLAYGROUND build; the branch declares it const. (2) c51286bea's comment says exit() runs "no atexit" in the forked child; exit() does run atexit handlers and flushes stdio, _exit() is the call that does not (the reviewer's reading; no handler is registered in the files the branch builds). (3) ttyinv_fixup_gm() (wintty.c, 31fd929e8) names a local `gm`, shadowing the instance global; expect a shadow warning where -Wshadow is on. (4) 8f90166d5, one commit past the pin, uses `otmp3` in meatcorpse() (mon.c), where only `otmp` exists: it does not compile (gcc -fsyntax-only on upstream's tree). (5) By reading: shuffle_customizations() runs after every apply_customizations(), and reset_customcolors() / reset_customsymbols() apply only half, so the second shuffle permutes already-shuffled slots; and clear_symsetentry() purges a set's custom entries, so the config file's glyph lines do not survive `symset` changed away and back (the second seen on the branch). | notes; (1) carried as a one-word local edit in the merge commit; (4) is why the pin stayed - take upstream's repair at the next catch-up; nothing to send. UPDATE 2026-12-16 (session 394, catch-up 9, 69af31854): (1) upstream cast the result itself (000689360) and the branch's `const` went back to `char *`; (3) the local `gm` is gone (4e752efe5, 5bee77114 - the function is ttyinv_fixup_gi() now); (4) repaired by 7bd0cb345, taken. (2) and (5) stand |
+| 2026-12-14 | Windows, the makefile routes: utf8map.c's new include breaks the GUI program's build (session 392, catch-up 8; SEEN in the branch's CI, run 49200129777, on the nmake and MinGW jobs; the makefile lines and windconf.h are upstream's there, so upstream's own nmake and MinGW builds should stop the same way - not checked on upstream's CI). 31fd929e8 added `#ifdef TTY_PERM_INVENT` / `#include "wintty.h"` to src/utf8map.c for ttyinv_fixup_gm(). include/windconf.h defines TTY_PERM_INVENT for both programs and NO_TERMS only under WIN32CON; NetHackW is compiled with -DNOTTYGRAPHICS, so wintty.h's `#ifndef NO_TERMS` arm runs and `#include <curses.h>` fails: "../include/wintty.h:310:10: fatal error: curses.h: No such file or directory" at o/nethackw/utf8map.o (MinGW), C1083 on the same line (nmake). GNUmakefile and Makefile.nmake give PDCurses's directory to the curses objects only; vs/NetHackW/NetHackW.vcxproj puts `$(PDCURSES)` on the whole project's include path, so the Visual Studio build goes through. The call itself is under `#if defined(TTY_GRAPHICS) && defined(TTY_PERM_INVENT)`, and files.c, questpgr.c and windows.c guard the same include with TTY_GRAPHICS. | fixed on the branch (BUG-3623, bddc28b20: the include takes the call's condition; CI run 49201388600 green on all three Windows jobs); a build break, one line; not sent; no patch cut; check upstream's head first. UPDATE 2026-12-16 (session 394, catch-up 9, 69af31854): FIXED UPSTREAM ITS OWN WAY - 4b7f2e17e defines NO_TERMCAP_HEADERS in windconf.h for every Windows program, so wintty.h declares the termcap functions itself instead of including curses.h. Taken with the merge, and utf8map.c's include is vanilla's `#ifdef TTY_PERM_INVENT` again (bddc28b20's condition dropped). Nothing to send; the three Windows jobs of the merge's CI run are the check |
 | 2026-12-14 | A kick that kills the target runs its passive counterattack before killed() (session 393; SEEN on unmodified upstream 000689360, a scratch linux.501 build, 3 games unpatched and 4 patched). kickdmg() (dokick.c) ends `(void) passive(mon, uarmf, TRUE, !DEADMONSTER(mon), AT_KICK, FALSE); if (DEADMONSTER(mon) && !trapkilled) killed(mon);`. A barefoot Valkyrie's #kick on a cockatrice at 1 hit point: "You kick the cockatrice.  You turn to stone...", passive()'s AD_STON arm calls done_in_by(), and with "Die?" y killed() is never reached - the cockatrice is still on fmon with mhp < 1 and never detached. At exit freedynamicdata()'s dmonsfree() frees it: "dmonsfree: 1 removed doesn't match 0 pending on level 1, the Dungeons of Doom" in the paniclog and on the terminal with "Program in disorder!"; with bones saved the same line comes from savebones() over the map, and the bones hold neither its corpse nor its inventory. Any passive that harms the hero from a just-killed monster does it (acid through mdamageu(), the Oracle's missiles, disintegration). Every other attack by the hero kills first (hmon_hitmon(), damageum(), the polymorphed kick loop in kick_monster()). Patched: "You kick the cockatrice.  You kill the cockatrice!  You turn to stone...", killed() -> m_detach() before passive(), no paniclog file. The patch reads DEADMONSTER() before killed() so that a target revived by life saving is still passed as not alive, as hmon_hitmon() does for a weapon hit and as kickdmg() did. No upstream issue or PR searched for yet - do that before sending | fixed on the branch (BUG-3624, a6a1fb9d9); patch cut 2026-12-14 against 000689360, /root/nh50-kick-killed-before-passive.patch (cutpatch.sh: clean tty and curses build, reads back through git mailinfo); not sent |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
@@ -50788,6 +50963,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-11 | The scaled armor slice (Phase 2 session 391, second slice; AskUserQuestion x3 with six questions - four as recommended, one against, one asked without a recommendation; plan approved, then corrected). (1) ASKED ON A WRONG PREMISE, MINE: the row's note (a), by reading since session 387, said a monster's dragon-scaled suit answers the hero only when the monster has a passive attack of its own. Offered: the armor answers by itself (recommended), the same without the instant kills, leave as 0.9.3 plays; ruled the first, and the plan was approved on it. (2) REFUTED BY THE BATTERY'S PRE LEG: on the build before the change the suit answered 19 of 60 landed hits and Dragonbane seared a dragon-shaped hero. An unused attack slot is all zeros and AT_NONE is 0, so passive()'s search stops at the first EMPTY slot and goes on to the armor block; its early return is taken only by a monster with all six slots in use, and none exists. The armor has answered all along, on 0.9.3 too, and the ruling described what already plays. (3) RE-ASKED WITH THE TRUE PREMISE: the helper that also runs the block from the early return is KEPT (no change in play today; rejected: drop it and land only the fixes). (4) FROM THE REVIEW (CONDITIONAL PASS on two rulings), three questions: the hero's AUTOMATIC extra attacks (a vampire's or draugr's bite, an illithid's tentacle, a demon's sting, a centaur or tortle Monk's free kick) are HELD BACK from a black-scaled wearer under 50% disintegration resistance, as from a black dragon (rejected: leave them, 1 landed automatic attack in 120 fatal); a wearer the blow KILLED answers nothing, which only a kick could reach (rejected: it answers on a kick); DRAGONBANE SEARS ON A LANDED BLOW ONLY, BOTH SIDES - against the recommendation (hero side only), and confirmed when re-asked with the true premise that the hero side had been live on 0.9.3 too, so both sides change from 0.9.3 (rejected: every attempt as 0.9.3; hero side only). (5) NOT ASKED: the reviewer's L3 (the same weapon look-up in passive()'s own disintegration arm) and L4 (annotations, a comment) were taken; the two notes of the row (the Hand of Vecna wielded; the weapon looked up again) were part of the first ruled option. (6) LESSON, recorded for the memory update: a "this code never runs" premise read off a gate goes to a PRE leg or to the data the gate reads BEFORE a ruling is asked on it. |
 | 2026-12-14 | Upstream catch-up 8 (Phase 2 session 392, "resume phase 2"; AskUserQuestion x2 with two questions, both as recommended; one ruling given unasked; plan approved). (0) START: tree clean and pushed, CI green on 9a2793804; upstream fetched: 31fd929e8, 50 commits past the base e555af127, 48 of them new in three days. (1) THE PICK, three options: MERGE NOW (recommended; taken) over hand-porting the saved-game overflow, the save deletion and the #adjust egg loss, and over holding for the kickdmg() lead. (2) UNASKED, while the trial was being read, the maintainer on 8790cae03 ("Tone down monster summoning effects"): not agreed with, "another alex smith commit that misses the point and goes against our PR to address the monster summoning issue" - NOTHING OF IT COMES IN (mcast_insects()'s smaller count, the cooldown after the nasties spell). (3) RIDERS, three options with the turn numbers of each: KEEP THE BRANCH AS IT IS (recommended; taken) - Death from turn 6, the others from 12, 1 in 3, by 67, 5.0.0's timing - over 0.9.3's (all three from 12) and over upstream 489ac7380's slowdown (12 and 18, 1 in 4). (4) IN THE PLAN, approved as written: upstream's form of the curses menu-key repair with the branch's key-code bound kept, one difference in play named and flagged for veto (a display-only menu no longer closes on the selection keys); the price-quote term taken; the wand table kept without a question; the 3DS port's files taken as upstream's with a Phase 4 row for building and naming it; two follow-ups (the #adjust undo for corpses, the glyph shuffle), which the review grew to three and to a wider form each. (5) NO QUESTION, by the standing rules: the pin held when upstream's next commit turned out not to compile; the reviewer's cheap siblings folded (the mail arm, the compress child's third exit). (6) LESSONS for the memory update: a fix that frees what upstream leaked needs a census of every COPY of the pointer first (the map buffer held one per drawn cell; the reviewer found it, the first sanitizer battery had passed); docrt() is not a free redraw - cls() flushes the message line - so read a redraw helper's body before calling it from a new place; `cp -p` of an edited source into a built scratch tree keeps the old mtime and make then rebuilds nothing (two sanitizer binaries came out byte-equal until the files were touched). (7) AFTER THE PUSH, no question: CI's two red Windows jobs were upstream's own slip in the pinned commit (an include of wintty.h in the GUI program); repaired in one line without re-entering plan mode, said so in the hand-off, and committed by the maintainer (bddc28b20). The reviewer had answered that very question "clean", reading NO_TERMS as defined for the GUI build; it is WIN32CON's only - a "harmless on that platform" answer needs the config header's own lines quoted, and the Windows makefile routes compile each program with its own include path. |
 | 2026-12-14 | The kick fix (Phase 2 session 393, "resume phase 2"; AskUserQuestion x4 with six questions - the pick with the hot patch check, the vanilla launch, the fix shape, two re-asks on corrected premises - all as recommended; plan approved). (0) START: tree clean and pushed at 2b351978b, CI runs 49201388600 and 49202042835 green, installed binary 0148269c, var/save empty. UPSTREAM fetched: NetHack-5.0 at 000689360, twelve commits past the base 31fd929e8 - 7bd0cb345 repairs the meatcorpse() line that did not compile (the next merge no longer breaks the build), 4b7f2e17e is upstream's own answer to the Windows GUI include (NO_TERMCAP_HEADERS in windconf.h, where the branch's bddc28b20 guards the include in utf8map.c: read both at the next merge), a monster pickup message, a cast in files.c, and clang-format passes over ten Qt files the branch does not edit; no trigger, HELD without a question. (1) THE PICK: the kick crash lead, over the 3DS port, the sysconf leftovers and the callee-set census. (2) 0.9.3 HOT PATCH v5 IS LIVE (the maintainer, asked): production = master + v1..v5. (3) THE VANILLA LEG, asked while the branch tester ran: launch now, over waiting and over "by reading". (4) THE FIX SHAPE: KILL FIRST, THEN THE ANSWER, over "a kick-killed monster answers nothing" and "record only". (5) RE-ASKED when the review showed two clauses of that option's text wrong, both mine: a chameleon, doppelganger or sandestin in a borrowed cockatrice shape RISES FIRST, as to a bare-handed punch, over keeping the kick deadly there; a kicked monster that life saving brings back answers AS A DEAD ONE, as on 0.9.3 and as a weapon hit, over the first build's "as a living one". (6) IN THE PLAN, approved with it: the batteries' go-ahead by purpose (the POST battery on the branch and on the scratch vanilla build, a confirming pass, a delta pass for a fold that changes behavior), the upstream patch cut and not sent, no hot patch proposed for 0.9.3. LESSON: "as X already does" in an option is a claim about X - read X's own return (hmon_hitmon() returns `destroyed`, whatever killed() did afterwards) and every early arm of the death routine (mondead()'s life saving and rising arms) before writing it; both corrections came from the review, after the ruling. |
+| 2026-12-16 | Upstream catch-up 9 (Phase 2 session 394, begun 2026-12-15, "resume phase 2"; AskUserQuestion x1 with one question, as recommended; plan approved). (0) START: tree clean and pushed at 4d68af6ab, CI run 49406172093 green on all nine jobs, installed binary 8dadeb6a, var/save empty; upstream fetched: 332f0fd13, 37 commits past the base 31fd929e8 - 000689360 of session 393's check plus 25 more in a day. (1) THE PICK, four options: CATCH-UP 9 (recommended; taken) - upstream had reverted ed4c9bd12, the shuffle rewrite the branch patched in catch-up 8, so the branch was carrying a fix to dropped code - over the sysconf leftovers, the callee-set census and the 3DS port. No crash or gameplay fix the branch lacked was in the range; the trigger was the conflict growing. (2) IN THE PLAN, approved as written: upstream's shuffle whole, the branch's two frees out and the map refresh kept; src/zap.c the branch's (upstream's every-wish livelog line not taken: the branch has 0.9.3's "wished for"); upstream's text where both sides had fixed the same thing (the pickup comment, the cast in plname_from_file(), and - flagged for veto, not vetoed - vanilla's include in utf8map.c now that windconf.h defines NO_TERMCAP_HEADERS); the Qt lines put back in upstream's layout; the batteries' go-ahead with the plan. (3) NO QUESTION, by the standing rules: the reviewer's comment rewording folded (the object file byte-equal before and after); the restore's glyph and the curses copy recorded in the residue row, each shown or read to predate the merge; the pin held (upstream did not move). (4) LESSONS for the memory update: when upstream REVERTS a change the branch patched, the branch's patch hunks that do not touch the reverted lines merge clean and are wrong for the restored code - here a free one line below the restored hand-over, a use-after-free on every custom object glyph - so after a revert, diff the function against the pin's and remove every branch hunk that belonged to the reverted form; a positive control can be blind (the trap build faulted only when a gem kept its own look, 1 game of 3) - read the state that arms it before trusting a clean control. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 

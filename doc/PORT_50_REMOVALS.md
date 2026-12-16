@@ -919,6 +919,12 @@ tracker; sNNN = port session.
 
 - [x] Wish livelog `, got "<object>"` tail (s231, BUG-2385, 5e9136d4a;
   5.0's "declined to make a wish" line KEPT and tagged).
+- [x] Upstream's livelog line for every wish, `made a wish -
+  "<request>"` with the conduct flag (upstream 71668eb0c and
+  eb7a231d7, 2026-12-15, arrived with catch-up 9 and never played) ->
+  the branch's own line kept: `wished for "<request>"` for every wish
+  after the first, 0.9.3's wording. A catch-up hunk in makewish() or
+  tally_wish() keeps the branch's side (in the plan, s394, 69af31854).
 - [x] "<unique> has been killed" livelog for kills by neither hero
   nor pet (692008bd7).
 - [x] "invisible " before a unique in death reasons (BUG-1857,
