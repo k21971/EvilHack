@@ -4286,7 +4286,8 @@ tty_nhgetch(void)
     if (WIN_MESSAGE != WIN_ERR && wins[WIN_MESSAGE])
         wins[WIN_MESSAGE]->flags &= ~WIN_STOP;
     if (iflags.debug_fuzzer) {
-        i = randomkey();
+        /* a random key is a byte: its char value 0xFF is not EOF */
+        i = (int) (uchar) randomkey();
     } else {
 #ifdef RESIZABLE
         /* a redraw here would wipe a --More-- that is waiting for

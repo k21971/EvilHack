@@ -38,7 +38,8 @@ curses_getch(void)
     boolean timeoutset = FALSE;
 
     if (iflags.debug_fuzzer) {
-        ch = randomkey();
+        /* a random key is a byte: its char value 0xFF is not ERR */
+        ch = (int) (uchar) randomkey();
     } else if (iflags.idlecheckpoint) {
         boolean done_a_checkpoint = FALSE;
 
