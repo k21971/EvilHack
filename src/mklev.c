@@ -818,7 +818,7 @@ makeniche(int trap_type)
                     if (rn2(3))
                         (void) mkcorpstat(CORPSE, (struct monst *) 0,
                                           mkclass(S_HUMAN, 0), xx,
-                                          yy + dy, TRUE);
+                                          yy + dy, CORPSTAT_INIT);
                 }
                 if (!svl.level.flags.noteleport)
                     (void) mksobj_at(SCR_TELEPORTATION, xx, yy + dy, TRUE,

@@ -2464,7 +2464,39 @@ mkcorpstat(
             start_corpse_timeout(otmp);
         }
     }
+    /* the flags may have named no sex, and the species is final now */
+    corpse_fix_gender(otmp);
     return otmp;
+}
+
+/* the corpse of a species that has only one sex records that one,
+   whatever it was made with (none, or the sex its monster had before it
+   was polymorphed), as a random corpse does in
+   mandatory_initializations(); corpses stack by sex, so a killed
+   lichen's and a wished one's must agree; a species of two sexes keeps
+   what it has, except a neuter mark left from another species, which
+   becomes no sex at all */
+void
+corpse_fix_gender(struct obj *otmp)
+{
+    struct permonst *ptr;
+    int gndr;
+
+    if (otmp->otyp != CORPSE || !ismnum(otmp->corpsenm))
+        return;
+
+    ptr = &mons[otmp->corpsenm];
+    if (is_neuter(ptr))
+        gndr = CORPSTAT_NEUTER;
+    else if (is_female(ptr))
+        gndr = CORPSTAT_FEMALE;
+    else if (is_male(ptr))
+        gndr = CORPSTAT_MALE;
+    else if ((otmp->spe & CORPSTAT_GENDER) == CORPSTAT_NEUTER)
+        gndr = CORPSTAT_RANDOM;
+    else
+        return;
+    otmp->spe = (otmp->spe & ~CORPSTAT_GENDER) | gndr;
 }
 
 /*

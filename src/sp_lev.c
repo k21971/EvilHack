@@ -2365,6 +2365,10 @@ create_object(object *o, struct mkroom *croom)
     }
     /* set_corpsenm() took care of egg hatch and corpse timers */
 
+    /* a corpse the level gave a species but no sex, or a new species
+       over the sex of the one it was made as */
+    corpse_fix_gender(otmp);
+
     if (named) {
         otmp = oname(otmp, o->name.str, ONAME_LEVEL_DEF);
         if (otmp->otyp == SPE_NOVEL) {

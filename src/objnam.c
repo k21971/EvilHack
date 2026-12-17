@@ -6522,6 +6522,9 @@ readobjnam(char *bp, struct obj *no_wish)
             break;
         }
     }
+    /* a wish for just "corpse" keeps the random species it was made as,
+       and so does one for a kind that leaves no corpse */
+    corpse_fix_gender(d.otmp);
 
     /* "zombifying" goes by the corpse that was made, which is not
        always of the kind asked for (a unique monster, one that leaves
