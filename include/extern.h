@@ -3617,6 +3617,7 @@ extern boolean stucksteed(boolean);
 
 extern void switch_symbols(int);
 extern void assign_graphics(int);
+extern void darkroom_showsym(void);
 extern void init_symbols(void);
 extern void init_showsyms(void);
 extern void init_primary_symbols(void);

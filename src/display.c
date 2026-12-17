@@ -2043,10 +2043,7 @@ reglyph_darkroom(void)
                     lev->glyph = cmap_to_glyph(S_darkroom);
             }
         }
-    if (flags.dark_room && iflags.use_color)
-        gs.showsyms[S_darkroom] = gs.showsyms[S_room];
-    else
-        gs.showsyms[S_darkroom] = gs.showsyms[SYM_NOTHING + SYM_OFF_X];
+    darkroom_showsym();
 }
 
 /* ======================================================================== */

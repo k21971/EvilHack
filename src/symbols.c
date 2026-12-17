@@ -255,7 +255,21 @@ assign_graphics(int whichset)
         gc.currentgraphics = PRIMARYSET;
         break;
     }
+    darkroom_showsym();
     reset_glyphmap(gm_symchange);
+}
+
+/* showsyms[]'s entry for the dark part of a room is not a symbol set's
+   to choose: it is the lit floor's symbol, or none when dark_room or
+   color is off; whatever fills showsyms[] from a symbol set wipes
+   that, so it is derived again here */
+void
+darkroom_showsym(void)
+{
+    if (flags.dark_room && iflags.use_color)
+        gs.showsyms[S_darkroom] = gs.showsyms[S_room];
+    else
+        gs.showsyms[S_darkroom] = gs.showsyms[SYM_NOTHING + SYM_OFF_X];
 }
 
 void
@@ -298,6 +312,7 @@ switch_symbols(int nondefault)
         init_primary_symbols();
         init_showsyms();
     }
+    darkroom_showsym();
 }
 
 void
