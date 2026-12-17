@@ -705,10 +705,11 @@ obj_has_prop(struct obj *obj, int which)
      ? (POISON_RES + ACID_RES - objects[(o)->otyp].oc_oprop)    \
      : 0)
 
-/* set while extra_pref() temporarily strips a worn ring to score a
-   candidate for its slot; update_mon_extrinsics() then skips the
-   player-facing side effects of a real change (the lift lines and the
-   steed's landing) because the ring goes straight back on */
+/* set while extra_pref() temporarily strips a worn ring or piece of
+   armor to score a candidate for its slot; update_mon_extrinsics()
+   then skips the player-facing side effects of a real change (the lift
+   lines and the steed's landing) because the item goes straight back
+   on */
 static boolean probing_gear = FALSE;
 
 /* does worn gear other than 'except' grant property 'which' to mon?
@@ -2214,58 +2215,71 @@ int
 extra_pref(
     struct monst *mon,
     struct obj *obj,
-    long slot) /* ring slot being filled (W_RINGL or W_RINGR), or 0 */
+    long slot) /* slot being filled (a W_ARMOR or W_RING bit), or 0 */
 {
     struct obj *old, *mwep, *mswap;
     long oldmask = 0L;
-    int rc = 1;
+    unsigned long oldextrinsics = 0UL;
+    unsigned oldminvis = 0, oldinvis_blkd = 0, oldmspeed = 0;
+    int rc = 0;
 
     if (!obj)
         return 0;
-    if (obj_has_prop(obj, ANTIMAGIC)
-        && !(resists_magm(mon) || defended(mon, AD_MAGM)))
-        return 50;
-    if (obj_has_prop(obj, REFLECTING) && !mon_reflects(mon, (char *) 0))
-        return 40;
-    if (obj_has_prop(obj, DISPLACED) && !has_displacement(mon))
-        return 30;
-    if (obj_has_prop(obj, FREE_ACTION) && !has_free_action(mon))
-        return 30;
-    if (obj_has_prop(obj, FAST) && mon->permspeed != MFAST)
-        return 25;
-    if (obj_has_prop(obj, FLYING) && grounded(mon->data) && !can_fly(mon))
-        return 20;
-    if (obj_has_prop(obj, LEVITATION) && grounded(mon->data)
-        && !can_levitate(mon))
-        return 15;
-    if (obj_has_prop(obj, JUMPING) && !can_jump(mon))
-        return 10;
-    if (obj_has_prop(obj, WWALKING) && !can_wwalk(mon))
-        return 10;
-    if (obj->oclass != RING_CLASS)
-        return 0;
 
-    /* Find out whether the monster already has some resistance.
-       Temporarily strip only the ring in the slot being filled - the one
-       that would actually be replaced - so the resists_*(), defended()
-       and mon_prop() queries inside the switch see the prospective
-       "wearing this object instead" state. Keeping the other hand's ring
-       on lets those queries notice a property the monster already has
-       from it, so a redundant duplicate ring is not over-valued. The
-       worn mask comes off too: resists_fire() and mon_prop() walk the
-       worn objects as well as the bits, and with the mask left on the
-       slot's own ring would score as if it conferred nothing, so a
-       monster with one usable hand would swap two rings back and forth
-       every gear pass. probing_gear keeps update_mon_extrinsics() from
-       announcing the strip or landing a ridden monster. The matching
-       restore is at the function tail; no return may come between */
-    old = (slot & W_RING) ? which_armor(mon, slot) : (struct obj *) 0;
+    /* Find out whether the monster already has some property.
+       Temporarily strip only the item in the slot being filled - the one
+       that would actually be replaced - so every query below sees the
+       prospective "wearing this object instead" state. Keeping the rest
+       of the worn gear on lets those queries notice a property the
+       monster already has from it, so a redundant duplicate is not
+       over-valued. The worn mask comes off too: resists_fire() and
+       mon_prop() walk the worn objects as well as the bits. Without the
+       strip the slot's own item scores as if it conferred nothing: worn
+       jumping boots find can_jump() already true and lose to plain high
+       boots, which lose to the jumping boots on the next pass, and a
+       monster with one usable hand does the same with two rings, so it
+       swaps them back and forth every gear pass. probing_gear keeps
+       update_mon_extrinsics() from announcing the strip or landing a
+       ridden monster. The hero is never stripped (is_better_armor()
+       asks with slot 0). The matching restore is at the function tail;
+       no return may come between */
+    old = ((slot & (W_ARMOR | W_RING)) && mon != &gy.youmonst)
+              ? which_armor(mon, slot) : (struct obj *) 0;
     if (old) {
         probing_gear = TRUE;
         oldmask = old->owornmask;
-        update_mon_extrinsics(mon, old, FALSE, TRUE);
+        oldextrinsics = mon->mextrinsics;
+        oldminvis = mon->minvis;
+        oldinvis_blkd = mon->invis_blkd;
+        oldmspeed = mon->mspeed;
         old->owornmask = 0L;
+        update_mon_extrinsics(mon, old, FALSE, TRUE);
     }
+    /* armor is scored here, rings by the switch below (starting from 1,
+       so a ring is worth wearing even when no case adds to it) */
+    if (obj->oclass == RING_CLASS)
+        rc = 1;
+    else if (obj_has_prop(obj, ANTIMAGIC)
+             && !(resists_magm(mon) || defended(mon, AD_MAGM)))
+        rc = 50;
+    else if (obj_has_prop(obj, REFLECTING) && !mon_reflects(mon, (char *) 0))
+        rc = 40;
+    else if (obj_has_prop(obj, DISPLACED) && !has_displacement(mon))
+        rc = 30;
+    else if (obj_has_prop(obj, FREE_ACTION) && !has_free_action(mon))
+        rc = 30;
+    else if (obj_has_prop(obj, FAST) && mon->permspeed != MFAST)
+        rc = 25;
+    else if (obj_has_prop(obj, FLYING) && grounded(mon->data)
+             && !can_fly(mon))
+        rc = 20;
+    else if (obj_has_prop(obj, LEVITATION) && grounded(mon->data)
+             && !can_levitate(mon))
+        rc = 15;
+    else if (obj_has_prop(obj, JUMPING) && !can_jump(mon))
+        rc = 10;
+    else if (obj_has_prop(obj, WWALKING) && !can_wwalk(mon))
+        rc = 10;
     mwep = MON_WEP(mon);
     mswap = MON_WEP2(mon);
     /* this list should match the one in find_best_armor_recurse() */
@@ -2347,7 +2361,15 @@ extra_pref(
     }
     if (old) {
         old->owornmask = oldmask;
-        update_mon_extrinsics(mon, old, TRUE, TRUE);
+        /* the strip can only have changed these; put them back as they
+           were rather than re-wear the item, since re-wearing speed
+           boots would recompute mspeed and end a wade through sewage's
+           slowdown early. Keep this list in step with what
+           update_mon_extrinsics() writes */
+        mon->mextrinsics = oldextrinsics;
+        mon->minvis = oldminvis;
+        mon->invis_blkd = oldinvis_blkd;
+        mon->mspeed = oldmspeed;
         probing_gear = FALSE;
     }
     return rc;
