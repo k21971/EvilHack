@@ -55,6 +55,9 @@ static nethack_wid *nhwids = NULL;      /* NetHack wid array */
 static boolean is_main_window(winid wid);
 static void write_char(WINDOW * win, int x, int y, nethack_char ch);
 static void clear_map(void);
+#ifdef MAP_SCROLLBARS
+static void draw_map_scrollbars(int sx, int sy, int ex, int ey);
+#endif
 
 /* Create a window with the specified size and orientation */
 
@@ -733,6 +736,16 @@ curses_clear_nhwin(winid wid)
     if (border) {
         box(win, 0, 0);
     }
+#ifdef MAP_SCROLLBARS
+    /* the map's scrollbars are part of its window, as the border is,
+       once there is a map to scroll (u.ux is 0 until then) */
+    if (wid == MAP_WIN && win && map_clipped && u.ux) {
+        int sx, sy, ex, ey;
+
+        (void) curses_map_borders(&sx, &sy, &ex, &ey, -1, -1);
+        draw_map_scrollbars(sx, sy, ex, ey);
+    }
+#endif
 }
 
 /* Change colour of window border to alert player to something */
@@ -880,24 +893,19 @@ write_char(WINDOW * win, int x, int y, nethack_char nch)
 }
 
 
-/* Draw the entire visible map onto the screen given the visible map
-boundaries */
-
-void
-curses_draw_map(int sx, int sy, int ex, int ey)
-{
-    int curx, cury;
-    int bspace = 0;
-
 #ifdef MAP_SCROLLBARS
+/* Draw the map window's scrollbars given the visible map boundaries */
+
+static void
+draw_map_scrollbars(int sx, int sy, int ex, int ey)
+{
     int sbsx, sbsy, sbex, sbey, count;
+    int bspace = 0;
     nethack_char hsb_back, hsb_bar, vsb_back, vsb_bar;
-#endif
 
     if (curses_window_has_border(MAP_WIN)) {
         bspace++;
     }
-#ifdef MAP_SCROLLBARS
     hsb_back.ch = '-';
     hsb_back.color = SCROLLBAR_BACK_COLOR;
     hsb_back.color256 = 0;
@@ -964,7 +972,24 @@ curses_draw_map(int sx, int sy, int ex, int ey)
             write_char(mapwin, ex - sx + 1 + bspace, count + bspace, vsb_back);
         }
     }
+}
 #endif /* MAP_SCROLLBARS */
+
+/* Draw the entire visible map onto the screen given the visible map
+boundaries */
+
+void
+curses_draw_map(int sx, int sy, int ex, int ey)
+{
+    int curx, cury;
+    int bspace = 0;
+
+    if (curses_window_has_border(MAP_WIN)) {
+        bspace++;
+    }
+#ifdef MAP_SCROLLBARS
+    draw_map_scrollbars(sx, sy, ex, ey);
+#endif
 
     for (curx = sx; curx <= ex; curx++) {
         for (cury = sy; cury <= ey; cury++) {
