@@ -17,7 +17,35 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-17, session 396: ONE LOW ROW
+- Phase 2 status (refreshed 2026-12-17, session 397: UPSTREAM'S
+  CORNERED-MONSTER FIX HAND-PORTED, THREE LOW ROWS CLOSED.
+  Upstream moved four commits past 9485dd9df, one fix for its
+  issue #1748: a monster with no square to move to (5.0's
+  "cornered" escape, which 0.9.3 never had) drank healing at full
+  health, used create monster, and teleported or dug out of any
+  crowd but Fort Ludios'. RULED: hold the merge, hand-port. Ported
+  with EvilHack's own arms, each by ruling: the bag of tricks is
+  left alone like create monster, vampire blood takes the healing
+  potions' wounded test, and a pet under a stay order counts as a
+  wall, as the rooted monsters do (assassin vine, Gulthias tree,
+  test monster: speed 10, never move - the reviewer's MEDIUM).
+  BUG-3635, BUG-3636. Two testers, 42 leg results on the old and
+  the new build, all as expected; one potion and two escapes seen
+  in play through m_move(). The untamed starting kitten (session
+  188) closed as by design: the pet cap is the only writer that
+  fits. Then two vanilla bugs, both rows ruled this session:
+  link_doors_rooms() now reaches rooms nested at any depth
+  (latent; BUG-3637), and the corpse of a one-sex species always
+  records that sex, so a killed lichen's corpse stacks with a
+  wished or random one (BUG-3638; ruled "fix where the corpse is
+  made"), with the niche corpse that was always female fixed on
+  the way (BUG-3639). One tester, a three-deep test level and the
+  corpse legs, all as expected. Three upstream patches cut, none
+  sent. One LOW minted, the residue row. NEXT: the unchecked hero
+  placements row, ruled for this session and read (an agent's
+  audit of the seven sites is in the row): stage the reachable
+  routes on the current build, then rule on scope -
+  session 396, 2026-12-17: ONE LOW ROW
   CLOSED - THE CURSES "POPUP BORDER" WAS THE MAP'S SCROLLBARS. The
   row was an October battery's note: magenta '*' beside the
   perm_invent panel that nothing cleared. By reading, then in
@@ -1403,8 +1431,13 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
-  prefix; 86 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 85 LOW;
-  recounted 2026-12-17, session 396: the curses popup-border row
+  prefix; 84 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 83 LOW;
+  recounted 2026-12-17, session 397: three rows closed - the
+  untamed starting kitten by reading (the pet cap), the nested
+  room doors and corpse stacking by sex - and one LOW minted (the
+  session's residue row; upstream's cornered-monster fix closed no
+  row; three Upstream-reportable rows);
+  session 396 the same day: the curses popup-border row
   closed (the map's scrollbars; two fixes found through it), one
   LOW minted (its residue row; two Upstream-reportable rows);
   session 395 on 2026-12-16: the curses lone ESC-O row
@@ -1508,7 +1541,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  866 rows closed, 86 open
+  869 rows closed, 84 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -2303,7 +2336,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
     the endgame plane order and the Convict / Infidel pet names
     turned out landed in Phase 3 and were ticked by session 310),
     and the standing per-subsystem archive sweep.
-  - 85 LOW: small parity rows, quirks and watch/record-only items.
+  - 83 LOW: small parity rows, quirks and watch/record-only items.
     Session 309 closed the session 302 record pair: a hero under the
     water with goggles sees through puddles and sewage, and a tiny
     hero under a puddle that dries up comes out at once
@@ -24703,7 +24736,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       away PRE "male", POST plain; both in one pile named on both; a
       killed and a wished lichen PRE "male lichen corpse", POST plain.
       Minted: corpses with no recorded sex (row below).
-- [ ] LOW: corpses with no recorded sex never stack with sexed or
+- [x] LOW: corpses with no recorded sex never stack with sexed or
       neuter ones (minted 2026-10-30, session 275, corpse-sex trace;
       vanilla 5.0 shape, record). mkcorpstat() writes spe 0 for a
       level-made corpse and a killed neuter monster leaves 0, while a
@@ -24711,6 +24744,31 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       killed monster its sex; mergable() compares spe whole, so a lichen
       kill and a wished lichen corpse never stack and the fixed hint
       names neither. Record unless a ruling wants 0 to merge. LOW.
+      CLOSED 2026-12-17 (session 397; BUG-3638 and BUG-3639, commit
+      pending). RULED: fix where the corpse is made, not in the
+      comparison, and not 0.9.3's "sex never blocks". A new
+      corpse_fix_gender() (mkobj.c) gives the corpse of a species
+      with one possible sex that sex whatever was recorded, leaves a
+      two-sex species' bits alone, and (ruled after the review)
+      clears a "neuter" mark left on a two-sex species. Called at
+      the end of mkcorpstat(), in sp_lev.c create_object() and in
+      readobjnam(). The review added two producers: a female monster
+      polymorphed into a lichen left a "female lichen corpse", and a
+      wish for plain "corpse" wiped the random species' sex. Found
+      on the way and fixed with it: mklev.c made the corpse behind a
+      niche's iron bars with TRUE where the flag word goes, so it
+      was always female (BUG-3639; by reading only).
+      TRIED IN PLAY, `spe & 3` by gdb: a level file's lichen corpse
+      PRE 0, POST 3, its dwarf corpse 0 on both; killed lichens PRE
+      0, POST 3 and stacked with a wished one ("f - 2 lichen
+      corpses"; PRE two lines); the polymorphed one PRE 1 on its own
+      line, POST 3 in the stack; a plain wish PRE 0 fifteen times,
+      POST an elder ent 2 and a lichen into the stack; a killed
+      nymph 1, a killed male dwarf 2 and a wished female dwarf
+      corpse 1 on both, the two dwarf corpses on two lines. The
+      always-female arm was not shown (my brief named the nurse,
+      which has two sexes). Reviewer PASS. Two upstream patches cut,
+      not sent.
 - [x] LOW: a bear trap's object stays on the hole dug through it
       (minted 2026-10-30, session 274, battery T2 anomaly, both builds).
       A held, levitating hero zapping digging down: dighole()'s magic
@@ -33368,7 +33426,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       Die? n, POST the first line only; POST all four terrain lines
       as ruled, floor unchanged. Confirmed on a plain drowning:
       upstream-reportable.
-- [ ] LOW: a starting kitten turned untame and peaceful with no hero
+- [x] LOW: a starting kitten turned untame and peaceful with no hero
       interaction (minted 2026-10-06, session 188, battery B anomaly on
       the POST build; seen once, not traced). Between T:16 and T:18 the
       kitten read tame=0 peaceful=1; nearby were a tame pegasus that
@@ -33382,6 +33440,19 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       dwarves and elves go tame 0 within a turn or two while the
       high-level hill giants stayed. Two pets need Cha under 6 to trip
       it; check that battery's Cha before closing as by design.
+      CLOSED 2026-12-17 (session 397, by reading; RULED "close as by
+      design"; no code). Census of every writer that lowers mtame on
+      the branch: the only one that clears it quietly, on the same
+      level, with no hero action, leaving mpeaceful set two times in
+      three, is the moveloop pet cap (allmain.c; master's design).
+      abuse_dog() takes one step per hit of the hero's own from 10,
+      the leash's choke never reaches 0, the arrival ladder and
+      migrate_to_level() need a level change, and the spell, minion,
+      priest and Wizard arms clear mpeaceful too. The "pegasus that
+      attacked pets" fits as well: a pet attacks a former pet once it
+      is only peaceful. That battery's Charisma was never recorded
+      (two pets trip the cap below 6, three below 9), so the row's own
+      check could not be made.
 - [x] LOW: an Infidel's game opens with "You were wearing the Amulet
       of Yendor.  a - the Amulet of Yendor (being worn)." at T:1
       (minted 2026-10-05, session 185, battery C observation; seen on
@@ -41526,6 +41597,69 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: session 397's residue, upstream's cornered-monster fix,
+      nested room doors and corpse sex (minted 2026-12-17). Record
+      only; nothing here is a regression of the session's fixes.
+      (a) The reviewer's, by reading: no makefile lists
+      include/mfndpos.h for muse.o (sys/unix/Makefile.src, the
+      nmake and VMS lists; upstream's four commits touched none).
+      An edit of that header alone leaves muse.o stale until
+      muse.c is touched.
+      (b) The reviewer's, by reading, upstream's too: under
+      Conflict the second mon_allowflags() call in
+      m_blocked_by_monsters() rolls resist_conflict() again, so
+      its flags can differ from m_move()'s in ALLOW_U. The only
+      effect found is an answer of FALSE, the old behavior.
+      (c) Kept by the 2026-09-25 ruling: a hostile Amulet carrier
+      that is NOT cornered still drinks healing at full health;
+      cornered, it now waits for the wounded test (PRE 3, POST 0).
+      (d) Upstream's own, by design: a cornered blind or sick
+      monster still drinks a healing potion at full health (it
+      cures the blindness); only vampire blood, which cures
+      neither, was given the wounded test there.
+      (e) The style hook flags the trailing period in the comment
+      above m_blocked_by_monsters(). It is upstream's text, kept;
+      the hook compares against Official_nh50, which is at the
+      base and does not have the commit yet.
+      (f) Seen by tester B on both builds, not looked into: each
+      wizard-mode ^T cost about 100 nutrition (900 to 598 after
+      three; a Valkyrie reached Weak at T:51 after eight).
+      (g) For the next catch-up: include/mfndpos.h and src/mon.c
+      should merge clean; m_blocked_by_monsters() conflicts in its
+      last condition (keep the rooted and staying-pet terms);
+      find_defensive()'s hunks conflict (keep may_heal, computed
+      once near the top, and drop upstream's second copy of the
+      wounded_enough block); m_use_healing() has a second
+      argument. src/sp_lev.c (link_doors_rooms(), create_object()),
+      src/mkobj.c (mkcorpstat()'s end, the new function after it),
+      src/objnam.c (one call after readobjnam()'s species switch),
+      src/mklev.c (the niche corpse's flag) and one prototype in
+      include/extern.h are new branch hunks in vanilla text; each
+      is cut as an upstream patch, so read both if upstream takes
+      one.
+      (h) Corpse sex, not fixed: producers that change a corpse's
+      species without corpse_fix_gender() keep the first species'
+      sex - the Schroedinger's cat corpse (makemon.c, pickup.c) and
+      poly_obj()'s statue-to-corpse arm (zap.c), which also carries
+      the statue's historic bit into the corpse's spe, so such a
+      corpse never stacks. All vanilla's.
+      (i) Corpse sex: the helper's always-female arm was not shown
+      in play. My brief named the nurse, which has no sex flag on
+      either tree (two probes read "FAIL" for that reason alone);
+      always-male (an elder ent) and neuter were shown. The niche
+      corpse's flag (BUG-3639) is by reading and the build only.
+      (j) Seen by the tester, not looked into, both builds: in the
+      three-deep test level the middle des.room() was given y = 1
+      inside its parent but landed on the parent's top row (ly 7
+      for both; its x offset was applied as written).
+      (k) Seen once, not looked into: after #wizloaddes oracle-1 on
+      a fresh D:4 the Delphi room's rtype read 0 on the PRE game (a
+      plain level before the load) and 9 on the POST game (a shop
+      level before the load); bounds and door counts were equal.
+      Neither fix touches rtype.
+      (l) A dwarf's `geno` frequency read 0 on the branch
+      (mons[PM_DWARF].geno 0x200), and eight killed dwarves in a
+      row left no corpse on one game; data only.
 - [ ] LOW: session 396's residue, the curses scrollbars and the dark
       floor symbol (minted 2026-12-17). Record only; all of it is
       vanilla's and none is a regression of the two fixes.
@@ -44936,6 +45070,45 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       square is a pit, hole or pool - also after a shop halt in
       bhit(). Each needs a rare layout (a pit dug in a shop doorway,
       a monster beside it).
+      READ 2026-12-17 (session 397; one agent's audit of the seven
+      sites, three of them - the whip, float_down_core(), drop_ball()
+      - read again by me; nothing staged in play yet). None of the
+      seven asks shk_bars_way(); the door-frame rule is kept only by
+      the engulfer's own step (mfndpos()) and by landing_spot()'s
+      first pass (test_move()). goodpos() refuses closed doors only,
+      and a pit or hole on a door square clears the door's flags
+      (maketrap()), so that door has no frame but is still a shop
+      door to block_door().
+      (1) apply.c use_whip() / use_axe(): teleds() to a square beside
+      the lashed monster (pit_hookout_spot(), goodpos() only) or to
+      the boulder's / furniture's square, up to two squares away; no
+      shop test either way, a diagonal onto a framed door possible.
+      (2) steed.c dismount_steed(): only the enexto() fallback, when
+      no neighbour passes test_move() and the rider is thrown,
+      knocked off or polymorphed. (3) mhitu.c mattacku(): a hero
+      hiding as a piercer or lurker above is dropped by
+      enexto_core_mon(), goodpos() only. (4) monmove.c postmov(): an
+      engulfer may carry the hero diagonally through a broken or
+      missing shop door; nothing runs at the move, u.ushops stays
+      stale until expels() or the engulfer's death. (5) ball.c
+      drag_ball(): the jerk-back onto the chain's square when that
+      is a pit, hole, pool or open air. (6) trap.c
+      float_down_core(): the ball on such a square pulls the hero up
+      to two squares, with NO spoteffects() or check_special_room()
+      after it. (7) ball.c drop_ball(): the hero is put on the
+      ball's square when it is a pit, hole, pool or open air, also
+      where bhit()'s probe had just halted the ball at a shop door.
+      The teleds() sites (1) to (3) end in spoteffects(), so landing
+      outside with a bill open is a robbery, not a free exit; the
+      way IN (a pick-axe, a banned or invisible hero) is open at
+      each. Also unguarded, from the sweep, not read in depth:
+      hack.c chain_set_down() and trap.c drown()'s crawl (both
+      through crawl_destination(): the door frame and block_door(),
+      not block_entry()), mhitm.c's steed carried onto an engulfed
+      victim's square (shk_bars_way() but no frame test), do.c
+      u_collide_m(), dbridge.c's survivor set down by enexto().
+      NEXT: stage the reachable routes on the current build, then
+      rule on scope as session 336 did.
 - [ ] LOW: a hurtling hero or monster crosses an intact doorway
       diagonally (minted 2026-11-15, session 336 follow-up, at the
       maintainer's request; vanilla's own; shown in play for the
@@ -44962,7 +45135,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       just no move), whether the jumping spell keeps vanilla's
       exemption (its "any direction" trajectory looks deliberate),
       and whether monsters are included. Upstream row 2026-11-15.
-- [ ] LOW, latent: sp_lev.c link_doors_rooms() links doors to rooms
+- [x] LOW, latent: sp_lev.c link_doors_rooms() links doors to rooms
       and to each room's sbrooms[] only (minted 2026-11-15, session
       336 follow-up, at the maintainer's request; vanilla's own; the
       same one-level walk as BUG-3155). A door drawn by a map on the
@@ -44980,6 +45153,18 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       subrooms.) A test needs a custom three-deep level through
       #wizloaddes. Take it with the first three-deep special level
       or with the upstream flip_level() patch.
+      CLOSED 2026-12-17 (session 397; BUG-3637, commit pending). A
+      recursive link_door_room() adds a door to a room and to every
+      room nested in it; link_doors_rooms() calls it once per
+      top-level room. For a level at most two deep the
+      maybe_add_door() calls come in the same order as before.
+      TRIED IN PLAY: a three-deep test level through #wizloaddes, a
+      wall square of the innermost room turned into a door by gdb,
+      then `call link_doors_rooms()` - the innermost room's doorct
+      PRE 0, POST 1; the middle and outer rooms 1 and 0 on both; a
+      second call changes nothing; oracle-1's Delphi room and its
+      inner room 2 and 1 doors on both builds. Reviewer PASS.
+      Upstream patch cut, not sent.
 - [ ] LOW, record: forced-movement leftovers that are vanilla's own
       (minted 2026-11-15, session 336; upstream rows; the doorway
       rule moved to the row two above). (a) hurtle_step() never sets
@@ -50482,6 +50667,9 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-16 | The fuzzer's random key 0xFF is read as a lost terminal (session 395, the reviewer's find; by reading and a build, the fuzzer not run). randomkey() (cmd.c) returns char and its "any char" case rolls up to 255 with eight_bit_tty on; `i = randomkey();` in tty_nhgetch() and `ch = randomkey();` in curses_getch() widen 0xFF to -1, EOF or ERR, and `iflags.term_gone` sticks: for the rest of that run makewish() returns before readobjnam(). The patch widens through `(uchar)` at both sites | fixed on the branch (BUG-3632, 18383e9d4); patch cut 2026-12-16 against 332f0fd13, /root/nh50-fuzzer-key-ff-term-gone.patch (cutpatch.sh); not sent |
 | 2026-12-17 | Remembered dark room floor is a plain '.' after a late symbol set load (session 396; SEEN on unmodified upstream 9485dd9df, a scratch linux.501 build, tester T2, and on the branch). `showsyms[S_darkroom]` is derived by reglyph_darkroom() (display.c) from S_room, or from the "nothing" symbol when dark_room or color is off; switch_symbols() and assign_graphics() (symbols.c) refill showsyms[] and put the default '.' back. initoptions_finish() derives once, so a set loaded after it - curses_init_options()'s "curses" set when no symset is chosen, `-DECgraphics` / `-IBMgraphics` in process_options(), windmain.c's IBMGraphics_2 - leaves '.' beside S_room's symbol until the first level change, option change or restore. Seen: curses, dark floor '.' (SGR 90) against a lit centred dot, the dot after `>` `<`; tty with `-DECgraphics`, '.' against the DEC dot. The patch moves the assignment into darkroom_showsym() and calls it from both refills and from reglyph_darkroom() | fixed on the branch (BUG-3633, 6021f60de); patch cut 2026-12-17 against 9485dd9df, /root/nh50-darkroom-sym-late-symset.patch (cutpatch.sh); not sent |
 | 2026-12-17 | curses: the map's scrollbars vanish when the map window is cleared (session 396; SEEN on unmodified upstream 9485dd9df, tester T2, and on the branch). With MAP_SCROLLBARS a map window smaller than 80x21 (80 columns with perm_invent) has bars that only curses_draw_map() draws, and only curses_cliparound() calls it, once per command. curses_clear_nhwin(MAP_WIN) (curswins.c), reached from cls() in every docrt(), erases the window and redraws its border but not the bars: newgame() places the hero and then clears, so the first screen has none until the first command ends; the same after a restore, and after a resize until the next key. The patch moves the scrollbar block into draw_map_scrollbars() and calls it from the clear for a clipped map once u.ux is set (the saved-game chooser clears the map window before a game exists) | fixed on the branch (BUG-3634, 36929ff91); patch cut 2026-12-17 against 9485dd9df, /root/nh50-curses-scrollbars-map-clear.patch (cutpatch.sh); not sent |
+| 2026-12-17 | A door on the wall of a room nested three deep is never linked to that room (session 397; latent; by reading on upstream, shown on the branch's old build with a three-deep test level). link_doors_rooms() (sp_lev.c) calls maybe_add_door() for each room and each of its sbrooms[] and goes no deeper, while add_doors_to_room() recurses; a room inside a subroom keeps doorct 0 for a door made after its own des.room() ended, so a shop there would get no shopkeeper. No shipped level nests that deep through load_special(). The patch adds a recursive helper; for a level at most two deep the calls come in the same order | fixed on the branch (BUG-3637, commit pending); patch cut 2026-12-17 against 1b190d7ea, /root/nh50-link-doors-nested-rooms.patch (cutpatch.sh); not sent; search upstream's issues and PRs first |
+| 2026-12-17 | The corpse of a one-sex species can record another sex or none, so a killed lichen's corpse never stacks with a random or wished one (session 397; by reading on upstream, shown on the branch's old build). mergable() compares spe whole; mandatory_initializations() gives a random corpse its species' sex, but mkcorpstat() overwrites spe with its caller's flags and make_corpse() flags female or male only (a killed neuter: 0, a random one: 3). The same 0 comes from create_object() for a level's montype and from readobjnam() for a wish naming no species; a female monster polymorphed into a neuter form keeps `female` and leaves a "female lichen corpse". The patch adds corpse_fix_gender(), called from those three places: a one-sex species' corpse records that sex, a two-sex species keeps its bits except a stale neuter mark | fixed on the branch (BUG-3638, commit pending); patch cut 2026-12-17 against 1b190d7ea, /root/nh50-corpse-sex-one-sex-species.patch (cutpatch.sh; four files); not sent; search upstream's issues and PRs first |
+| 2026-12-17 | The corpse behind a niche's iron bars is always recorded as female (session 397; by reading). mklev.c still passes TRUE as mkcorpstat()'s last argument, which was "initialize" in 3.6 and is a flag word since 3.7, where 1 is CORPSTAT_FEMALE; the other ten callers pass CORPSTAT_ names. One token: CORPSTAT_INIT | fixed on the branch (BUG-3639, commit pending); patch cut 2026-12-17 against 1b190d7ea, /root/nh50-niche-corpse-always-female.patch (cutpatch.sh); not sent; search upstream's issues and PRs first |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -51268,6 +51456,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-16 | Upstream catch-up 9 (Phase 2 session 394, begun 2026-12-15, "resume phase 2"; AskUserQuestion x1 with one question, as recommended; plan approved). (0) START: tree clean and pushed at 4d68af6ab, CI run 49406172093 green on all nine jobs, installed binary 8dadeb6a, var/save empty; upstream fetched: 332f0fd13, 37 commits past the base 31fd929e8 - 000689360 of session 393's check plus 25 more in a day. (1) THE PICK, four options: CATCH-UP 9 (recommended; taken) - upstream had reverted ed4c9bd12, the shuffle rewrite the branch patched in catch-up 8, so the branch was carrying a fix to dropped code - over the sysconf leftovers, the callee-set census and the 3DS port. No crash or gameplay fix the branch lacked was in the range; the trigger was the conflict growing. (2) IN THE PLAN, approved as written: upstream's shuffle whole, the branch's two frees out and the map refresh kept; src/zap.c the branch's (upstream's every-wish livelog line not taken: the branch has 0.9.3's "wished for"); upstream's text where both sides had fixed the same thing (the pickup comment, the cast in plname_from_file(), and - flagged for veto, not vetoed - vanilla's include in utf8map.c now that windconf.h defines NO_TERMCAP_HEADERS); the Qt lines put back in upstream's layout; the batteries' go-ahead with the plan. (3) NO QUESTION, by the standing rules: the reviewer's comment rewording folded (the object file byte-equal before and after); the restore's glyph and the curses copy recorded in the residue row, each shown or read to predate the merge; the pin held (upstream did not move). (4) LESSONS for the memory update: when upstream REVERTS a change the branch patched, the branch's patch hunks that do not touch the reverted lines merge clean and are wrong for the restored code - here a free one line below the restored hand-over, a use-after-free on every custom object glyph - so after a revert, diff the function against the pin's and remove every branch hunk that belonged to the reverted form; a positive control can be blind (the trap build faulted only when a gem kept its own look, 1 game of 3) - read the state that arms it before trusting a clean control. |
 | 2026-12-16 | The stuck "terminal gone" flag (Phase 2 session 395, "resume phase 2"; AskUserQuestion x4 with five questions - three as recommended, two taken wider than recommended; plan approved). (0) START: tree clean and pushed at e54f791e4, CI run 49683278052 green on all nine jobs, installed binary 1e2b299c, var/save empty; upstream fetched: 332f0fd13, nothing past the base. (1) THE PICK, four options: THE CURSES LOST-WISH ROW (recommended; taken - its text named the live curses repro as step 1, which covered the look-first launch) over the restored gem's glyph, the diagonal doorway hurtle and the sysconf leftovers. (2) THE PLAN, approved as written: one line out of parse_escape_sequence(), no reset of the flag, the batteries' go-ahead by purpose (the branch and a scratch build of unmodified and patched upstream, a confirming pass, a delta pass for a fold that changes behavior), the upstream patch cut and not sent. (3) AFTER THE FIRST REVIEW, two questions. Its three sibling producers (ESC DEL on a vt100-type terminal; the byte 0xFF at a tty text prompt; 0xFF at the curses # prompt): I recommended the first two and a LOW row for the third - ALL THREE TAKEN, each its own commit and upstream patch. And, asked again because the plan's "no other producer was found" was no longer true, whether the flag stays permanent: PRODUCERS ONLY (recommended; taken) over a reset at each wish and swim prompt. (4) AFTER THE DELTA REVIEW, three more of the 0xFF family (the curses count push-back; tty's nested read; the MS-DOS and Atari key readers): again I recommended two and a row - ALL THREE TAKEN. (5) AFTER THE SECOND DELTA REVIEW, the fuzzer's random key: FIX NOW (recommended; taken) over a LOW row. (6) NO QUESTION, by the standing rules: the reviewer's optional wording for one comment; the delta legs after each round of folds, covered by the plan's go-ahead; no play leg for the port readers (cross-built, cannot be played here) or for the fuzzer fix (inside the debug_fuzzer branches; the tested and the final binary differ in three code bytes). (7) LESSONS for the memory update: a flag that is set wherever a read returns ERR is only as good as each site's proof that ERR means a lost terminal there - asking the reviewer for every other writer reachable on a live terminal turned a one-line fix into eight; my own second route (the byte 0x8F) rested on a macro I had not expanded under the build's #ifdefs, and the tester refuted it by reading global.h; for same-class siblings offered as "two now, a row for the third" the maintainer took all of them, twice; a fix confined to fuzzer branches can be shown not to touch play by comparing the code sections of the tested and the final binary. |
 | 2026-12-17 | The curses "popup border" (Phase 2 session 396, begun 2026-12-16, "resume phase 2"; AskUserQuestion x3 with three questions, all as recommended; plan approved). (0) START: tree clean and pushed at 3da14e5af, CI run 49702994910 green, installed binary aff30118, var/save empty; upstream fetched: 9485dd9df, one commit past the base ("status was updating too early", display only, no trigger; what it would do to the HTML dump is in the residue row). (1) THE PICK, four options: THE CURSES POPUP BORDER (recommended; taken) over the restored gem's glyph, the pre-kill anger gaps and the diagonal doorway hurtle. (2) THE LOOK-FIRST LAUNCH, asked once reading had the answer (the map's scrollbars): CONFIRM IN PLAY (recommended; taken) over closing the row by reading and over leaving the look to the maintainer. (3) THE TWO SIDE FINDS of that battery: FIX BOTH (recommended; taken) over either one alone and over two LOW rows. (4) THE PLAN, approved as written: the dark floor symbol derived in the core wherever showsyms[] is refilled, so every late loader is covered without port edits (over one line in the curses port); the scrollbars drawn by the map clear; the PRE / POST battery and the unmodified-upstream legs named in it; two upstream patches cut, not sent. (5) NO QUESTION, by the standing rules: the reviewer's two folds (the u.ux guard, a comment's wording), made before the battery ran so no tested binary changed; its other two notes and the testers' side observations, recorded in the residue row. (6) ASKED IN PASSING by the maintainer: why sessions show "N shell commands - 1 failed". Probes whose "no" answer is a non-zero exit, as on 2026-11-18; made a standing rule this time (a call's last command fails only on a real failure). (7) LESSONS for the memory update: a row written from one battery's captures can misname what it saw - two things in the curses port are magenta, and the row's own numbers told which once the drawing code was read; "absent at first, there later" was the real defect under the misreading; my plan named the wrong start-up step for it and the unmodified-upstream tester's first screen corrected that; a derived display value has to be derived again wherever its source table is refilled, not at the moments someone thought of. |
+| 2026-12-17 | Upstream's cornered-monster fix hand-ported, then nested room doors and corpse sex (Phase 2 session 397, "resume phase 2"; AskUserQuestion x5 with ten questions, all as recommended; two plans approved). (0) START: tree clean and pushed at 6e03a264a, CI run 49952381572 green on all nine jobs, installed binary 0d66c049, var/save empty; upstream fetched: 1b190d7ea, five commits past the base 332f0fd13 - the four new ones one fix for upstream's issue #1748 (monsters with no square to move to wasting healing, using create monster and escaping from crowds). (1) THE UPSTREAM FIX, four options: HOLD THE MERGE AND HAND-PORT IT AS THE SESSION'S FIRST SLICE (recommended; taken) over catch-up merge 10 now, removing 5.0's cornered escape altogether (0.9.3's shape: the boulder-fort safe spot back) and holding with nothing ported. (2) THE LOW ROWS TO FOLLOW, multi-select: ALL FOUR TAKEN - the untamed kitten, nested room doors, corpse stacking by sex, the unchecked hero placements. (3) THE BAG OF TRICKS: a cornered monster leaves it alone, as the create monster scroll and wand (recommended; taken) over keeping the bag. (4) VAMPIRE BLOOD: cornered, it takes the healing potions' wounded test (recommended; taken) over keeping BUG-2194's "missing any hit points"; the hostile Amulet carrier that is not cornered keeps the 2026-09-25 ruling. (5) THE KITTEN ROW: CLOSE AS BY DESIGN on the census (recommended; taken) over a reproduction leg and leaving it open. (6) CORPSE STACKING BY SEX: FIX WHERE THE CORPSE IS MADE - a corpse made with no sex takes its species' only possible one (recommended; taken) over 0.9.3's "sex never blocks" and record only. (7) AFTER THE REVIEW, A PET UNDER A STAY ORDER: IT COUNTS AS A WALL, so a hostile penned only by staying pets may still use its escape items (recommended; taken) over upstream's plain speed test. (8) THE BATTERY, asked again because three review folds landed after the plan's approval and before any launch: LAUNCH NOW (recommended; taken) over wait and skip. SECOND PLAN, approved: nested room doors and corpse sex in one plan and one battery, a commit each, with the niche corpse's flag (found reading the corpse producers) named in it as a sibling. (9) AFTER ITS REVIEW, AN IMPOSSIBLE "NEUTER" MARK ON A TWO-SEX SPECIES' CORPSE: CLEAR IT to "no sex recorded" (recommended; taken) over leaving two-sex species untouched as first ruled; the one-sex half of the same finding (a female monster polymorphed into a lichen, a plain "corpse" wish) was folded without a question, as the ruling's own aim. (10) ITS BATTERY, asked again for the same reason: LAUNCH NOW (recommended; taken). In all AskUserQuestion x5 with ten questions, all as recommended. Lessons: an upstream fix that asks "can this monster move" by speed alone misses EvilHack's rooted monsters, which have speed 10 - read every new upstream predicate against the monsters and pet orders 5.0 does not have; and check a species' flags in monsters.h before a brief calls it one-sex (the nurse is not). |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
