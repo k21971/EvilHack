@@ -7,6 +7,7 @@
  */
 
 #include "hack.h"
+#include "mfndpos.h"
 
 /* Let monsters use magic items.  Arbitrary assumptions: Monsters only use
  * scrolls when they can see, monsters know when wands have 0 charges,
@@ -22,10 +23,10 @@ staticfn void mreadmsg(struct monst *, struct obj *) NONNULLPTRS;
 staticfn int charge_precedence(int);
 staticfn struct obj *find_best_item_to_charge(struct monst *) NONNULLARG1;
 staticfn int mon_read_charging(struct monst *, struct obj *) NONNULLPTRS;
-staticfn boolean m_use_healing(struct monst *);
+staticfn boolean m_use_healing(struct monst *, boolean);
 staticfn boolean m_sees_sleepy_soldier(struct monst *);
 staticfn void m_tele(struct monst *, boolean, boolean, int);
-staticfn boolean m_next2m(struct monst *);
+staticfn boolean m_blocked_by_monsters(struct monst *);
 staticfn void reveal_trap(struct trap *, boolean);
 staticfn int mon_escape(struct monst *, boolean);
 staticfn struct obj *m_carrying_arti_reflecting(struct monst *);
@@ -72,6 +73,8 @@ struct find_context {
     boolean reflection_skip; /* offensive: skip reflectable items */
     struct trap *t;          /* defensive: trap at monster's location */
     boolean stuck;           /* defensive: stuck to player */
+    boolean tryescape;       /* defensive: cornered, wants a way out */
+    boolean may_heal;        /* defensive: healing is worth a potion */
     struct obj *helmet;      /* offensive: monster's helmet */
 };
 
@@ -559,8 +562,9 @@ mon_read_charging(struct monst *mtmp, struct obj *scroll)
  * that if you polymorph into one you teleport at will.
  */
 
+/* heal_ok: a drink that only heals is wanted too */
 staticfn boolean
-m_use_healing(struct monst *mtmp)
+m_use_healing(struct monst *mtmp, boolean heal_ok)
 {
     struct obj *obj;
 
@@ -587,8 +591,9 @@ m_use_healing(struct monst *mtmp)
         }
     }
     /* vampire blood cures neither blindness nor sickness, so only a
-       wounded vampire drinks it */
-    if (racial_vampire(mtmp) && mtmp->mhp < mtmp->mhpmax) {
+       wounded vampire drinks it, and a cornered one only when healing
+       is wanted at all */
+    if (heal_ok && racial_vampire(mtmp) && mtmp->mhp < mtmp->mhpmax) {
         if ((obj = m_carrying(mtmp, POT_VAMPIRE_BLOOD)) != 0) {
             gm.m.defensive = obj;
             gm.m.has_defense = MUSE_POT_VAMPIRE_BLOOD;
@@ -660,27 +665,45 @@ m_tele(
     }
 }
 
-/* return TRUE if monster mtmp has another monster next to it.
- * Called from find_defensive() where it is limited to Is_knox()
- * only, otherwise you could trap two monsters next to each other
- * in a boulder fort, and they would be happy to stay in there. */
+/* Is mtmp blocked only by other monsters rather than by terrain?
+   Sessile monsters count as terrain, mobile monsters count as a crowd,
+   even in a sealed pocket. */
 staticfn boolean
-m_next2m(struct monst *mtmp)
+m_blocked_by_monsters(struct monst *mtmp)
 {
-    coordxy x, y;
-    struct monst *m2;
+    struct mfndposdata mfp;
+    int cnt, i;
+    boolean has_mobile = FALSE;
 
-    if (DEADMONSTER(mtmp) || mon_offmap(mtmp))
+    if (DEADMONSTER(mtmp) || mon_offmap(mtmp)
+        || mtmp->mtrapped || mtmp->data->mmove == 0) {
         return FALSE;
+    }
 
-    for (x = mtmp->mx - 1; x <= mtmp->mx + 1; x++)
-        for (y = mtmp->my - 1; y <= mtmp->my + 1; y++) {
-            if (!isok(x,y))
-                continue;
-            if ((m2 = m_at(x, y)) && m2 != mtmp)
-                return TRUE;
+    cnt = mfndpos(mtmp, &mfp, mon_allowflags(mtmp) | IGNORE_MONSTERS);
+    if (cnt == 0) {
+        return FALSE; /* terrain or another rule blocks too */
+    }
+
+    for (i = 0; i < cnt; i++) {
+        struct monst *blocker = m_at(mfp.poss[i].x, mfp.poss[i].y);
+
+        if (!blocker || blocker == mtmp) {
+            /* an empty spot or the worm's own tail means monsters are
+               not the only obstacle */
+            return FALSE;
         }
-    return FALSE;
+        /* a blocking mon which can move may vacate its spot and
+           eventually let mtmp out; a rooted one never will, whatever
+           its speed, nor will a pet that was told to stay */
+        if (blocker->data->mmove > 0 && !is_stationary(blocker->data)
+            && !(blocker->mtame && has_edog(blocker)
+                 && (EDOG(blocker)->petstrat & PETSTRAT_STATIONARY))) {
+            has_mobile = TRUE;
+        }
+    }
+
+    return has_mobile;
 }
 
 /* Generic item finder */
@@ -764,7 +787,8 @@ find_defensive(struct monst *mtmp, boolean tryescape)
     coordxy x = mtmp->mx, y = mtmp->my;
     /* a rider is as stuck as the steed it sits on */
     boolean stuck = (ustuck_self_or_steed(mtmp) != 0),
-            immobile = (mtmp->data->mmove == 0);
+            immobile = (mtmp->data->mmove == 0),
+            wounded_enough, may_heal;
     stairway *stway;
 
     gm.m.defensive = (struct obj *) 0;
@@ -774,11 +798,21 @@ find_defensive(struct monst *mtmp, boolean tryescape)
         return FALSE;
     if (!tryescape && dist2(x, y, mtmp->mux, mtmp->muy) > 25)
         return FALSE;
-    if (tryescape && Is_knox(&u.uz)
-        && !m_next2u(mtmp) && m_next2m(mtmp))
+    if (tryescape && !m_next2u(mtmp) && m_blocked_by_monsters(mtmp)) {
         return FALSE;
+    }
     if (u.uswallow && stuck)
         return FALSE;
+
+    /* is the monster wounded enough to justify healing? */
+    fraction = u.ulevel < 10 ? 5 : u.ulevel < 14 ? 4 : 3;
+    wounded_enough = !(mtmp->mhp >= mtmp->mhpmax
+                       || (mtmp->mhp >= 10
+                           && mtmp->mhp * fraction >= mtmp->mhpmax));
+    /* a cornered monster heals only when wounded enough; for one that is
+       not cornered the wounded test further down decides, and an Amulet
+       carrier, which skips that test, takes healing at any health */
+    may_heal = (!tryescape || wounded_enough);
 
     /*
      * Since unicorn horns don't get used up, the monster would look
@@ -887,7 +921,7 @@ find_defensive(struct monst *mtmp, boolean tryescape)
     if ((!mtmp->mcansee || mtmp->msick || mtmp->mdiseased)
         && !nohands(mtmp->data)
         && mtmp->data != &mons[PM_PESTILENCE]) {
-        if (m_use_healing(mtmp))
+        if (m_use_healing(mtmp, may_heal))
             return TRUE;
     }
 
@@ -920,19 +954,17 @@ find_defensive(struct monst *mtmp, boolean tryescape)
 
     if (!tryescape) {
         /* do we try to heal? */
-        fraction = u.ulevel < 10 ? 5 : u.ulevel < 14 ? 4 : 3;
         /* a hostile Amulet carrier wants to escape regardless of its
            health (mindless and animal ones returned above); a priest
            in its own temple guards the Amulet instead */
         if (!(mon_has_amulet(mtmp) && !mtmp->mpeaceful
               && !(mtmp->ispriest && inhistemple(mtmp)))
-            && (mtmp->mhp >= mtmp->mhpmax
-                || (mtmp->mhp >= 10 && mtmp->mhp * fraction >= mtmp->mhpmax)))
+            && !wounded_enough)
             return FALSE;
 
         if (mtmp->mpeaceful) {
             if (!nohands(mtmp->data)) {
-                if (m_use_healing(mtmp))
+                if (m_use_healing(mtmp, may_heal))
                     return TRUE;
             }
             return FALSE;
@@ -1141,24 +1173,25 @@ find_defensive(struct monst *mtmp, boolean tryescape)
 
         if (mtmp->data != &mons[PM_PESTILENCE]) {
             nomore(MUSE_POT_FULL_HEALING);
-            if (obj->otyp == POT_FULL_HEALING) {
+            if (may_heal && obj->otyp == POT_FULL_HEALING) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_POT_FULL_HEALING;
             }
             nomore(MUSE_POT_EXTRA_HEALING);
-            if (obj->otyp == POT_EXTRA_HEALING) {
+            if (may_heal && obj->otyp == POT_EXTRA_HEALING) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_POT_EXTRA_HEALING;
             }
             nomore(MUSE_POT_HEALING);
-            if (obj->otyp == POT_HEALING) {
+            if (may_heal && obj->otyp == POT_HEALING) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_POT_HEALING;
             }
             nomore(MUSE_POT_VAMPIRE_BLOOD);
-            /* a cornered monster (tryescape) or a hostile Amulet carrier
-               gets here without the wounded test above */
-            if (racial_vampire(mtmp) && mtmp->mhp < mtmp->mhpmax
+            /* a hostile Amulet carrier gets here without the wounded
+               test above, so it needs the hit point test of its own */
+            if (may_heal && racial_vampire(mtmp)
+                && mtmp->mhp < mtmp->mhpmax
                 && obj->otyp == POT_VAMPIRE_BLOOD) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_POT_VAMPIRE_BLOOD;
@@ -1171,25 +1204,27 @@ find_defensive(struct monst *mtmp, boolean tryescape)
             }
         } else { /* Pestilence */
             nomore(MUSE_POT_FULL_HEALING);
-            if (obj->otyp == POT_SICKNESS) {
+            if (may_heal && obj->otyp == POT_SICKNESS) {
                 gm.m.defensive = obj;
                 gm.m.has_defense = MUSE_POT_FULL_HEALING;
             }
         }
+        /* new monsters are no way out for a cornered one */
         nomore(MUSE_BAG_OF_TRICKS);
-        if (obj->otyp == BAG_OF_TRICKS && obj->spe > 0) {
+        if (!tryescape && obj->otyp == BAG_OF_TRICKS && obj->spe > 0) {
             gm.m.defensive = obj;
             gm.m.has_defense = MUSE_BAG_OF_TRICKS;
         }
         /* any source of healing, and the bag, come before summoning
            help with a wand */
         nomore(MUSE_WAN_CREATE_MONSTER);
-        if (obj->otyp == WAN_CREATE_MONSTER && obj->spe > 0) {
+        if (!tryescape && obj->otyp == WAN_CREATE_MONSTER
+            && obj->spe > 0) {
             gm.m.defensive = obj;
             gm.m.has_defense = MUSE_WAN_CREATE_MONSTER;
         }
         nomore(MUSE_SCR_CREATE_MONSTER);
-        if (obj->otyp == SCR_CREATE_MONSTER) {
+        if (!tryescape && obj->otyp == SCR_CREATE_MONSTER) {
             gm.m.defensive = obj;
             gm.m.has_defense = MUSE_SCR_CREATE_MONSTER;
         }
@@ -1202,6 +1237,8 @@ find_defensive(struct monst *mtmp, boolean tryescape)
 
         ctx.stuck = stuck;
         ctx.t = t; /* pit/web/bear trap already cleared above */
+        ctx.tryescape = tryescape;
+        ctx.may_heal = may_heal;
         ctx.target = (struct monst *) 0;
         ctx.reflection_skip = FALSE;
         ctx.helmet = (struct obj *) 0;
@@ -1279,17 +1316,19 @@ check_defensive_item(
             return MUSE_SCR_TELEPORTATION;
     }
 
+    /* the healing and create monster arms take find_defensive()'s
+       tests, or this rescan would hand back what its loop refused */
     if (mtmp->data != &mons[PM_PESTILENCE]) {
         nomore(MUSE_POT_FULL_HEALING);
-        if (obj->otyp == POT_FULL_HEALING)
+        if (ctx->may_heal && obj->otyp == POT_FULL_HEALING)
             return MUSE_POT_FULL_HEALING;
 
         nomore(MUSE_POT_EXTRA_HEALING);
-        if (obj->otyp == POT_EXTRA_HEALING)
+        if (ctx->may_heal && obj->otyp == POT_EXTRA_HEALING)
             return MUSE_POT_EXTRA_HEALING;
 
         nomore(MUSE_POT_HEALING);
-        if (obj->otyp == POT_HEALING)
+        if (ctx->may_heal && obj->otyp == POT_HEALING)
             return MUSE_POT_HEALING;
 
         /* vampire blood is only found loose in the inventory, but the
@@ -1302,7 +1341,7 @@ check_defensive_item(
             return MUSE_EUCALYPTUS_LEAF;
     } else { /* Pestilence */
         nomore(MUSE_POT_FULL_HEALING);
-        if (obj->otyp == POT_SICKNESS)
+        if (ctx->may_heal && obj->otyp == POT_SICKNESS)
             return MUSE_POT_FULL_HEALING;
     }
 
@@ -1312,17 +1351,17 @@ check_defensive_item(
         return MUSE_POT_RESTORE_ABILITY;
 
     nomore(MUSE_BAG_OF_TRICKS);
-    if (obj->otyp == BAG_OF_TRICKS && obj->spe > 0)
+    if (!ctx->tryescape && obj->otyp == BAG_OF_TRICKS && obj->spe > 0)
         return MUSE_BAG_OF_TRICKS;
 
     /* ranked below every source of healing and the bag, as in
        find_defensive() */
     nomore(MUSE_WAN_CREATE_MONSTER);
-    if (obj->otyp == WAN_CREATE_MONSTER && obj->spe > 0)
+    if (!ctx->tryescape && obj->otyp == WAN_CREATE_MONSTER && obj->spe > 0)
         return MUSE_WAN_CREATE_MONSTER;
 
     nomore(MUSE_SCR_CREATE_MONSTER);
-    if (obj->otyp == SCR_CREATE_MONSTER)
+    if (!ctx->tryescape && obj->otyp == SCR_CREATE_MONSTER)
         return MUSE_SCR_CREATE_MONSTER;
 
     return 0;
@@ -2310,6 +2349,7 @@ find_offensive(struct monst *mtmp)
         ctx.helmet = which_armor(mtmp, W_ARMH);
         ctx.t = (struct trap *) 0;
         ctx.stuck = FALSE;
+        ctx.tryescape = ctx.may_heal = FALSE;
 
         if (!find_items_recurse(mtmp, mtmp->minvent, FIND_OFFENSIVE,
                                 check_offensive_item, &ctx))
@@ -4033,6 +4073,7 @@ find_misc(struct monst *mtmp)
         ctx.helmet = (struct obj *) 0;
         ctx.t = (struct trap *) 0;
         ctx.stuck = FALSE;
+        ctx.tryescape = ctx.may_heal = FALSE;
 
         return find_items_recurse(mtmp, mtmp->minvent, FIND_MISC,
                                   check_misc_item, &ctx);
