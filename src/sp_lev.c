@@ -40,6 +40,7 @@ staticfn void remove_boundary_syms(void);
 staticfn void set_door_orientation(int, int);
 staticfn boolean shared_with_room(int, int, struct mkroom *);
 staticfn void maybe_add_door(int, int, struct mkroom *);
+staticfn void link_door_room(int, int, struct mkroom *);
 staticfn void link_doors_rooms(void);
 staticfn int rnddoor(void);
 staticfn int rndtrap(void);
@@ -1131,12 +1132,24 @@ maybe_add_door(int x, int y, struct mkroom *droom)
     }
 }
 
+/* maybe add door at x,y to room droom and to every room nested in it,
+   however deep */
+staticfn void
+link_door_room(int x, int y, struct mkroom *droom)
+{
+    int m;
+
+    maybe_add_door(x, y, droom);
+    for (m = 0; m < droom->nsubrooms; m++)
+        link_door_room(x, y, droom->sbrooms[m]);
+}
+
 /* link all doors in the map to their corresponding rooms */
 staticfn void
 link_doors_rooms(void)
 {
     int x, y;
-    int tmpi, m;
+    int tmpi;
 
     for (y = 0; y < ROWNO; y++)
         for (x = 0; x < COLNO; x++)
@@ -1146,12 +1159,8 @@ link_doors_rooms(void)
                    directive, set/clear levl[][].horizontal for it */
                 set_door_orientation(x, y);
 
-                for (tmpi = 0; tmpi < svn.nroom; tmpi++) {
-                    maybe_add_door(x, y, &svr.rooms[tmpi]);
-                    for (m = 0; m < svr.rooms[tmpi].nsubrooms; m++) {
-                        maybe_add_door(x, y, svr.rooms[tmpi].sbrooms[m]);
-                    }
-                }
+                for (tmpi = 0; tmpi < svn.nroom; tmpi++)
+                    link_door_room(x, y, &svr.rooms[tmpi]);
             }
 }
 
