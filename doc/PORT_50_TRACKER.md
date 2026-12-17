@@ -17,7 +17,27 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-16, session 395: ONE LOW ROW
+- Phase 2 status (refreshed 2026-12-17, session 396: ONE LOW ROW
+  CLOSED - THE CURSES "POPUP BORDER" WAS THE MAP'S SCROLLBARS. The
+  row was an October battery's note: magenta '*' beside the
+  perm_invent panel that nothing cleared. By reading, then in
+  play on the installed build: they are the scrollbars vanilla
+  curses draws when the map window is smaller than the map (the
+  panel takes 25 of 80 columns), the same colour as a popup's
+  border, matching curses_draw_map()'s arithmetic cell for cell.
+  Not a bug. The battery found two real ones, both vanilla's,
+  both ruled "fix now": remembered dark room floor was a plain
+  '.' in a new curses game (and in tty started with
+  -DECgraphics) until the first level change, because a symbol
+  set loaded late threw away the derived symbol; and the
+  scrollbars were missing on the first screen of a game and
+  after a resize, because clearing the map erased them and only
+  the end-of-command redraw put them back. Both seen before and
+  gone after, on the branch and on unmodified upstream. Two
+  upstream patches cut, none sent. One LOW minted, the residue
+  row. NEXT: no slice has a ruling behind it - pick from the LOW
+  rows -
+  session 395, 2026-12-16: ONE LOW ROW
   CLOSED - CURSES: ALT+SHIFT+O THREW AWAY EVERY LATER WISH. The
   row was a September find by reading: in curses a lone ESC O (the
   #overview key) set iflags.term_gone, upstream's "terminal is
@@ -1384,7 +1404,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
   prefix; 86 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 85 LOW;
-  recounted 2026-12-16, session 395: the curses lone ESC-O row
+  recounted 2026-12-17, session 396: the curses popup-border row
+  closed (the map's scrollbars; two fixes found through it), one
+  LOW minted (its residue row; two Upstream-reportable rows);
+  session 395 on 2026-12-16: the curses lone ESC-O row
   closed, one LOW minted (its residue row; eight
   Upstream-reportable rows);
   session 394 the same day, upstream catch-up 9: no
@@ -1485,7 +1508,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  865 rows closed, 86 open
+  866 rows closed, 86 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -15066,7 +15089,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       restructure) is cosmetic and not carried; BUG-773 / 775 do not
       apply to the 5.0 text; BUG-771 / 772 / 774 are handled. Port:
       master's boolean.
-- [ ] LOW: curses leaves a popup border beside the perm_invent panel
+- [x] LOW: curses leaves a popup border beside the perm_invent panel
       (NEW, minted 2026-10-10 by the spell letters battery, session
       206; needs a trace; master parity unknown). In an 80x24
       curses game with the perm_invent panel showing, dismissing the
@@ -15080,6 +15103,70 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       game (PRE 3aa5a6c1 step captures in session 206's scratchpad
       pre-p11-*.txt); absent right after the tutorial prompt. tty
       is unaffected.
+      CLOSED 2026-12-17 (session 396, the maintainer's pick from
+      four): NOT A POPUP'S BORDER - THE MAP'S OWN SCROLLBARS, and
+      two real quirks found on the way, both fixed.
+      THE TRACE: vanilla curses (MAP_SCROLLBARS, include/wincurs.h;
+      3.6 and 0.9.3 have it too) draws scrollbars whenever the map
+      window is smaller than 80x21. At 80x24 the perm_invent panel
+      takes 25 columns, the map window is 55x21, and
+      curses_map_borders() gives a row and a column to the bars:
+      a 54x20 view that follows the hero. SCROLLBAR_COLOR and
+      DIALOG_BORDER_COLOR are both CLR_MAGENTA, hence "popup". The
+      row's own numbers are curses_draw_map()'s for a hero in the
+      lower right (view columns 26..79, rows 1..20): 17 '-' then
+      37 '*' under the map, one '|' then 19 '*' beside it.
+      IN PLAY (asked first; one tester, the installed build
+      aff30118, two games): both bars match the formula cell for
+      cell at four hero positions, with the view bounds read by
+      gdb (curses_map_borders::osx and its three neighbours); the
+      '*' runs move with the view; ^R changes nothing; with
+      perm_invent off there are no bars and the whole map shows;
+      at 110x30 the panel is there and no bars.
+      FOUND BY THAT BATTERY, RULED "FIX BOTH" (each its own commit
+      and upstream patch):
+      (1) BUG-3633, DARK FLOOR DRAWN AS '.' IN A NEW GAME. The
+      remembered dark part of a lit room is meant to use the lit
+      floor's symbol in a dark colour; showsyms[S_darkroom] is
+      derived for that, and only reglyph_darkroom() derived it.
+      switch_symbols() and assign_graphics() refill showsyms[]
+      and put the default '.' back, so a symbol set loaded after
+      initoptions_finish() - curses' default set, -DECgraphics or
+      -IBMgraphics on the command line - left '.' beside the
+      centred dot until the first level change, option change or
+      restore. FIX: darkroom_showsym() (src/symbols.c), called
+      wherever showsyms[] is refilled and by reglyph_darkroom().
+      (2) BUG-3634, NO SCROLLBARS AFTER THE MAP IS CLEARED. Only
+      the end-of-command cliparound drew the bars, and
+      curses_clear_nhwin() (every docrt()) erased them: none on
+      the first screen of a new or restored game until the first
+      command, none after a resize until the next key. That is
+      why session 206 saw them "appear" and took them for
+      leftovers. FIX: the scrollbar block moved into
+      draw_map_scrollbars(), which the clear calls for a clipped
+      map once u.ux is set.
+      TESTS: reviewer PASS, four LOW - two folded (the u.ux
+      guard: the saved-game chooser clears the map window before
+      a game exists; a comment's wording), two recorded in the
+      residue row. Tester T1, the installed build against the
+      fixed one (0d66c049, installed afterwards), every leg PASS
+      and every by-reading claim about the unfixed build
+      CONFIRMED: dark floor '.' then the centred dot in curses,
+      the flip after `>` `<` on the unfixed build, tty with
+      -DECgraphics '.' beside the DEC dot before and the DEC dot
+      after, the controls unchanged (symset in the options,
+      !dark_room, !color); bars on the first screen, after a
+      restore, after a resize to 90 columns and back with no key
+      sent, through ^R, a menu, #terrain, a level change and gold
+      detection; none at 110x30, none with perm_invent off, none
+      behind the chooser or "Who are you?" at 70x24. Tester T2,
+      unmodified upstream 9485dd9df against a patched build of
+      it: both quirks there before and gone after, on the same
+      legs. Paniclogs empty.
+      0.9.3: both by reading only (the same start-up order and
+      the same clear), cosmetic, frozen-unfixed. Upstream: the two
+      2026-12-17 rows of the upstream table, patches cut, not
+      sent. Commit pending.
 - [x] LOW: bhitm()'s tail after the target left the level (NEW,
       minted 2026-10-09 by the hero spell parity A slice, session
       200; needs a reproduction). Dispel evil's banish now angers /
@@ -41438,6 +41525,78 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: session 396's residue, the curses scrollbars and the dark
+      floor symbol (minted 2026-12-17). Record only; all of it is
+      vanilla's and none is a regression of the two fixes.
+      (a) By reading, the reviewer's, not run: three start-up sites
+      write iflags.use_color after showsyms[S_darkroom] has been
+      derived and derive nothing again. curses_init_nhwindows() on
+      a terminal without colours turns it off: covered since the
+      fix by the symbol set load that follows, unless the config
+      sets both symset and roguesymset, and no dark-room glyph is
+      made with colour off anyway. sys/share/unixtty.c
+      init_linux_cons() and init_sco_cons() turn it ON: with
+      `!color` in the options the derive ran with colour off, so
+      remembered dark floor would be blank on the first level.
+      Needs a Linux virtual console. darkroom_showsym() is extern
+      and could be called after those writes.
+      (b) A symbol set's own S_darkroom line (Blank, AmigaFont) and
+      a config's SYMBOLS=S_darkroom:x are read and never used:
+      reglyph_darkroom() always overwrote them at the next level
+      change, and since the fix they do not show on the first
+      level either. The UTF-8 sets (Enhanced1, Enhanced2) draw
+      through the glyph map and are not touched.
+      (c) Seen on both vanilla builds (T2), not looked at on the
+      branch: curses farlook's message line shows the symbol's
+      raw code, a thorn (U+00FE), for the centred dot the map
+      draws. tty shows the right symbol.
+      (d) Seen on both branch builds (T1), vanilla not run: a
+      resize while the last message is wider than the new message
+      window replays it with `>>` over an entirely blank screen -
+      map, panel and status - until Space; other keys are ignored
+      there (curs_reset_windows() -> curses_last_messages() ->
+      curses_more()). Repro: a new curses game at 80x24 with
+      perm_invent, then `tmux resize-window -x 90 -y 24` at the
+      first prompt.
+      (e) Splash text fragments stay in the panel's columns (rows
+      8 to 10 from column 55 at 80x24) on the first screen of a
+      new or restored game until the panel draws. Branch and
+      vanilla, before and after.
+      (f) By reading, the reviewer's and mine: curses_del_nhwin()
+      frees the map window and clears its nhwins[] slot but leaves
+      the static `mapwin` pointing at it, and curses_putch()
+      writes through `mapwin` untested. No route found:
+      curses_create_main_windows() deletes and adds back to back,
+      and nothing draws after curses_exit_nhwindows(). The new
+      clear-time call goes by the slot.
+      (g) A panel made from inside docrt() (an option toggle; the
+      nested docrt() is skipped) still gets its bars from the
+      command-end cliparound, as before: seen, bars at once.
+      (h) NOT RUN: the Rogue level (enter, save and restore there,
+      a symset change there - goto_level() and restgamestate()
+      derive as before, by reading); -IBMgraphics (the same code
+      as -DECgraphics); the Windows console's IBMGraphics_2 load
+      and the PDCurses build (compiled by CI only); 0.9.3.
+      (i) For the next catch-up, no code here: upstream 9485dd9df
+      (one commit past the base on 2026-12-17) makes bot() return
+      while program_state.something_worth_saving is off. On the
+      branch dump_everything() draws the HTML dump's status with
+      status_initialize(TRUE) and bot() after really_done() has
+      cleared that flag, and newgame()'s own bot() (the real AC
+      and to-hit under the opening text) runs before it is
+      raised. The hunk merges cleanly into botl.c. By reading,
+      not built.
+      (j) Errors of mine, none a code fault: the plan said the
+      panel's creation wipes the bars at start-up - the panel's
+      window is there from start-up and it is newgame()'s own
+      docrt() that clears them (the upstream tester's first
+      screen showed it). tmux: `send-keys -l ';'` sends nothing,
+      `'\;'` works.
+      (k) Tester notes that need nothing: "[1-25 of 45}" in the
+      panel header is vanilla's pan marker ('}' is "more to the
+      right", 45 the widest line); a gap in a room's top wall on
+      a first screen is a doorway not yet in line of sight;
+      "welcome to NetHack!" is the re-brand row.
 - [ ] LOW: session 395's residue, the stuck "terminal gone" flag
       (minted 2026-12-16). Record only; all of it is vanilla's and
       none is a regression of the eight fixes.
@@ -50320,6 +50479,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-16 | tty: the nested key read widens a char (session 395, the reviewer's find; SEEN on unmodified upstream 332f0fd13, battery TGV-DELTA2, and on the branch). tty_nhgetch() (win/tty/wintty.c), entered while a read is already waiting, reads one byte into `char nestbuf` and returns `(int) nestbuf`: 0xFF is EOF, `iflags.term_gone = 1`, ESC. Ctrl-C at the command prompt raises "Really quit without saving? [yn] (n)" from the SIGINT handler; answered with the byte, the question closes, the next wish is thrown away and asked again, term_gone 1. Patched (`(int) (uchar) nestbuf`, what getchar() gives on the ordinary path): the byte is no answer and the question waits for y or n; the wish is granted, flag 0 | fixed on the branch (BUG-3630, ed1209c04); patch cut 2026-12-16 against 332f0fd13, /root/nh50-tty-nested-read-ff.patch (cutpatch.sh); not sent |
 | 2026-12-16 | MS-DOS and Atari: tgetch() returns -1 for key code 0xFF (session 395, the reviewer's find; BY READING ONLY - both ports cross-built on the branch with the change, neither played). sys/msdos/msdos.c and sys/atari/tos.c hold the key in `char ch` and return `((ch == '\r') ? '\n' : ch)` as an int; tty_nhgetch() takes -1 for EOF and sets `iflags.term_gone` on ports that have no terminal to lose. Reach by reading: MS-DOS with the BIOS option off (BIOSgetch() loops on 0xFF), Atari with it on (DOSgetch() masks to 7 bits). The patch returns `(int) (uchar) ch`; Alt keys then arrive as 128..255, as they do from the Windows console and from getchar(), and the core narrows to char | fixed on the branch (BUG-3631, c099ee5bd); patch cut 2026-12-16 against 332f0fd13, /root/nh50-msdos-atari-tgetch-ff.patch (cutpatch.sh; the two files are not compiled by its Linux build); not sent |
 | 2026-12-16 | The fuzzer's random key 0xFF is read as a lost terminal (session 395, the reviewer's find; by reading and a build, the fuzzer not run). randomkey() (cmd.c) returns char and its "any char" case rolls up to 255 with eight_bit_tty on; `i = randomkey();` in tty_nhgetch() and `ch = randomkey();` in curses_getch() widen 0xFF to -1, EOF or ERR, and `iflags.term_gone` sticks: for the rest of that run makewish() returns before readobjnam(). The patch widens through `(uchar)` at both sites | fixed on the branch (BUG-3632, 18383e9d4); patch cut 2026-12-16 against 332f0fd13, /root/nh50-fuzzer-key-ff-term-gone.patch (cutpatch.sh); not sent |
+| 2026-12-17 | Remembered dark room floor is a plain '.' after a late symbol set load (session 396; SEEN on unmodified upstream 9485dd9df, a scratch linux.501 build, tester T2, and on the branch). `showsyms[S_darkroom]` is derived by reglyph_darkroom() (display.c) from S_room, or from the "nothing" symbol when dark_room or color is off; switch_symbols() and assign_graphics() (symbols.c) refill showsyms[] and put the default '.' back. initoptions_finish() derives once, so a set loaded after it - curses_init_options()'s "curses" set when no symset is chosen, `-DECgraphics` / `-IBMgraphics` in process_options(), windmain.c's IBMGraphics_2 - leaves '.' beside S_room's symbol until the first level change, option change or restore. Seen: curses, dark floor '.' (SGR 90) against a lit centred dot, the dot after `>` `<`; tty with `-DECgraphics`, '.' against the DEC dot. The patch moves the assignment into darkroom_showsym() and calls it from both refills and from reglyph_darkroom() | fixed on the branch (BUG-3633, commit pending); patch cut 2026-12-17 against 9485dd9df, /root/nh50-darkroom-sym-late-symset.patch (cutpatch.sh); not sent |
+| 2026-12-17 | curses: the map's scrollbars vanish when the map window is cleared (session 396; SEEN on unmodified upstream 9485dd9df, tester T2, and on the branch). With MAP_SCROLLBARS a map window smaller than 80x21 (80 columns with perm_invent) has bars that only curses_draw_map() draws, and only curses_cliparound() calls it, once per command. curses_clear_nhwin(MAP_WIN) (curswins.c), reached from cls() in every docrt(), erases the window and redraws its border but not the bars: newgame() places the hero and then clears, so the first screen has none until the first command ends; the same after a restore, and after a resize until the next key. The patch moves the scrollbar block into draw_map_scrollbars() and calls it from the clear for a clipped map once u.ux is set (the saved-game chooser clears the map window before a game exists) | fixed on the branch (BUG-3634, commit pending); patch cut 2026-12-17 against 9485dd9df, /root/nh50-curses-scrollbars-map-clear.patch (cutpatch.sh); not sent |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -51105,6 +51266,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-14 | The kick fix (Phase 2 session 393, "resume phase 2"; AskUserQuestion x4 with six questions - the pick with the hot patch check, the vanilla launch, the fix shape, two re-asks on corrected premises - all as recommended; plan approved). (0) START: tree clean and pushed at 2b351978b, CI runs 49201388600 and 49202042835 green, installed binary 0148269c, var/save empty. UPSTREAM fetched: NetHack-5.0 at 000689360, twelve commits past the base 31fd929e8 - 7bd0cb345 repairs the meatcorpse() line that did not compile (the next merge no longer breaks the build), 4b7f2e17e is upstream's own answer to the Windows GUI include (NO_TERMCAP_HEADERS in windconf.h, where the branch's bddc28b20 guards the include in utf8map.c: read both at the next merge), a monster pickup message, a cast in files.c, and clang-format passes over ten Qt files the branch does not edit; no trigger, HELD without a question. (1) THE PICK: the kick crash lead, over the 3DS port, the sysconf leftovers and the callee-set census. (2) 0.9.3 HOT PATCH v5 IS LIVE (the maintainer, asked): production = master + v1..v5. (3) THE VANILLA LEG, asked while the branch tester ran: launch now, over waiting and over "by reading". (4) THE FIX SHAPE: KILL FIRST, THEN THE ANSWER, over "a kick-killed monster answers nothing" and "record only". (5) RE-ASKED when the review showed two clauses of that option's text wrong, both mine: a chameleon, doppelganger or sandestin in a borrowed cockatrice shape RISES FIRST, as to a bare-handed punch, over keeping the kick deadly there; a kicked monster that life saving brings back answers AS A DEAD ONE, as on 0.9.3 and as a weapon hit, over the first build's "as a living one". (6) IN THE PLAN, approved with it: the batteries' go-ahead by purpose (the POST battery on the branch and on the scratch vanilla build, a confirming pass, a delta pass for a fold that changes behavior), the upstream patch cut and not sent, no hot patch proposed for 0.9.3. LESSON: "as X already does" in an option is a claim about X - read X's own return (hmon_hitmon() returns `destroyed`, whatever killed() did afterwards) and every early arm of the death routine (mondead()'s life saving and rising arms) before writing it; both corrections came from the review, after the ruling. |
 | 2026-12-16 | Upstream catch-up 9 (Phase 2 session 394, begun 2026-12-15, "resume phase 2"; AskUserQuestion x1 with one question, as recommended; plan approved). (0) START: tree clean and pushed at 4d68af6ab, CI run 49406172093 green on all nine jobs, installed binary 8dadeb6a, var/save empty; upstream fetched: 332f0fd13, 37 commits past the base 31fd929e8 - 000689360 of session 393's check plus 25 more in a day. (1) THE PICK, four options: CATCH-UP 9 (recommended; taken) - upstream had reverted ed4c9bd12, the shuffle rewrite the branch patched in catch-up 8, so the branch was carrying a fix to dropped code - over the sysconf leftovers, the callee-set census and the 3DS port. No crash or gameplay fix the branch lacked was in the range; the trigger was the conflict growing. (2) IN THE PLAN, approved as written: upstream's shuffle whole, the branch's two frees out and the map refresh kept; src/zap.c the branch's (upstream's every-wish livelog line not taken: the branch has 0.9.3's "wished for"); upstream's text where both sides had fixed the same thing (the pickup comment, the cast in plname_from_file(), and - flagged for veto, not vetoed - vanilla's include in utf8map.c now that windconf.h defines NO_TERMCAP_HEADERS); the Qt lines put back in upstream's layout; the batteries' go-ahead with the plan. (3) NO QUESTION, by the standing rules: the reviewer's comment rewording folded (the object file byte-equal before and after); the restore's glyph and the curses copy recorded in the residue row, each shown or read to predate the merge; the pin held (upstream did not move). (4) LESSONS for the memory update: when upstream REVERTS a change the branch patched, the branch's patch hunks that do not touch the reverted lines merge clean and are wrong for the restored code - here a free one line below the restored hand-over, a use-after-free on every custom object glyph - so after a revert, diff the function against the pin's and remove every branch hunk that belonged to the reverted form; a positive control can be blind (the trap build faulted only when a gem kept its own look, 1 game of 3) - read the state that arms it before trusting a clean control. |
 | 2026-12-16 | The stuck "terminal gone" flag (Phase 2 session 395, "resume phase 2"; AskUserQuestion x4 with five questions - three as recommended, two taken wider than recommended; plan approved). (0) START: tree clean and pushed at e54f791e4, CI run 49683278052 green on all nine jobs, installed binary 1e2b299c, var/save empty; upstream fetched: 332f0fd13, nothing past the base. (1) THE PICK, four options: THE CURSES LOST-WISH ROW (recommended; taken - its text named the live curses repro as step 1, which covered the look-first launch) over the restored gem's glyph, the diagonal doorway hurtle and the sysconf leftovers. (2) THE PLAN, approved as written: one line out of parse_escape_sequence(), no reset of the flag, the batteries' go-ahead by purpose (the branch and a scratch build of unmodified and patched upstream, a confirming pass, a delta pass for a fold that changes behavior), the upstream patch cut and not sent. (3) AFTER THE FIRST REVIEW, two questions. Its three sibling producers (ESC DEL on a vt100-type terminal; the byte 0xFF at a tty text prompt; 0xFF at the curses # prompt): I recommended the first two and a LOW row for the third - ALL THREE TAKEN, each its own commit and upstream patch. And, asked again because the plan's "no other producer was found" was no longer true, whether the flag stays permanent: PRODUCERS ONLY (recommended; taken) over a reset at each wish and swim prompt. (4) AFTER THE DELTA REVIEW, three more of the 0xFF family (the curses count push-back; tty's nested read; the MS-DOS and Atari key readers): again I recommended two and a row - ALL THREE TAKEN. (5) AFTER THE SECOND DELTA REVIEW, the fuzzer's random key: FIX NOW (recommended; taken) over a LOW row. (6) NO QUESTION, by the standing rules: the reviewer's optional wording for one comment; the delta legs after each round of folds, covered by the plan's go-ahead; no play leg for the port readers (cross-built, cannot be played here) or for the fuzzer fix (inside the debug_fuzzer branches; the tested and the final binary differ in three code bytes). (7) LESSONS for the memory update: a flag that is set wherever a read returns ERR is only as good as each site's proof that ERR means a lost terminal there - asking the reviewer for every other writer reachable on a live terminal turned a one-line fix into eight; my own second route (the byte 0x8F) rested on a macro I had not expanded under the build's #ifdefs, and the tester refuted it by reading global.h; for same-class siblings offered as "two now, a row for the third" the maintainer took all of them, twice; a fix confined to fuzzer branches can be shown not to touch play by comparing the code sections of the tested and the final binary. |
+| 2026-12-17 | The curses "popup border" (Phase 2 session 396, begun 2026-12-16, "resume phase 2"; AskUserQuestion x3 with three questions, all as recommended; plan approved). (0) START: tree clean and pushed at 3da14e5af, CI run 49702994910 green, installed binary aff30118, var/save empty; upstream fetched: 9485dd9df, one commit past the base ("status was updating too early", display only, no trigger; what it would do to the HTML dump is in the residue row). (1) THE PICK, four options: THE CURSES POPUP BORDER (recommended; taken) over the restored gem's glyph, the pre-kill anger gaps and the diagonal doorway hurtle. (2) THE LOOK-FIRST LAUNCH, asked once reading had the answer (the map's scrollbars): CONFIRM IN PLAY (recommended; taken) over closing the row by reading and over leaving the look to the maintainer. (3) THE TWO SIDE FINDS of that battery: FIX BOTH (recommended; taken) over either one alone and over two LOW rows. (4) THE PLAN, approved as written: the dark floor symbol derived in the core wherever showsyms[] is refilled, so every late loader is covered without port edits (over one line in the curses port); the scrollbars drawn by the map clear; the PRE / POST battery and the unmodified-upstream legs named in it; two upstream patches cut, not sent. (5) NO QUESTION, by the standing rules: the reviewer's two folds (the u.ux guard, a comment's wording), made before the battery ran so no tested binary changed; its other two notes and the testers' side observations, recorded in the residue row. (6) ASKED IN PASSING by the maintainer: why sessions show "N shell commands - 1 failed". Probes whose "no" answer is a non-zero exit, as on 2026-11-18; made a standing rule this time (a call's last command fails only on a real failure). (7) LESSONS for the memory update: a row written from one battery's captures can misname what it saw - two things in the curses port are magenta, and the row's own numbers told which once the drawing code was read; "absent at first, there later" was the real defect under the misreading; my plan named the wrong start-up step for it and the unmodified-upstream tester's first screen corrected that; a derived display value has to be derived again wherever its source table is refilled, not at the moments someone thought of. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
