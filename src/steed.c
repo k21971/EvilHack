@@ -1292,7 +1292,7 @@ landing_spot(
             continue;
         /* j==0 is W, j==1 NW, j==2 N, j==3 NE, ..., around to j==7 SW;
            so odd j values are diagonal directions here */
-        if (reason == DISMOUNT_POLY && NODIAG(u.umonnum) && (j % 1) != 0)
+        if (reason == DISMOUNT_POLY && NODIAG(u.umonnum) && (j % 2) != 0)
             continue;
         dirtocoord(&cc, j);
         try[n++] = cc;
