@@ -17,7 +17,39 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-17, session 397: UPSTREAM'S
+- Phase 2 status (refreshed 2026-12-18, session 399: THE HERO
+  PLACEMENTS ROW CLOSED - THREE MORE ROUTES PAST A SHOP DOOR FIXED.
+  Upstream stood at 9ec87195b, eight past the base. RULED: hold
+  the three commits not asked about before (the Xcode project, the
+  fixes file, and 741f70a90's exploding chest death text, which as
+  written would read "an exploding an iron chest" for EvilHack's
+  iron chests and needs an article fix when it is merged). The
+  pick: the rest of the unchecked hero placements row. Nine routes
+  were left unstaged; four were staged on the installed build by
+  three testers (Minetown, minetn-6) and five closed by reading.
+  Seen: a rider on a shop door whose ride ends with no free
+  neighbour, the chain's "You are jerked back by the iron ball!"
+  and a hero hiding on the ceiling as a piercer who is attacked
+  each put a pick-axe carrier inside past the keeper, who then
+  said nothing and sold to him; with an unpaid item each put him
+  on the door ("Please pay before leaving."), the robbery one step
+  on. An engulfer carried him through the door the same way, at
+  random. RULED: block the three, both ways; the engulfer record
+  only (random, cannot be aimed, no free exit); the five by
+  reading closed. Fixed by asking shk_bars_placement() at each
+  site (BUG-3643, 3644, 3645; commit pending): the rider stays on
+  foot and the steed is moved off, the ball drops alone after
+  "<Keeper> blocks your way!", the attacker "draws back as you
+  drop!". The reviewer's MEDIUM, a long worm's second pick of the
+  landing square, folded in (unbarred_drop_spot()). Beside it
+  vanilla's dead grid-bug test in landing_spot(), `j % 1` for
+  `j % 2`: RULED the character only, since it changes nothing in
+  play (BUG-3646, its own commit, upstream patch cut, not sent).
+  Two testers on three builds, every claim held, no paniclog;
+  reviewer PASS, and PASS on the fold. One LOW minted, the residue
+  row. NEXT: no slice has a ruling behind it - pick from the LOW
+  rows -
+  session 397, 2026-12-17: UPSTREAM'S
   CORNERED-MONSTER FIX HAND-PORTED, THREE LOW ROWS CLOSED, A FOURTH
   FIXED IN PART.
   Upstream moved four commits past 9485dd9df, one fix for its
@@ -1446,7 +1478,12 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
   prefix; 84 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 83 LOW;
-  recounted 2026-12-17, session 397: three rows closed - the
+  recounted 2026-12-18, session 399: the unchecked hero
+  placements row closed (three more routes fixed, the engulfer
+  recorded, five sites closed by reading) and one LOW minted, the
+  session's residue row; two Upstream-reportable rows (session
+  398 the same day touched no Phase 2 row);
+  session 397, 2026-12-17: three rows closed - the
   untamed starting kitten by reading (the pet cap), the nested
   room doors and corpse stacking by sex - and one LOW minted (the
   session's residue row; upstream's cornered-monster fix closed no
@@ -1556,7 +1593,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  869 rows closed, 84 open
+  870 rows closed, 84 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -41613,6 +41650,73 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: session 399's residue, the rest of the hero placements
+      past a shop door (minted 2026-12-18). Record only; nothing
+      here is a regression of the session's fixes.
+      (a) FOR THE NEXT CATCH-UP: upstream 741f70a90 ("killed by an
+      exploding chest", held by ruling with 2d0c21ca9 and
+      9ec87195b) builds the death reason as "an exploding " +
+      killer_xname(obj) and strips the article with
+      strsubst(buf, " a ", " "). killer_xname() answers "an iron
+      chest" for EvilHack's iron chests and large boxes (30 in
+      1000 of wood_materials[]; an iron safe by a wish for a
+      trapped one), which that strip misses: "killed by an
+      exploding an iron chest". Fix the article in the merge. The
+      commit also drops the box's given name from the death line,
+      which 0.9.3 and the branch print today; not ruled against.
+      (b) The engulfer, RULED record only: the row's closing text
+      has what was seen. An engulfer faster than the keeper takes
+      a refused hero straight in over the post (air elemental 36
+      against 18), and a robbery found at expels() two squares out
+      places the Kops as "not near the shop".
+      (c) The reviewer's LOW notes, by reading. landing_spot()
+      tests ONE enexto() pick and a barred one ends the search:
+      the rider stays put even when a free unbarred square was as
+      near; in theory, with every neighbour refused, a rider on a
+      flyer over water or lava beside a shop door then stays and
+      comes down in it. The fallback clears u.usteed for the
+      keeper's test while the main loop's test_move() counts
+      riding. mattacku(): a keeper who attacks the hidden hero
+      himself (angry, or under Conflict) vacates his own post,
+      which is a straight step and never barred; one polymorphed
+      into a long worm is off his post by then. The long worm's
+      second pick can land the hero several squares away, even in
+      a neighbouring room (ring distance goes through walls), and
+      the piercer's blow still lands on the worm; unbarred_drop_spot()
+      has no GP_CHECKSCARY first pass, so that pick no longer
+      prefers a square without a scroll of scare monster.
+      drag_ball(): teleds() calls it and ignores its answer, so
+      the keeper's "blocks your way!" can print during a set-down
+      that then moves the chained hero elsewhere.
+      shk_bars_placement() (session 397's) judges "over the door"
+      by both ends lying within one square of it, so a two-square
+      hop through a wall breach right beside the door is barred
+      though a walker could make it; shk_bars_entry()'s test
+      matches the rows and columns beside the post, not only the
+      squares touching it (tester B's reading; no leg differs).
+      (d) Seen and left: a barred rider's steed is moved to any
+      free neighbour and landed inside the shop on 6 of 11 barred
+      tries, where a pet may walk anyway (the pony carried shop
+      goods about, the old pet theft); a thrown rider who is
+      barred still takes the riding-accident damage; while Blind
+      the square the ball was jerked onto keeps showing the chain
+      until it is seen; with the hero on the door and something
+      on the bill the keeper steps off his post (shk_move()'s
+      "avoid", session 335's note) - 4 of 4 times on the old
+      build.
+      (e) Harness: `^G` takes a count only at the very start
+      ("6-segment hostile long worm" works, "hostile 6-segment
+      long worm" does not); "Shall I pick...?" y can roll a
+      chaotic Dark Knight with a lesser nightmare, so pick a
+      lawful Knight by hand; `fmon`, `levl` and `doormask` are
+      macros in gdb (svl.level.monlist, svl.level.locations, the
+      `.flags` field); print u.ushops[0] as a number.
+      (f) NOT RUN: the keeper on his post with NO bill for the
+      jerk onto the door (he was off his post on both builds);
+      "You feel a tug from the iron ball." for a levitating hero;
+      a monster on the chain's square at a barred jerk; a chained
+      hero dropped by a long worm; the lurker above (the same arm
+      as the piercer's).
 - [ ] LOW: session 397's residue, upstream's cornered-monster fix,
       nested room doors and corpse sex (minted 2026-12-17). Record
       only; nothing here is a regression of the session's fixes.
@@ -45111,8 +45215,10 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       TRIED IN PLAY: the old binary reports six errors for a file
       with the five lines and a deliberately short `RA=x`, the new
       one only that last line, and the five names read back as set.
-- [ ] LOW, verify: other placements of the hero ask neither the
-      doorway rule nor the shopkeeper (minted 2026-11-15, session
+- [x] LOW, verify: other placements of the hero ask neither the
+      doorway rule nor the shopkeeper - CLOSED 2026-12-18 (session
+      399; BUG-3640 to 3645; the closing text is at the end)
+      (minted 2026-11-15, session
       336, Plan stress test and reviewer; read, not run). Not through
       test_move() and not through hurtle_step(): the bullwhip and
       bearded axe "yank yourself out of the pit" (apply.c
@@ -45240,6 +45346,97 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       shop door, the chain's jerk-back, and the sweep's five
       (chain_set_down(), the drowning crawl, the steed's engulf
       kill, u_collide_m(), the drawbridge survivor).
+      CLOSED 2026-12-18 (session 399; BUG-3643, 3644, 3645, commit
+      pending). The nine left: four STAGED on the installed build
+      3bf2674f (three testers, Minetown minetn-6, observation only,
+      paniclogs empty), five closed BY READING.
+      STAGED. (1) steed.c landing_spot(): a Knight riding onto an
+      open shop door with a pick-axe ("Leave the pick-axe
+      outside.", keeper on his post), a frozen monster on the
+      square outside, `#polyself` ogre ("You can no longer ride the
+      saddled pony."): no neighbour passes test_move(), the
+      `forceit` fallback's enexto() drops him on a random diagonal
+      - inside on 4 tries of 6, and the same when thrown by a
+      kicked steed. The keeper said nothing, left his post within
+      three turns and sold a whistle. Out: mounted on the inside
+      diagonal with an unpaid leash and boxed in, put on the door,
+      "Please pay before leaving.", one step on the robbery (alarm,
+      Kops); with the door blocked as well, two squares outside
+      through the wall and the robbery at once. (2) ball.c
+      drag_ball(): a Convict on the door steps out with the chain
+      on a pit on the inside diagonal - "You are jerked back by the
+      iron ball!" puts him inside through an intact open door
+      frame, keeper silent, 4 candles sold; from inside with an
+      unpaid ration and the chain on a pit on the door - jerked
+      onto the door, the pay reminder, the robbery one step on (on
+      foot: "Kabalebo blocks your way!"). (3) mhitu.c mattacku():
+      an Archeologist as a rock piercer hidden on the door, a newt
+      attacking - "You fall from the shop's ceiling!", inside on 2
+      of 6, keeper silent, a spellbook and a tin opener sold;
+      hidden on the inside diagonal with a bill - on the door on 3
+      of 6, the pay reminder, then the robbery. (4) monmove.c
+      postmov(): an air elemental holding the hero moves only
+      while it flees or is confused, and then at random (m_move()
+      sets appr 0 for an engulfer); nothing runs for the hero
+      until expels(), so u.ushops lags. In with a pick-axe:
+      diagonally through a doorless door past the keeper, or
+      straight in when it reaches the post before he does (S was
+      free on 2 of about 6 visits); on release "Welcome again",
+      no pick-axe line (u_entered_shop() speaks of it only on the
+      door: "can't do anything about blocking if teleported in"),
+      a candle sold. Out with an unpaid item: released on the door
+      the pay reminder; released or freed one or two squares
+      beyond, the robbery at once - with the Kops placed as "not
+      near the shop", because u.ux0 is the engulfer's last square.
+      No free way out on any route.
+      BY READING, no route: hack.c chain_set_down() and trap.c
+      drown()'s crawl land the hero one square away through
+      crawl_destination(), which has the door-frame rule and
+      block_door(); the entry block needs a start ON the door, and
+      these start over a drop or in water. mhitm.c's steed carried
+      onto its engulfed victim asks shk_bars_way() (only the frame
+      rule is missing: the hurtle row's). do.c u_collide_m() is an
+      arrival, and an arrival can land anywhere. dbridge.c's
+      survivor and chain_set_down()'s open air need a drawbridge
+      or open air beside a shop door: none of the fifteen level
+      files with a shop has either.
+      RULED: block (1) to (3), both ways, as session 397's; the
+      engulfer RECORD ONLY (random, cannot be aimed, no free exit;
+      the Sokoban prayer rescue's precedent); the five closed by
+      reading.
+      FIXED, each site asking shk_bars_placement() and using the
+      branch it already has for "no square": landing_spot()
+      refuses a barred enexto() spot (u.usteed 0 around the test:
+      the hero lands on foot), so the hero stays on foot where he
+      is and the steed is moved off; drag_ball() asks before the
+      jerk moves him and before in_out_region() - the jerk line,
+      "<Keeper> blocks your way!", the ball goes to the chain's
+      square alone; mattacku() treats a barred spot as no spot -
+      "<Monster> draws back as you drop!", the hero revealed and
+      still there. FOUND BY THE REVIEW (MEDIUM), folded under the
+      ruling: with a long worm the tail fills the square its head
+      left, and the second pick that follows was untested; it now
+      takes the nearest spot no keeper bars (unbarred_drop_spot()).
+      BATTERY (testers A and B resumed; PRE 3bf2674f, POST
+      6b6f4a32, POST2 b32885dd, sanity_check on, every claim held,
+      no paniclog): the rider with a pick-axe, 6 + 3 tries - never
+      inside (2 outside landings, 7 barred, the pony moved off,
+      twice thrown as well); mounted inside with an unpaid
+      whistle, 3 tries - stays inside, bill whole, the pony moved
+      onto the door; a pit on the door with the pair in it -
+      barred, the hero still in the pit on foot, the pony free.
+      The jerk both ways, twice each - "You are jerked back by the
+      iron ball!  Regien blocks your way!", hero not moved. The
+      piercer, 8 tries on the door - never inside; 6 tries inside
+      with a bill - never on the door. The long worm ("6-segment
+      hostile long worm" from outside, the outside diagonals
+      blocked): on POST the first try put the hero on the inside
+      diagonal; on POST2 8 tries, 5 draw-backs and 3 through
+      unbarred_drop_spot() to an outside square two steps away.
+      Controls the same on old and new: no pick-axe goes in, no
+      bill goes onto the door, open ground unchanged. Reviewer
+      PASS, then PASS on the fold; its LOW notes are in session
+      399's residue row. 0.9.3 has all three sites, frozen-unfixed.
 - [ ] LOW: a hurtling hero or monster crosses an intact doorway
       diagonally (minted 2026-11-15, session 336 follow-up, at the
       maintainer's request; vanilla's own; shown in play for the
@@ -45266,6 +45463,15 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       just no move), whether the jumping spell keeps vanilla's
       exemption (its "any direction" trajectory looks deliberate),
       and whether monsters are included. Upstream row 2026-11-15.
+      NOTE 2026-12-18 (session 399): three placements belong to the
+      same question. For a hero the shopkeeper does not turn away,
+      landing_spot()'s enexto() fallback, drag_ball()'s jerk-back
+      and mattacku()'s drop of a ceiling hider still take him
+      diagonally through an intact door frame (the jerk from a
+      shop's door to the inside diagonal was seen in play); so
+      does mhitm.c's steed carried onto its engulfed victim. Their
+      shopkeeper half is fixed (BUG-3643 to 3645); the frame rule
+      waits for this row's rulings.
 - [x] LOW, latent: sp_lev.c link_doors_rooms() links doors to rooms
       and to each room's sbrooms[] only (minted 2026-11-15, session
       336 follow-up, at the maintainer's request; vanilla's own; the
@@ -50803,6 +51009,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-17 | The corpse of a one-sex species can record another sex or none, so a killed lichen's corpse never stacks with a random or wished one (session 397; by reading on upstream, shown on the branch's old build). mergable() compares spe whole; mandatory_initializations() gives a random corpse its species' sex, but mkcorpstat() overwrites spe with its caller's flags and make_corpse() flags female or male only (a killed neuter: 0, a random one: 3). The same 0 comes from create_object() for a level's montype and from readobjnam() for a wish naming no species; a female monster polymorphed into a neuter form keeps `female` and leaves a "female lichen corpse". The patch adds corpse_fix_gender(), called from those three places: a one-sex species' corpse records that sex, a two-sex species keeps its bits except a stale neuter mark | fixed on the branch (BUG-3638, e5a5cad37); patch cut 2026-12-17 against 1b190d7ea, /root/nh50-corpse-sex-one-sex-species.patch (cutpatch.sh; four files); not sent; search upstream's issues and PRs first |
 | 2026-12-17 | The corpse behind a niche's iron bars is always recorded as female (session 397; by reading). mklev.c still passes TRUE as mkcorpstat()'s last argument, which was "initialize" in 3.6 and is a flag word since 3.7, where 1 is CORPSTAT_FEMALE; the other ten callers pass CORPSTAT_ names. One token: CORPSTAT_INIT | fixed on the branch (BUG-3639, e5a5cad37); patch cut 2026-12-17 against 1b190d7ea, /root/nh50-niche-corpse-always-female.patch (cutpatch.sh); not sent; search upstream's issues and PRs first |
 | 2026-12-17 | Placements of the hero that skip the shopkeeper's door (session 397; shown on the branch's old build in Minetown, by reading on upstream, where the code is the same). (a) use_whip() / use_axe(): the yank out of a pit puts the hero on the hooked boulder's square or next to the hooked monster by teleds(), with no shop test and no door-frame test - a pick-axe carrier lands inside past the keeper, and a diagonal onto an intact door works. (b) float_down_core(): the chained ball on a pit pulls a hero whose levitation ends up to two squares, out with unpaid goods (the robbery only at his next step: no check_special_room() after the move) or in with a pick-axe. (c) bhit()'s ball probe asks test_move() only, whose shop rules are the two door diagonals: a ball thrown straight through a doorway while the keeper is off his post drags the hero inside without the stop on the door where u_entered_shop() posts the keeper. (Vanilla's probe has no shk_bars_way() either; that is the 2026-11-15 row) | fixed on the branch (BUG-3640, 3641, 3642, ffa78c6a8) with shk_bars_placement() and shk_bars_dragged_entry(), which build on EvilHack's shk_bars_way(); NO PATCH CUT - the upstream form needs its own design on top of the 2026-11-15 row's patch |
+| 2026-12-18 | Three more placements of the hero that skip the shopkeeper's door (session 399; shown on the branch's old build in Minetown, by reading on upstream, where the code is the same). (a) landing_spot() (steed.c): when no neighbour passes test_move() and the ride ends by polymorph, a throw, a knock or a fall, the forceit fallback's enexto() puts the hero on the nearest goodpos() square - from a shop's door onto an inside diagonal past the keeper with a pick-axe (4 of 6 tries), from inside onto the door with a bill. (b) drag_ball() (ball.c): "You are jerked back by the iron ball!" puts the hero on the chain's square by u_on_newpos() when that square has a pit, a hole or water - diagonally through an intact door frame, in with a pick-axe or out onto the door. (c) mattacku() (mhitu.c): a hero hidden on the ceiling as a piercer or lurker above is dropped by enexto_core_mon() when attacked (inside on 2 of 6), and after a long worm's worm_move() a second pick follows. Each ends as a robbery or a demand to pay on the way out; the way in with a pick-axe is open, and the keeper serves the hero afterwards. Also seen and not fixed (ruled record only): an engulfer holding the hero carries him across the door in postmov() with nothing run for him until expels() | fixed on the branch (BUG-3643, 3644, 3645, commit pending) by asking shk_bars_placement() at each site; NO PATCH CUT - as the 2026-12-17 row, the upstream form needs its own design on top of the 2026-11-15 row's patch |
+| 2026-12-18 | landing_spot()'s no-diagonal test for a grid bug never fires (session 399; by reading, then traced on the branch; the same line on upstream's head 9ec87195b). steed.c tests `(j % 1) != 0` in the DISMOUNT_POLY && NODIAG line, which is always false; odd j is a diagonal, so `j % 2` was meant. The fix alone changes nothing in play: a straight neighbour wins whenever one qualifies, and with none the forceit fallback's enexto() picks a diagonal anyway (traced: the same landing, through the fallback instead of the first pass) | fixed on the branch (BUG-3646, commit pending); patch cut 2026-12-18 against 9ec87195b, /root/nh50-dismount-nodiag-test.patch (cutpatch.sh); not sent; search upstream's issues and PRs first |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -51591,6 +51799,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-17 | The curses "popup border" (Phase 2 session 396, begun 2026-12-16, "resume phase 2"; AskUserQuestion x3 with three questions, all as recommended; plan approved). (0) START: tree clean and pushed at 3da14e5af, CI run 49702994910 green, installed binary aff30118, var/save empty; upstream fetched: 9485dd9df, one commit past the base ("status was updating too early", display only, no trigger; what it would do to the HTML dump is in the residue row). (1) THE PICK, four options: THE CURSES POPUP BORDER (recommended; taken) over the restored gem's glyph, the pre-kill anger gaps and the diagonal doorway hurtle. (2) THE LOOK-FIRST LAUNCH, asked once reading had the answer (the map's scrollbars): CONFIRM IN PLAY (recommended; taken) over closing the row by reading and over leaving the look to the maintainer. (3) THE TWO SIDE FINDS of that battery: FIX BOTH (recommended; taken) over either one alone and over two LOW rows. (4) THE PLAN, approved as written: the dark floor symbol derived in the core wherever showsyms[] is refilled, so every late loader is covered without port edits (over one line in the curses port); the scrollbars drawn by the map clear; the PRE / POST battery and the unmodified-upstream legs named in it; two upstream patches cut, not sent. (5) NO QUESTION, by the standing rules: the reviewer's two folds (the u.ux guard, a comment's wording), made before the battery ran so no tested binary changed; its other two notes and the testers' side observations, recorded in the residue row. (6) ASKED IN PASSING by the maintainer: why sessions show "N shell commands - 1 failed". Probes whose "no" answer is a non-zero exit, as on 2026-11-18; made a standing rule this time (a call's last command fails only on a real failure). (7) LESSONS for the memory update: a row written from one battery's captures can misname what it saw - two things in the curses port are magenta, and the row's own numbers told which once the drawing code was read; "absent at first, there later" was the real defect under the misreading; my plan named the wrong start-up step for it and the unmodified-upstream tester's first screen corrected that; a derived display value has to be derived again wherever its source table is refilled, not at the moments someone thought of. |
 | 2026-12-17 | Upstream's cornered-monster fix hand-ported, then nested room doors, corpse sex and four placements past a shop door (Phase 2 session 397, "resume phase 2"; AskUserQuestion x9 with fifteen questions, all as recommended; three plans approved). (0) START: tree clean and pushed at 6e03a264a, CI run 49952381572 green on all nine jobs, installed binary 0d66c049, var/save empty; upstream fetched: 1b190d7ea, five commits past the base 332f0fd13 - the four new ones one fix for upstream's issue #1748 (monsters with no square to move to wasting healing, using create monster and escaping from crowds). (1) THE UPSTREAM FIX, four options: HOLD THE MERGE AND HAND-PORT IT AS THE SESSION'S FIRST SLICE (recommended; taken) over catch-up merge 10 now, removing 5.0's cornered escape altogether (0.9.3's shape: the boulder-fort safe spot back) and holding with nothing ported. (2) THE LOW ROWS TO FOLLOW, multi-select: ALL FOUR TAKEN - the untamed kitten, nested room doors, corpse stacking by sex, the unchecked hero placements. (3) THE BAG OF TRICKS: a cornered monster leaves it alone, as the create monster scroll and wand (recommended; taken) over keeping the bag. (4) VAMPIRE BLOOD: cornered, it takes the healing potions' wounded test (recommended; taken) over keeping BUG-2194's "missing any hit points"; the hostile Amulet carrier that is not cornered keeps the 2026-09-25 ruling. (5) THE KITTEN ROW: CLOSE AS BY DESIGN on the census (recommended; taken) over a reproduction leg and leaving it open. (6) CORPSE STACKING BY SEX: FIX WHERE THE CORPSE IS MADE - a corpse made with no sex takes its species' only possible one (recommended; taken) over 0.9.3's "sex never blocks" and record only. (7) AFTER THE REVIEW, A PET UNDER A STAY ORDER: IT COUNTS AS A WALL, so a hostile penned only by staying pets may still use its escape items (recommended; taken) over upstream's plain speed test. (8) THE BATTERY, asked again because three review folds landed after the plan's approval and before any launch: LAUNCH NOW (recommended; taken) over wait and skip. SECOND PLAN, approved: nested room doors and corpse sex in one plan and one battery, a commit each, with the niche corpse's flag (found reading the corpse producers) named in it as a sibling. (9) AFTER ITS REVIEW, AN IMPOSSIBLE "NEUTER" MARK ON A TWO-SEX SPECIES' CORPSE: CLEAR IT to "no sex recorded" (recommended; taken) over leaving two-sex species untouched as first ruled; the one-sex half of the same finding (a female monster polymorphed into a lichen, a plain "corpse" wish) was folded without a question, as the ruling's own aim. (10) ITS BATTERY, asked again for the same reason: LAUNCH NOW (recommended; taken). THE FOURTH ROW, the unchecked hero placements: (11) HOW FAR NOW, after an agent's read of the seven sites: STAGE NOW, RULE AFTER (recommended; taken) over stopping for the session and over blocking all of it by reading. (12) SCOPE, after the staging showed the way in open on three routes and no free way out: BLOCK THE STAGED ROUTES, BOTH WAYS (recommended; taken) - the yank, the ball's pull and the dropped ball, with the yank's diagonal through a door frame - over the same plus the five unstaged siblings by reading, over the way in only, and over record only; third plan approved. (13) THE REVIEW'S MEDIUM, a ball thrown straight through the doorway dragging a refused hero inside: STAGE IT AND FIX IT HERE (recommended; taken) over recording it. (14) THE BATTERY, asked again for the review folds: LAUNCH NOW (recommended; taken). (15) AFTER THAT BATTERY, a second review pass found that one fold had reopened two hops nobody had staged; they were closed again in the source, which changed the central test after the battery's binary was frozen: A SHORT DELTA LEG ON THE FINAL BUILD (recommended; taken; one tester, twelve legs, all as expected) over installing it unplayed. In all AskUserQuestion x9 with fifteen questions, all as recommended; three plans approved. Lessons: a review fold that changes a condition is unreviewed code - send the folds back to the reviewer before the battery's binary is frozen, not after; an upstream fix that asks "can this monster move" by speed alone misses EvilHack's rooted monsters, which have speed 10 - read every new upstream predicate against the monsters and pet orders 5.0 does not have; and check a species' flags in monsters.h before a brief calls it one-sex (the nurse is not). |
 | 2026-12-18 | The HTML dump's status lines and upstream 9485dd9df (asked by the maintainer after the Hardfought fork's dumps lost them; AskUserQuestion x1, as recommended; one plan approved; no branch code, no BUG id). (1) THE FAULT: 9485dd9df makes bot() return while program_state.something_worth_saving is off; really_done() clears that flag before dump_everything(), and the HTML dump draws its status through bot(). The fork took the commit with its merge b396387b4; the branch's base 332f0fd13 is one commit short, so the branch is not affected until the next catch-up. (2) THE FORK: a patch file, never an edit to its tree - bot()'s test gets `&& !program_state.gameover` - left untracked in the fork's root as 0001-Fix-HTML-dumplog-status-lines-were-empty.patch. One tester, four legs on a scratch build of the fork as it is and four on the same build with the patch file applied: without it the HTML dump ends with the map, with it the dump has both status rows and they match the text dump; no paniclog. (3) RULED for the branch's catch-up that takes 9485dd9df: the same line in bot(), and KEEP the status under the opening text as 0.9.3 has it (the tester saw both status rows blank there on the fork) - newgame()'s three draws get a second exception, its form settled in that catch-up's plan. Both are written into session 396's note (i). TNNT has not taken the commit and has no patch file. |
+| 2026-12-18 | The rest of the hero placements past a shop door (Phase 2 session 399, "resume phase 2"; AskUserQuestion x3 with six questions, all as recommended, one of them a re-ask on a corrected premise; plan approved). (0) START: tree clean and pushed at 49093bd8e, CI run 50198137965 green, installed binary 3bf2674f, var/save empty; upstream fetched: 9ec87195b, eight commits past the base 332f0fd13, nothing new since session 398. (1) UPSTREAM'S THREE COMMITS NOT ASKED ABOUT BEFORE (2d0c21ca9 the Xcode project, 9ec87195b the fixes file, 741f70a90 the exploding chest's death text - "killed by an exploding chest named Fred" becomes "killed by an exploding chest", and as written "an exploding an iron chest" for EvilHack's iron chests), four options: HOLD ALL THREE FOR THE NEXT CATCH-UP (recommended; taken) over hand-porting the chest text now, holding and keeping 0.9.3's text at the merge, and catch-up merge 10 now. The article fix the merge needs is session 399's residue note (a). (2) THE PICK, four options: THE REST OF THE SHOP-DOOR PLACEMENTS ROW, staged in wizard-mode test games before any fix (recommended; taken - its text covered the launches) over the restored gem's glyph, the diagonal doorway hurtle and the pre-kill anger gaps. (3) THE THREE STAGED ROUTES (the rider's fallback landing, the chain's jerk-back, the hiding piercer's drop; each open on the way in with a pick-axe, none a free way out), three options: BLOCK ALL THREE, BOTH WAYS (recommended; taken; the option named what the player sees at each site) over the way in only and record only. (4) THE ENGULFER, two options: RECORD ONLY (recommended; taken - random, cannot be aimed, no free exit) over blocking it too. (5) BESIDE THE SLICE, one multi-select with "I recommend both": FIX THE GRID-BUG DISMOUNT TEST and CLOSE THE FIVE SITES BY READING (both taken) over rows instead. (6) THE RE-ASK, in plan mode: the grid-bug fix alone changes nothing in play (a straight square always wins, and with none the last resort picks a diagonal anyway); three options: THE CHARACTER ONLY (recommended; taken) over making the last resort honour it and over leaving it recorded. (7) THE PLAN, approved as written; FOLDED under ruling (3) with no new question: the reviewer's MEDIUM, a long worm's second pick in the piercer's drop, with its own review pass and test legs. Not asked, recorded in the residue row: the reviewer's LOW notes. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
