@@ -1362,8 +1362,19 @@ landing_spot(
     }
 
     /* If we didn't find a good spot and forceit is on, try enexto(). */
-    if (forceit && !found)
+    if (forceit && !found) {
         found = enexto(spot, u.ux, u.uy, gy.youmonst.data);
+        /* enexto() knows no shopkeeper: a spot he would have barred the
+           way to on foot is no landing (the steed stays behind, so it
+           is not his reason); the hero then stays here and the steed
+           is moved off instead */
+        if (found) {
+            u.usteed = 0; /* affects the shopkeeper's test */
+            if (shk_bars_placement(u.ux, u.uy, spot->x, spot->y, TRUE))
+                found = FALSE;
+            u.usteed = steed;
+        }
+    }
 
     return found;
 }

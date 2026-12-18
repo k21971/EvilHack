@@ -29,6 +29,7 @@ staticfn void missmu(struct monst *, int, int, struct attack *);
 staticfn void mswings(struct monst *, struct obj *, boolean);
 staticfn void wildmiss(struct monst *, struct attack *);
 staticfn void expel_msg(struct monst *, struct permonst *);
+staticfn boolean unbarred_drop_spot(coord *);
 staticfn void calc_mattacku_vars(struct monst *, boolean *, boolean *,
                                  boolean *, boolean *);
 staticfn void summonmu(struct monst *, boolean);
@@ -905,6 +906,28 @@ mtrapped_in_pit(struct monst *mtmp)
     return FALSE;
 }
 
+/* the nearest spot to the hero's own square that the hero can be put on
+   and that no shopkeeper would have barred the way to on foot; FALSE
+   when there is none */
+staticfn boolean
+unbarred_drop_spot(coord *cc)
+{
+    coord candy[ROWNO * (COLNO - 1)];
+    int i, n;
+
+    n = collect_coords(candy, u.ux, u.uy, 0, CC_NO_FLAGS,
+                       (boolean (*)(coordxy, coordxy)) 0);
+    for (i = 0; i < n; ++i) {
+        if (goodpos(candy[i].x, candy[i].y, &gy.youmonst, NO_MM_FLAGS)
+            && !shk_bars_placement(u.ux, u.uy, candy[i].x, candy[i].y,
+                                   TRUE)) {
+            *cc = candy[i];
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 /*
  * mattacku: monster attacks you
  *      returns 1 if monster dies (e.g. "yellow light"), 0 otherwise
@@ -1025,7 +1048,10 @@ mattacku(struct monst *mtmp)
                     && !(is_pool(u.ux, u.uy) || is_puddle(u.ux, u.uy)))
                 || (mtmp->data == &mons[PM_GIANT_LEECH]
                     && is_sewage(mtmp->mx, mtmp->my)
-                    && !is_sewage(u.ux, u.uy))) {
+                    && !is_sewage(u.ux, u.uy))
+                /* nor is a spot a shopkeeper would have barred the way
+                   to on foot a place to drop to */
+                || shk_bars_placement(u.ux, u.uy, cc.x, cc.y, TRUE)) {
                 /* couldn't find any spot for hero; this used to
                    kill off attacker, but now we just give a "miss"
                    message and keep both mtmp and hero at their
@@ -1055,8 +1081,11 @@ mattacku(struct monst *mtmp)
             if (mtmp->wormno) {
                 worm_move(mtmp);
                 /* tail hasn't grown, so if it now occupies <cc.x,.y>
-                   then one of its original spots must be free */
-                if (m_at(cc.x, cc.y))
+                   then one of its original spots must be free; the
+                   worm stands in the hero's place by now, so this
+                   pick can't be refused: take the nearest spot that
+                   no shopkeeper bars, any spot when there is none */
+                if (m_at(cc.x, cc.y) && !unbarred_drop_spot(&cc))
                     (void) enexto_core_mon(&cc, u.ux, u.uy, &gy.youmonst,
                                            NO_MM_FLAGS);
             }
