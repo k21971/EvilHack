@@ -4841,7 +4841,12 @@ float_down_core(
         && (is_damp_terrain(uball->ox, uball->oy)
             || is_open_air(uball->ox, uball->oy)
             || ((btrap = t_at(uball->ox, uball->oy)) != 0
-                && (is_pit(btrap->ttyp) || is_hole(btrap->ttyp))))) {
+                && (is_pit(btrap->ttyp) || is_hole(btrap->ttyp))))
+        /* a shopkeeper holds the hero back from a pull across his door
+           as he bars the step; the hero then comes down where he is */
+        && !(!u_at(uball->ox, uball->oy)
+             && shk_bars_placement(u.ux, u.uy, uball->ox, uball->oy,
+                                   FALSE))) {
         u.ux0 = u.ux;
         u.uy0 = u.uy;
         /* the ball pulls a vine-held steed free along with the hero, and

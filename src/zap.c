@@ -5735,7 +5735,9 @@ bhit(
                    further than the hero could step, nor past a
                    shopkeeper who would bar the hero it drags */
                 if (!test_move(x - ddx, y - ddy, ddx, ddy, TEST_MOVE)
-                    || shk_bars_way(x - ddx, y - ddy, x, y, TRUE)) {
+                    || shk_bars_way(x - ddx, y - ddy, x, y, TRUE)
+                    /* nor past the door of one who turns him away */
+                    || shk_bars_dragged_entry(x - ddx, y - ddy, x, y)) {
                     /* nb: it didn't hit anything directly */
                     if (cansee(x, y))
                         pline("%s jerks to an abrupt halt.",

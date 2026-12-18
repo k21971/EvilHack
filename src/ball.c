@@ -1126,7 +1126,11 @@ drop_ball(coordxy x, coordxy y)
                 || ((t = t_at(x, y))
                     && (is_pit(t->ttyp)
                         || is_hole(t->ttyp))))
-            && in_out_region(x, y)) {
+            && in_out_region(x, y)
+            /* not when a shopkeeper halted the ball on this square: it
+               is the step his door bars */
+            && !shk_bars_way(x - u.dx, y - u.dy, x, y, TRUE)
+            && !shk_bars_dragged_entry(x - u.dx, y - u.dy, x, y)) {
             u_on_newpos(x, y);
         } else if (!u_at(x - u.dx, y - u.dy)
                    && in_out_region(x - u.dx, y - u.dy)) {

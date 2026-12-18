@@ -3392,6 +3392,9 @@ extern long material_cost(long, int, int);
 extern boolean block_door(coordxy, coordxy, boolean);
 extern boolean block_entry(coordxy, coordxy, boolean);
 extern boolean shk_bars_way(coordxy, coordxy, coordxy, coordxy, boolean);
+extern boolean shk_bars_placement(coordxy, coordxy, coordxy, coordxy,
+                                  boolean);
+extern boolean shk_bars_dragged_entry(coordxy, coordxy, coordxy, coordxy);
 extern char *shk_your(char *, struct obj *) NONNULLPTRS;
 extern char *Shk_Your(char *, struct obj *) NONNULLPTRS;
 extern char *my_your(char *, struct obj *) NONNULLPTRS;

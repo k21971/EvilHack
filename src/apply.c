@@ -38,6 +38,9 @@ staticfn int bang_rock(struct obj *, struct obj *);
 staticfn int flint_sparks(struct obj **);
 staticfn int use_stone(struct obj **);
 staticfn int set_trap(void); /* occupation callback */
+staticfn boolean diag_door_step(coordxy, coordxy, coordxy, coordxy);
+staticfn boolean pit_yank_ok(coordxy, coordxy, coordxy, coordxy, boolean);
+staticfn boolean pit_tether_waits(void);
 staticfn boolean pit_hookout_spot(coord *, coordxy, coordxy);
 staticfn int use_axe(struct obj **);
 staticfn void display_polearm_positions(boolean);
@@ -3812,6 +3815,49 @@ set_trap(void)
     return 0;
 }
 
+/* is a step from ax,ay to bx,by a diagonal one onto or off a door that
+   still has its frame */
+staticfn boolean
+diag_door_step(coordxy ax, coordxy ay, coordxy bx, coordxy by)
+{
+    return (ax != bx && ay != by
+            && ((IS_DOOR(levl[ax][ay].typ) && !doorless_door(ax, ay))
+                || (IS_DOOR(levl[bx][by].typ) && !doorless_door(bx, by))))
+           ? TRUE : FALSE;
+}
+
+/* may a yank out of a pit put the hero on x,y; a diagonal step onto or
+   off a door that still has its frame is no more possible than on foot,
+   and a shopkeeper bars what he bars a walker; a swing past the monster
+   at vx,vy to a square beyond it is taken as two steps through the
+   monster's square; vx is 0 when the hero lands on the square he hooked */
+staticfn boolean
+pit_yank_ok(coordxy x, coordxy y, coordxy vx, coordxy vy, boolean silent)
+{
+    if (Passes_walls) {
+        ; /* a door's frame is no bar to a phasing hero on foot either */
+    } else if (vx > 0 && (abs(x - u.ux) > 1 || abs(y - u.uy) > 1)) {
+        if (diag_door_step(u.ux, u.uy, vx, vy)
+            || diag_door_step(vx, vy, x, y))
+            return FALSE;
+    } else if (diag_door_step(u.ux, u.uy, x, y)) {
+        return FALSE;
+    }
+    return !shk_bars_placement(u.ux, u.uy, x, y, silent);
+}
+
+/* is a buried ball's chain waiting behind the pit the hero is in, to
+   hold him at its edge (reset_utrap()), so that a yank takes him to no
+   other square */
+staticfn boolean
+pit_tether_waits(void)
+{
+    coord bc;
+
+    bc.x = u.ux, bc.y = u.uy;
+    return (u.utether_pending && buried_ball(&bc)) ? TRUE : FALSE;
+}
+
 /* a hero in a pit, hooked onto the monster at <x,y>, climbs out next to
    it but never back onto the hero's own (pit) spot; goodpos() is used as
    in enexto_core_mon(), so the hero's worn gear counts */
@@ -3819,27 +3865,40 @@ staticfn boolean
 pit_hookout_spot(coord *cc, coordxy x, coordxy y)
 {
     coord candy[ROWNO * (COLNO - 1)]; /* collect_coords()'s contract */
-    coord bc;
+    coord shkspot;
     int i, n, pass;
+    boolean shkbarred = FALSE;
 
-    /* a buried ball's chain waiting behind the pit holds the hero at its
-       edge instead (reset_utrap()), so no spot is needed */
-    bc.x = u.ux, bc.y = u.uy;
-    if (u.utether_pending && buried_ball(&bc))
+    /* no spot is needed when the chain holds the hero where he is */
+    if (pit_tether_waits())
         return TRUE;
 
+    shkspot.x = shkspot.y = 0;
     n = collect_coords(candy, x, y, 1, CC_NO_FLAGS,
                        (boolean (*)(coordxy, coordxy)) 0);
     for (pass = 0; pass < 2; ++pass)
         for (i = 0; i < n; ++i) {
             if (u_at(candy[i].x, candy[i].y))
                 continue;
-            if (goodpos(candy[i].x, candy[i].y, &gy.youmonst,
-                        !pass ? GP_CHECKSCARY : NO_MM_FLAGS)) {
-                *cc = candy[i];
-                return TRUE;
+            if (!goodpos(candy[i].x, candy[i].y, &gy.youmonst,
+                         !pass ? GP_CHECKSCARY : NO_MM_FLAGS))
+                continue;
+            /* not through a door's frame nor past a shopkeeper */
+            if (!pit_yank_ok(candy[i].x, candy[i].y, x, y, TRUE)) {
+                if (!shkbarred
+                    && shk_bars_placement(u.ux, u.uy, candy[i].x,
+                                          candy[i].y, TRUE)) {
+                    shkspot = candy[i];
+                    shkbarred = TRUE;
+                }
+                continue;
             }
+            *cc = candy[i];
+            return TRUE;
         }
+    /* nowhere to climb out to; say so when a shopkeeper is why */
+    if (shkbarred)
+        (void) shk_bars_placement(u.ux, u.uy, shkspot.x, shkspot.y, FALSE);
     return FALSE;
 }
 
@@ -4017,7 +4076,9 @@ use_whip(struct obj **objp)
             cc.y = ry;
             You("wrap your bullwhip around %s.", wrapped_what);
             if (proficient && rn2(proficient + 2)) {
-                if (!mtmp || pit_hookout_spot(&cc, rx, ry)) {
+                if (mtmp ? pit_hookout_spot(&cc, rx, ry)
+                         : (pit_tether_waits()
+                            || pit_yank_ok(cc.x, cc.y, 0, 0, FALSE))) {
                     You("yank yourself out of the pit!");
                     reset_utrap(TRUE); /* [was after teleds(); do this before
                                         * in case it has no alternative other
@@ -4320,7 +4381,9 @@ use_axe(struct obj **objp)
             cc.y = ry;
             You("hook your axe onto %s.", hooked_what);
             if (proficient && rn2(proficient + 2)) {
-                if (!mtmp || pit_hookout_spot(&cc, rx, ry)) {
+                if (mtmp ? pit_hookout_spot(&cc, rx, ry)
+                         : (pit_tether_waits()
+                            || pit_yank_ok(cc.x, cc.y, 0, 0, FALSE))) {
                     You("pull yourself out of the pit!");
                     /* before teleds(), as for the bullwhip, in case it
                        has no alternative other than another trap */

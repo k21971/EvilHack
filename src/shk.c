@@ -138,6 +138,7 @@ staticfn void bill_box_content(struct obj *, boolean, boolean,
                              struct monst *);
 staticfn boolean rob_shop(struct monst *);
 staticfn boolean shk_bans_on_sight(void);
+staticfn boolean shk_refuses_hero(struct monst *);
 staticfn boolean shk_bars_entry(coordxy, coordxy, coordxy, coordxy, boolean);
 staticfn void deserted_shop(char *);
 staticfn boolean special_stock(struct obj *, struct monst *, boolean);
@@ -6628,6 +6629,15 @@ block_door(coordxy x, coordxy y, boolean silent)
     return FALSE;
 }
 
+/* is the hero a customer this shopkeeper turns away at his door */
+staticfn boolean
+shk_refuses_hero(struct monst *shkp)
+{
+    return (Invis || carrying(PICK_AXE) || carrying(DWARVISH_MATTOCK)
+            || u.usteed || ESHK(shkp)->pbanned || shk_bans_on_sight())
+           ? TRUE : FALSE;
+}
+
 /* does a shopkeeper on his post bar the hero's diagonal way in from his
    shop door at fx,fy to x,y; the door is named by the caller since a
    thrown ball's flight is tested from squares the hero is not on */
@@ -6657,8 +6667,7 @@ shk_bars_entry(
     /* a hero he would ban on sight is barred before he has said so */
     if (shkp->mx == sx && shkp->my == sy && !helpless(shkp)
         && (x == sx - 1 || x == sx + 1 || y == sy - 1 || y == sy + 1)
-        && (Invis || carrying(PICK_AXE) || carrying(DWARVISH_MATTOCK)
-            || u.usteed || ESHK(shkp)->pbanned || shk_bans_on_sight())) {
+        && shk_refuses_hero(shkp)) {
         if (!silent)
             pline("%s%s blocks your way!", Shknam(shkp),
                   Invis ? " senses your motion and" : "");
@@ -6701,6 +6710,102 @@ shk_bars_way(
     if (IS_DOOR(levl[fx][fy].typ) && shk_bars_entry(fx, fy, x, y, silent))
         return TRUE;
     return FALSE;
+}
+
+/* something is about to put the hero on x,y from fx,fy without a step of
+   his own: a yank out of a pit, the pull of his chained ball; would a
+   shopkeeper have barred the way there on foot; one square away it is
+   shk_bars_way()'s question; a hop of two squares skips the door, where
+   a walker has to stop while the shopkeeper takes his post, so the way
+   in is barred to a hero he turns away whether or not he stands on the
+   post yet, and the way out to one who owes him while he does */
+boolean
+shk_bars_placement(
+    coordxy fx, coordxy fy,
+    coordxy x, coordxy y,
+    boolean silent)
+{
+    struct monst *shkp = (struct monst *) 0;
+    coord door;
+    char rno, from_rno;
+    boolean barred = FALSE, onpost;
+
+    if (!isok(fx, fy) || !isok(x, y) || Passes_walls)
+        return FALSE;
+    if (abs(x - fx) <= 1 && abs(y - fy) <= 1)
+        return shk_bars_way(fx, fy, x, y, silent);
+
+    /* only a hop that starts or ends on the shop's own door, or goes
+       over it, is his to bar; one through a breach in the wall is no
+       more his than the step would be */
+    rno = inside_shop(x, y);
+    from_rno = inside_shop(fx, fy);
+    if (rno != NO_ROOM && rno != from_rno) {
+        /* into a shop the hero is not inside of */
+        shkp = shop_keeper(rno);
+        if (shkp && inhishop(shkp) && !helpless(shkp)
+            && shk_refuses_hero(shkp)) {
+            door = ESHK(shkp)->shd;
+            onpost = (shkp->mx == ESHK(shkp)->shk.x
+                      && shkp->my == ESHK(shkp)->shk.y);
+            if (fx == door.x && fy == door.y)
+                /* from the door itself: he has had his move, and is
+                   in the way if he took the post */
+                barred = onpost;
+            else
+                /* over the door: only an angry shopkeeper has to be
+                   on the post already */
+                barred = (dist2(fx, fy, door.x, door.y) <= 2
+                          && dist2(x, y, door.x, door.y) <= 2
+                          && (shkp->mpeaceful || onpost));
+        }
+    }
+    if (!barred && from_rno != NO_ROOM && from_rno != rno) {
+        /* out of the shop the hero is in, onto its door or over it; the
+           squares say so themselves, u.ushops can be a move behind */
+        shkp = shop_keeper(from_rno);
+        if (shkp && inhishop(shkp) && !helpless(shkp)
+            && shkp->mx == ESHK(shkp)->shk.x && shkp->my == ESHK(shkp)->shk.y
+            && (ESHK(shkp)->debit || ESHK(shkp)->billct
+                || ESHK(shkp)->robbed)) {
+            door = ESHK(shkp)->shd;
+            barred = ((x == door.x && y == door.y)
+                      || (dist2(fx, fy, door.x, door.y) <= 2
+                          && dist2(x, y, door.x, door.y) <= 2));
+        }
+    }
+    if (barred && !silent)
+        pline("%s%s blocks your way!", Shknam(shkp),
+              Invis ? " senses your motion and" : "");
+    return barred;
+}
+
+/* the hero's chained ball is flying from fx,fy on to x,y and will drag
+   him after it; a walker has to stop on a shop's door, where the
+   shopkeeper takes his post against a customer he turns away, but a
+   dragged hero would sail past door and post alike; so for such a hero
+   the ball goes no further than the first square inside, which leaves
+   him on the door; one who already stands on the door has stopped there */
+boolean
+shk_bars_dragged_entry(coordxy fx, coordxy fy, coordxy x, coordxy y)
+{
+    struct monst *shkp;
+    char rno;
+
+    if (!isok(fx, fy) || !isok(x, y) || Passes_walls || u_at(fx, fy))
+        return FALSE;
+    rno = inside_shop(x, y);
+    if (rno == NO_ROOM)
+        return FALSE;
+    shkp = shop_keeper(rno);
+    if (!shkp || !inhishop(shkp) || helpless(shkp))
+        return FALSE;
+    if (ESHK(shkp)->shd.x != fx || ESHK(shkp)->shd.y != fy)
+        return FALSE;
+    return ((shkp->mpeaceful
+             || (shkp->mx == ESHK(shkp)->shk.x
+                 && shkp->my == ESHK(shkp)->shk.y))
+            && shk_refuses_hero(shkp)) ? TRUE : FALSE;
 }
 
 /* "your " or "Foobar's " (note the trailing space) */
