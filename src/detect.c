@@ -1667,6 +1667,14 @@ show_map_spot(coordxy x, coordxy y, boolean cnf)
      * opposite to how normal vision behaves.
      */
     oldglyph = glyph_at(x, y);
+    if (glyph_is_invisible(oldglyph) && !m_at(x, y))
+        /* if a remembered, unseen monster is shown here but there is
+           no monster, remove it; unfortunately if the hero used to
+           remember an object here, that memory has been clobbered;
+           this comes ahead of the mapping below, which leaves such a
+           mark alone but redraws the unlit floor the removal blanks */
+        (void) unmap_invisible(x, y);
+
     if (svl.level.flags.hero_memory) {
         magic_map_background(x, y, 0);
         newsym(x, y); /* show it, if not blocked */
