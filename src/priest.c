@@ -684,9 +684,13 @@ priestname(
         return strcpy(pname, what);       /* caller must be confused */
 
     /* for high priest(ess), "high" (or "grand" for poohbah) will be inserted
-       [this was done near the end but we want 'what' to be updated sooner] */
-    if (mon->ispriest || aligned_priest || high_priest)
+       [this was done near the end but we want 'what' to be updated sooner];
+       a temple priest polymorphed into some other form is named for that
+       form: "the newt of <deity>" */
+    if (aligned_priest || high_priest)
         what = do_hallu ? "poohbah" : mon->female ? "priestess" : "priest";
+    else if (mon->ispriest)
+        what = do_hallu ? "poohbah" : mon_pmname(mon);
 
     *pname = '\0';
     if (article != ARTICLE_NONE && (!do_hallu || !bogon_is_pname(whatcode))) {
