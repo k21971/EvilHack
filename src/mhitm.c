@@ -1347,11 +1347,13 @@ gulpmm(
     } else if (ridden && (status & M_ATTK_DEF_DIED) != 0) {
         /* the steed carries the hero onto its meal's square, where
            whatever is there takes effect; not while something holds
-           the hero or the steed where they are, not past a shopkeeper
-           who bars that step, nor if the steed was lost */
+           the hero or the steed where they are, not at a slant
+           through a door's frame, not past a shopkeeper who bars
+           that step, nor if the steed was lost */
         if (u.usteed == magr && !DEADMONSTER(magr) && u_at(ax, ay)
             && !u.utotype && !u.uinvulnerable && !u.utrap && !u.ustuck
             && !magr->mentangled
+            && !frame_bars_placement(dx, dy)
             && !shk_bars_way(ax, ay, dx, dy, TRUE)
             && goodpos(dx, dy, &gy.youmonst, 0)) {
             teleds(dx, dy, TELEDS_ALLOW_DRAG);

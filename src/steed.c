@@ -1370,7 +1370,12 @@ landing_spot(
            is moved off instead */
         if (found) {
             u.usteed = 0; /* affects the shopkeeper's test */
-            if (shk_bars_placement(u.ux, u.uy, spot->x, spot->y, TRUE))
+            if (shk_bars_placement(u.ux, u.uy, spot->x, spot->y, TRUE)
+                /* nor does it know a door's frame: a spot reached at
+                   a slant through one is no landing either, unless a
+                   square next to the hero is free of both */
+                || (frame_bars_placement(spot->x, spot->y)
+                    && !unbarred_drop_spot(spot, TRUE)))
                 found = FALSE;
             u.usteed = steed;
         }

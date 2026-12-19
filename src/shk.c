@@ -6691,9 +6691,9 @@ block_entry(coordxy x, coordxy y, boolean silent)
 /* something other than a step is taking the hero diagonally from fx,fy
    to the next square x,y: a jump, a recoil, a knockback, the pull of a
    thrown ball; does a shopkeeper bar the way as he would bar that step;
-   a hero in the air or on a hurtling steed is not held to a doorway's
-   frame the way a walking one is, so both ways are barred at a shop
-   door in any state */
+   a jump is not held to a door's frame the way a step or a flight is,
+   and a broken door has no frame to hold either, so both ways are
+   barred at a shop door in any state */
 boolean
 shk_bars_way(
     coordxy fx, coordxy fy,

@@ -87,6 +87,7 @@ staticfn void join_adjacent_pits(struct trap *);
 staticfn boolean thitm(int, struct monst *, struct obj *, int,
                                               boolean, boolean) NONNULLARG2;
 staticfn void maybe_finish_sokoban(void);
+staticfn boolean ball_pull_crosses_frame(void);
 staticfn void mon_entangle_release(struct monst *, boolean) NONNULLARG1;
 
 static const char *const a_your[2] = { "a", "your" };
@@ -4761,6 +4762,24 @@ fill_pit(coordxy x, coordxy y)
     }
 }
 
+/* would the ball's pull take the hero at a slant through a door's frame,
+   which a step cannot: straight to a ball beside him or two squares off
+   in line with him, and otherwise by way of the chain's square; never
+   for a hero who passes through walls, as on foot */
+staticfn boolean
+ball_pull_crosses_frame(void)
+{
+    if (Passes_walls)
+        return FALSE;
+    if (next2u(uball->ox, uball->oy))
+        return diag_door_step(u.ux, u.uy, uball->ox, uball->oy);
+    if (uball->ox == u.ux || uball->oy == u.uy)
+        return FALSE;
+    return (diag_door_step(u.ux, u.uy, uchain->ox, uchain->oy)
+            || diag_door_step(uchain->ox, uchain->oy,
+                              uball->ox, uball->oy)) ? TRUE : FALSE;
+}
+
 /* stop levitating, where the hero is */
 int
 float_down(
@@ -4842,11 +4861,13 @@ float_down_core(
             || is_open_air(uball->ox, uball->oy)
             || ((btrap = t_at(uball->ox, uball->oy)) != 0
                 && (is_pit(btrap->ttyp) || is_hole(btrap->ttyp))))
-        /* a shopkeeper holds the hero back from a pull across his door
-           as he bars the step; the hero then comes down where he is */
+        /* a door's frame holds the hero back from a pull through it at
+           a slant, and a shopkeeper from a pull across his door as he
+           bars the step; the hero then comes down where he is */
         && !(!u_at(uball->ox, uball->oy)
-             && shk_bars_placement(u.ux, u.uy, uball->ox, uball->oy,
-                                   FALSE))) {
+             && (ball_pull_crosses_frame()
+                 || shk_bars_placement(u.ux, u.uy, uball->ox, uball->oy,
+                                       FALSE)))) {
         u.ux0 = u.ux;
         u.uy0 = u.uy;
         /* the ball pulls a vine-held steed free along with the hero, and

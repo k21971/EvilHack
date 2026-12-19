@@ -877,7 +877,8 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
     int *range = (int *) arg;
     struct obj *obj;
     struct monst *mon;
-    boolean may_pass = TRUE, via_jumping, stopping_short, prizedoor;
+    boolean may_pass = TRUE, via_jumping, stopping_short, prizedoor,
+            leave_diag;
     struct trap *ttmp;
     struct rm *lev;
     int ltyp, dmg = 0, otyp = 0;
@@ -898,23 +899,37 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
     /* a trapped sokoban prize door stops a phasing hero as well */
     prizedoor = (closed_door(x, y) && (lev->doormask & D_TRAPPED) != 0
                  && In_sokoban(&u.uz));
+    /* a flight leaves a door that still has its frame at a slant no
+       more than a step does, and the frame is met ahead of whatever
+       lies past it; a jump was judged by its whole path before it
+       began, and a phasing hero has no frame to meet */
+    leave_diag = (!via_jumping && !Passes_walls
+                  && x != u.ux && y != u.uy
+                  && IS_DOOR(levl[u.ux][u.uy].typ)
+                  && !doorless_door(u.ux, u.uy));
 
-    if (!(Passes_walls && !prizedoor && (may_pass = may_passwall(x, y)))
-        && !(IS_TREES(ltyp) && Passes_trees
-             && (may_pass = may_passtree(x, y)))) {
+    if (leave_diag
+        || (!(Passes_walls && !prizedoor && (may_pass = may_passwall(x, y)))
+            && !(IS_TREES(ltyp) && Passes_trees
+                 && (may_pass = may_passtree(x, y))))) {
         const char *why = NULL;
         int searxtra = 0;
+        /* the Rogue level's doorways hold no doors but a flight enters
+           one at a slant no more than it does an open door; a jump was
+           judged by its whole path, which lets it into one */
         boolean diagonal = (u.ux - x) != 0 && (u.uy - y) != 0,
-                open_door = IS_DOOR(ltyp) && (lev->doormask & D_ISOPEN) != 0,
-                odoor_diag = open_door && diagonal;
+                open_door = IS_DOOR(ltyp)
+                            && ((lev->doormask & D_ISOPEN) != 0
+                                || (Is_rogue_level(&u.uz) && !via_jumping)),
+                odoor_diag = open_door && diagonal,
+                frame = odoor_diag || leave_diag;
 
-        if (IS_OBSTRUCTED(levl[x][y].typ)
-            || closed_door(x, y) || odoor_diag) {
-            why = IS_TREES(ltyp) ? "bumping into a tree"
-                  : IS_OBSTRUCTED(ltyp) ? "bumping into a wall"
-                    : odoor_diag ? "bumping into a door frame"
+        if (frame || IS_OBSTRUCTED(levl[x][y].typ) || closed_door(x, y)) {
+            why = frame ? "bumping into a door frame"
+                  : IS_TREES(ltyp) ? "bumping into a tree"
+                    : IS_OBSTRUCTED(ltyp) ? "bumping into a wall"
                       : "bumping into a closed door";
-            if (odoor_diag)
+            if (frame)
                 You("hit the door frame!");
             pline("Ouch!");
         } else if (ltyp == IRONBARS) {
@@ -1139,6 +1154,10 @@ steed_held_in_place(struct monst *mon)
 boolean
 will_hurtle(struct monst *mon, coordxy x, coordxy y)
 {
+    /* the hero's own monster record holds no position */
+    coordxy mx = (mon == &gy.youmonst) ? u.ux : mon->mx,
+            my = (mon == &gy.youmonst) ? u.uy : mon->my;
+
     if (!isok(x, y))
         return FALSE;
     /* redundant when called by mhurtle() but needed for mhitm_knockback() */
@@ -1151,6 +1170,11 @@ will_hurtle(struct monst *mon, coordxy x, coordxy y)
         return FALSE;
     /* a peaceful shopkeeper is not carried out of his own shop */
     if (shk_would_leave_shop(mon, x, y))
+        return FALSE;
+    /* nor is anything flung at a slant through a door's frame, which
+       it could not walk through either; it stops short of it, as it
+       does at a wall */
+    if (diag_door_step(mx, my, x, y))
         return FALSE;
     /*
      * TODO: Treat walls, doors, iron bars, etc. specially
@@ -1166,6 +1190,11 @@ mhurtle_step(genericptr_t arg, coordxy x, coordxy y)
     struct monst *mtmp;
 
     if (!isok(x, y))
+        return FALSE;
+
+    /* a door's frame stops a slanting flight short of the square past
+       it, so nobody standing there is bumped into */
+    if (diag_door_step(mon->mx, mon->my, x, y))
         return FALSE;
 
     /* a shopkeeper bars the way past his post to a hero carried there

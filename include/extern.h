@@ -1402,6 +1402,8 @@ extern void check_special_room(boolean);
 extern int dopickup(void);
 extern void lookaround(void);
 extern boolean doorless_door(coordxy, coordxy);
+extern boolean diag_door_step(coordxy, coordxy, coordxy, coordxy);
+extern boolean frame_bars_placement(coordxy, coordxy);
 extern boolean crawl_destination(coordxy, coordxy);
 extern int monster_nearby(void);
 extern void end_running(boolean);
@@ -1751,6 +1753,7 @@ extern void expels(struct monst *, struct permonst *, boolean) NONNULLARG12;
 extern struct attack *getmattk(struct monst *, struct monst *, int, int *,
                                struct attack *) NONNULLARG12;
 extern boolean mtrapped_in_pit(struct monst *) NONNULLARG1;
+extern boolean unbarred_drop_spot(coord *, boolean) NONNULLARG1;
 extern int mattacku(struct monst *) NONNULLARG1;
 boolean diseasemu(struct monst *) NONNULLARG1;
 boolean u_slip_free(struct monst *, struct attack *) NONNULLARG12;

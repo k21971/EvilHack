@@ -5217,6 +5217,27 @@ doorless_door(coordxy x, coordxy y)
     return !(lev_p->doormask & ~(D_NODOOR | D_BROKEN));
 }
 
+/* is a step from ax,ay to bx,by a diagonal one onto or off a door that
+   still has its frame */
+boolean
+diag_door_step(coordxy ax, coordxy ay, coordxy bx, coordxy by)
+{
+    return (ax != bx && ay != by
+            && ((IS_DOOR(levl[ax][ay].typ) && !doorless_door(ax, ay))
+                || (IS_DOOR(levl[bx][by].typ) && !doorless_door(bx, by))))
+           ? TRUE : FALSE;
+}
+
+/* would putting the hero on x,y, a square next to his own, take him
+   diagonally through a door's frame, which a step cannot; never for a
+   hero who passes through walls, as on foot */
+boolean
+frame_bars_placement(coordxy x, coordxy y)
+{
+    return (!Passes_walls && next2u(x, y)
+            && diag_door_step(u.ux, u.uy, x, y)) ? TRUE : FALSE;
+}
+
 /* used by drown() to check whether hero can crawl from water to <x,y>;
    also used by findtravelpath() when destination is one step away */
 boolean

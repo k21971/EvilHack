@@ -38,7 +38,6 @@ staticfn int bang_rock(struct obj *, struct obj *);
 staticfn int flint_sparks(struct obj **);
 staticfn int use_stone(struct obj **);
 staticfn int set_trap(void); /* occupation callback */
-staticfn boolean diag_door_step(coordxy, coordxy, coordxy, coordxy);
 staticfn boolean pit_yank_ok(coordxy, coordxy, coordxy, coordxy, boolean);
 staticfn boolean pit_tether_waits(void);
 staticfn boolean pit_hookout_spot(coord *, coordxy, coordxy);
@@ -3813,17 +3812,6 @@ set_trap(void)
     }
     reset_trapset();
     return 0;
-}
-
-/* is a step from ax,ay to bx,by a diagonal one onto or off a door that
-   still has its frame */
-staticfn boolean
-diag_door_step(coordxy ax, coordxy ay, coordxy bx, coordxy by)
-{
-    return (ax != bx && ay != by
-            && ((IS_DOOR(levl[ax][ay].typ) && !doorless_door(ax, ay))
-                || (IS_DOOR(levl[bx][by].typ) && !doorless_door(bx, by))))
-           ? TRUE : FALSE;
 }
 
 /* may a yank out of a pit put the hero on x,y; a diagonal step onto or

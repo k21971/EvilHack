@@ -958,8 +958,10 @@ drag_ball(coordxy x, coordxy y, int *bc_control,
             /* a shopkeeper holds the hero back from a jerk across his
                door as he bars the step, and is asked before a region
                is, since a region that lets the hero in has been
-               entered; the ball goes there alone */
+               entered; a door's frame holds the hero back from a jerk
+               through it at a slant; the ball goes there alone */
             if (!m_at(uchain->ox, uchain->oy)
+                && !frame_bars_placement(uchain->ox, uchain->oy)
                 && !shk_bars_placement(u.ux, u.uy, uchain->ox, uchain->oy,
                                        FALSE)
                 && in_out_region(uchain->ox, uchain->oy)) {

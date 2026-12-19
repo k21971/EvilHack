@@ -29,7 +29,6 @@ staticfn void missmu(struct monst *, int, int, struct attack *);
 staticfn void mswings(struct monst *, struct obj *, boolean);
 staticfn void wildmiss(struct monst *, struct attack *);
 staticfn void expel_msg(struct monst *, struct permonst *);
-staticfn boolean unbarred_drop_spot(coord *);
 staticfn void calc_mattacku_vars(struct monst *, boolean *, boolean *,
                                  boolean *, boolean *);
 staticfn void summonmu(struct monst *, boolean);
@@ -906,19 +905,21 @@ mtrapped_in_pit(struct monst *mtmp)
     return FALSE;
 }
 
-/* the nearest spot to the hero's own square that the hero can be put on
-   and that no shopkeeper would have barred the way to on foot; FALSE
-   when there is none */
-staticfn boolean
-unbarred_drop_spot(coord *cc)
+/* the nearest spot to the hero's own square that the hero can be put on,
+   that no shopkeeper would have barred the way to on foot and that is
+   no slanting step through a door's frame; with 'nearby' only the
+   squares next to the hero are looked at; FALSE when there is none */
+boolean
+unbarred_drop_spot(coord *cc, boolean nearby)
 {
     coord candy[ROWNO * (COLNO - 1)];
     int i, n;
 
-    n = collect_coords(candy, u.ux, u.uy, 0, CC_NO_FLAGS,
+    n = collect_coords(candy, u.ux, u.uy, nearby ? 1 : 0, CC_NO_FLAGS,
                        (boolean (*)(coordxy, coordxy)) 0);
     for (i = 0; i < n; ++i) {
         if (goodpos(candy[i].x, candy[i].y, &gy.youmonst, NO_MM_FLAGS)
+            && !frame_bars_placement(candy[i].x, candy[i].y)
             && !shk_bars_placement(u.ux, u.uy, candy[i].x, candy[i].y,
                                    TRUE)) {
             *cc = candy[i];
@@ -1051,7 +1052,11 @@ mattacku(struct monst *mtmp)
                     && !is_sewage(u.ux, u.uy))
                 /* nor is a spot a shopkeeper would have barred the way
                    to on foot a place to drop to */
-                || shk_bars_placement(u.ux, u.uy, cc.x, cc.y, TRUE)) {
+                || shk_bars_placement(u.ux, u.uy, cc.x, cc.y, TRUE)
+                /* nor one reached at a slant through a door's frame,
+                   unless a square next to the hero is free of both */
+                || (frame_bars_placement(cc.x, cc.y)
+                    && !unbarred_drop_spot(&cc, TRUE))) {
                 /* couldn't find any spot for hero; this used to
                    kill off attacker, but now we just give a "miss"
                    message and keep both mtmp and hero at their
@@ -1084,8 +1089,9 @@ mattacku(struct monst *mtmp)
                    then one of its original spots must be free; the
                    worm stands in the hero's place by now, so this
                    pick can't be refused: take the nearest spot that
-                   no shopkeeper bars, any spot when there is none */
-                if (m_at(cc.x, cc.y) && !unbarred_drop_spot(&cc))
+                   no shopkeeper and no door's frame bars, any spot
+                   when there is none */
+                if (m_at(cc.x, cc.y) && !unbarred_drop_spot(&cc, FALSE))
                     (void) enexto_core_mon(&cc, u.ux, u.uy, &gy.youmonst,
                                            NO_MM_FLAGS);
             }
