@@ -17,7 +17,41 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-18, session 399: THE HERO
+- Phase 2 status (refreshed 2026-12-19, session 400: THE DOOR
+  FRAME RULE FOR FORCED MOVEMENT - THE DOORWAY HURTLE ROW CLOSED -
+  AND TWO UPSTREAM FIXES TAKEN BY HAND.
+  Upstream stood at 6f2edd957, 21 past the base and 13 past
+  session 399's check. RULED: hand-port its two gameplay fixes and
+  hold the other eleven (the tty menu selector, the Windows
+  console, the topline change, status timing that upstream
+  reverted the same day). Clairvoyance and magic mapping left a
+  remembered 'I' with no monster under it (upstream #1750,
+  cd1f15cb9): taken with the removal moved ahead of the remap,
+  RULED after the reviewer showed that upstream's order leaves a
+  blank square in an unlit room (BUG-3647). A polymorphed temple
+  priest was still named "priest of <deity>" (upstream #1798,
+  33976d364): taken in a narrower form (BUG-3648), because as
+  upstream wrote it every unchanged high priest reads "high high
+  priest(ess)" - seen on unmodified upstream, patch cut, not sent
+  (BUG-3649). The pick: the LOW row minted 2026-11-15, a hurtling
+  hero or monster crossing an intact doorway diagonally. RULED,
+  four questions: the hero flung diagonally off a framed door hits
+  the frame as on the way in; the jumping spell keeps its
+  exemption; monsters and the steed stop short with no damage;
+  session 399's placements are included. Then RULED on the
+  reviewer's findings: a forced dismount with only a frame
+  diagonal free leaves the rider on the door and moves the steed
+  off; the Rogue level's doorways bump both ways. Fixed in
+  hurtle_step(), will_hurtle(), mhurtle_step(), drag_ball(),
+  float_down_core() (a fifth placement, the reviewer's find),
+  landing_spot(), mattacku() and gulpmm() through two shared
+  tests in hack.c (BUG-3650 to 3654; commit pending). PRE on the
+  installed build showed each fault; POST two testers, every leg
+  and control as expected, no paniclog. Reviewer PASS, delta
+  CONDITIONAL PASS (the Rogue term reached jumps - fixed),
+  confirmation PASS. One LOW minted, the residue row. NEXT: no
+  slice has a ruling behind it - pick from the LOW rows -
+  session 399, 2026-12-18: THE HERO
   PLACEMENTS ROW CLOSED - THREE MORE ROUTES PAST A SHOP DOOR FIXED.
   Upstream stood at 9ec87195b, eight past the base. RULED: hold
   the three commits not asked about before (the Xcode project, the
@@ -1479,7 +1513,12 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
   prefix; 84 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 83 LOW;
-  recounted 2026-12-18, session 399: the unchecked hero
+  recounted 2026-12-19, session 400: the doorway hurtle row
+  closed (the door frame rule for flights and five placements)
+  and one LOW minted, the session's residue row; the two upstream
+  fixes taken by hand closed no row; four Upstream-reportable
+  rows and one updated;
+  session 399, 2026-12-18: the unchecked hero
   placements row closed (three more routes fixed, the engulfer
   recorded, five sites closed by reading) and one LOW minted, the
   session's residue row; two Upstream-reportable rows (session
@@ -1594,7 +1633,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  870 rows closed, 84 open
+  871 rows closed, 84 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -41651,6 +41690,70 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: session 400's residue, the door frame rule and two
+      upstream fixes taken by hand (minted 2026-12-19). Record only;
+      nothing here is a regression of the session's fixes.
+      (a) hurtle_step() runs in_out_region() for the square ahead
+      before any obstacle is tested, so a hero stopped on the first
+      step by a frame, a wall or a monster is flagged inside (or
+      outside) a gas cloud he never entered until the flight's
+      helplessness ends; hurtle_core() resyncs only when he moved.
+      Vanilla's order, true before this slice for walls and
+      monsters; drag_ball() and mhurtle_step() ask the frame first.
+      Upstream row 2026-12-19.
+      (b) The frame bump keeps hurtle_core()'s nomul(-range): a
+      master mind flayer's diagonal pull on a hero in a doorway
+      hurts and leaves him helpless where he stands for `range`
+      turns (vanilla's own "reset nomul when we stop" note).
+      (c) Monster placements are outside the rulings: the steed
+      moved off after a refused dismount can land on the diagonal
+      (seen: the pony to the in-room diagonal), a walking engulfer
+      is put on its victim's square through a frame (gulpmm(), not
+      ridden), and mnexto() picks know no door.
+      (d) A keeper-barred first pick in landing_spot() and in the
+      ceiling hider's drop refuses outright even when a straight
+      neighbour is free (session 399's ruled shape); only a
+      frame-barred pick looks for one, so beside a shop door the
+      outcome depends on which square enexto() drew.
+      (e) ball_pull_crosses_frame() refuses a pull to a ball at a
+      knight's offset when the chain lies on the diagonal square,
+      though the other route is legal; it never allows wrongly.
+      (f) A jump is judged by check_jump() and a flight by
+      hurtle_step(): a jump's diagonal step onto an open door still
+      hits the frame in mid-jump on ordinary levels (vanilla's),
+      and on the Rogue level a jump crosses a doorway diagonally
+      both ways while a flight and a step cannot (RULED: jumps are
+      not touched).
+      (g) Decided in the plan: telekinesis's tk_impact() has no
+      door-frame slam (ruling 3 was no damage) and a monster's leap
+      (check_mon_jump_step()) is exempt like the jumping spell.
+      (h) unbarred_drop_spot() asks goodpos() for the hero, which
+      accepts water for a hero who walks on it where enexto()'s
+      fake monster does not.
+      (i) NEXT CATCH-UP. Upstream cd1f15cb9's hunk in
+      show_map_spot() sits six lines below the branch's copy and
+      should merge clean as a second, dead copy: drop it.
+      33976d364's line in priestname() meets the branch's narrower
+      form: keep the branch's unless upstream has repaired its
+      "high high priest" by then (BUG-3649), and reconcile the
+      templeless high priest's name (upstream: "high priest of X",
+      the branch: "priest of X"). The other eleven commits up to
+      6f2edd957 are HELD: abfdf9dbd and 6f2edd957 (the tty menu
+      selector, upstream's own answer to BUG-3585 - read both
+      before keeping both), fb70f16a7 (switches off topline code
+      the branch still has; a message such as the wield result can
+      be lost with force_invmenu), 52d00e2e3 with 0f3e2fb92 and
+      1d864b38c (the Windows console), 9fe0113b0 reverted by
+      e0af6a4e9 (status timing, more to come - it touches the
+      opening-screen ruling of session 396), 30bafd291, c278fb8ff,
+      958111f9c (the tutorial's AC line, whitespace, a Qt tool
+      tip).
+      (j) Staging notes: an XL30 hero's Warning shows a stalker as
+      a number and leaves no 'I'; a temple priest with magic
+      negation resists a wand of polymorph about 24 times in 25; a
+      drow priest's temple is unlit by design (priestini()); the
+      walking refusal at a framed door prints its line only with
+      mention_walls.
 - [ ] LOW: session 399's residue, the rest of the hero placements
       past a shop door (minted 2026-12-18). Record only; nothing
       here is a regression of the session's fixes.
@@ -45439,7 +45542,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       bill goes onto the door, open ground unchanged. Reviewer
       PASS, then PASS on the fold; its LOW notes are in session
       399's residue row. 0.9.3 has all three sites, frozen-unfixed.
-- [ ] LOW: a hurtling hero or monster crosses an intact doorway
+- [x] LOW: a hurtling hero or monster crosses an intact doorway
       diagonally (minted 2026-11-15, session 336 follow-up, at the
       maintainer's request; vanilla's own; shown in play for the
       hero). dothrow.c hurtle_step() tests only the square being
@@ -45474,6 +45577,36 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       does mhitm.c's steed carried onto its engulfed victim. Their
       shopkeeper half is fixed (BUG-3643 to 3645); the frame rule
       waits for this row's rulings.
+      CLOSED 2026-12-19 (session 400; BUG-3650 to 3654, commit
+      pending). RULED (AskUserQuestion x4): the hero gets the frame
+      bump on the way out as on the way in - "You hit the door
+      frame!  Ouch!", rnd(2 + range), he stays; the jumping spell
+      keeps its exemption and jumps are not touched; monsters and
+      the steed are included, stopping short with no damage;
+      session 399's placements are included. RULED on the
+      reviewer's findings (AskUserQuestion x3): a forced dismount
+      with only a frame diagonal free leaves the rider on the door
+      and moves the steed off (not a landing two or more squares
+      away), and the ceiling hider takes a straight neighbour or
+      the attacker draws back; the Rogue level's doorways bump
+      both ways. FIXED: hurtle_step() (leave_diag, and the Rogue
+      term on the way in), will_hurtle() and mhurtle_step()
+      (diag_door_step(), moved from apply.c to hack.c), drag_ball()
+      and float_down_core() (the ball's jerk-back and its pull when
+      levitation ends - a fifth placement, the reviewer's find),
+      landing_spot() and mattacku() through unbarred_drop_spot(cc,
+      nearby), and gulpmm()'s ridden steed (frame_bars_placement()).
+      A broken door or an empty doorway stops nothing; a phasing
+      hero is exempt, as on foot. SEEN: PRE on b32885dd the hero
+      flew four squares diagonally off an open door, a throw's
+      recoil put him on the diagonal neighbour and a hurled newt
+      crossed the frame both ways; POST on 1cca41d7, two testers,
+      every leg and every control as expected (H1-H7, M1-M6, R1-R4;
+      P1-P5 with broken-door and straight-line controls), no
+      paniclog, sanity_check silent. Reviewer PASS, delta
+      CONDITIONAL PASS (the Rogue term reached jumps - fixed),
+      confirmation PASS. What is left is in session 400's residue
+      row.
 - [x] LOW, latent: sp_lev.c link_doors_rooms() links doors to rooms
       and to each room's sbrooms[] only (minted 2026-11-15, session
       336 follow-up, at the maintainer's request; vanilla's own; the
@@ -50874,7 +51007,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-11-14 | Latent behind the row above, to send with it: shk.c block_door() and block_entry() pline "blocks your way!" unconditionally, and hack.c test_move() calls them in its TEST_MOVE / TEST_TRAV / TEST_TRAP modes (findtravelpath() probes each frontier square), so a working block prints during travel planning; after a block test_move() also goes on to "You can't move diagonally into / out of an intact doorway." under mention_walls at a broken door. Fix on the branch: a `silent` argument (mode != DO_MOVE; TRUE from crawl_destination()) and the doorway lines only when the doorway is intact; BUG-3149, branch commit 4d74fa615 | fixed on the branch; not sent; triage pending |
 | 2026-11-14 | shk.c block_entry() tests `doormask == D_BROKEN`, but test_move() lets the hero cross any doorless door diagonally (doorless_door(): D_NODOOR too) and a shop door becomes D_NODOOR when dug away with a wand of digging or destroyed by fire, cold or disintegration: the entry block ignores it. Same in fd4d169b6. Fix on the branch (an EvilHack ruling; upstream may see D_BROKEN as intended): test doorless_door(u.ux, u.uy); BUG-3150, branch commit 4d74fa615 | fixed on the branch; not sent; triage pending |
 | 2026-11-14 | Forced movement has no shop test at a doorless shop door: apply.c check_jump() ("empty doorways aren't restricted"), dothrow.c hurtle_step() (recoil, the second knockback step), the grappling hook - all cross it diagonally past a shopkeeper on his post, where test_move() asks block_door() / block_entry(). Same code in fd4d169b6. Run on the branch 2026-11-15 (session 336): a knight's-move #jump, a throw recoil and a kick recoil while levitating take a hero with unpaid goods onto a broken shop door past the keeper; a one-square jump with jumping boots and a throw recoil take one carrying a pick-axe in; a hurtling steed (mhurtle_step(): no door-frame test either) carries its rider both ways; the thrown chained ball drags its thrower in, because bhit() probes each step with test_move() from a square the hero is not on while block_entry() reads u.ux, u.uy. Fix on the branch (an EvilHack ruling - upstream may see a jump past the keeper as fair play): one shop test asked by hurtle_step(), by mhurtle_step() for the hero's steed and by bhit()'s ball probe; BUG-3153, branch commit 42994bcda | fixed on the branch; not sent; triage pending |
-| 2026-11-15 | dothrow.c hurtle_step() tests only the square being ENTERED for a door (a diagonal step onto an open door hits the frame); a diagonal step OFF a door square is not tested, so a levitating hero's throw recoil leaves an intact open doorway diagonally, which a step cannot ("You can't move diagonally out of an intact doorway."). apply.c is_valid_jump_pos() makes a magic jump's trajectory jAny, which skips "You can't jump diagonally out of a doorway." and check_jump()'s open-door test, so the jumping spell does the same. Both run on the branch 2026-11-15 on a build without the shop fix: a hero on an intact open shop door with a pick-axe landed diagonally inside past the keeper. Same code in fd4d169b6. Left as is on the branch except where a shopkeeper bars the way (BUG-3153) | open (vanilla's own; Phase 2 LOW row, needs a ruling); not sent; triage pending |
+| 2026-11-15 | dothrow.c hurtle_step() tests only the square being ENTERED for a door (a diagonal step onto an open door hits the frame); a diagonal step OFF a door square is not tested, so a levitating hero's throw recoil leaves an intact open doorway diagonally, which a step cannot ("You can't move diagonally out of an intact doorway."). apply.c is_valid_jump_pos() makes a magic jump's trajectory jAny, which skips "You can't jump diagonally out of a doorway." and check_jump()'s open-door test, so the jumping spell does the same. Both run on the branch 2026-11-15 on a build without the shop fix: a hero on an intact open shop door with a pick-axe landed diagonally inside past the keeper. Same code in fd4d169b6. Left as is on the branch except where a shopkeeper bars the way (BUG-3153) | fixed on the branch 2026-12-19 by ruling (session 400, BUG-3650, commit pending: a flung hero hits the frame on the way out as on the way in; the jumping spell keeps its exemption by ruling); not sent; no patch cut (the rule is EvilHack's ruling); triage pending |
 | 2026-11-15 | dothrow.c mhurtle_step(), the branch that moves the hero with a hurtling steed, sets the hero's position but never calls check_special_room(), which hurtle_step() calls after every step: a rider knocked across a shop's edge keeps a stale u.ushops until the next ordinary move (no greeting, no "Please pay", a robbery charged a move late, and addtobill() reads the stale value). Same code in fd4d169b6. Run on the branch 2026-11-15: `mhurtle(u.usteed, ...)` two steps out of a shop with an unpaid item printed nothing on the old binary until the next step. Fix on the branch: the call, then a stop if the shopkeeper's extra move killed the steed, unseated the rider or moved the pair; BUG-3153, branch commit 42994bcda | fixed on the branch; not sent; triage pending |
 | 2026-11-15 | dothrow.c hurtle_step() moves the hero without setting u.ux0 / u.uy0, and shk.c u_left_shop() reads `levl[u.ux0][u.uy0].edge` to tell "just stepped onto the shop's edge" from "was already on it" (and call_kops()'s nearshop argument reads it too). Seen on the branch 2026-11-15: a kick recoil onto a shop door with an unpaid item printed no "Please pay before leaving." because u.ux0 still named the door from an earlier step, and the Kops line after a hurtle out differed ("are after you!" where a step gives "appear!"). Same code in fd4d169b6. Read and seen, not fixed | open (vanilla's own; Phase 2 LOW record row); not sent; triage pending |
 | 2026-11-15 | sp_lev.c flip_level() flips each room in rooms[] and that room's sbrooms[], so a subroom's own subrooms keep their old bounds while the map moves under them. themerms.lua's "Nesting rooms" nests three deep on ordinary levels; no special level does, so the reach is #wizfliplevel, #wizloaddes and nh.flip_level(). Run on the branch 2026-11-15: after a flip the innermost rooms' rectangles held none of their own squares. Same loop in fd4d169b6. Fix on the branch: walk subrooms[0 .. nsubroom - 1], where a room nested at any depth sits once; BUG-3155, branch commit 9623d8220. Sibling, not changed: link_doors_rooms() also walks one level of sbrooms[] (special levels only; des.room rooms get their doors through add_doors_to_room(), which recurses) | fixed on the branch; not sent; triage pending |
@@ -51013,6 +51146,10 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-17 | Placements of the hero that skip the shopkeeper's door (session 397; shown on the branch's old build in Minetown, by reading on upstream, where the code is the same). (a) use_whip() / use_axe(): the yank out of a pit puts the hero on the hooked boulder's square or next to the hooked monster by teleds(), with no shop test and no door-frame test - a pick-axe carrier lands inside past the keeper, and a diagonal onto an intact door works. (b) float_down_core(): the chained ball on a pit pulls a hero whose levitation ends up to two squares, out with unpaid goods (the robbery only at his next step: no check_special_room() after the move) or in with a pick-axe. (c) bhit()'s ball probe asks test_move() only, whose shop rules are the two door diagonals: a ball thrown straight through a doorway while the keeper is off his post drags the hero inside without the stop on the door where u_entered_shop() posts the keeper. (Vanilla's probe has no shk_bars_way() either; that is the 2026-11-15 row) | fixed on the branch (BUG-3640, 3641, 3642, ffa78c6a8) with shk_bars_placement() and shk_bars_dragged_entry(), which build on EvilHack's shk_bars_way(); NO PATCH CUT - the upstream form needs its own design on top of the 2026-11-15 row's patch |
 | 2026-12-18 | Three more placements of the hero that skip the shopkeeper's door (session 399; shown on the branch's old build in Minetown, by reading on upstream, where the code is the same). (a) landing_spot() (steed.c): when no neighbour passes test_move() and the ride ends by polymorph, a throw, a knock or a fall, the forceit fallback's enexto() puts the hero on the nearest goodpos() square - from a shop's door onto an inside diagonal past the keeper with a pick-axe (4 of 6 tries), from inside onto the door with a bill. (b) drag_ball() (ball.c): "You are jerked back by the iron ball!" puts the hero on the chain's square by u_on_newpos() when that square has a pit, a hole or water - diagonally through an intact door frame, in with a pick-axe or out onto the door. (c) mattacku() (mhitu.c): a hero hidden on the ceiling as a piercer or lurker above is dropped by enexto_core_mon() when attacked (inside on 2 of 6), and after a long worm's worm_move() a second pick follows. Each ends as a robbery or a demand to pay on the way out; the way in with a pick-axe is open, and the keeper serves the hero afterwards. Also seen and not fixed (ruled record only): an engulfer holding the hero carries him across the door in postmov() with nothing run for him until expels() | fixed on the branch (BUG-3643, 3644, 3645, e121ce78e) by asking shk_bars_placement() at each site; NO PATCH CUT - as the 2026-12-17 row, the upstream form needs its own design on top of the 2026-11-15 row's patch |
 | 2026-12-18 | landing_spot()'s no-diagonal test for a grid bug never fires (session 399; by reading, then traced on the branch; the same line on upstream's head 9ec87195b). steed.c tests `(j % 1) != 0` in the DISMOUNT_POLY && NODIAG line, which is always false; odd j is a diagonal, so `j % 2` was meant. The fix alone changes nothing in play: a straight neighbour wins whenever one qualifies, and with none the forceit fallback's enexto() picks a diagonal anyway (traced: the same landing, through the fallback instead of the first pass) | fixed on the branch (BUG-3646, e54fcece8); patch cut 2026-12-18 against 9ec87195b, /root/nh50-dismount-nodiag-test.patch (cutpatch.sh); not sent; search upstream's issues and PRs first |
+| 2026-12-19 | priestname() names every unchanged high priest "high high priest(ess) of <deity>" since 33976d364 (2026-12-17, the fix for #1798) (session 400; found reading the hand-port, then SEEN on unmodified upstream 6f2edd957, a scratch linux.501 build: farlook in Moloch's Sanctum "peaceful high high priestess of Moloch", twice, byte-checked). The new line gives mon_pmname() to every ispriest monster that is not an aligned cleric; a high priest's own name is "high priest" / "high priestess" and "high " is put in front again further down. Never on the branch: its hand-port keeps both priest types on the old words | not on the branch (BUG-3649; the branch's narrower form of the fix is BUG-3648, commit pending); patch cut 2026-12-19 against 6f2edd957, /root/nh50-high-priest-name.patch (cutpatch.sh; the patched build not played); upstream searched the same day - head unchanged, nothing later touches priest.c, no issue or PR; not sent |
+| 2026-12-19 | show_map_spot(): cd1f15cb9 (the fix for #1750) removes a stale remembered 'I' AFTER the remap, and unmap_object() ends by turning a remembered unlit room square into S_stone, so with dark_room on the square is left blank among its mapped neighbours until the hero sees it (session 400; the code reviewer's find, by reading on 6f2edd957; not run on upstream). Done ahead of the remap, magic_map_background() finds a map-symbol glyph and redraws the dark floor - shown on the branch, the square 2244 -> 5701 like its neighbours | fixed on the branch inside the hand-port (BUG-3647, commit pending: the removal moved ahead of the remap); not sent; no patch cut; run it on unmodified upstream first |
+| 2026-12-19 | Flung monsters and five placements of the hero cross a door's frame diagonally where a step cannot (session 400; shown on the branch's old build, by reading on upstream): mhurtle_step() has no door test at all; drag_ball()'s jerk-back, float_down_core()'s pull to the ball, landing_spot()'s enexto() fallback and mattacku()'s ceiling-hider drop put the hero on a diagonal neighbour through a frame; hurtle_step()'s way-in test looks for D_ISOPEN only, so on the Rogue level, whose doorways test_move() and mfndpos() treat as framed, a flung hero enters one diagonally. The hero's way out is the 2026-11-15 row | fixed on the branch by ruling (BUG-3650 to 3653, commit pending); not sent; no patch cut (a design ruling); triage pending |
+| 2026-12-19 | hurtle_step() calls in_out_region() for the square ahead before it tests for a wall, a door or a monster there, so a hero stopped on the first step has had a gas cloud's enter or leave callback run for a square he never reached, and hurtle_core() resyncs only when he moved (session 400; the code reviewer's find, by reading; the same order in Official_nh50) | open (vanilla's own; session 400's residue row (a)); not sent; no patch cut; needs a repro on unmodified upstream |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -51802,6 +51939,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-17 | Upstream's cornered-monster fix hand-ported, then nested room doors, corpse sex and four placements past a shop door (Phase 2 session 397, "resume phase 2"; AskUserQuestion x9 with fifteen questions, all as recommended; three plans approved). (0) START: tree clean and pushed at 6e03a264a, CI run 49952381572 green on all nine jobs, installed binary 0d66c049, var/save empty; upstream fetched: 1b190d7ea, five commits past the base 332f0fd13 - the four new ones one fix for upstream's issue #1748 (monsters with no square to move to wasting healing, using create monster and escaping from crowds). (1) THE UPSTREAM FIX, four options: HOLD THE MERGE AND HAND-PORT IT AS THE SESSION'S FIRST SLICE (recommended; taken) over catch-up merge 10 now, removing 5.0's cornered escape altogether (0.9.3's shape: the boulder-fort safe spot back) and holding with nothing ported. (2) THE LOW ROWS TO FOLLOW, multi-select: ALL FOUR TAKEN - the untamed kitten, nested room doors, corpse stacking by sex, the unchecked hero placements. (3) THE BAG OF TRICKS: a cornered monster leaves it alone, as the create monster scroll and wand (recommended; taken) over keeping the bag. (4) VAMPIRE BLOOD: cornered, it takes the healing potions' wounded test (recommended; taken) over keeping BUG-2194's "missing any hit points"; the hostile Amulet carrier that is not cornered keeps the 2026-09-25 ruling. (5) THE KITTEN ROW: CLOSE AS BY DESIGN on the census (recommended; taken) over a reproduction leg and leaving it open. (6) CORPSE STACKING BY SEX: FIX WHERE THE CORPSE IS MADE - a corpse made with no sex takes its species' only possible one (recommended; taken) over 0.9.3's "sex never blocks" and record only. (7) AFTER THE REVIEW, A PET UNDER A STAY ORDER: IT COUNTS AS A WALL, so a hostile penned only by staying pets may still use its escape items (recommended; taken) over upstream's plain speed test. (8) THE BATTERY, asked again because three review folds landed after the plan's approval and before any launch: LAUNCH NOW (recommended; taken) over wait and skip. SECOND PLAN, approved: nested room doors and corpse sex in one plan and one battery, a commit each, with the niche corpse's flag (found reading the corpse producers) named in it as a sibling. (9) AFTER ITS REVIEW, AN IMPOSSIBLE "NEUTER" MARK ON A TWO-SEX SPECIES' CORPSE: CLEAR IT to "no sex recorded" (recommended; taken) over leaving two-sex species untouched as first ruled; the one-sex half of the same finding (a female monster polymorphed into a lichen, a plain "corpse" wish) was folded without a question, as the ruling's own aim. (10) ITS BATTERY, asked again for the same reason: LAUNCH NOW (recommended; taken). THE FOURTH ROW, the unchecked hero placements: (11) HOW FAR NOW, after an agent's read of the seven sites: STAGE NOW, RULE AFTER (recommended; taken) over stopping for the session and over blocking all of it by reading. (12) SCOPE, after the staging showed the way in open on three routes and no free way out: BLOCK THE STAGED ROUTES, BOTH WAYS (recommended; taken) - the yank, the ball's pull and the dropped ball, with the yank's diagonal through a door frame - over the same plus the five unstaged siblings by reading, over the way in only, and over record only; third plan approved. (13) THE REVIEW'S MEDIUM, a ball thrown straight through the doorway dragging a refused hero inside: STAGE IT AND FIX IT HERE (recommended; taken) over recording it. (14) THE BATTERY, asked again for the review folds: LAUNCH NOW (recommended; taken). (15) AFTER THAT BATTERY, a second review pass found that one fold had reopened two hops nobody had staged; they were closed again in the source, which changed the central test after the battery's binary was frozen: A SHORT DELTA LEG ON THE FINAL BUILD (recommended; taken; one tester, twelve legs, all as expected) over installing it unplayed. In all AskUserQuestion x9 with fifteen questions, all as recommended; three plans approved. Lessons: a review fold that changes a condition is unreviewed code - send the folds back to the reviewer before the battery's binary is frozen, not after; an upstream fix that asks "can this monster move" by speed alone misses EvilHack's rooted monsters, which have speed 10 - read every new upstream predicate against the monsters and pet orders 5.0 does not have; and check a species' flags in monsters.h before a brief calls it one-sex (the nurse is not). |
 | 2026-12-18 | The HTML dump's status lines and upstream 9485dd9df (asked by the maintainer after the Hardfought fork's dumps lost them; AskUserQuestion x1, as recommended; one plan approved; no branch code, no BUG id). (1) THE FAULT: 9485dd9df makes bot() return while program_state.something_worth_saving is off; really_done() clears that flag before dump_everything(), and the HTML dump draws its status through bot(). The fork took the commit with its merge b396387b4; the branch's base 332f0fd13 is one commit short, so the branch is not affected until the next catch-up. (2) THE FORK: a patch file, never an edit to its tree - bot()'s test gets `&& !program_state.gameover` - left untracked in the fork's root as 0001-Fix-HTML-dumplog-status-lines-were-empty.patch. One tester, four legs on a scratch build of the fork as it is and four on the same build with the patch file applied: without it the HTML dump ends with the map, with it the dump has both status rows and they match the text dump; no paniclog. (3) RULED for the branch's catch-up that takes 9485dd9df: the same line in bot(), and KEEP the status under the opening text as 0.9.3 has it (the tester saw both status rows blank there on the fork) - newgame()'s three draws get a second exception, its form settled in that catch-up's plan. Both are written into session 396's note (i). TNNT has not taken the commit and has no patch file. |
 | 2026-12-18 | The rest of the hero placements past a shop door (Phase 2 session 399, "resume phase 2"; AskUserQuestion x3 with six questions, all as recommended, one of them a re-ask on a corrected premise; plan approved). (0) START: tree clean and pushed at 49093bd8e, CI run 50198137965 green, installed binary 3bf2674f, var/save empty; upstream fetched: 9ec87195b, eight commits past the base 332f0fd13, nothing new since session 398. (1) UPSTREAM'S THREE COMMITS NOT ASKED ABOUT BEFORE (2d0c21ca9 the Xcode project, 9ec87195b the fixes file, 741f70a90 the exploding chest's death text - "killed by an exploding chest named Fred" becomes "killed by an exploding chest", and as written "an exploding an iron chest" for EvilHack's iron chests), four options: HOLD ALL THREE FOR THE NEXT CATCH-UP (recommended; taken) over hand-porting the chest text now, holding and keeping 0.9.3's text at the merge, and catch-up merge 10 now. The article fix the merge needs is session 399's residue note (a). (2) THE PICK, four options: THE REST OF THE SHOP-DOOR PLACEMENTS ROW, staged in wizard-mode test games before any fix (recommended; taken - its text covered the launches) over the restored gem's glyph, the diagonal doorway hurtle and the pre-kill anger gaps. (3) THE THREE STAGED ROUTES (the rider's fallback landing, the chain's jerk-back, the hiding piercer's drop; each open on the way in with a pick-axe, none a free way out), three options: BLOCK ALL THREE, BOTH WAYS (recommended; taken; the option named what the player sees at each site) over the way in only and record only. (4) THE ENGULFER, two options: RECORD ONLY (recommended; taken - random, cannot be aimed, no free exit) over blocking it too. (5) BESIDE THE SLICE, one multi-select with "I recommend both": FIX THE GRID-BUG DISMOUNT TEST and CLOSE THE FIVE SITES BY READING (both taken) over rows instead. (6) THE RE-ASK, in plan mode: the grid-bug fix alone changes nothing in play (a straight square always wins, and with none the last resort picks a diagonal anyway); three options: THE CHARACTER ONLY (recommended; taken) over making the last resort honour it and over leaving it recorded. (7) THE PLAN, approved as written; FOLDED under ruling (3) with no new question: the reviewer's MEDIUM, a long worm's second pick in the piercer's drop, with its own review pass and test legs. Not asked, recorded in the residue row: the reviewer's LOW notes. |
+| 2026-12-19 | The door frame rule for forced movement, and two upstream fixes by hand (Phase 2 session 400, "resume phase 2"; AskUserQuestion x3 with nine questions, all as recommended; plan approved). (0) START: tree clean and pushed at d17092b6f, CI run 50227216719 green, installed binary b32885dd, var/save empty; upstream fetched: 6f2edd957, 21 commits past the base 332f0fd13 and 13 past session 399's check. (1) UPSTREAM'S THIRTEEN, four options: HAND-PORT THE TWO GAMEPLAY FIXES - #1750's stale 'I' and #1798's polymorphed priest, the latter corrected - AND HOLD ELEVEN (recommended; taken) over hand-porting a third (fb70f16a7, the tty topline `#if 0`), holding all thirteen, and catch-up merge 10 now (upstream's status-timing work was reverted the same day and unfinished). (2) THE PICK, four options: THE DOORWAY HURTLE ROW (recommended; taken) over the pre-kill anger gaps, the sysconf leftovers and the restored gem's glyph. (3) THE HERO'S COST on the way out of a framed door, two options: THE FRAME BUMP AS ON THE WAY IN - the same lines, rnd(2 + range), he stays (recommended; taken) over just no move (a free anchor against every diagonal push). (4) THE JUMPING SPELL, two options: KEEP ITS EXEMPTION, as vanilla and 0.9.3 have it (recommended; taken) over the spell following #jump. (5) MONSTERS, two options: INCLUDE THEM, STOP SHORT, NO DAMAGE (recommended; taken; who loses: a hero who clears a doorway by knocking its occupant out diagonally) over hero only. (6) SESSION 399'S FOUR PLACEMENTS, three options: ALL FOUR, WHERE ANOTHER SPOT EXISTS (recommended; taken) over flights only and the ball's jerk-back only. (7) THE PLAN, approved as written; decided in it: telekinesis's slam gets no door-frame case, a monster's leap stays exempt like the spell, a walking engulfer's placement is recorded; the launches (a PRE battery, an unmodified-upstream leg, two POST testers) were approved with it. (8) AFTER THE REVIEW, three questions on its findings. THE FORCED DISMOUNT with only a frame diagonal free, three options: HE STAYS, THE STEED MOVES OFF, as session 399 arranged for a keeper-barred landing, the ceiling hider taking a straight neighbour or the attacker drawing back (recommended; taken) over the nearest other square however far (as first coded) and the diagonal standing when nothing straight is free. THE STALE 'I', two options: FIX UPSTREAM'S BLANK SQUARE HERE by moving the removal ahead of the remap (recommended; taken) over keeping upstream's lines unchanged. THE ROGUE LEVEL, three options: BUMP BOTH WAYS (recommended; taken) over no bump either way there and leaving it uneven. FOLDED with no new question: the reviewer's fifth placement, float_down_core()'s pull to the ball, as the ruled jerk's sibling; the stale comment above shk_bars_way(); the delta review's MEDIUM (the Rogue term reached jumps, against ruling (4)). One commit for the door frame work instead of the plan's two: the shared prototypes in extern.h cannot be split by path. Not asked, recorded in the residue row: the reviewer's other LOW notes. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
