@@ -2935,6 +2935,11 @@ themed_color(coordxy x, coordxy y, int glyph)
             return CLR_BROWN;
         if (Is_astralevel(&u.uz))
             return CLR_WHITE;
+        /* 5.0's line-drawing symsets gave these walls a color of
+           their own, yellow in most; a rule of the place here, so
+           it shows with any symbols */
+        if (Is_knox(&u.uz))
+            return CLR_YELLOW;
         switch (getroomtype(x, y)) {
         case DELPHI:
             return CLR_BRIGHT_BLUE;
