@@ -346,8 +346,9 @@ erode_obj(
             if (!crackers)
                 Sprintf(actbuf, "%s away", vtense(ostr, action[type]));
             else
-                Sprintf(actbuf, "%s and shatters",
-                        vtense(ostr, action[type]));
+                Sprintf(actbuf, "%s and %s",
+                        vtense(ostr, action[type]),
+                        vtense(ostr, "shatter"));
             pline("%s %s %s!",
                   uvictim ? "Your"
                   : !vismon ? "The" /* visobj */
