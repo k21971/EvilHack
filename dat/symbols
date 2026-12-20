@@ -296,50 +296,6 @@ start: IBMgraphics
 	S_sw_mr: \xb3			# meta-3, vertical rule
 	S_expl_ml: \xb3			# meta-3, vertical rule
 	S_expl_mr: \xb3			# meta-3, vertical rule
-	G_vwall_sokoban:  /blue
-	G_hwall_sokoban:  /blue
-	G_tlcorn_sokoban: /blue
-	G_trcorn_sokoban: /blue
-	G_blcorn_sokoban: /blue
-	G_brcorn_sokoban: /blue
-	G_crwall_sokoban: /blue
-	G_tuwall_sokoban: /blue
-	G_tdwall_sokoban: /blue
-	G_tlwall_sokoban: /blue
-	G_trwall_sokoban: /blue
-	G_vwall_gehennom:  /red
-	G_hwall_gehennom:  /red
-	G_tlcorn_gehennom: /red
-	G_trcorn_gehennom: /red
-	G_blcorn_gehennom: /red
-	G_brcorn_gehennom: /red
-	G_crwall_gehennom: /red
-	G_tuwall_gehennom: /red
-	G_tdwall_gehennom: /red
-	G_tlwall_gehennom: /red
-	G_trwall_gehennom: /red
-	G_vwall_knox: /yellow
-	G_hwall_knox: /yellow
-	G_tlcorn_knox: /yellow
-	G_trcorn_knox: /yellow
-	G_blcorn_knox: /yellow
-	G_brcorn_knox: /yellow
-	G_crwall_knox: /yellow
-	G_tuwall_knox: /yellow
-	G_tdwall_knox: /yellow
-	G_tlwall_knox: /yellow
-	G_trwall_knox: /yellow
-	G_vwall_mines: /brown
-	G_hwall_mines: /brown
-	G_tlcorn_mines: /brown
-	G_trcorn_mines: /brown
-	G_blcorn_mines: /brown
-	G_brcorn_mines: /brown
-	G_crwall_mines: /brown
-	G_tuwall_mines: /brown
-	G_tdwall_mines: /brown
-	G_tlwall_mines: /brown
-	G_trwall_mines: /brown
 finish
 
 start: IBMGraphics_1
@@ -363,50 +319,6 @@ start: IBMGraphics_1
 	S_sw_mr: \xb3			# meta-3, vertical rule
 	S_expl_ml: \xb3			# meta-3, vertical rule
 	S_expl_mr: \xb3			# meta-3, vertical rule
-	G_vwall_sokoban:  /blue
-	G_hwall_sokoban:  /blue
-	G_tlcorn_sokoban: /blue
-	G_trcorn_sokoban: /blue
-	G_blcorn_sokoban: /blue
-	G_brcorn_sokoban: /blue
-	G_crwall_sokoban: /blue
-	G_tuwall_sokoban: /blue
-	G_tdwall_sokoban: /blue
-	G_tlwall_sokoban: /blue
-	G_trwall_sokoban: /blue
-	G_vwall_gehennom: /red
-	G_hwall_gehennom:  /red
-	G_tlcorn_gehennom: /red
-	G_trcorn_gehennom: /red
-	G_blcorn_gehennom: /red
-	G_brcorn_gehennom: /red
-	G_crwall_gehennom: /red
-	G_tuwall_gehennom: /red
-	G_tdwall_gehennom: /red
-	G_tlwall_gehennom: /red
-	G_trwall_gehennom: /red
-	G_vwall_knox: /yellow
-	G_hwall_knox: /yellow
-	G_tlcorn_knox: /yellow
-	G_trcorn_knox: /yellow
-	G_blcorn_knox: /yellow
-	G_brcorn_knox: /yellow
-	G_crwall_knox: /yellow
-	G_tuwall_knox: /yellow
-	G_tdwall_knox: /yellow
-	G_tlwall_knox: /yellow
-	G_trwall_knox: /yellow
-	G_vwall_mines: /brown
-	G_hwall_mines: /brown
-	G_tlcorn_mines: /brown
-	G_trcorn_mines: /brown
-	G_blcorn_mines: /brown
-	G_brcorn_mines: /brown
-	G_crwall_mines: /brown
-	G_tuwall_mines: /brown
-	G_tdwall_mines: /brown
-	G_tlwall_mines: /brown
-	G_trwall_mines: /brown
 finish
 
 start: IBMGraphics_2
@@ -435,50 +347,6 @@ start: IBMGraphics_2
 	S_sw_mr: \xb3			# meta-3, vertical rule
 	S_expl_ml: \xb3			# meta-3, vertical rule
 	S_expl_mr: \xb3			# meta-3, vertical rule
-	G_vwall_sokoban:  /blue
-	G_hwall_sokoban:  /blue
-	G_tlcorn_sokoban: /blue
-	G_trcorn_sokoban: /blue
-	G_blcorn_sokoban: /blue
-	G_brcorn_sokoban: /blue
-	G_crwall_sokoban: /blue
-	G_tuwall_sokoban: /blue
-	G_tdwall_sokoban: /blue
-	G_tlwall_sokoban: /blue
-	G_trwall_sokoban: /blue
-	G_vwall_gehennom: /red
-	G_hwall_gehennom:  /red
-	G_tlcorn_gehennom: /red
-	G_trcorn_gehennom: /red
-	G_blcorn_gehennom: /red
-	G_brcorn_gehennom: /red
-	G_crwall_gehennom: /red
-	G_tuwall_gehennom: /red
-	G_tdwall_gehennom: /red
-	G_tlwall_gehennom: /red
-	G_trwall_gehennom: /red
-	G_vwall_knox: /yellow
-	G_hwall_knox: /yellow
-	G_tlcorn_knox: /yellow
-	G_trcorn_knox: /yellow
-	G_blcorn_knox: /yellow
-	G_brcorn_knox: /yellow
-	G_crwall_knox: /yellow
-	G_tuwall_knox: /yellow
-	G_tdwall_knox: /yellow
-	G_tlwall_knox: /yellow
-	G_trwall_knox: /yellow
-	G_vwall_mines: /brown
-	G_hwall_mines: /brown
-	G_tlcorn_mines: /brown
-	G_trcorn_mines: /brown
-	G_blcorn_mines: /brown
-	G_brcorn_mines: /brown
-	G_crwall_mines: /brown
-	G_tuwall_mines: /brown
-	G_tdwall_mines: /brown
-	G_tlwall_mines: /brown
-	G_trwall_mines: /brown
 finish
 
 start: RogueIBM
@@ -665,50 +533,6 @@ start: curses
 	S_sw_mr: \xf8			# meta-3, vertical rule
 	S_expl_ml: \xf8			# meta-3, vertical rule
 	S_expl_mr: \xf8			# meta-3, vertical rule
-	G_vwall_sokoban:  /blue
-	G_hwall_sokoban:  /blue
-	G_tlcorn_sokoban: /blue
-	G_trcorn_sokoban: /blue
-	G_blcorn_sokoban: /blue
-	G_brcorn_sokoban: /blue
-	G_crwall_sokoban: /blue
-	G_tuwall_sokoban: /blue
-	G_tdwall_sokoban: /blue
-	G_tlwall_sokoban: /blue
-	G_trwall_sokoban: /blue
-	G_vwall_gehennom: /red
-	G_hwall_gehennom:  /red
-	G_tlcorn_gehennom: /red
-	G_trcorn_gehennom: /red
-	G_blcorn_gehennom: /red
-	G_brcorn_gehennom: /red
-	G_crwall_gehennom: /red
-	G_tuwall_gehennom: /red
-	G_tdwall_gehennom: /red
-	G_tlwall_gehennom: /red
-	G_trwall_gehennom: /red
-	G_vwall_knox: /yellow
-	G_hwall_knox: /yellow
-	G_tlcorn_knox: /yellow
-	G_trcorn_knox: /yellow
-	G_blcorn_knox: /yellow
-	G_brcorn_knox: /yellow
-	G_crwall_knox: /yellow
-	G_tuwall_knox: /yellow
-	G_tdwall_knox: /yellow
-	G_tlwall_knox: /yellow
-	G_trwall_knox: /yellow
-	G_vwall_mines: /brown
-	G_hwall_mines: /brown
-	G_tlcorn_mines: /brown
-	G_trcorn_mines: /brown
-	G_blcorn_mines: /brown
-	G_brcorn_mines: /brown
-	G_crwall_mines: /brown
-	G_tuwall_mines: /brown
-	G_tdwall_mines: /brown
-	G_tlwall_mines: /brown
-	G_trwall_mines: /brown
 finish
 
 start: DECgraphics
@@ -759,50 +583,6 @@ start: DECgraphics
 	S_expl_ml: \xf8			# meta-x, vertical rule
 	S_expl_mr: \xf8			# meta-x, vertical rule
 	S_expl_bc: \xf3			# meta-s, low horizontal line
-	G_vwall_sokoban:  /blue
-	G_hwall_sokoban:  /blue
-	G_tlcorn_sokoban: /blue
-	G_trcorn_sokoban: /blue
-	G_blcorn_sokoban: /blue
-	G_brcorn_sokoban: /blue
-	G_crwall_sokoban: /blue
-	G_tuwall_sokoban: /blue
-	G_tdwall_sokoban: /blue
-	G_tlwall_sokoban: /blue
-	G_trwall_sokoban: /blue
-	G_vwall_gehennom: /red
-	G_hwall_gehennom:  /red
-	G_tlcorn_gehennom: /red
-	G_trcorn_gehennom: /red
-	G_blcorn_gehennom: /red
-	G_brcorn_gehennom: /red
-	G_crwall_gehennom: /red
-	G_tuwall_gehennom: /red
-	G_tdwall_gehennom: /red
-	G_tlwall_gehennom: /red
-	G_trwall_gehennom: /red
-	G_vwall_knox: /yellow
-	G_hwall_knox: /yellow
-	G_tlcorn_knox: /yellow
-	G_trcorn_knox: /yellow
-	G_blcorn_knox: /yellow
-	G_brcorn_knox: /yellow
-	G_crwall_knox: /yellow
-	G_tuwall_knox: /yellow
-	G_tdwall_knox: /yellow
-	G_tlwall_knox: /yellow
-	G_trwall_knox: /yellow
-	G_vwall_mines: /brown
-	G_hwall_mines: /brown
-	G_tlcorn_mines: /brown
-	G_trcorn_mines: /brown
-	G_blcorn_mines: /brown
-	G_brcorn_mines: /brown
-	G_crwall_mines: /brown
-	G_tuwall_mines: /brown
-	G_tdwall_mines: /brown
-	G_tlwall_mines: /brown
-	G_trwall_mines: /brown
 finish
 
 start: MACgraphics
@@ -910,50 +690,50 @@ start: Enhanced1
 	S_expl_ml: U+258f                   # ▏ LEFT ONE EIGHTH BLOCK
 	S_expl_mr: U+2595                   # ▕ RIGHT ONE EIGHTH BLOCK
 	S_expl_bc: U+2581                   #   LOWER ONE EIGHTH BLOCK
-	G_vwall_sokoban:  U+2502/blue       # │ BOX DRAWINGS LIGHT VERTICAL
-	G_hwall_sokoban:  U+2500/blue       # ─ BOX DRAWINGS LIGHT HORIZONTAL
-	G_tlcorn_sokoban: U+250c/blue       # ┌ BOX DRAWINGS LIGHT DOWN AND RIGHT
-	G_trcorn_sokoban: U+2510/blue       # ┐ BOX DRAWINGS LIGHT DOWN AND LEFT
-	G_blcorn_sokoban: U+2514/blue       # └ BOX DRAWINGS LIGHT UP AND RIGHT
-	G_brcorn_sokoban: U+2518/blue       # ┘ BOX DRAWINGS LIGHT UP AND LEFT
-	G_crwall_sokoban: U+253C/blue       # ┼ BOX DRAWINGS LIGHT VERTICAL AND HORIZONTAL
-	G_tuwall_sokoban: U+2534/blue       # ┴ BOX DRAWINGS LIGHT UP AND HORIZONTAL
-	G_tdwall_sokoban: U+252C/blue       # ┬ BOX DRAWINGS LIGHT DOWN AND HORIZONTAL
-	G_tlwall_sokoban: U+2524/blue       # ┤ BOX DRAWINGS LIGHT VERTICAL AND LEFT
-	G_trwall_sokoban: U+251C/blue       # ├ BOX DRAWINGS LIGHT VERTICAL AND RIGHT
-	G_vwall_gehennom:  U+2502/red       # │ BOX DRAWINGS LIGHT VERTICAL
-	G_hwall_gehennom:  U+2500/red       # ─ BOX DRAWINGS LIGHT HORIZONTAL
-	G_tlcorn_gehennom: U+250c/red       # ┌ BOX DRAWINGS LIGHT DOWN AND RIGHT
-	G_trcorn_gehennom: U+2510/red       # ┐ BOX DRAWINGS LIGHT DOWN AND LEFT
-	G_blcorn_gehennom: U+2514/red       # └ BOX DRAWINGS LIGHT UP AND RIGHT
-	G_brcorn_gehennom: U+2518/red       # ┘ BOX DRAWINGS LIGHT UP AND LEFT
-	G_crwall_gehennom: U+253C/red       # ┼ BOX DRAWINGS LIGHT VERTICAL AND HORIZONTAL
-	G_tuwall_gehennom: U+2534/red       # ┴ BOX DRAWINGS LIGHT UP AND HORIZONTAL
-	G_tdwall_gehennom: U+252C/red       # ┬ BOX DRAWINGS LIGHT DOWN AND HORIZONTAL
-	G_tlwall_gehennom: U+2524/red       # ┤ BOX DRAWINGS LIGHT VERTICAL AND LEFT
-	G_trwall_gehennom: U+251C/red       # ├ BOX DRAWINGS LIGHT VERTICAL AND RIGHT
-	G_vwall_knox:  U+2502/126-230-230   # │ BOX DRAWINGS LIGHT VERTICAL
-	G_hwall_knox:  U+2500/126-230-230   # ─ BOX DRAWINGS LIGHT HORIZONTAL
-	G_tlcorn_knox: U+250c/126-230-230   # ┌ BOX DRAWINGS LIGHT DOWN AND RIGHT
-	G_trcorn_knox: U+2510/126-230-230   # ┐ BOX DRAWINGS LIGHT DOWN AND LEFT
-	G_blcorn_knox: U+2514/126-230-230   # └ BOX DRAWINGS LIGHT UP AND RIGHT
-	G_brcorn_knox: U+2518/126-230-230   # ┘ BOX DRAWINGS LIGHT UP AND LEFT
-	G_crwall_knox: U+253C/126-230-230   # ┼ BOX DRAWINGS LIGHT VERTICAL AND HORIZONTAL
-	G_tuwall_knox: U+2534/126-230-230   # ┴ BOX DRAWINGS LIGHT UP AND HORIZONTAL
-	G_tdwall_knox: U+252C/126-230-230   # ┬ BOX DRAWINGS LIGHT DOWN AND HORIZONTAL
-	G_tlwall_knox: U+2524/126-230-230   # ┤ BOX DRAWINGS LIGHT VERTICAL AND LEFT
-	G_trwall_knox: U+251C/126-230-230   # ├ BOX DRAWINGS LIGHT VERTICAL AND RIGHT
-	G_vwall_mines:  U+2502/190-126-0    # │ BOX DRAWINGS LIGHT VERTICAL
-	G_hwall_mines:  U+2500/190-126-0    # ─ BOX DRAWINGS LIGHT HORIZONTAL
-	G_tlcorn_mines: U+250c/190-126-0    # ┌ BOX DRAWINGS LIGHT DOWN AND RIGHT
-	G_trcorn_mines: U+2510/190-126-0    # ┐ BOX DRAWINGS LIGHT DOWN AND LEFT
-	G_blcorn_mines: U+2514/190-126-0    # └ BOX DRAWINGS LIGHT UP AND RIGHT
-	G_brcorn_mines: U+2518/190-126-0    # ┘ BOX DRAWINGS LIGHT UP AND LEFT
-	G_crwall_mines: U+253C/190-126-0    # ┼ BOX DRAWINGS LIGHT VERTICAL AND HORIZONTAL
-	G_tuwall_mines: U+2534/190-126-0    # ┴ BOX DRAWINGS LIGHT UP AND HORIZONTAL
-	G_tdwall_mines: U+252C/190-126-0    # ┬ BOX DRAWINGS LIGHT DOWN AND HORIZONTAL
-	G_tlwall_mines: U+2524/190-126-0    # ┤ BOX DRAWINGS LIGHT VERTICAL AND LEFT
-	G_trwall_mines: U+251C/190-126-0    # ├ BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+	G_vwall_sokoban:  U+2502            # │ BOX DRAWINGS LIGHT VERTICAL
+	G_hwall_sokoban:  U+2500            # ─ BOX DRAWINGS LIGHT HORIZONTAL
+	G_tlcorn_sokoban: U+250c            # ┌ BOX DRAWINGS LIGHT DOWN AND RIGHT
+	G_trcorn_sokoban: U+2510            # ┐ BOX DRAWINGS LIGHT DOWN AND LEFT
+	G_blcorn_sokoban: U+2514            # └ BOX DRAWINGS LIGHT UP AND RIGHT
+	G_brcorn_sokoban: U+2518            # ┘ BOX DRAWINGS LIGHT UP AND LEFT
+	G_crwall_sokoban: U+253C            # ┼ BOX DRAWINGS LIGHT VERTICAL AND HORIZONTAL
+	G_tuwall_sokoban: U+2534            # ┴ BOX DRAWINGS LIGHT UP AND HORIZONTAL
+	G_tdwall_sokoban: U+252C            # ┬ BOX DRAWINGS LIGHT DOWN AND HORIZONTAL
+	G_tlwall_sokoban: U+2524            # ┤ BOX DRAWINGS LIGHT VERTICAL AND LEFT
+	G_trwall_sokoban: U+251C            # ├ BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+	G_vwall_gehennom:  U+2502           # │ BOX DRAWINGS LIGHT VERTICAL
+	G_hwall_gehennom:  U+2500           # ─ BOX DRAWINGS LIGHT HORIZONTAL
+	G_tlcorn_gehennom: U+250c           # ┌ BOX DRAWINGS LIGHT DOWN AND RIGHT
+	G_trcorn_gehennom: U+2510           # ┐ BOX DRAWINGS LIGHT DOWN AND LEFT
+	G_blcorn_gehennom: U+2514           # └ BOX DRAWINGS LIGHT UP AND RIGHT
+	G_brcorn_gehennom: U+2518           # ┘ BOX DRAWINGS LIGHT UP AND LEFT
+	G_crwall_gehennom: U+253C           # ┼ BOX DRAWINGS LIGHT VERTICAL AND HORIZONTAL
+	G_tuwall_gehennom: U+2534           # ┴ BOX DRAWINGS LIGHT UP AND HORIZONTAL
+	G_tdwall_gehennom: U+252C           # ┬ BOX DRAWINGS LIGHT DOWN AND HORIZONTAL
+	G_tlwall_gehennom: U+2524           # ┤ BOX DRAWINGS LIGHT VERTICAL AND LEFT
+	G_trwall_gehennom: U+251C           # ├ BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+	G_vwall_knox:  U+2502               # │ BOX DRAWINGS LIGHT VERTICAL
+	G_hwall_knox:  U+2500               # ─ BOX DRAWINGS LIGHT HORIZONTAL
+	G_tlcorn_knox: U+250c               # ┌ BOX DRAWINGS LIGHT DOWN AND RIGHT
+	G_trcorn_knox: U+2510               # ┐ BOX DRAWINGS LIGHT DOWN AND LEFT
+	G_blcorn_knox: U+2514               # └ BOX DRAWINGS LIGHT UP AND RIGHT
+	G_brcorn_knox: U+2518               # ┘ BOX DRAWINGS LIGHT UP AND LEFT
+	G_crwall_knox: U+253C               # ┼ BOX DRAWINGS LIGHT VERTICAL AND HORIZONTAL
+	G_tuwall_knox: U+2534               # ┴ BOX DRAWINGS LIGHT UP AND HORIZONTAL
+	G_tdwall_knox: U+252C               # ┬ BOX DRAWINGS LIGHT DOWN AND HORIZONTAL
+	G_tlwall_knox: U+2524               # ┤ BOX DRAWINGS LIGHT VERTICAL AND LEFT
+	G_trwall_knox: U+251C               # ├ BOX DRAWINGS LIGHT VERTICAL AND RIGHT
+	G_vwall_mines:  U+2502              # │ BOX DRAWINGS LIGHT VERTICAL
+	G_hwall_mines:  U+2500              # ─ BOX DRAWINGS LIGHT HORIZONTAL
+	G_tlcorn_mines: U+250c              # ┌ BOX DRAWINGS LIGHT DOWN AND RIGHT
+	G_trcorn_mines: U+2510              # ┐ BOX DRAWINGS LIGHT DOWN AND LEFT
+	G_blcorn_mines: U+2514              # └ BOX DRAWINGS LIGHT UP AND RIGHT
+	G_brcorn_mines: U+2518              # ┘ BOX DRAWINGS LIGHT UP AND LEFT
+	G_crwall_mines: U+253C              # ┼ BOX DRAWINGS LIGHT VERTICAL AND HORIZONTAL
+	G_tuwall_mines: U+2534              # ┴ BOX DRAWINGS LIGHT UP AND HORIZONTAL
+	G_tdwall_mines: U+252C              # ┬ BOX DRAWINGS LIGHT DOWN AND HORIZONTAL
+	G_tlwall_mines: U+2524              # ┤ BOX DRAWINGS LIGHT VERTICAL AND LEFT
+	G_trwall_mines: U+251C              # ├ BOX DRAWINGS LIGHT VERTICAL AND RIGHT
 finish
 
 start: Enhanced2
@@ -1018,50 +798,50 @@ start: Enhanced2
 	S_expl_ml: U+258f                   # LEFT ONE EIGHTH BLOCK
 	S_expl_mr: U+2595                   # RIGHT ONE EIGHTH BLOCK
 	S_expl_bc: U+2581                   # LOWER ONE EIGHTH BLOCK
-	G_vwall_sokoban:  U+2502/blue
-	G_hwall_sokoban:  U+2500/blue
-	G_tlcorn_sokoban: U+250c/blue
-	G_trcorn_sokoban: U+2510/blue
-	G_blcorn_sokoban: U+2514/blue
-	G_brcorn_sokoban: U+2518/blue
-	G_crwall_sokoban: U+253C/blue
-	G_tuwall_sokoban: U+2534/blue
-	G_tdwall_sokoban: U+252C/blue
-	G_tlwall_sokoban: U+2524/blue
-	G_trwall_sokoban: U+251C/blue
-	G_vwall_gehennom:  U+2502/red
-	G_hwall_gehennom:  U+2500/red
-	G_tlcorn_gehennom: U+250c/red
-	G_trcorn_gehennom: U+2510/red
-	G_blcorn_gehennom: U+2514/red
-	G_brcorn_gehennom: U+2518/red
-	G_crwall_gehennom: U+253C/red
-	G_tuwall_gehennom: U+2534/red
-	G_tdwall_gehennom: U+252C/red
-	G_tlwall_gehennom: U+2524/red
-	G_trwall_gehennom: U+251C/red
-	G_vwall_knox:  U+2502/126-230-230
-	G_hwall_knox:  U+2500/126-230-230
-	G_tlcorn_knox: U+250c/126-230-230
-	G_trcorn_knox: U+2510/126-230-230
-	G_blcorn_knox: U+2514/126-230-230
-	G_brcorn_knox: U+2518/126-230-230
-	G_crwall_knox: U+253C/126-230-230
-	G_tuwall_knox: U+2534/126-230-230
-	G_tdwall_knox: U+252C/126-230-230
-	G_tlwall_knox: U+2524/126-230-230
-	G_trwall_knox: U+251C/126-230-230
-	G_vwall_mines:  U+2502/190-126-0
-	G_hwall_mines:  U+2500/190-126-0
-	G_tlcorn_mines: U+250c/190-126-0
-	G_trcorn_mines: U+2510/190-126-0
-	G_blcorn_mines: U+2514/190-126-0
-	G_brcorn_mines: U+2518/190-126-0
-	G_crwall_mines: U+253C/190-126-0
-	G_tuwall_mines: U+2534/190-126-0
-	G_tdwall_mines: U+252C/190-126-0
-	G_tlwall_mines: U+2524/190-126-0
-	G_trwall_mines: U+251C/190-126-0
+	G_vwall_sokoban:  U+2502
+	G_hwall_sokoban:  U+2500
+	G_tlcorn_sokoban: U+250c
+	G_trcorn_sokoban: U+2510
+	G_blcorn_sokoban: U+2514
+	G_brcorn_sokoban: U+2518
+	G_crwall_sokoban: U+253C
+	G_tuwall_sokoban: U+2534
+	G_tdwall_sokoban: U+252C
+	G_tlwall_sokoban: U+2524
+	G_trwall_sokoban: U+251C
+	G_vwall_gehennom:  U+2502
+	G_hwall_gehennom:  U+2500
+	G_tlcorn_gehennom: U+250c
+	G_trcorn_gehennom: U+2510
+	G_blcorn_gehennom: U+2514
+	G_brcorn_gehennom: U+2518
+	G_crwall_gehennom: U+253C
+	G_tuwall_gehennom: U+2534
+	G_tdwall_gehennom: U+252C
+	G_tlwall_gehennom: U+2524
+	G_trwall_gehennom: U+251C
+	G_vwall_knox:  U+2502
+	G_hwall_knox:  U+2500
+	G_tlcorn_knox: U+250c
+	G_trcorn_knox: U+2510
+	G_blcorn_knox: U+2514
+	G_brcorn_knox: U+2518
+	G_crwall_knox: U+253C
+	G_tuwall_knox: U+2534
+	G_tdwall_knox: U+252C
+	G_tlwall_knox: U+2524
+	G_trwall_knox: U+251C
+	G_vwall_mines:  U+2502
+	G_hwall_mines:  U+2500
+	G_tlcorn_mines: U+250c
+	G_trcorn_mines: U+2510
+	G_blcorn_mines: U+2514
+	G_brcorn_mines: U+2518
+	G_crwall_mines: U+253C
+	G_tuwall_mines: U+2534
+	G_tdwall_mines: U+252C
+	G_tlwall_mines: U+2524
+	G_trwall_mines: U+251C
 finish
 
 start: AmigaFont
