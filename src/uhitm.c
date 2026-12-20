@@ -1940,8 +1940,18 @@ hmon_hitmon_misc_obj(
                 hmd->dmg = d(4, 5);
                 if (!DEADMONSTER(mon)) {
                     /* small chance of cancellation (Tik Tok of Oz) */
-                    if (!rn2(10))
+                    if (!rn2(10)) {
+                        /* the cancel can kill inside its own call (see
+                           below), where there is no kill line to anger
+                           the target ahead of, so anger it here. A
+                           shopkeeper or priest is left for the wakeup()
+                           that ends the blow, which adds the pursuit
+                           and the bolt only for a target it finds
+                           peaceful */
+                        if (!mon->isshk && !mon->ispriest)
+                            setmangry(mon, TRUE);
                         (void) cancel_monst(mon, obj, TRUE, FALSE, FALSE);
+                    }
                     /* cancelling a shapeshifter forces it back into its
                        own form, and that change can be the death of it */
                     if (DEADMONSTER(mon)) {
@@ -1957,6 +1967,10 @@ hmon_hitmon_misc_obj(
                 int pre_hp = mon->mhp; /* for print_mon_wounded() */
 
                 useup_eggs(obj);
+                /* the blast is typed as a monster's spell, so nothing
+                   in explode() angers a target that it kills; the egg
+                   hit it, so anger it first as a killing blow does */
+                setmangry(mon, TRUE);
                 explode(mon->mx, mon->my, BZ_M_SPELL(ZT_FIRE), d(3, 6), 0,
                         EXPL_FIERY);
                 /* the blast is this hit's damage, and the early return
@@ -2103,6 +2117,13 @@ hmon_hitmon_misc_obj(
 
             if (web) {
                 (void) mintrap(mon, NO_TRAP_FLAGS);
+                /* a rider can die where it lands (below), so the
+                   throw angers it before it is unseated; a shopkeeper
+                   or priest is left for the wakeup() that ends the
+                   blow, as for the cancelled egg above */
+                if (!DEADMONSTER(mon) && has_erid(mon) && mon->mtrapped
+                    && !mon->isshk && !mon->ispriest)
+                    setmangry(mon, TRUE);
                 web_unseats_rider(mon);
                 /* the separation inside web_unseats_rider rloc's the
                    rider and re-runs mintrap at its new spot; a lethal
@@ -3142,7 +3163,12 @@ hmon_hitmon(
        skipped when the target has been jousted off the level, since its
        coordinates are gone; the hero's own weapon breaks at the hero's
        square and is unaffected. master has no offmap flag and lets the
-       armor arm reach break_glass_obj's isok() failsafe instead */
+       armor arm reach break_glass_obj's isok() failsafe instead.
+       The target that lived is woken and angered first: a glove that
+       breaks bares the hand holding a cockatrice corpse, and that
+       death is this blow's, with no kill line to anger it ahead of */
+    if (!hmd.destroyed && !hmd.offmap)
+        wakeup(mon, TRUE);
     if (!hmd.offmap)
         (void) break_glass_obj(some_armor(mon));
     if (obj && (hmd.hand_to_hand
@@ -3159,7 +3185,6 @@ hmon_hitmon(
     if (!hmd.destroyed && !hmd.offmap) {
         int hitflags = M_ATTK_HIT;
 
-        wakeup(mon, TRUE);
         if (maybe_knockback
             && mhitm_knockback(&gy.youmonst, mon, gy.youmonst.data->mattk,
                                &hitflags, TRUE)) {
@@ -8720,8 +8745,13 @@ missum(
        happen. Master nests both of these inside the message arm above,
        so a blind hero takes no searing and unseen armor never breaks;
        maintainer ruling is that a display option must not decide
-       whether damage lands, in any of the three combat directions */
-    if (blocker) {
+       whether damage lands, in any of the three combat directions.
+       The swing wakes and angers its target first: breaking the
+       blocker can petrify a defender that wields a cockatrice corpse,
+       and that death is this swing's */
+    if (!DEADMONSTER(mdef) && !helpless(mdef))
+        wakeup(mdef, TRUE);
+    if (blocker && !DEADMONSTER(mdef)) {
         /* the hero grazes a material they hate on the way past */
         if (!uwep && !uarmg
             && Hate_material(blocker->material)
@@ -8737,7 +8767,8 @@ missum(
             || blocker->forged_qual == FQ_INFERIOR)
             (void) break_glass_obj(blocker);
     }
-    /* breaking the blocker can petrify a cockatrice-wielding defender */
+    /* a helpless target was left alone above; one that the break
+       petrified and life saving brought back is helpless no longer */
     if (!DEADMONSTER(mdef) && !helpless(mdef))
         wakeup(mdef, TRUE);
 }

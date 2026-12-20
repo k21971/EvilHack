@@ -195,7 +195,17 @@ tk_push_obj(struct obj *obj, int dx, int dy, int range)
                     && ismnum(obj->corpsenm)
                     && safe_touch_petrifies(obj->corpsenm)
                     && !(resists_ston(mtmp) || defended(mtmp, AD_STON))) {
+                    boolean was_tame = mtmp->mtame;
+
+                    /* the strike is an attack like the ones below, so
+                       it angers its target; ahead of the stoning, so
+                       that the kill is scored as the kill of a hostile
+                       monster, and again for one that lived through
+                       it (life saving, a golem turned to stone) */
+                    setmangry(mtmp, TRUE);
                     minstapetrify(mtmp, !svc.context.mon_moving);
+                    if (hero_kill_survivor(mtmp, was_tame))
+                        wakeup(mtmp, TRUE);
                 } else {
                     boolean was_tame = mtmp->mtame;
 

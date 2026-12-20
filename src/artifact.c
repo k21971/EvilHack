@@ -2325,6 +2325,13 @@ Mb_hit(struct monst *magr, /* attacker */
          * into a golem, and the "cancel" effect acts as if some magical
          * energy remains in spellcasting defenders to be absorbed later.
          */
+        /* the cancel can kill inside its own call (see below), where
+           there is no kill line to anger the target ahead of, so the
+           hero's blow angers it here. A shopkeeper or priest is left
+           for the wakeup() that ends the blow, which adds the pursuit
+           and the bolt only for a target it finds peaceful */
+        if (!youdefend && !mdef->isshk && !mdef->ispriest)
+            art_kill_anger(youattack, mdef);
         if (!cancel_monst(mdef, mb, youattack, FALSE, FALSE)) {
             resisted = TRUE;
         } else {

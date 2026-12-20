@@ -3657,9 +3657,11 @@ break_glass_obj(struct obj *obj)
                           EF_DESTROY | EF_VERBOSE) == ER_DESTROYED);
         /* erode_obj unwears a monster's gear through
            extract_from_minvent, which has no petrification hook of its
-           own; the hero's side is covered by Gloves_off */
+           own; the hero's side is covered by Gloves_off. The stoning
+           is the hero's kill only when the hero's blow broke the
+           gloves, not when another monster's did */
         if (gone && mon && were_gloves)
-            mselftouch(mon, (const char *) 0, TRUE);
+            mselftouch(mon, (const char *) 0, !svc.context.mon_moving);
         return gone;
     }
 
@@ -3736,7 +3738,8 @@ break_glass_obj(struct obj *obj)
             if (unwornmask & W_SWAPWEP)
                 setmnotwielded2(mon, obj);
             if (unwornmask & W_ARMG)
-                mselftouch(mon, (const char *) 0, TRUE);
+                mselftouch(mon, (const char *) 0,
+                           !svc.context.mon_moving);
             /* extinguish a worn artifact light (shield of light,
                gold/shadow/chromatic dragon armor) before the worn
                mask that artifact_light() depends on is cleared */

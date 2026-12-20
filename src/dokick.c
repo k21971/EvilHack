@@ -267,6 +267,11 @@ kick_monster(struct monst *mon, coordxy x, coordxy y)
             } else {
                 missum(mon, tmp, kickdieroll, uattk,
                        (tmp + armorpenalty > kickdieroll));
+                /* a deflecting glove that breaks can petrify a
+                   defender that wields a cockatrice corpse; it has no
+                   answer to give and takes no second kick */
+                if (DEADMONSTER(mon))
+                    break;
                 (void) passive(mon, uarmf, FALSE, 1, AT_KICK, FALSE);
             }
         }
