@@ -17,7 +17,37 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-19, session 400: THE DOOR
+- Phase 2 status (refreshed 2026-12-20, session 401: THE
+  LINE-DRAWING SYMSETS DREW OVER 0.9.3'S WALL COLORS - FIXED IN
+  dat/symbols - AND FORT LUDIOS'S WALLS ARE YELLOW BY RULING.
+  Reported by the maintainer: Valley and Gehennom walls red where
+  0.9.3 has black. Session 389's themed_color() was right;
+  vanilla's dat/symbols gives seven stock symsets (DECgraphics,
+  curses, IBMgraphics, IBMGraphics_1, IBMGraphics_2, Enhanced1,
+  Enhanced2) wall colors of their own as glyph lines - Sokoban
+  blue, Gehennom red, Fort Ludios yellow, the Mines brown - and
+  tty, curses and the HTML dump draw a glyph's customcolor ahead
+  of gm.sym.color. Session 389's battery ran with the default
+  symbols, where nothing overrides. Shown first: wall colors by
+  place and by room type, 0.9.3 against the branch. RULED, two
+  questions: strip the colors from the file (over the game's
+  color beating any custom color in code), and Fort Ludios's
+  walls yellow with any symbols, a place rule in themed_color()
+  beyond 0.9.3 (over gray as 0.9.3 and over leaving it to the
+  symset). 220 lines deleted in the five plain sets; 88 in the
+  Enhanced sets keep their U+ glyph and lose the color
+  (BUG-3655; commit pending). PRE, the old file with DECgraphics:
+  Valley red, Sokoban blue. POST one tester, 23 cases in seven
+  games, colors read as bytes: tty with DECgraphics and with the
+  default symbols equal on six levels (Valley and a Gehennom
+  level black, Sokoban cyan, Minetown brown, Fort Ludios yellow,
+  Delphi bright blue), curses with its own symset on three,
+  Enhanced2's characters unchanged, and a player's own
+  `glyph:G_vwall_gehennom/green` line under DECgraphics still
+  wins. No paniclog. Reviewer PASS. No row closed, none minted;
+  a follow-up note on Phase 4's closed themed colors row. NEXT:
+  as after session 400 - pick from the LOW rows -
+  session 400, 2026-12-19: THE DOOR
   FRAME RULE FOR FORCED MOVEMENT - THE DOORWAY HURTLE ROW CLOSED -
   AND TWO UPSTREAM FIXES TAKEN BY HAND.
   Upstream stood at 6f2edd957, 21 past the base and 13 past
@@ -1515,7 +1545,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
   prefix; 84 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 83 LOW;
-  recounted 2026-12-19, session 400: the doorway hurtle row
+  recounted 2026-12-20, session 401: no row closed and none
+  minted (the symset wall colors were a maintainer report; a
+  follow-up note went on Phase 4's closed themed colors row);
+  session 400, 2026-12-19: the doorway hurtle row
   closed (the door frame rule for flights and five placements)
   and one LOW minted, the session's residue row; the two upstream
   fixes taken by hand closed no row; four Upstream-reportable
@@ -48844,6 +48877,22 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       nh_color_3 where the old build's were nh_color_7. Paniclogs
       empty. Reviewer PASS, the port rule for rule and value for
       value with 0.9.3's.
+      FOLLOW-UP 2026-12-19 / 20 (session 401, BUG-3655, commit
+      pending): battery A ran with the default symbols. Under
+      DECgraphics, curses, the three IBMgraphics sets, Enhanced1 or
+      Enhanced2, vanilla's dat/symbols gave the four branch wall
+      glyph sets a customcolor of their own (Sokoban blue, Gehennom
+      red, Fort Ludios yellow, the Mines brown), which every port
+      draws ahead of gm.sym.color: the "customcolor still wins"
+      clause above, met by the stock file and not by a player. The
+      maintainer saw red Valley and Gehennom walls. RULED: the
+      colors are stripped from the file, and Fort Ludios's walls
+      are yellow with any symbols through a place rule in
+      themed_color(), after the Astral Plane's test. The dashboard
+      has the battery and the decisions row the rulings. Still
+      true: with no symset loaded 5.0 takes no glyph color line at
+      all, so a player's own recolor needs a named symset until the
+      customcolor row ports 0.9.3's CUSTOMCOLOR.
 - [x] LOW: ultravision's dark squares draw as lit (minted 2026-11-19,
       session 348, the site census; the deferral recorded in the
       Racial monsters row's follow-up text, "display.c uv_cansee
@@ -51943,6 +51992,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-18 | The HTML dump's status lines and upstream 9485dd9df (asked by the maintainer after the Hardfought fork's dumps lost them; AskUserQuestion x1, as recommended; one plan approved; no branch code, no BUG id). (1) THE FAULT: 9485dd9df makes bot() return while program_state.something_worth_saving is off; really_done() clears that flag before dump_everything(), and the HTML dump draws its status through bot(). The fork took the commit with its merge b396387b4; the branch's base 332f0fd13 is one commit short, so the branch is not affected until the next catch-up. (2) THE FORK: a patch file, never an edit to its tree - bot()'s test gets `&& !program_state.gameover` - left untracked in the fork's root as 0001-Fix-HTML-dumplog-status-lines-were-empty.patch. One tester, four legs on a scratch build of the fork as it is and four on the same build with the patch file applied: without it the HTML dump ends with the map, with it the dump has both status rows and they match the text dump; no paniclog. (3) RULED for the branch's catch-up that takes 9485dd9df: the same line in bot(), and KEEP the status under the opening text as 0.9.3 has it (the tester saw both status rows blank there on the fork) - newgame()'s three draws get a second exception, its form settled in that catch-up's plan. Both are written into session 396's note (i). TNNT has not taken the commit and has no patch file. |
 | 2026-12-18 | The rest of the hero placements past a shop door (Phase 2 session 399, "resume phase 2"; AskUserQuestion x3 with six questions, all as recommended, one of them a re-ask on a corrected premise; plan approved). (0) START: tree clean and pushed at 49093bd8e, CI run 50198137965 green, installed binary 3bf2674f, var/save empty; upstream fetched: 9ec87195b, eight commits past the base 332f0fd13, nothing new since session 398. (1) UPSTREAM'S THREE COMMITS NOT ASKED ABOUT BEFORE (2d0c21ca9 the Xcode project, 9ec87195b the fixes file, 741f70a90 the exploding chest's death text - "killed by an exploding chest named Fred" becomes "killed by an exploding chest", and as written "an exploding an iron chest" for EvilHack's iron chests), four options: HOLD ALL THREE FOR THE NEXT CATCH-UP (recommended; taken) over hand-porting the chest text now, holding and keeping 0.9.3's text at the merge, and catch-up merge 10 now. The article fix the merge needs is session 399's residue note (a). (2) THE PICK, four options: THE REST OF THE SHOP-DOOR PLACEMENTS ROW, staged in wizard-mode test games before any fix (recommended; taken - its text covered the launches) over the restored gem's glyph, the diagonal doorway hurtle and the pre-kill anger gaps. (3) THE THREE STAGED ROUTES (the rider's fallback landing, the chain's jerk-back, the hiding piercer's drop; each open on the way in with a pick-axe, none a free way out), three options: BLOCK ALL THREE, BOTH WAYS (recommended; taken; the option named what the player sees at each site) over the way in only and record only. (4) THE ENGULFER, two options: RECORD ONLY (recommended; taken - random, cannot be aimed, no free exit) over blocking it too. (5) BESIDE THE SLICE, one multi-select with "I recommend both": FIX THE GRID-BUG DISMOUNT TEST and CLOSE THE FIVE SITES BY READING (both taken) over rows instead. (6) THE RE-ASK, in plan mode: the grid-bug fix alone changes nothing in play (a straight square always wins, and with none the last resort picks a diagonal anyway); three options: THE CHARACTER ONLY (recommended; taken) over making the last resort honour it and over leaving it recorded. (7) THE PLAN, approved as written; FOLDED under ruling (3) with no new question: the reviewer's MEDIUM, a long worm's second pick in the piercer's drop, with its own review pass and test legs. Not asked, recorded in the residue row: the reviewer's LOW notes. |
 | 2026-12-19 | The door frame rule for forced movement, and two upstream fixes by hand (Phase 2 session 400, "resume phase 2"; AskUserQuestion x3 with nine questions, all as recommended; plan approved). (0) START: tree clean and pushed at d17092b6f, CI run 50227216719 green, installed binary b32885dd, var/save empty; upstream fetched: 6f2edd957, 21 commits past the base 332f0fd13 and 13 past session 399's check. (1) UPSTREAM'S THIRTEEN, four options: HAND-PORT THE TWO GAMEPLAY FIXES - #1750's stale 'I' and #1798's polymorphed priest, the latter corrected - AND HOLD ELEVEN (recommended; taken) over hand-porting a third (fb70f16a7, the tty topline `#if 0`), holding all thirteen, and catch-up merge 10 now (upstream's status-timing work was reverted the same day and unfinished). (2) THE PICK, four options: THE DOORWAY HURTLE ROW (recommended; taken) over the pre-kill anger gaps, the sysconf leftovers and the restored gem's glyph. (3) THE HERO'S COST on the way out of a framed door, two options: THE FRAME BUMP AS ON THE WAY IN - the same lines, rnd(2 + range), he stays (recommended; taken) over just no move (a free anchor against every diagonal push). (4) THE JUMPING SPELL, two options: KEEP ITS EXEMPTION, as vanilla and 0.9.3 have it (recommended; taken) over the spell following #jump. (5) MONSTERS, two options: INCLUDE THEM, STOP SHORT, NO DAMAGE (recommended; taken; who loses: a hero who clears a doorway by knocking its occupant out diagonally) over hero only. (6) SESSION 399'S FOUR PLACEMENTS, three options: ALL FOUR, WHERE ANOTHER SPOT EXISTS (recommended; taken) over flights only and the ball's jerk-back only. (7) THE PLAN, approved as written; decided in it: telekinesis's slam gets no door-frame case, a monster's leap stays exempt like the spell, a walking engulfer's placement is recorded; the launches (a PRE battery, an unmodified-upstream leg, two POST testers) were approved with it. (8) AFTER THE REVIEW, three questions on its findings. THE FORCED DISMOUNT with only a frame diagonal free, three options: HE STAYS, THE STEED MOVES OFF, as session 399 arranged for a keeper-barred landing, the ceiling hider taking a straight neighbour or the attacker drawing back (recommended; taken) over the nearest other square however far (as first coded) and the diagonal standing when nothing straight is free. THE STALE 'I', two options: FIX UPSTREAM'S BLANK SQUARE HERE by moving the removal ahead of the remap (recommended; taken) over keeping upstream's lines unchanged. THE ROGUE LEVEL, three options: BUMP BOTH WAYS (recommended; taken) over no bump either way there and leaving it uneven. FOLDED with no new question: the reviewer's fifth placement, float_down_core()'s pull to the ball, as the ruled jerk's sibling; the stale comment above shk_bars_way(); the delta review's MEDIUM (the Rogue term reached jumps, against ruling (4)). One commit for the door frame work instead of the plan's two: the shared prototypes in extern.h cannot be split by path. Not asked, recorded in the residue row: the reviewer's other LOW notes. |
+| 2026-12-19 | The line-drawing symsets' wall colors (Phase 2 session 401, a maintainer report - "the walls in the valley and gehennom are red instead of black like in 0.9.3" - with a request for a summary of colored walls on both trees; AskUserQuestion x1 with two questions, one as recommended; plan approved). (0) START: tree clean at 1a70575ce, var/save empty. (1) THE SUMMARY, shown before the questions: wall colors by place and by room type, 0.9.3 against the branch with the default symbols and with the seven stock line-drawing symsets. Three differences in all: the symset override (Valley and Gehennom red, Sokoban blue, Fort Ludios yellow), Vlad's rust shade on 256 colors (waits for the customcolor row) and the Wizard's Tower's dead magenta (ruled gray, session 389). (2) THE FIX'S SHAPE, two options: STRIP THE WALL COLORS FROM dat/symbols (recommended; taken - no code, and a player's own glyph color line still beats the game's color, as CUSTOMCOLOR does in 0.9.3; cost: the file moves further from vanilla's) over the game's color always winning (one hunk in map_glyphinfo() dropping a wall glyph's customcolor where themed_color() answers; the file stays vanilla's; a player could no longer recolor a wall the game colors). (3) FORT LUDIOS, three options: YELLOW EVERYWHERE, a new EvilHack place rule beyond 0.9.3, the default symbols included (taken) over gray as 0.9.3 (recommended) and over leaving it to the symset (yellow or pale cyan with the seven, gray with the default symbols). (4) THE PLAN, approved as written; decided in it and flagged for veto: Sokoban goes back to 0.9.3's cyan under the seven sets; the launches (a PRE playground with the old file, five POST legs) were approved with it. NOT ASKED: the reviewer's LOW notes - the comment's wording fixed; Enhanced1's kept G_ lines now repeat its S_ lines and stay, for a small diff; with no symset loaded 5.0 takes no glyph color line at all, so the override of ruling (2) exists under a named symset only (the battery showed it under DECgraphics) - said in the hand-off. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 

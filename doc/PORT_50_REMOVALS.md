@@ -897,6 +897,18 @@ tracker; sNNN = port session.
   hero in normal form is always white and player monsters keep
   their own yellow. The Rogue level keeps 5.0's rule (ruled s389,
   8c7b34c28).
+- [x] Wall colors in the line-drawing symsets (vanilla's dat/symbols
+  gives DECgraphics, curses, the three IBMgraphics sets, Enhanced1
+  and Enhanced2 wall colors of their own - Sokoban blue, the Valley
+  and Gehennom red, Fort Ludios yellow, the Mines brown - and a
+  symset's color is drawn ahead of the game's) -> gone from all
+  seven, so 0.9.3's place colors show with every symset. A glyph
+  color line of the player's own still wins, under a named symset.
+  Kept by ruling, as a rule of the place in themed_color(): Fort
+  Ludios's walls are yellow, now with any symbols (0.9.3: gray).
+  After a catch-up `rg -n 'G_.*/' dat/symbols` must list the two
+  G_fountain lines and nothing else (ruled s401, BUG-3655, commit
+  pending).
 - [x] Summoning toned down to make up for the cast rate (upstream
   8790cae03, 2026-12-13; it arrived with catch-up 8 and was never
   played on the branch): summon insects making at most a quarter of
