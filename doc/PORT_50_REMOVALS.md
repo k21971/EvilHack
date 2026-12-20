@@ -926,6 +926,15 @@ tracker; sNNN = port session.
   Death from 6, the others from 12, 1 in 3, always by 67.
   rider_revival_time() is as it was; a catch-up hunk there keeps the
   branch's numbers (ruled s392, d7662ebc0).
+- [x] A kick, and a polymorphed hero's natural attack, angering
+  its target before the damage (kick_monster()'s opening
+  setmangry(); hmonas()'s wakeup() ahead of the claw, hug,
+  explosion and engulf) -> the anger comes after the attack, for
+  a target that is still alive; one the attack killed is angered
+  by nothing and its death is scored on what it was, a murder for
+  a peaceful. A weapon blow already worked that way in 5.0. A
+  catch-up hunk at either place keeps the branch's order (ruled
+  s403, BUG-3665; commit pending).
 
 ### 2.4 Text and logs
 

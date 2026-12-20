@@ -17,7 +17,35 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-20, session 402: THE KILLS
+- Phase 2 status (refreshed 2026-12-20, session 403: A KILLING
+  BLOW ANGERS NOBODY - KILLING A PEACEFUL IS A MURDER - SESSIONS
+  218 AND 402 REVERSED BY RULING. After session 402's battery the
+  maintainer asked whether a monster killed in one blow has time
+  to get angry at all. It has not, and the anger was hiding a
+  worse fault: 0.9.3 re-scores a monster at its death since
+  2026-03-15 and at its anger since 2026-04-11 (two fixes'
+  side effect), so an angered always-peaceful monster is a
+  renegade worth +15 and every melee murder paid +10; vanilla
+  never re-scores, and its hit-then-kill is still a murder.
+  RULED: a blow that kills angers nobody and a one-blow kill of
+  a peaceful is a murder; hit-then-kill is a murder too (the
+  attacked monster only, marked with a new flag bit, mprovoked);
+  Elbereth still fades and witnesses still react, after the
+  kill; kicks and a polymorphed hero's natural attacks follow
+  the same rule. All the anger ahead of a kill is gone again
+  (BUG-2303's and session 402's). Review FAIL on three scoring
+  defects in the new code (an uncapped hit-then-kill, clones
+  and quest guardians inheriting the mark), all fixed; delta
+  pass a conditional pass, its findings folded. Battery, three
+  testers, 22 legs, all PASS: one blow and hit-then-kill of a
+  peaceful watchman both "You murderer!" and -20; a watchman
+  created hostile still +15; a witness says "Halt!" after the
+  kill line; a burned Elbereth fades; a life-saved peaceful is
+  angry afterwards. Also by request: a murder says "You feel
+  guilty." once. No paniclog. BUG-3664 to 3666; commit pending.
+  One row minted and closed, one residue row minted. NEXT: as
+  before - pick from the LOW rows -
+  session 402 the same day: THE KILLS
   INSIDE A BLOW ANGER THEIR TARGET FIRST - THE PRE-KILL ANGER ROW
   CLOSED. The pick (AskUserQuestion, as recommended) was session
   218's LOW row. 0.9.3 angers at the top of every blow; 5.0 angers
@@ -1575,8 +1603,12 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
-  prefix; 84 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 83 LOW;
-  recounted 2026-12-20, session 402: the pre-kill anger row
+  prefix; 85 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 84 LOW;
+  recounted 2026-12-20, session 403: one row minted and closed
+  (a killing blow angers nobody) and one LOW minted, the
+  session's residue row; the two upstream rows of the pre-kill
+  anger reworded;
+  session 402 the same day: the pre-kill anger row
   closed and one LOW minted, the session's residue row; one
   Upstream-reportable row;
   session 401 the same day: no row closed and none
@@ -1702,7 +1734,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  872 rows closed, 84 open
+  873 rows closed, 85 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -15922,6 +15954,97 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       `wakeup(mon, TRUE)` inside hmon_hitmon()'s knockback block
       and missum()'s tail are both edited here; keep the branch's
       order if a merge touches either. Residue: session 402's row.
+      SUPERSEDED 2026-12-20 (session 403, the row below): the
+      maintainer ruled that a killing blow angers nobody. Every
+      anger call this row added is gone again, with BUG-2303's;
+      the two wakeup() moves are undone, so the NEXT CATCH-UP note
+      above no longer applies to hmon_hitmon() or missum(). Kept:
+      break_glass_obj()'s kill credit and the two-kick loop's stop
+      (BUG-3662), the grammar fix (BUG-3663).
+- [x] MED: a killing blow angered its peaceful target first, and an
+      angered always-peaceful monster was a renegade, so a melee
+      murder paid +10 - A KILLING BLOW ANGERS NOBODY, KILLING A
+      PEACEFUL IS A MURDER (minted and CLOSED 2026-12-20, session
+      403; BUG-3664 to 3666, commit pending, tracker commit
+      pending). After session 402's battery the maintainer asked:
+      "if you one-shot kill a monster, do they even have time to
+      get angry first?", agreed with the assessment (no; and the
+      re-scoring is the real fault) and ruled the reversal.
+      WHERE IT CAME FROM, by reading: vanilla never re-scores a
+      monster it angers, so hit-then-kill of a peaceful watchman
+      is a murder there (-1, then -15); 0.9.3 calls set_malign()
+      at xkilled()'s `cleanup:` since aaad064fe (2026-03-15, stale
+      malign after an alignment change) and after the anger since
+      401e63697 (2026-04-11, a code-review fix), and set_malign()
+      makes a hostile always-peaceful a renegade worth +15. With
+      0.9.3's top-of-blow wakeup() every melee kill of a peaceful
+      watchman nets +10 and no murder; BUG-2303 and session 402
+      had rebuilt that here.
+      RULED (free text, then AskUserQuestion, three questions, all
+      as recommended): (1) a blow that kills angers nobody; a
+      one-blow kill of a peaceful is a murder. (2) Hit-then-kill
+      is STILL A MURDER: a peaceful the hero angers by attacking
+      it keeps the standing it had - the attacked monster only
+      (rejected: also witnesses and the watch the hero's deeds
+      angered; one blow only, leaving 0.9.3's +10 for two blows).
+      (3) The killing blow still fades Elbereth and makes
+      witnesses react, after the kill (rejected: Elbereth only,
+      witnesses only, neither as vanilla 5.0). (4) Kicks and a
+      polymorphed hero's natural attacks follow the same rule in
+      this slice (rejected: leave them, record a row).
+      DONE: struct monst's spare bit is `mprovoked`, set by
+      setmangry() for a peaceful turned hostile by an attack that
+      was no accident, honored by set_malign() (and so by
+      xkilled()'s own re-scoring), cleared when at peace again, on
+      revival, in bones, for a clone and when a shopkeeper is paid
+      off. New killing_blow_fallout() (Elbereth, the quest
+      guardians, witnesses; nothing on the victim), called after
+      the kill from hmon(), hmonas() and kick_monster(); hmon()
+      wakes a life-saved survivor instead. Every anger ahead of a
+      kill is removed (hmon_kill_anger(), art_kill_anger(),
+      potion_bash_kill_anger(), the egg, web, Magicbane and
+      telekinesis lines) and the two wakeup() moves are undone
+      (BUG-3664). kick_monster() and hmonas() anger after the
+      attack (BUG-3665). By request afterwards: a murder says "You
+      feel guilty." once (BUG-3666).
+      REVIEW: first pass FAIL - three HIGH in the new scoring,
+      all folded: xkilled() capped the malign penalty in the
+      `mpeaceful` arm only, so hit-then-kill of a vault guard cost
+      -35 against -20; clone_mon() copied the mark; the quest
+      guardians were marked at their leader's death. Also folded:
+      the shopkeeper's pay-off, a pet the blow has just lost, a
+      survivor off the map, a missed polymorphed kick (no bolt, no
+      pursuit, as before). Delta pass CONDITIONAL PASS: one MEDIUM
+      (the guardian test cleared a real mark) and the LOWs folded
+      as the reviewer wrote them, with no third pass.
+      BATTERY, lawful Valkyrie. Testers A and B at once (B in a
+      flat `-d` copy), binary e8810899, 18 legs, all PASS: A1
+      one-blow kill of a peaceful watchman - no "gets angry!",
+      "You murderer!", record -20, telepathy lost; A2 a second
+      watchman watching - the kill line, then "Halt!  You're under
+      arrest!", the witness unmarked and worth +15; A3 / A4 a
+      burned Elbereth fades after a one-blow kill of a peaceful
+      and of a hostile jackal; A5 hit-then-kill - -5 at the blow
+      (mprovoked 1, malign -15), -15 and "You murderer!" at the
+      kill; A6 the same across a save and restore; A7 a watchman
+      created hostile - +15, no murder; A8 the vault guard species
+      - -20 both ways; B1 / B2 a one-kick kill and a kick it lives
+      through; B3 / B4 the same with a jaguar's claw; B5 a clawed
+      temple priestess still draws the bolt; B6 a missed
+      polymorphed kick at one draws none; B7 a life-saved gnome
+      lord is angered after the amulet's lines; B8 a pet kitten -
+      the usual lines, a watching watchman unmoved; B9 bashed acid
+      and B10 the telekinesis cockatrice push are murders again,
+      the pushed paper golem a hostile stone golem. Tester C,
+      binary 2acddd9c, 4 legs, all PASS: one "You feel guilty."
+      per murder, every number as before. No paniclog.
+      0.9.3: its code, frozen-unfixed (BUG-3664 since March;
+      BUG-3665 and BUG-3666 from the start). Upstream: the
+      2026-10-12 and 2026-12-20 rows reworded. REMOVALS: one line
+      (the anger ahead of a kick or natural attack). NEXT
+      CATCH-UP: kick_monster()'s opening setmangry() and hmonas()'s
+      four wakeup() calls are vanilla's and are moved here; keep
+      the branch's order. Residue: session 403's row.
 - [x] LOW: an angered always-peaceful monster is scored as a renegade
       kill - KEPT MASTER'S (ruled 2026-10-12, session 218 follow-up,
       decisions log, as recommended; no code change): the guilt is
@@ -15941,6 +16064,12 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       may not be the design intent. Needs a ruling (keep master's
       scoring, or score a hero-angered always-peaceful as a peaceful
       kill).
+      RE-RULED 2026-12-20 (session 403, the row above): the second
+      choice. A peaceful the hero angers by attacking it is marked
+      (mprovoked) and is killed as the peaceful it was; a monster
+      hostile for any other reason is still a renegade. The row's
+      "master and vanilla shared" was wrong for vanilla, which
+      never re-scores, and true of 0.9.3 only since 2026-03-15.
 - [x] LOW: potionhit()'s water kills credited the hero (BUG-2322) -
       FIXED 2026-10-13 (session 221, commit 5a6df5eec, tracker 1ea4cada1;
       closure notes in BUGFIXES_ARCHIVE): master's gate - killed()
@@ -41837,9 +41966,70 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: session 403's residue, a killing blow angers nobody
+      (minted 2026-12-20). Record only; nothing here is a
+      regression of the session's fixes.
+      (a) The hero's other direct attacks still anger BEFORE their
+      damage, vanilla's order: explosions and zaps
+      (zap_over_floor()'s wakeup, bhitm()), polyself.c dogaze()'s
+      fiery gaze, mcastu.c castum() for a polymorphed caster,
+      attack_checks()'s wakeup of a sensed hidden target, and the
+      cream pie, venom and snowball arms. Each is scored right
+      through the mark; only the "gets angry!" line comes before
+      the kill line.
+      (b) No Elbereth fade and no witnesses for a thrown potion
+      that kills, a telekinesis push, or a glove broken by a
+      missed swing: none of them goes through hmon().
+      (c) Only the attacked monster is marked (ruled). Witnesses
+      who turn hostile over it, the watch angered by the hero's
+      deeds, and quest guardians angered over their leader are
+      renegades worth a bonus; so is a monster the hero only
+      bumped into by accident.
+      (d) A Convict pays 1 (or 5 under a helm of opposite
+      alignment) less for hit-then-kill than for one blow:
+      setmangry() charges a Convict no attack guilt. Needs a
+      ruling if equality is wanted.
+      (e) The leader, guardian, priest and tame arms of xkilled()
+      sit above the peaceful arm, so for those victims the first
+      blow's own charge from setmangry() makes two blows cost more
+      than one (-5 for a leader, guardian or coaligned priest).
+      Older than this slice.
+      (f) A natural attack now lands before its target is woken,
+      as a weapon blow does: a sleep bite on a monster that is
+      already asleep no longer re-sleeps it, and a hidden monster
+      fought with F is revealed after the blow. A polymorphed hero
+      who kills a temple priest with one natural attack draws no
+      bolt; a weapon kill keeps hmon()'s 1 in 2.
+      (g) A peaceful that the blow sends off the level (a martial
+      arts kick into a hole) is neither angered nor charged. A pet
+      that a kick's abuse has just lost, and that lives, no longer
+      fades the hero's Elbereth.
+      (h) hmon_hitmon()'s end-of-blow wakeup() is back after the
+      armor break with no DEADMONSTER test behind it, the state
+      before session 402: a priest killed there by his own god's
+      reflected bolt is reported as having survived.
+      (i) Seen in the battery and left: #kick asks "Really attack?"
+      for a peaceful where F does not; a missed kick's anger line
+      precedes its miss line (as before); "An angry guard is
+      approaching!" for a watchman; one ghod_hitsu() call prints
+      the bolt line twice; boolean is a signed char here, so a
+      `was_tame` snapshot reads 10, not 1.
+      (j) NOT STAGED: an artifact's instakill of a peaceful, a
+      gremlin's clone, the quest guardians at their leader's
+      death, a shopkeeper paid off after a blow, a Convict or
+      Infidel hero, a chaotic hero's numbers (the reviewer's
+      table: -4 both ways for a watchman).
 - [ ] LOW: session 402's residue, the kills inside a blow (minted
       2026-12-20). Record only; nothing here is a regression of
       the session's fixes.
+      UPDATE 2026-12-20 (session 403): the anger this row is about
+      was taken out again by ruling. Of the items below, (a) the
+      Rogue's empty-handed F still stands, and no longer touches a
+      potion bash; (b) and (c) are now simply the rule - those
+      kills are murders - and are no longer leftovers; (e)'s
+      life-saved shopkeeper now gets a full wakeup() from hmon(),
+      pursuit included, and its just-untamed pet is unchanged;
+      (d), (f), (g) and (h) stand.
       (a) A Rogue who uses F with nothing wielded never angers a
       peaceful: setmangry() skips its anger block for
       `Role_if(PM_ROGUE) && !uwep && svc.context.forcefight &&
@@ -51000,7 +51190,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-10-13 | Digging down puts a pit or hole inside a standing tree, shared with Official_nh50 (dig.c dig_check() / dighole(), apply.c do_break_wand(), muse.c MUSE_WAN_DIGGING): dig_check() has no tree test and maketrap(PIT/HOLE) has no TREE case, so a broken wand of digging next to a tree, a Passes_walls hero digging or zapping down inside one, or a xorn zapping its wand of digging down inside one leaves the tree standing with a trap in it (a flood arm turns it to water). EvilHack fix BUG-2311..2312: a DIGCHECK_FAIL_TREE result refused by every downward dig ("The tree's roots glow then fade." for a zap), and the monster's selection gates refuse a tree square. Vanilla's only tree refusal is adj_pit_checks(). | found (branch-fixed); not yet sent; triage 2026-10-26 @60a39eb52: G, live |
 | 2026-10-13 | adj_pit_checks() zeroes the target square's flags before refusing, shared with Official_nh50 (dig.c adj_pit_checks(): `ltyp = room->typ, room->flags = 0;`): flags aliases wall_info, doormask, altarmask and drawbridgemask, so a hero in a pit zapping digging sideways unpetrifies a tree, turns a locked door into a doorway it then pits, leaves an altar unaligned, makes nondiggable rock diggable, and reads a raised drawbridge span over floor as moat. EvilHack fix BUG-2316 (master's BUG-678 fix, 4ca4a2154, re-ported): drop the zero; dighole() clears flags when it actually changes the square. | found (branch-fixed); not yet sent; triage 2026-10-26 @60a39eb52: G, live |
 | 2026-10-13 | A polymorphed hero's melee hits a temple priest already killed by his god's bolt, shared with Official_nh50 (uhitm.c hmonas()): the claw/bite, hug, explode and engulf arms call `wakeup(mon, TRUE)` and then deal damage; wakeup() on a peaceful temple priest calls ghod_hitsu(), whose lightning bolt from the shrine toward the hero can kill a hurt priest standing on that line, and the arm then damages the dead priest - a second kill credited to the hero, a second corpse, impossible() "already detached". Fix on the branch: `if (DEADMONSTER(mon)) continue;` after each of the four wakeup() calls; an exploding form then does not explode (BUG-2308). LATENT in play: the aligned cleric resists shock (MR_ELEC, on both trees), so the bolt only kills a priest who has lost that resistance (e.g. a polymorphed one); the battery staged it by clearing MR_ELEC. | found (branch-fixed); not yet sent; triage 2026-10-26 @60a39eb52: C (impossible, latent), live |
-| 2026-10-12 | A melee or missile killing blow never angers its target, shared with Official_nh50 (uhitm.c hmon_hitmon()): 677b32c2a ("Hit and wake sleeping monster makes it growl") moved `wakeup(mon, TRUE)` from before the damage to the tail, `if (!hmd.destroyed && !hmd.offmap)`, so a hit that kills never runs setmangry(): standing on Elbereth, a one-blow kill neither fades it nor calls the hero a hypocrite; a one-blow kill of a peaceful skips "You feel guilty." / "X gets angry!" and peacefuls_respond() (the watch ignores it); a target that life saving or a vampire's revert keeps alive stays peaceful; and the kill is scored as a peaceful kill (murder, malign) where a two-blow kill is scored as a hostile one. artifact_hit()'s instakills and the cockatrice corpse / egg arms return before the tail too. Fix on the branch: setmangry(mon, TRUE) just before the kill line in the kill arms (not wakeup(): its ghod_hitsu() bolt would pass through the dying priest), skipping a pet the blow's abuse_dog() untamed, plus the artifact and stoning arms (BUG-2303). | found (branch-fixed); not yet sent; triage 2026-10-26 @60a39eb52: G, live |
+| 2026-10-12 | A melee or missile killing blow never angers its target, shared with Official_nh50 (uhitm.c hmon_hitmon()): 677b32c2a ("Hit and wake sleeping monster makes it growl") moved `wakeup(mon, TRUE)` from before the damage to the tail, `if (!hmd.destroyed && !hmd.offmap)`, so a hit that kills never runs setmangry(): standing on Elbereth, a one-blow kill neither fades it nor calls the hero a hypocrite; a one-blow kill of a peaceful skips "You feel guilty." / "X gets angry!" and peacefuls_respond() (the watch ignores it); a target that life saving or a vampire's revert keeps alive stays peaceful; and the kill is scored as a peaceful kill (murder, malign) where a two-blow kill is scored as a hostile one. artifact_hit()'s instakills and the cockatrice corpse / egg arms return before the tail too. Fix on the branch: setmangry(mon, TRUE) just before the kill line in the kill arms (not wakeup(): its ghod_hitsu() bolt would pass through the dying priest), skipping a pet the blow's abuse_dog() untamed, plus the artifact and stoning arms (BUG-2303). | REWORDED 2026-12-20 (session 403, by ruling): the branch no longer angers a target ahead of its death, and vanilla's scoring of a one-blow kill of a peaceful as a murder is RIGHT. What stays reportable: a one-blow kill leaves a burned Elbereth standing (no hypocrisy, no fade) and goes unseen by peaceful witnesses, because hmon_hitmon()'s wakeup() runs only for a survivor; the branch runs both after the kill (killing_blow_fallout(), BUG-3664), and wakes a life-saved survivor there. found (branch-fixed); not sent; no patch cut; triage 2026-10-26 @60a39eb52: G, live |
 | 2026-10-12 | in_town() leaves out the shops, temple and walls of the des.room Minetowns, shared with Official_nh50 and NetHack50 (hack.c in_town()): lspo_room() marks a parent room irregular when it gains a subroom, and inside_room() then tests roomno, which the subrooms' topologize() overwrote, and skips edge walls; so in minetn-2/3/4/7/8 in_town() is 0 in every shop and the temple, their doorways and the town walls - the watch ignores digging or kicking there (watch_dig(), dokick.c), lock-picking a town door draws no warning, and the priest never calls the guards on an Infidel or Draugr entering the temple. 3.6 tested the bounding box. Fix on the branch: test lx-1..hx+1 / ly-1..hy+1 for a room with subrooms (BUG-2302). | found (branch-fixed); not yet sent; triage 2026-10-26 @60a39eb52: G, live, reported upstream #1709 |
 | 2026-10-12 | damageum() reports a life-saved defender as dead, shared with Official_nh50 (uhitm.c damageum()'s kill tail): after killed() / xkilled() it returns M_ATTK_DEF_DIED unconditionally, so hmonas() runs passive() with the alive flag off on a monster that life saving (or vamprises()) kept alive, and dokick.c's polyform kick loop stops early. Fix on the branch: `return DEADMONSTER(mdef) ? M_ATTK_DEF_DIED : M_ATTK_HIT;` (BUG-2297; the branch's kick loop also stops for its EvilHack-only submitting dogs). | found (branch-fixed); not yet sent; triage 2026-10-26 @60a39eb52: G, live |
 | 2026-10-11 | A polymorphed hero shrugs off an "extremely toxic" poison, shared with Official_nh50 (attrib.c poisoned() ~372-376): the partial-resistance arm saves `olduhp = u.uhp`, lowers the max with setuhpmax(..., TRUE) and calls adjuhploss(loss, olduhp), which compares olduhp with u.mh when Upolyd. A form with fewer hit points than the base HP gets `loss -= (u.uhp - u.mh)`, floored at 1, so the blow costs the form 1 HP. Fix on the branch: `olduhp = Upolyd ? u.mh : u.uhp` (setuhpmax() never touches u.mh, so the adjustment is zero) (BUG-2290). | found (branch-fixed); not yet sent; triage 2026-10-26 @60a39eb52: G, live |
@@ -51363,7 +51553,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-19 | show_map_spot(): cd1f15cb9 (the fix for #1750) removes a stale remembered 'I' AFTER the remap, and unmap_object() ends by turning a remembered unlit room square into S_stone, so with dark_room on the square is left blank among its mapped neighbours until the hero sees it (session 400; the code reviewer's find, by reading on 6f2edd957; not run on upstream). Done ahead of the remap, magic_map_background() finds a map-symbol glyph and redraws the dark floor - shown on the branch, the square 2244 -> 5701 like its neighbours | fixed on the branch inside the hand-port (BUG-3647, dc596cbc9: the removal moved ahead of the remap); not sent; no patch cut; run it on unmodified upstream first |
 | 2026-12-19 | Flung monsters and five placements of the hero cross a door's frame diagonally where a step cannot (session 400; shown on the branch's old build, by reading on upstream): mhurtle_step() has no door test at all; drag_ball()'s jerk-back, float_down_core()'s pull to the ball, landing_spot()'s enexto() fallback and mattacku()'s ceiling-hider drop put the hero on a diagonal neighbour through a frame; hurtle_step()'s way-in test looks for D_ISOPEN only, so on the Rogue level, whose doorways test_move() and mfndpos() treat as framed, a flung hero enters one diagonally. The hero's way out is the 2026-11-15 row | fixed on the branch by ruling (BUG-3650 to 3653, ff0679097); not sent; no patch cut (a design ruling); triage pending |
 | 2026-12-19 | hurtle_step() calls in_out_region() for the square ahead before it tests for a wall, a door or a monster there, so a hero stopped on the first step has had a gas cloud's enter or leave callback run for a square he never reached, and hurtle_core() resyncs only when he moved (session 400; the code reviewer's find, by reading; the same order in Official_nh50) | open (vanilla's own; session 400's residue row (a)); not sent; no patch cut; needs a repro on unmodified upstream |
-| 2026-12-20 | Kills inside a callee of the hero's blow find the target unangered, an extension of the 2026-10-12 row (session 402; SEEN on the branch's old build for the potion, by reading on Official_nh50, whose code is the same at each site): hmon_hitmon_potion() -> potionhit() -> killed(mon) for a WIELDED potion of acid or holy water, where the survivor's `if (angermon) wakeup(mon, TRUE)` comes after; the thrown pyrolisk egg's `explode(mon->mx, mon->my, -11, ...)`, a monster-typed blast whose zap_over_floor() angers nobody and whose kill arm runs xkilled() on a peaceful; and Mb_hit()'s cancel_monst() on a shapeshifter that dies of reverting. Each is scored as a peaceful kill (murder) where a two-blow kill is a hostile one. Fix on the branch: setmangry(mon, TRUE) before potionhit()'s killed() lines for POTHIT_HERO_BASH, before the egg's explode(), and before Magicbane's cancel_monst() (BUG-3656, 3657, 3658). wakeup() cannot be used early on a target that may live: it would fire a temple priest's ghod_hitsu() before the effect. | found (branch-fixed); not sent; no patch cut; rides the 2026-10-12 row's patch, which is not cut either |
+| 2026-12-20 | Kills inside a callee of the hero's blow find the target unangered, an extension of the 2026-10-12 row (session 402; SEEN on the branch's old build for the potion, by reading on Official_nh50, whose code is the same at each site): hmon_hitmon_potion() -> potionhit() -> killed(mon) for a WIELDED potion of acid or holy water, where the survivor's `if (angermon) wakeup(mon, TRUE)` comes after; the thrown pyrolisk egg's `explode(mon->mx, mon->my, -11, ...)`, a monster-typed blast whose zap_over_floor() angers nobody and whose kill arm runs xkilled() on a peaceful; and Mb_hit()'s cancel_monst() on a shapeshifter that dies of reverting. Each is scored as a peaceful kill (murder) where a two-blow kill is a hostile one. Fix on the branch: setmangry(mon, TRUE) before potionhit()'s killed() lines for POTHIT_HERO_BASH, before the egg's explode(), and before Magicbane's cancel_monst() (BUG-3656, 3657, 3658). wakeup() cannot be used early on a target that may live: it would fire a temple priest's ghod_hitsu() before the effect. | WITHDRAWN 2026-12-20 (session 403, by ruling): a kill inside the blow is rightly a murder, so vanilla's scoring here is no bug, and the branch's anger calls are gone again (BUG-3664). Nothing to send; the Elbereth and witness half is in the 2026-10-12 row |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -52156,6 +52346,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-19 | The door frame rule for forced movement, and two upstream fixes by hand (Phase 2 session 400, "resume phase 2"; AskUserQuestion x3 with nine questions, all as recommended; plan approved). (0) START: tree clean and pushed at d17092b6f, CI run 50227216719 green, installed binary b32885dd, var/save empty; upstream fetched: 6f2edd957, 21 commits past the base 332f0fd13 and 13 past session 399's check. (1) UPSTREAM'S THIRTEEN, four options: HAND-PORT THE TWO GAMEPLAY FIXES - #1750's stale 'I' and #1798's polymorphed priest, the latter corrected - AND HOLD ELEVEN (recommended; taken) over hand-porting a third (fb70f16a7, the tty topline `#if 0`), holding all thirteen, and catch-up merge 10 now (upstream's status-timing work was reverted the same day and unfinished). (2) THE PICK, four options: THE DOORWAY HURTLE ROW (recommended; taken) over the pre-kill anger gaps, the sysconf leftovers and the restored gem's glyph. (3) THE HERO'S COST on the way out of a framed door, two options: THE FRAME BUMP AS ON THE WAY IN - the same lines, rnd(2 + range), he stays (recommended; taken) over just no move (a free anchor against every diagonal push). (4) THE JUMPING SPELL, two options: KEEP ITS EXEMPTION, as vanilla and 0.9.3 have it (recommended; taken) over the spell following #jump. (5) MONSTERS, two options: INCLUDE THEM, STOP SHORT, NO DAMAGE (recommended; taken; who loses: a hero who clears a doorway by knocking its occupant out diagonally) over hero only. (6) SESSION 399'S FOUR PLACEMENTS, three options: ALL FOUR, WHERE ANOTHER SPOT EXISTS (recommended; taken) over flights only and the ball's jerk-back only. (7) THE PLAN, approved as written; decided in it: telekinesis's slam gets no door-frame case, a monster's leap stays exempt like the spell, a walking engulfer's placement is recorded; the launches (a PRE battery, an unmodified-upstream leg, two POST testers) were approved with it. (8) AFTER THE REVIEW, three questions on its findings. THE FORCED DISMOUNT with only a frame diagonal free, three options: HE STAYS, THE STEED MOVES OFF, as session 399 arranged for a keeper-barred landing, the ceiling hider taking a straight neighbour or the attacker drawing back (recommended; taken) over the nearest other square however far (as first coded) and the diagonal standing when nothing straight is free. THE STALE 'I', two options: FIX UPSTREAM'S BLANK SQUARE HERE by moving the removal ahead of the remap (recommended; taken) over keeping upstream's lines unchanged. THE ROGUE LEVEL, three options: BUMP BOTH WAYS (recommended; taken) over no bump either way there and leaving it uneven. FOLDED with no new question: the reviewer's fifth placement, float_down_core()'s pull to the ball, as the ruled jerk's sibling; the stale comment above shk_bars_way(); the delta review's MEDIUM (the Rogue term reached jumps, against ruling (4)). One commit for the door frame work instead of the plan's two: the shared prototypes in extern.h cannot be split by path. Not asked, recorded in the residue row: the reviewer's other LOW notes. |
 | 2026-12-19 | The line-drawing symsets' wall colors (Phase 2 session 401, a maintainer report - "the walls in the valley and gehennom are red instead of black like in 0.9.3" - with a request for a summary of colored walls on both trees; AskUserQuestion x1 with two questions, one as recommended; plan approved). (0) START: tree clean at 1a70575ce, var/save empty. (1) THE SUMMARY, shown before the questions: wall colors by place and by room type, 0.9.3 against the branch with the default symbols and with the seven stock line-drawing symsets. Three differences in all: the symset override (Valley and Gehennom red, Sokoban blue, Fort Ludios yellow), Vlad's rust shade on 256 colors (waits for the customcolor row) and the Wizard's Tower's dead magenta (ruled gray, session 389). (2) THE FIX'S SHAPE, two options: STRIP THE WALL COLORS FROM dat/symbols (recommended; taken - no code, and a player's own glyph color line still beats the game's color, as CUSTOMCOLOR does in 0.9.3; cost: the file moves further from vanilla's) over the game's color always winning (one hunk in map_glyphinfo() dropping a wall glyph's customcolor where themed_color() answers; the file stays vanilla's; a player could no longer recolor a wall the game colors). (3) FORT LUDIOS, three options: YELLOW EVERYWHERE, a new EvilHack place rule beyond 0.9.3, the default symbols included (taken) over gray as 0.9.3 (recommended) and over leaving it to the symset (yellow or pale cyan with the seven, gray with the default symbols). (4) THE PLAN, approved as written; decided in it and flagged for veto: Sokoban goes back to 0.9.3's cyan under the seven sets; the launches (a PRE playground with the old file, five POST legs) were approved with it. NOT ASKED: the reviewer's LOW notes - the comment's wording fixed; Enhanced1's kept G_ lines now repeat its S_ lines and stay, for a small diff; with no symset loaded 5.0 takes no glyph color line at all, so the override of ruling (2) exists under a named symset only (the battery showed it under DECgraphics) - said in the hand-off. |
 | 2026-12-20 | The kills inside a blow anger their target first (Phase 2 session 402, "resume phase 2"; AskUserQuestion x2 with four questions, all as recommended; plan approved). (0) START: tree clean and pushed at 93598eebc, CI run 50585959678 green on all nine, installed binary a34cca50, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK: the pre-kill anger gaps (session 218's LOW row), as recommended, over a restored gem's glyph, the sysconf leftovers and the 3DS port. (2) THREE RULINGS in one round, after reading each route on both trees: POTIONS - bashed only, as 0.9.3; a wielded potion whose contents kill a peaceful costs what any killing blow costs, and a thrown or kicked one stays a murder with "You murderer!" and the lost telepathy, as on 0.9.3 and vanilla (rejected: bashed and thrown alike, the way a thrown dagger already is). TELEKINESIS - a cockatrice corpse or egg pushed into a monster angers it like every other pushed object, the stoning a hostile kill and a survivor hostile; a 0.9.3 bug left frozen-unfixed (rejected: leave it the one strike that never angers). KILL CREDIT - found while reading: a monster's blow that breaks another monster's glass gauntlets over its cockatrice corpse is nobody's kill, where the hero got experience or a murder (rejected: record only). (3) NOT ASKED, folded and said in the hand-off: missum() wakes its target before the deflecting glove can break, 0.9.3's order too - the reviewer asked for a ruling, taken as covered by the telekinesis ruling's reason (an attack angers its target first), a sleeping target left as it is; the web gate's carve-out; a stop in kick_monster()'s two-kick loop at a target the first kick's deflection stoned (not in the approved plan); and the grammar of "gauntlets fracture and shatters!", its own commit. (4) NOT ASKED, recorded in the residue row: a Rogue's empty-handed F never angers a peaceful on either tree (needs its own ruling); "cursed potions turns against you". |
+| 2026-12-20 | A killing blow angers nobody; killing a peaceful is a murder (Phase 2 session 403, the same day, begun from the maintainer's question after session 402's hand-off; one free-text ruling, AskUserQuestion x1 with three questions, all as recommended; plan approved; one request afterwards). (0) THE QUESTION: "if you one-shot kill a monster, do they even have time to get angry first? what do you think? tell me how that should play out logically". ANSWERED: no; "anger" bundles the victim's reaction (only a survivor has one), the hero's deed (judged on what the victim was when struck) and the witnesses and vows (which hold whether or not the victim lives); and the real fault is that EvilHack re-scores an angered always-peaceful monster as a renegade worth +15, which vanilla never does and 0.9.3 has done only since 2026-03-15 - with it, anger-first turned every melee murder into a +10 reward. A claim in the same exchange was corrected first: vanilla's hit-then-kill is a murder, not +14. (1) FREE-TEXT RULING: "we need to revert the code that angers a peaceful on a one-shot kill, and it looks like 0.9.3 had this wrong as well to some degree. one-shot blow should be murder; no anger because the target is no longer alive to even become angry". (2) HIT-THEN-KILL: still a murder - a peaceful the hero angers by attacking it keeps the standing it had, the attacked monster only, at the cost of one new flag bit (rejected: also witnesses and the watch the hero's deeds angered; one blow only, leaving two blows at +10). (3) ON THE KILL: both - Elbereth fades with the hypocrisy and peaceful witnesses react, after the kill line, the victim untouched (rejected: Elbereth only; witnesses only; neither, as vanilla 5.0). (4) KICKS AND NATURAL ATTACKS: the same rule in this slice (rejected: leave them and record a row). (5) REQUEST after the battery: a one-blow murder said "You feel guilty." twice - "lets fix that as well please"; done directly, with no new plan. SUPERSEDES the 2026-10-12 rulings "anger every hit" and "renegade scoring kept", and session 402's rulings on the bashed potion and the telekinesis push; session 402's kill credit ruling stands. NOT ASKED, decided in the plan or folded from review and said in the hand-off: an accidental bump sets no mark; quest guardians angered over their leader are not marked; a missed polymorphed kick angers before missum() so that it still gives neither bolt nor pursuit; a pet the blow has just lost is treated as the pet it was. NOT ASKED, recorded in the residue row for a later ruling: a Convict's hit-then-kill is slightly cheaper than one blow; explosions, zaps, the fiery gaze and polymorphed spells still print their anger line first. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
