@@ -2811,6 +2811,8 @@ clone_mon(
 
     m2->mundetected = 0;
     m2->mtrapped = 0;
+    /* the hero attacked the original, not this one */
+    m2->mprovoked = 0;
     /* a pending terrain check belongs to the original's square; the
        clone stands on a different one */
     m2->mstate &= ~TERRAIN_FALLOUT_MASK;
@@ -4817,7 +4819,15 @@ set_malign(struct monst *mtmp)
 {
     schar mal = has_erac(mtmp) ? ERAC(mtmp)->ralign
                                : mtmp->data->maligntyp;
-    boolean coaligned;
+    boolean coaligned, peaceful;
+
+    /* a monster the hero attacked while it was peaceful is hostile
+       now, but that does not make it a renegade: it keeps the standing
+       it had, so killing it costs what killing a peaceful one costs.
+       The mark lasts until it is at peace with the hero again */
+    if (mtmp->mpeaceful)
+        mtmp->mprovoked = 0;
+    peaceful = (mtmp->mpeaceful || mtmp->mprovoked);
 
     if (mtmp->ispriest || mtmp->isminion) {
         /* some monsters have individual alignments; check them */
@@ -4845,7 +4855,7 @@ set_malign(struct monst *mtmp)
                && u.ualign.type == A_CHAOTIC && Race_if(PM_DROW)) {
         mtmp->malign = -30; /* super bad, just killed your deity */
     } else if (mal == A_NONE) {
-        if (mtmp->mpeaceful)
+        if (peaceful)
             mtmp->malign = 0;
         else
             mtmp->malign = 20; /* really hostile */
@@ -4853,7 +4863,7 @@ set_malign(struct monst *mtmp)
             mtmp->malign -= 20; /* reverse */
     } else if (always_peaceful(mtmp->data)) {
         int absmal = abs(mal);
-        if (mtmp->mpeaceful) {
+        if (peaceful) {
             if (u.ualign.type == A_NONE
                 || (!Upolyd && Race_if(PM_DRAUGR))) {
                 /* Moloch's will; 'always peaceful' types also turn
@@ -4880,7 +4890,7 @@ set_malign(struct monst *mtmp)
             mtmp->malign = max(5, absmal);
     } else if (coaligned) {
         int absmal = abs(mal);
-        if (mtmp->mpeaceful)
+        if (peaceful)
             mtmp->malign = -3 * max(3, absmal);
         else /* renegade */
             mtmp->malign = max(3, absmal);

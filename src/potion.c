@@ -39,7 +39,6 @@ staticfn void peffect_polymorph(struct obj *);
 staticfn void peffect_blood(struct obj *);
 staticfn boolean H2Opotion_dip(struct obj *, struct obj *, boolean,
                              const char *);
-staticfn void potion_bash_kill_anger(struct monst *, int) NONNULLARG1;
 staticfn short mixtype(struct obj *, struct obj *);
 staticfn int dip_ok(struct obj *);
 staticfn int dip_hands_ok(struct obj *);
@@ -2032,17 +2031,6 @@ impact_arti_light(
     return;
 }
 
-/* a potion the hero wielded has just killed mon: a bash is a melee
-   blow, so anger the target ahead of the kill line as hmon_hitmon()
-   does, and the kill is scored as the kill of a hostile monster. A
-   thrown potion never was a melee blow and is left alone */
-staticfn void
-potion_bash_kill_anger(struct monst *mon, int how)
-{
-    if (how == POTHIT_HERO_BASH)
-        setmangry(mon, TRUE);
-}
-
 /* potion obj hits monster mon, which might be youmonst; obj always used up */
 void
 potionhit(struct monst *mon, struct obj *obj, int how)
@@ -2372,12 +2360,10 @@ potionhit(struct monst *mon, struct obj *obj, int how)
                     if (!is_silent(mon->data))
                         wake_nearto(tx, ty, mon->data->mlevel * 10);
                     if (damage_mon(mon, d(2, 6), AD_ACID, your_fault)) {
-                        if (your_fault) {
-                            potion_bash_kill_anger(mon, how);
+                        if (your_fault)
                             killed(mon);
-                        } else {
+                        else
                             monkilled(mon, "", AD_ACID);
-                        }
                     } else if (is_were(mon->data) && !is_human(mon->data)
                                /* a weredemon's base form is the demon */
                                && !is_demon(mon->data))
@@ -2399,12 +2385,10 @@ potionhit(struct monst *mon, struct obj *obj, int how)
                 if (canseemon(mon))
                     pline("%s rusts.", Monnam(mon));
                 if (damage_mon(mon, d(1, 6), AD_PHYS, your_fault)) {
-                    if (your_fault) {
-                        potion_bash_kill_anger(mon, how);
+                    if (your_fault)
                         killed(mon);
-                    } else {
+                    else
                         monkilled(mon, "", AD_PHYS);
-                    }
                 }
             }
             break;
@@ -2422,12 +2406,10 @@ potionhit(struct monst *mon, struct obj *obj, int how)
                 if (damage_mon(mon, d(obj->cursed ? 2 : 1,
                                       obj->blessed ? 4 : 8),
                                AD_ACID, your_fault)) {
-                    if (your_fault) {
-                        potion_bash_kill_anger(mon, how);
+                    if (your_fault)
                         killed(mon);
-                    } else {
+                    else
                         monkilled(mon, "", AD_ACID);
-                    }
                 }
             }
             break;

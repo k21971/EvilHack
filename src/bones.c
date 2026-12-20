@@ -862,8 +862,10 @@ savebones(int how, time_t when, struct obj *corpse)
         if (mtmp->mtame)
             mtmp->mtame = mtmp->mpeaceful = 0;
         /* nor is the next hero to be credited with, or blamed for, a
-           death this one set in motion */
+           death this one set in motion, or held to have turned on a
+           monster this one attacked */
         mtmp->mstonebyu = mtmp->msickbyu = mtmp->mdiseabyu = 0;
+        mtmp->mprovoked = 0;
         mtmp->mwither_from_u = 0;
         /* nor a monster of that game, by an id that means nothing in
            the next one */

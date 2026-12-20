@@ -63,7 +63,6 @@ staticfn void hmon_hitmon_splitmon(struct _hitmon_data *, struct monst *,
                              struct obj *) NONNULLARG12;
 staticfn void hmon_hitmon_msg_hit(struct _hitmon_data *, struct monst *,
                              struct obj *) NONNULLARG12;
-staticfn void hmon_kill_anger(struct monst *, boolean) NONNULLARG1;
 staticfn boolean hmon_hitmon(struct monst *, struct obj *, int, int)
                              NONNULLARG1;
 staticfn int joust(struct monst *, struct obj *) NONNULLARG12;
@@ -75,7 +74,6 @@ staticfn void end_engulf(void);
 staticfn int gulpum(struct monst *, struct attack *) NONNULLPTRS;
 staticfn boolean mon_engulf_air_ok(struct permonst *,
                                    struct permonst *) NONNULLPTRS;
-staticfn boolean submitted_since(struct monst *, unsigned) NONNULLARG1;
 staticfn boolean hmonas(struct monst *, int, boolean) NONNULLARG1;
 staticfn int enchant_skill_dice(void);
 staticfn int spell_touch_dmg(struct monst *, int) NONNULLARG1;
@@ -1324,6 +1322,7 @@ hmon(struct monst *mon,
      int dieroll)
 {
     boolean result, anger_guards;
+    boolean was_tame = mon->mtame; /* before the blow's abuse_dog() */
     boolean is_rogue = (Role_if(PM_ROGUE) && !Upolyd);
     boolean wield_shadowblade = is_art(uwep, ART_SHADOWBLADE);
     coordxy nx = mon->mx, ny = mon->my;
@@ -1353,6 +1352,21 @@ hmon(struct monst *mon,
     }
 
     result = hmon_hitmon(mon, obj, thrown, dieroll);
+    /* hmon_hitmon() wakes and angers a target that lived. A blow that
+       killed angered nobody - the dead resent nothing, and the kill is
+       judged on what the target was when it was struck. One that
+       lived through its death after all (life saving, a vampire back
+       in its own shape) is as angry as any survivor; for one that is
+       dead the attack still counts with everyone else */
+    if (!result) {
+        if (hero_kill_survivor(mon, was_tame)) {
+            /* not one that rose somewhere off the map */
+            if (!mon_offmap(mon))
+                wakeup(mon, TRUE);
+        } else if (DEADMONSTER(mon)) {
+            killing_blow_fallout(mon, was_tame);
+        }
+    }
     if (noise)
         wake_nearto(nx, ny, noise);
     if (mon->ispriest && !rn2(2))
@@ -1836,12 +1850,11 @@ hmon_hitmon_misc_obj(
             observe_object(obj);
             /* a resistant target goes on to the ordinary hit; any
                other begins turning to stone, the hero's doing (a golem
-               or an ent changes form at once, which can be fatal). It
-               is angered before the stoning line; hmon_hitmon()'s
-               early return wakes it */
+               or an ent changes form at once, which can be fatal). One
+               that lives is woken and angered by hmon_hitmon()'s early
+               return */
             if (resists_ston(mon) || defended(mon, AD_STON))
                 break;
-            setmangry(mon, TRUE);
             start_mon_stoning(mon, TRUE, (struct monst *) 0);
             hmd->doreturn = TRUE;
             hmd->retval = !DEADMONSTER(mon);
@@ -1896,7 +1909,6 @@ hmon_hitmon_misc_obj(
             /* as for the cockatrice corpse above */
             if (resists_ston(mon) || defended(mon, AD_STON))
                 break;
-            setmangry(mon, TRUE);
             start_mon_stoning(mon, TRUE, (struct monst *) 0);
             hmd->doreturn = TRUE;
             hmd->retval = !DEADMONSTER(mon);
@@ -1940,18 +1952,8 @@ hmon_hitmon_misc_obj(
                 hmd->dmg = d(4, 5);
                 if (!DEADMONSTER(mon)) {
                     /* small chance of cancellation (Tik Tok of Oz) */
-                    if (!rn2(10)) {
-                        /* the cancel can kill inside its own call (see
-                           below), where there is no kill line to anger
-                           the target ahead of, so anger it here. A
-                           shopkeeper or priest is left for the wakeup()
-                           that ends the blow, which adds the pursuit
-                           and the bolt only for a target it finds
-                           peaceful */
-                        if (!mon->isshk && !mon->ispriest)
-                            setmangry(mon, TRUE);
+                    if (!rn2(10))
                         (void) cancel_monst(mon, obj, TRUE, FALSE, FALSE);
-                    }
                     /* cancelling a shapeshifter forces it back into its
                        own form, and that change can be the death of it */
                     if (DEADMONSTER(mon)) {
@@ -1967,10 +1969,6 @@ hmon_hitmon_misc_obj(
                 int pre_hp = mon->mhp; /* for print_mon_wounded() */
 
                 useup_eggs(obj);
-                /* the blast is typed as a monster's spell, so nothing
-                   in explode() angers a target that it kills; the egg
-                   hit it, so anger it first as a killing blow does */
-                setmangry(mon, TRUE);
                 explode(mon->mx, mon->my, BZ_M_SPELL(ZT_FIRE), d(3, 6), 0,
                         EXPL_FIERY);
                 /* the blast is this hit's damage, and the early return
@@ -2117,13 +2115,6 @@ hmon_hitmon_misc_obj(
 
             if (web) {
                 (void) mintrap(mon, NO_TRAP_FLAGS);
-                /* a rider can die where it lands (below), so the
-                   throw angers it before it is unseated; a shopkeeper
-                   or priest is left for the wakeup() that ends the
-                   blow, as for the cancelled egg above */
-                if (!DEADMONSTER(mon) && has_erid(mon) && mon->mtrapped
-                    && !mon->isshk && !mon->ispriest)
-                    setmangry(mon, TRUE);
                 web_unseats_rider(mon);
                 /* the separation inside web_unseats_rider rloc's the
                    rider and re-runs mintrap at its new spot; a lethal
@@ -2717,21 +2708,6 @@ lightobj_searmsg(
  *       hmon_hitmon_msg_hit,       - has !obj guards exc. thrown which is ok
  */
 
-/* the wakeup() at the end of hmon_hitmon() angers only a target that
-   lives through the hit, so a killing blow angers its target here,
-   just before the kill line; the kill is then scored as the kill of a
-   hostile monster, as when the target took a non-fatal hit first. Only
-   setmangry(): the temple priest's lightning bolt would pass through
-   the dying priest's square, and hmon() rolls for it after the kill.
-   A pet that this blow's abuse_dog() has just untamed was still tame
-   when it was hit, so it is left alone */
-staticfn void
-hmon_kill_anger(struct monst *mon, boolean was_tame)
-{
-    if (!(was_tame && !mon->mtame))
-        setmangry(mon, TRUE);
-}
-
 /* guts of hmon(); returns True if 'mon' survives */
 staticfn boolean
 hmon_hitmon(
@@ -2742,8 +2718,6 @@ hmon_hitmon(
 {
     struct _hitmon_data hmd;
     boolean maybe_knockback = FALSE;
-    boolean was_tame = mon->mtame, /* before abuse_dog() */
-            kill_angered = FALSE;
     int saved_mhp = mon->mhp; /* for print_mon_wounded() */
 
     hmd.dmg = 0;
@@ -3011,11 +2985,8 @@ hmon_hitmon(
             }
 
             if (hmd.burnkill) {
-                if (!hmd.already_killed) {
-                    hmon_kill_anger(mon, was_tame);
-                    kill_angered = TRUE;
+                if (!hmd.already_killed)
                     pline("%s ignites and turns to ash!", Monnam(mon));
-                }
                 hmd.destroyed = TRUE;
             }
         }
@@ -3085,8 +3056,6 @@ hmon_hitmon(
         }
     }
     if (hmd.poiskilled) {
-        if (!hmd.already_killed && !hmd.offmap && !kill_angered)
-            hmon_kill_anger(mon, was_tame);
         pline_The("poison was deadly...");
         if (!hmd.already_killed)
             xkilled(mon, XKILL_NOMSG);
@@ -3112,8 +3081,6 @@ hmon_hitmon(
         }
     } else if (hmd.destroyed) {
         if (!hmd.already_killed) {
-            if (!hmd.offmap && !kill_angered)
-                hmon_kill_anger(mon, was_tame);
             if (troll_baned(mon, obj))
                 gm.mkcorpstat_norevive = TRUE;
             killed(mon); /* takes care of most messages */
@@ -3163,12 +3130,7 @@ hmon_hitmon(
        skipped when the target has been jousted off the level, since its
        coordinates are gone; the hero's own weapon breaks at the hero's
        square and is unaffected. master has no offmap flag and lets the
-       armor arm reach break_glass_obj's isok() failsafe instead.
-       The target that lived is woken and angered first: a glove that
-       breaks bares the hand holding a cockatrice corpse, and that
-       death is this blow's, with no kill line to anger it ahead of */
-    if (!hmd.destroyed && !hmd.offmap)
-        wakeup(mon, TRUE);
+       armor arm reach break_glass_obj's isok() failsafe instead */
     if (!hmd.offmap)
         (void) break_glass_obj(some_armor(mon));
     if (obj && (hmd.hand_to_hand
@@ -3185,6 +3147,7 @@ hmon_hitmon(
     if (!hmd.destroyed && !hmd.offmap) {
         int hitflags = M_ATTK_HIT;
 
+        wakeup(mon, TRUE);
         if (maybe_knockback
             && mhitm_knockback(&gy.youmonst, mon, gy.youmonst.data->mattk,
                                &hitflags, TRUE)) {
@@ -8745,13 +8708,8 @@ missum(
        happen. Master nests both of these inside the message arm above,
        so a blind hero takes no searing and unseen armor never breaks;
        maintainer ruling is that a display option must not decide
-       whether damage lands, in any of the three combat directions.
-       The swing wakes and angers its target first: breaking the
-       blocker can petrify a defender that wields a cockatrice corpse,
-       and that death is this swing's */
-    if (!DEADMONSTER(mdef) && !helpless(mdef))
-        wakeup(mdef, TRUE);
-    if (blocker && !DEADMONSTER(mdef)) {
+       whether damage lands, in any of the three combat directions */
+    if (blocker) {
         /* the hero grazes a material they hate on the way past */
         if (!uwep && !uarmg
             && Hate_material(blocker->material)
@@ -8767,8 +8725,7 @@ missum(
             || blocker->forged_qual == FQ_INFERIOR)
             (void) break_glass_obj(blocker);
     }
-    /* a helpless target was left alone above; one that the break
-       petrified and life saving brought back is helpless no longer */
+    /* breaking the blocker can petrify a cockatrice-wielding defender */
     if (!DEADMONSTER(mdef) && !helpless(mdef))
         wakeup(mdef, TRUE);
 }
@@ -8978,7 +8935,7 @@ mhitm_knockback(
 /* did 'mon' make peace (Bourbon or Ozzy submitting) since the
    submission count stood at 'submits'? The hero's attack sequence
    stops then, since its next blow would anger it all over again */
-staticfn boolean
+boolean
 submitted_since(struct monst *mon, unsigned submits)
 {
     return (boolean) (gs.submit_count != submits
@@ -8999,6 +8956,8 @@ hmonas(struct monst *mon, int as, boolean weapon_attacks)
         dhit = 0, attknum = 0, multi_weap = 0;
     unsigned submits = gs.submit_count; /* for submitted_since() */
     boolean monster_survived;
+    boolean angers; /* this attack wakes and angers a target that lives */
+    boolean was_tame; /* the target was a pet when this attack began */
 
     /* not used here but umpteen mhitm_ad_xxxx() need this */
     gv.vis = (canseemon(mon) || m_next2u(mon));
@@ -9018,6 +8977,8 @@ hmonas(struct monst *mon, int as, boolean weapon_attacks)
 
     for (i = 0; i < NATTK; i++) {
         /* sum[i] = M_ATTK_MISS; -- now done above */
+        angers = FALSE;
+        was_tame = mon->mtame ? TRUE : FALSE;
 
         /* target might have been knocked back so no longer in range, or an
            engulfing vampshifted fog cloud killed and reverted to vampire
@@ -9242,11 +9203,7 @@ hmonas(struct monst *mon, int as, boolean weapon_attacks)
                     sum[i] = damageum(mon, mattk, 0);
                     break;
                 }
-                wakeup(mon, TRUE);
-                /* angering a temple priest calls down his god's bolt,
-                   which can strike the priest down first */
-                if (DEADMONSTER(mon))
-                    continue;
+                angers = TRUE;
 
                 /* blessed and/or silver bonus, plus a shapechanged
                    form's own; as on master, no alternating right/left
@@ -9460,9 +9417,7 @@ hmonas(struct monst *mon, int as, boolean weapon_attacks)
             /* automatic if prev two attacks succeed, or if
                already grabbed in a previous attack */
             dhit = 1;
-            wakeup(mon, TRUE);
-            if (DEADMONSTER(mon)) /* the god's bolt, as above */
-                continue;
+            angers = TRUE;
             /* choking hug/throttling grab uses hands (gloves or rings);
                normal hug uses the hands too, plus the outermost of
                cloak/suit/shirt */
@@ -9537,9 +9492,7 @@ hmonas(struct monst *mon, int as, boolean weapon_attacks)
 
         case AT_EXPL: /* automatic hit if next to */
             dhit = -1;
-            wakeup(mon, TRUE);
-            if (DEADMONSTER(mon)) /* the god's bolt; no target left */
-                continue;
+            angers = TRUE;
             You("explode!");
             sum[i] = explum(mon, mattk);
             break;
@@ -9553,9 +9506,7 @@ hmonas(struct monst *mon, int as, boolean weapon_attacks)
                master draws a second, unrelated rnd(20) for the same
                purpose, so its ladder judges the miss by the wrong roll */
             if ((dhit = (tmp > (dieroll = rnd(20 + i))))) {
-                wakeup(mon, TRUE);
-                if (DEADMONSTER(mon)) /* the god's bolt, as above */
-                    continue;
+                angers = TRUE;
                 /* can't engulf unsolid or wall-walking creatures */
                 if (noncorporeal(mon->data) || passes_walls(mon->data)) {
                     /* no specialdmg check needed */
@@ -9632,6 +9583,24 @@ hmonas(struct monst *mon, int as, boolean weapon_attacks)
         if (dhit == -1) {
             u.mh = -1; /* dead in the current form */
             rehumanize();
+        }
+        /* the natural attacks above anger their target here, once the
+           attack is done. One that it killed outright resents nothing
+           and is judged on what it was, and the attack still counts
+           with everyone else. One that lives is woken and angered,
+           unless it has just submitted, or was a pet that life saving
+           has brought back wary; a temple priest's god answers with a
+           bolt that can strike the priest himself down */
+        if (angers) {
+            if (DEADMONSTER(mon)) {
+                killing_blow_fallout(mon, was_tame);
+            } else if (!mon_offmap(mon)
+                       && !submitted_since(mon, submits)
+                       && !(was_tame && !mon->mtame)) {
+                wakeup(mon, TRUE);
+                if (DEADMONSTER(mon))
+                    sum[i] = M_ATTK_DEF_DIED;
+            }
         }
         if (sum[i] == M_ATTK_DEF_DIED) {
             /* defender dead */

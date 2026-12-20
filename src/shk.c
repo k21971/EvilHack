@@ -1497,6 +1497,7 @@ staticfn void
 pacify_shk(struct monst *shkp, boolean clear_surcharge)
 {
     NOTANGRY(shkp) = TRUE; /* make peaceful */
+    shkp->mprovoked = 0; /* and what the hero did to him is settled */
     if (clear_surcharge && ESHK(shkp)->surcharge) {
         struct bill_x *bp = ESHK(shkp)->bill_p;
         int ct = ESHK(shkp)->billct;

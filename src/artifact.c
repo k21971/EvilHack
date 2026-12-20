@@ -53,7 +53,6 @@ staticfn int arti_invoke(struct obj *);
 staticfn boolean friendly_in_blast(coordxy, coordxy, struct monst *);
 staticfn boolean Mb_hit(struct monst * magr, struct monst *mdef,
                       struct obj *, int *, int, boolean, char *);
-staticfn void art_kill_anger(boolean, struct monst *) NONNULLARG2;
 staticfn unsigned long abil_to_spfx(long *) NONNULLARG1;
 staticfn uchar abil_to_adtyp(long *) NONNULLARG1;
 staticfn int glow_strength(int);
@@ -2325,13 +2324,6 @@ Mb_hit(struct monst *magr, /* attacker */
          * into a golem, and the "cancel" effect acts as if some magical
          * energy remains in spellcasting defenders to be absorbed later.
          */
-        /* the cancel can kill inside its own call (see below), where
-           there is no kill line to anger the target ahead of, so the
-           hero's blow angers it here. A shopkeeper or priest is left
-           for the wakeup() that ends the blow, which adds the pursuit
-           and the bolt only for a target it finds peaceful */
-        if (!youdefend && !mdef->isshk && !mdef->ispriest)
-            art_kill_anger(youattack, mdef);
         if (!cancel_monst(mdef, mb, youattack, FALSE, FALSE)) {
             resisted = TRUE;
         } else {
@@ -2484,17 +2476,6 @@ friendly_in_blast(coordxy x, coordxy y, struct monst *skip)
         }
     }
     return FALSE;
-}
-
-/* the hero's artifact is about to kill mdef outright; anger it first,
-   just before the kill line, as hmon_kill_anger() does for an
-   ordinary killing blow, so the kill is scored as the kill of a
-   hostile monster. A pet is still tame here and is left alone */
-staticfn void
-art_kill_anger(boolean youattack, struct monst *mdef)
-{
-    if (youattack && !DEADMONSTER(mdef))
-        setmangry(mdef, TRUE);
 }
 
 /* Function used when someone attacks someone else with an artifact
@@ -2673,7 +2654,6 @@ artifact_hit(
                     /* guard against mdef being killed twice should
                        it die before we reach this point */
                     if (!DEADMONSTER(mdef)) {
-                        art_kill_anger(youattack, mdef);
                         if (show_instakill)
                             pline("%s ignites and turns to ash!",
                                   Monnam(mdef));
@@ -2714,7 +2694,6 @@ artifact_hit(
                 /* guard against mdef being killed twice should
                    it die before we reach this point */
                 if (!DEADMONSTER(mdef)) {
-                    art_kill_anger(youattack, mdef);
                     if (show_instakill)
                         pline_The(
                             "infernal trident's eldritch flame consumes %s!",
@@ -2951,7 +2930,6 @@ artifact_hit(
         }
 
         if (!rn2(10) && (elf || drow)) {
-            art_kill_anger(youattack, mdef);
             if ((youdefend || !DEADMONSTER(mdef)) && show_instakill)
                 pline_The(
                      "cruel blade penetrates %s soft flesh, disemboweling %s!",
@@ -3099,7 +3077,6 @@ artifact_hit(
             case 17:
                 if (!(resists_magm(mdef) || defended(mdef, AD_MAGM))
                     && !resist(mdef, 0, 0, 0)) {
-                    art_kill_anger(youattack, mdef);
                     pline_The("%s consumes %s life force!",
                               distant_name(otmp, xname),
                               s_suffix(mon_nam(mdef)));
@@ -3203,7 +3180,6 @@ artifact_hit(
                           : racial_giant(mdef);
 
         if (!rn2(10) && giant && is_art(otmp, ART_HARBINGER)) {
-            art_kill_anger(youattack, mdef);
             if (youdefend || !DEADMONSTER(mdef)) {
                 if (show_instakill)
                     pline(
@@ -3251,7 +3227,6 @@ artifact_hit(
             && !rn2((!youdefend && (mdef->data->geno & G_UNIQ))
                     ? 100 : 12)) {
             /* instant disintegration */
-            art_kill_anger(youattack, mdef);
             if (youdefend || !DEADMONSTER(mdef)) {
                 if (show_instakill)
                     pline_The("deadly blade disintegrates %s!", hittee);
@@ -3482,7 +3457,6 @@ artifact_hit(
                     /* guard against mdef being killed twice should
                        it die before we reach this point */
                     if (!DEADMONSTER(mdef)) {
-                        art_kill_anger(youattack, mdef);
                         if (show_instakill)
                             pline("%s ignites and turns to ash!",
                                   Monnam(mdef));
@@ -3659,7 +3633,6 @@ artifact_hit(
             return TRUE;
         case ART_TROLLSBANE:
             if (youattack && is_troll(mdef->data) && j) {
-                art_kill_anger(youattack, mdef);
                 pline("As you strike %s, it bursts into flame!",
                       mon_nam(mdef));
                 xkilled(mdef, XKILL_NOMSG | XKILL_NOCORPSE);
@@ -3726,7 +3699,6 @@ artifact_hit(
                     *dmgptr *= 3;
                     return TRUE;
                 } else {
-                    art_kill_anger(youattack, mdef);
                     pline_The(
              "consecrated blade flares brightly as it incinerates %s!",
                               mon_nam(mdef));
@@ -3848,7 +3820,6 @@ artifact_hit(
                     *dmgptr *= 3;
                     return TRUE;
                 } else {
-                    art_kill_anger(youattack, mdef);
                     pline_The(
                  "divine hammer flares brightly as it incinerates %s!",
                               mon_nam(mdef));

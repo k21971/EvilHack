@@ -2083,6 +2083,7 @@ extern void maybe_mnexto(struct monst *) NONNULLARG1;
 extern int mnearto(struct monst *, coordxy, coordxy, boolean, unsigned) NONNULLARG1;
 extern void m_respond(struct monst *) NONNULLARG1;
 extern void qst_guardians_respond(void);
+extern void killing_blow_fallout(struct monst *, boolean) NONNULLARG1;
 extern void setmangry(struct monst *, boolean) NONNULLARG1;
 extern void setmangry_accidental(struct monst *, boolean) NONNULLARG1;
 extern void wake_msg(struct monst *, boolean) NONNULLARG1;
@@ -4000,6 +4001,7 @@ extern void do_stone_mon(struct monst *, struct attack *, struct monst *,
                          struct mhitm_data *) NONNULLARG134;
 extern int dosteal(void);
 extern int damageum(struct monst *, struct attack *, int) NONNULLARG12;
+extern boolean submitted_since(struct monst *, unsigned) NONNULLARG1;
 /* domove_fight_empty passes NULL to explum arg1 */
 extern int explum(struct monst *, struct attack *) NONNULLARG2;
 extern void missum(struct monst *, int, int, struct attack *,

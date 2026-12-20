@@ -3382,10 +3382,10 @@ castum(struct monst *mtmp, struct attack *mattk)
     You("cast a spell%s%s!", directed ? " at " : "",
         directed ? mon_nam(mtmp) : "");
 
-    /* every spell that reaches the target angers it before it lands,
-       as the hero's other polymorphed attacks do; only the caster's
-       own self-buffs leave it be. A temple priest's angry god can
-       strike the priest down first */
+    /* every spell that reaches the target angers it before it lands
+       (the hero's claws and kicks anger a survivor afterwards); only
+       the caster's own self-buffs leave it be. A temple priest's
+       angry god can strike the priest down first */
     if (directed || (mcast_data[spellnum].flags & MCF_HOSTILE) != 0) {
         wakeup(mtmp, TRUE);
         if (DEADMONSTER(mtmp))

@@ -207,7 +207,9 @@ struct monst {
     Bitfield(minsects, 1);   /* monster summoned via CLC_INSECTS spell */
     Bitfield(mtimed_sleep, 1); /* Meaningful only while mfrozen is
                                 * non-zero and mcanmove is clear */
-    Bitfield(msparebit, 1);
+    Bitfield(mprovoked, 1);  /* the hero attacked it while it was
+                              * peaceful; killing it is still judged
+                              * as killing a peaceful monster */
     /* 6 spare bits */
 
     uchar mwither;           /* withering; amount of turns left till

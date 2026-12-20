@@ -1313,6 +1313,7 @@ montraits(
         /* set these ones explicitly */
         mtmp2->mrevived = 1;
         mtmp2->mavenge = 0;
+        mtmp2->mprovoked = 0;
         mtmp2->meating = 0;
         mtmp2->mleashed = 0;
         /* the revived monster is a fresh on-floor monster; traits

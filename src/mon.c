@@ -44,6 +44,7 @@ staticfn void m_respond_zombie(struct monst *);
 staticfn void m_respond_gnome(struct monst *);
 staticfn void m_respond_support(struct monst *);
 staticfn void peacefuls_respond(struct monst *, int);
+staticfn void attack_breaks_elbereth(struct monst *, int) NONNULLARG1;
 staticfn void wake_nearto_core(coordxy, coordxy, int, boolean);
 staticfn void normal_appearance(struct monst *);
 staticfn void rescham_mon(struct monst *);
@@ -5869,8 +5870,18 @@ logdeadmon(
 staticfn void
 anger_quest_guardians(struct monst *mtmp)
 {
-    if (mtmp->data == &mons[gu.urole.guardnum])
+    if (mtmp->data == &mons[gu.urole.guardnum]) {
+        boolean was_peaceful = mtmp->mpeaceful;
+
         setmangry(mtmp, TRUE);
+        /* a guardian angered by what was done to its leader was not
+           itself attacked: it is a renegade, not a wronged peaceful.
+           One the hero had already turned on keeps its mark */
+        if (was_peaceful && mtmp->mprovoked) {
+            mtmp->mprovoked = 0;
+            set_malign(mtmp);
+        }
+    }
 }
 
 /* boss-death bookkeeping; these record the once-only game-state bits
@@ -5969,10 +5980,10 @@ mondead(struct monst *mtmp)
                   Monnam(mtmp));
             gv.vamp_rise_msg = TRUE;
         }
-        /* a hero's melee or missile kill angers him before the kill
-           line, but a killing ray, explosion or spell skips the anger
-           a non-fatal hit gives, so a hero who kills him while he is
-           peaceful pays for it here; a kill credited during monster
+        /* a killing blow, ray, explosion or spell angers nobody, but
+           Izchak rises and lives to resent it, so a hero who kills
+           him while he is peaceful pays for the attack here, as for
+           a non-fatal hit; a kill credited during monster
            movement (a trap the hero set, say) is no attack by the
            hero */
         if (was_player_kill && mtmp->mpeaceful)
@@ -6707,6 +6718,7 @@ xkilled(
     boolean uni_same = (is_unicorn(mtmp->data)
                         && sgn(u.ualign.type) == sgn(mtmp->data->maligntyp));
     boolean orb = (mtmp->data->mlet == S_ORB);
+    boolean guilt_felt = FALSE; /* the guilt line has been given */
 
     /* potential pet message; always clear global flag */
     be_sad = iflags.sad_feeling;
@@ -6909,8 +6921,10 @@ xkilled(
      */
     if (((always_peaceful(mdat) && mtmp->malign <= 0)
         || (mtmp->isshk && !is_zombie(mdat)))) {
-        if (not_con_inf)
+        if (not_con_inf) {
             You_feel("guilty.");
+            guilt_felt = TRUE;
+        }
         /* only applicable if hero is lawful or neutral */
         if (u.ualign.type > A_CHAOTIC) {
             HTelepat &= ~INTRINSIC;
@@ -6921,7 +6935,8 @@ xkilled(
             see_monsters();
         }
     }
-    if ((mtmp->mpeaceful && !rn2(2)) || mtmp->mtame)
+    /* a monster the hero turned on is killed as the peaceful it was */
+    if (((mtmp->mpeaceful || mtmp->mprovoked) && !rn2(2)) || mtmp->mtame)
         change_luck(-1);
     if (uni_same) {
         /* this is super bad, don't do it. adjalign() handled
@@ -7068,8 +7083,9 @@ xkilled(
     } else if (mtmp->mpeaceful) {
         if (u.ualign.type != A_NONE) {
             /* same alignment unicorn feedback handled before we reach
-               this part of the code */
-            if (!uni_same) {
+               this part of the code, and a murder has said it above;
+               the penalty below is charged either way */
+            if (!uni_same && !guilt_felt) {
                 if (canspotmon(mtmp))
                     You_feel("guilty.");
                 else
@@ -7082,6 +7098,14 @@ xkilled(
                                             : ABUSE_KILL_PEACEFUL,
                                    mtmp);
         }
+    } else if (mtmp->mprovoked) {
+        /* the hero turned on this one while it was peaceful, and
+           whatever guilt setmangry() charges was charged then; it is
+           not charged again, but it limits the malign penalty below
+           as the arm above does, so that one blow and several cost
+           the same */
+        if (u.ualign.type != A_NONE)
+            scenario_penalty = u.ualign.type > A_CHAOTIC ? -5 : -1;
     }
 
     /* malign was already adjusted for u.ualign.type and randomization.
@@ -7942,21 +7966,14 @@ peacefuls_respond(struct monst *mtmp, int accidental)
     }
 }
 
-/* Called whenever the player attacks mtmp; also called in other situations
-   where mtmp gets annoyed at the player. Handles mtmp getting annoyed at the
-   attack and any ramifications that might have. Useful also in situations
-   where mtmp was already hostile; it checks for situations where the player
-   shouldn't be attacking and any ramifications /that/ might have. */
-void
-setmangry(struct monst *mtmp, boolean via_attack)
+/* the hero attacked mtmp while standing on an engraved Elbereth: the
+   engraving fades, and unless the contact was an accident the hero is
+   a hypocrite. This is about what the hero did, so it holds whether
+   or not mtmp lives to resent it */
+staticfn void
+attack_breaks_elbereth(struct monst *mtmp, int accidental)
 {
-    int accidental = ga.accidental_bump;
-
-    /* consume the flag immediately so early returns or nested
-       calls never inherit it */
-    ga.accidental_bump = ACCIDENT_NONE;
-
-    if (via_attack && sengr_at("Elbereth", u.ux, u.uy, TRUE)
+    if (sengr_at("Elbereth", u.ux, u.uy, TRUE)
         /* only hypocritical if monster is vulnerable to Elbereth (or
            peaceful--not vulnerable but attacking it is hypocritical) */
         && (onscary(u.ux, u.uy, mtmp) || mtmp->mpeaceful)) {
@@ -7985,6 +8002,44 @@ setmangry(struct monst *mtmp, boolean via_attack)
             pline("The engraving beneath you fades.");
         del_engr_at(u.ux, u.uy);
     }
+}
+
+/* the hero's blow has just killed mtmp outright. The dead do not get
+   angry, so nothing here touches mtmp, and its death is scored on what
+   it was when it was struck. What the attack means for everyone else
+   still holds: the hero's own Elbereth, and the peaceful monsters who
+   watched one of theirs cut down. was_tame: it was a pet when it was
+   struck, even if the blow's abuse then lost it */
+void
+killing_blow_fallout(struct monst *mtmp, boolean was_tame)
+{
+    attack_breaks_elbereth(mtmp, ACCIDENT_NONE);
+
+    /* as in setmangry(), nobody minds what the hero does to a pet */
+    if (!mtmp->mpeaceful || mtmp->mtame || was_tame)
+        return;
+    if (mtmp->data == &mons[quest_info(MS_LEADER)])
+        qst_guardians_respond();
+    if (!svc.context.mon_moving)
+        peacefuls_respond(mtmp, ACCIDENT_NONE);
+}
+
+/* Called whenever the player attacks mtmp; also called in other situations
+   where mtmp gets annoyed at the player. Handles mtmp getting annoyed at the
+   attack and any ramifications that might have. Useful also in situations
+   where mtmp was already hostile; it checks for situations where the player
+   shouldn't be attacking and any ramifications /that/ might have. */
+void
+setmangry(struct monst *mtmp, boolean via_attack)
+{
+    int accidental = ga.accidental_bump;
+
+    /* consume the flag immediately so early returns or nested
+       calls never inherit it */
+    ga.accidental_bump = ACCIDENT_NONE;
+
+    if (via_attack)
+        attack_breaks_elbereth(mtmp, accidental);
 
     if (via_attack
         && (mtmp->data == &mons[PM_KATHRYN_THE_ICE_QUEEN]
@@ -8026,6 +8081,10 @@ setmangry(struct monst *mtmp, boolean via_attack)
         if (mtmp->mtame)
             return;
         mtmp->mpeaceful = 0;
+        /* a peaceful monster the hero turned on is no renegade; see
+           set_malign(). Blundering into one is not turning on it */
+        if (via_attack && !accidental)
+            mtmp->mprovoked = 1;
         set_malign(mtmp);
         /* clear peaceful glyph; a vault guard parked off the map has
            none */

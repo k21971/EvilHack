@@ -15,6 +15,8 @@
 
 staticfn void kickdmg(struct monst *, boolean);
 staticfn boolean maybe_kick_monster(struct monst *, coordxy, coordxy);
+staticfn void kick_monster_core(struct monst *, coordxy, coordxy, unsigned,
+                                boolean) NONNULLARG1;
 staticfn int kick_object(coordxy, coordxy, char *) NONNULLARG3;
 staticfn int really_kick_object(coordxy, coordxy);
 staticfn char *kickstr(char *, const char *) NONNULLPTRS;
@@ -179,17 +181,40 @@ maybe_kick_monster(struct monst *mon, coordxy x, coordxy y)
 void
 kick_monster(struct monst *mon, coordxy x, coordxy y)
 {
-    boolean clumsy = FALSE;
-    int i, j;
+    unsigned submits = gs.submit_count; /* for submitted_since() */
+    boolean was_tame = mon->mtame; /* before kickdmg()'s abuse_dog() */
 
     /* note the abuse now, while a non-tame target is still
-       peaceful; setmangry() below clears that flag. the kick's
+       peaceful; the anger below clears that flag. the kick's
        find_roll_to_hit() calls start their attack count at 1 so
        they don't repeat this */
     check_caitiff(mon);
 
-    /* anger target even if wild miss will occur */
-    setmangry(mon, TRUE);
+    kick_monster_core(mon, x, y, submits, was_tame);
+
+    /* a kick angers its target even when it misses wildly, but only a
+       target that is still there to be angry. One the kick killed
+       resents nothing and is judged on what it was, and the attack
+       still counts with everyone else. One that has just submitted
+       is left at peace, and so is a pet that the kick's abuse has
+       just lost: it was tame when it was kicked */
+    if (DEADMONSTER(mon))
+        killing_blow_fallout(mon, was_tame);
+    else if (!mon_offmap(mon) && !submitted_since(mon, submits)
+             && !(was_tame && !mon->mtame))
+        setmangry(mon, TRUE);
+}
+
+/* the kick itself; kick_monster() angers the target afterwards */
+staticfn void
+kick_monster_core(
+    struct monst *mon,
+    coordxy x, coordxy y,
+    unsigned submits, /* gs.submit_count before the kick */
+    boolean was_tame) /* mon was a pet before the kick */
+{
+    boolean clumsy = FALSE;
+    int i, j;
 
     if (Levitation && !rn2(3) && r_verysmall(mon)
         && !is_flyer(mon->data)) {
@@ -258,6 +283,13 @@ kick_monster(struct monst *mon, coordxy x, coordxy y)
                     searmsg(&gy.youmonst, mon, hated_obj, FALSE);
                 (void) passive(mon, uarmf, (sum != M_ATTK_MISS),
                                !(sum & M_ATTK_DEF_DIED), AT_KICK, FALSE);
+                /* a target that lived through this kick is angered
+                   before the next one, unless it has just submitted
+                   or was a pet that life saving has brought back wary */
+                if (!DEADMONSTER(mon) && !mon_offmap(mon)
+                    && !submitted_since(mon, submits)
+                    && !(was_tame && !mon->mtame))
+                    setmangry(mon, TRUE);
                 /* stop once the defender died, or survived by making
                    peace (Bourbon or Ozzy submitting); setmangry() above
                    left any other non-tame target hostile */
@@ -265,6 +297,12 @@ kick_monster(struct monst *mon, coordxy x, coordxy y)
                     || (mon->mpeaceful && !mon->mtame))
                     break;
             } else {
+                /* a kick that misses does no damage of its own, so its
+                   target is angered at once; done here, as a kick
+                   always has,
+                   so that missum()'s own wakeup() adds neither a
+                   shopkeeper's pursuit nor a priest's bolt to a kick */
+                setmangry(mon, TRUE);
                 missum(mon, tmp, kickdieroll, uattk,
                        (tmp + armorpenalty > kickdieroll));
                 /* a deflecting glove that breaks can petrify a
