@@ -934,7 +934,7 @@ tracker; sNNN = port session.
   by nothing and its death is scored on what it was, a murder for
   a peaceful. A weapon blow already worked that way in 5.0. A
   catch-up hunk at either place keeps the branch's order (ruled
-  s403, BUG-3665; commit pending).
+  s403, BUG-3665; 5fb8cdfd6).
 
 ### 2.4 Text and logs
 

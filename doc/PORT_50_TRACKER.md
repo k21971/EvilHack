@@ -42,7 +42,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   created hostile still +15; a witness says "Halt!" after the
   kill line; a burned Elbereth fades; a life-saved peaceful is
   angry afterwards. Also by request: a murder says "You feel
-  guilty." once. No paniclog. BUG-3664 to 3666; commit pending.
+  guilty." once. No paniclog. BUG-3664 to 3666 (5fb8cdfd6;
+  tracker 87016ace9).
   One row minted and closed, one residue row minted. NEXT: as
   before - pick from the LOW rows -
   session 402 the same day: THE KILLS
@@ -15965,8 +15966,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       angered always-peaceful monster was a renegade, so a melee
       murder paid +10 - A KILLING BLOW ANGERS NOBODY, KILLING A
       PEACEFUL IS A MURDER (minted and CLOSED 2026-12-20, session
-      403; BUG-3664 to 3666, commit pending, tracker commit
-      pending). After session 402's battery the maintainer asked:
+      403; BUG-3664 to 3666, 5fb8cdfd6, tracker 87016ace9).
+      After session 402's battery the maintainer asked:
       "if you one-shot kill a monster, do they even have time to
       get angry first?", agreed with the assessment (no; and the
       re-scoring is the real fault) and ruled the reversal.
