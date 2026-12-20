@@ -17,7 +17,36 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-20, session 401: THE
+- Phase 2 status (refreshed 2026-12-20, session 402: THE KILLS
+  INSIDE A BLOW ANGER THEIR TARGET FIRST - THE PRE-KILL ANGER ROW
+  CLOSED. The pick (AskUserQuestion, as recommended) was session
+  218's LOW row. 0.9.3 angers at the top of every blow; 5.0 angers
+  a survivor at the end, and BUG-2303 angered ahead of each kill
+  line. A kill inside a callee has no such line, so a peaceful died
+  as a murder: a bashed potion's contents, a pyrolisk egg's blast,
+  the chicken egg's and Magicbane's cancel on a shapeshifter, a
+  rider webbed onto a trap, a glass gauntlet breaking over a
+  wielded cockatrice corpse on a hit or a deflected miss, and the
+  telekinesis cockatrice push, which angered nobody. PRE on the old
+  binary: a bashed acid kill of a peaceful watchman and the
+  telekinesis push both "You murderer!", record -20 each. RULED,
+  three questions, all as recommended: bashed potions only, as
+  0.9.3 (a thrown one stays a murder); the telekinesis push angers
+  like any other pushed object; and a glove broken by a MONSTER's
+  blow is nobody's kill, where the hero was credited. The trap
+  planned around: wakeup() gives the shopkeeper's pursuit and the
+  priest's bolt only to a target it finds peaceful, so no site
+  angers a shopkeeper or priest ahead of the blow's own wakeup().
+  Reviewer PASS twice (first pass, then a delta pass on the folds:
+  the missed swing, the web gate, a dead-target stop in the
+  two-kick loop). POST, two testers, 16 legs, all PASS: the bashed
+  acid watchman now "gets angry!" first, record net +10, telepathy
+  kept; the thrown one is a murder as before; the shopkeeper still
+  follows and the god's bolt still comes. No paniclog. BUG-3656 to
+  3663 (the last a grammar fix, its own commit); commits pending.
+  One row closed, one minted (the residue row). NEXT: as before -
+  pick from the LOW rows -
+  session 401, 2026-12-20: THE
   LINE-DRAWING SYMSETS DREW OVER 0.9.3'S WALL COLORS - FIXED IN
   dat/symbols - AND FORT LUDIOS'S WALLS ARE YELLOW BY RULING.
   Reported by the maintainer: Valley and Gehennom walls red where
@@ -1546,7 +1575,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
   prefix; 84 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 83 LOW;
-  recounted 2026-12-20, session 401: no row closed and none
+  recounted 2026-12-20, session 402: the pre-kill anger row
+  closed and one LOW minted, the session's residue row; one
+  Upstream-reportable row;
+  session 401 the same day: no row closed and none
   minted (the symset wall colors were a maintainer report; a
   follow-up note went on Phase 4's closed themed colors row);
   session 400, 2026-12-19: the doorway hurtle row
@@ -1669,7 +1701,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  871 rows closed, 84 open
+  872 rows closed, 84 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -15790,7 +15822,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       zombie race, vampire race: mlifesaver_works() minus the curse
       test, which monsters cannot know), so it wears reflection etc.
       instead. Plannable.
-- [ ] LOW: rare kills inside the hero's hit chain still skip the
+- [x] LOW: rare kills inside the hero's hit chain still skip the
       pre-kill anger (minted 2026-10-12, session 218, from BUG-2303's
       plan review and code review; record-only). hmon_kill_anger()
       covers hmon_hitmon()'s own kill arms and art_kill_anger() the
@@ -15811,6 +15843,83 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       stays TRUE, so the tail's wakeup() is skipped); a pet that the
       blow's abuse_dog() untames misses the Elbereth hypocrisy that
       master charged. Record-only.
+      CLOSED 2026-12-20 (session 402; BUG-3656 to 3662, commit
+      pending, tracker commit pending). The pick of the session
+      (AskUserQuestion, as recommended). RULED (AskUserQuestion,
+      three questions, all as recommended): (1) potions - BASHED
+      ONLY, as 0.9.3; a thrown or kicked potion that kills a
+      peaceful stays a murder, since it never passes through
+      hmon() on either tree (rejected: bashed and thrown alike);
+      (2) tk_push_obj()'s cockatrice arm ANGERS, like every other
+      pushed object, the kill a hostile one and a survivor hostile
+      (0.9.3 never angers there; rejected: leave it); (3) a glove
+      broken by a MONSTER's blow is NOBODY'S KILL (0.9.3 credits
+      the hero; rejected: record only).
+      THE TRAP the plan was built around: wakeup() gives a
+      shopkeeper hot_pursuit() and a temple priest ghod_hitsu()
+      only when it finds the target still peaceful, so a
+      setmangry() ahead of the blow's wakeup() on a target that
+      lives takes both away. Each site angers where death is
+      certain, or with a full wakeup(), or with `!isshk &&
+      !ispriest`.
+      DONE, the row's six routes: potionhit() - new staticfn
+      potion_bash_kill_anger() before its three killed() lines,
+      POTHIT_HERO_BASH only (BUG-3656); the pyrolisk egg -
+      setmangry() before explode() (BUG-3657); the chicken egg's
+      cancel and Mb_hit()'s - anger before cancel_monst(), not for
+      a shopkeeper or priest (BUG-3658); the ball of webbing - a
+      trapped rider angered before web_unseats_rider() (BUG-3659);
+      the glass glove - hmon_hitmon()'s end-of-blow wakeup() moved
+      ahead of the armor break (BUG-3660); tk_push_obj() -
+      setmangry(), the stoning, then wakeup() for a
+      hero_kill_survivor() (BUG-3661). BEYOND THE ROW: missum()
+      wakes before the blocker breaks as well (the reviewer's L1,
+      0.9.3's order too, folded under rulings (2) and (3) and said
+      in the hand-off; in BUG-3660); break_glass_obj() passes
+      `!svc.context.mon_moving` to mselftouch() (ruling (3)), and
+      kick_monster()'s two-kick loop stops at a target its first
+      kick's deflection stoned (the delta pass's find, not in the
+      plan, said in the hand-off) (BUG-3662).
+      REVIEW: PASS, three LOW (L1 and L2 folded - L2 the web
+      gate's `mtrapped` and the carve-out; L3 recorded), then a
+      delta pass on the folds, PASS, two LOW (both folded: the
+      DEADMONSTER guard and the kept tail call in missum()).
+      BATTERY. PRE, old binary a34cca50, one tester: bashed cursed
+      acid on a peaceful gnome lord - no anger line, mpeaceful 1 at
+      xkilled(), record 0 -> -5; on a peaceful watchman - "You
+      murderer!", record 0 -> -20, Luck -1 -> -3, telepathy lost;
+      the telekinesis push into a peaceful watchman - "You
+      murderer!", record -20 -> -40. POST, binary 3625df00, two
+      testers at once (the second in a flat `-d` copy of the game
+      directory), 16 legs, all PASS: A1 / A2 bashed acid - "gets
+      angry!" before the kill, setmangry from
+      potion_bash_kill_anger, mpeaceful 0 at xkilled(), the
+      watchman's record net +10 (-5, +15), telepathy kept; A3
+      THROWN acid - a murder as before; B1 / B2 the pyrolisk egg,
+      kill and survivor; C1 / C2 the push into a watchman and into
+      a paper golem (a hostile stone golem); D4a / D4b a miss on an
+      awake and on a sleeping peaceful; D1 a non-fatal hit; D2 a
+      shopkeeper hit from outside his shop - hot_pursuit() from
+      wakeup() <- hmon_hitmon(), `following` 1; D3 a temple
+      priestess - ghod_hitsu() from wakeup(), the bolt; F1 a ball
+      of webbing at a peaceful mounted Nazgul; E1 a watchman armed
+      by gdb with last-crack glass gauntlets and a cockatrice
+      corpse - anger, then the break, then stoned with mpeaceful 0
+      at xkilled(), no "You murderer!". No paniclog in either
+      directory. BY READING: both cancel routes, the webbed
+      rider's death, the deflected-miss break, the monster's-blow
+      break, the two-kick loop.
+      Also this session, its own commit: erode_obj()'s "gauntlets
+      fracture and shatters!" (BUG-3663, seen in E1; 0.9.3's line
+      too). 0.9.3: BUG-3661, 3662, the miss half of 3660 and 3663
+      are its code too, frozen-unfixed; BUG-3656 to 3659 and the
+      hit half of 3660 do not exist there (top-of-blow wakeup).
+      Upstream row 2026-12-20. REMOVALS: no line - nothing of
+      5.0's is removed; the end-of-blow wakeup() is the same call,
+      three lines earlier. NEXT CATCH-UP: upstream's
+      `wakeup(mon, TRUE)` inside hmon_hitmon()'s knockback block
+      and missum()'s tail are both edited here; keep the branch's
+      order if a merge touches either. Residue: session 402's row.
 - [x] LOW: an angered always-peaceful monster is scored as a renegade
       kill - KEPT MASTER'S (ruled 2026-10-12, session 218 follow-up,
       decisions log, as recommended; no code change): the guilt is
@@ -41726,6 +41835,54 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: session 402's residue, the kills inside a blow (minted
+      2026-12-20). Record only; nothing here is a regression of
+      the session's fixes.
+      (a) A Rogue who uses F with nothing wielded never angers a
+      peaceful: setmangry() skips its anger block for
+      `Role_if(PM_ROGUE) && !uwep && svc.context.forcefight &&
+      !Upolyd`, a leftover of F-to-steal now that #steal exists;
+      0.9.3 the same. It reaches this slice once: a SINGLE wielded
+      potion is unwielded (setuwep(0)) before potionhit(), so a
+      Rogue's F-bash that kills with it is still a murder. The
+      end-of-blow wakeup() after a used-up wielded egg or pie
+      meets the same empty hand. Needs a ruling of its own.
+      (b) Left as ruled or as both trees have it: a thrown or
+      kicked potion that kills a peaceful is a murder; so is a
+      bashed polymorph potion's newcham() death (no kill line),
+      a peaceful non-humanoid bystander in a pyrolisk blast, and a
+      wand's or spell's cancellation that kills (zaps anger after
+      the effect).
+      (c) A HELPLESS peaceful whose deflecting glove breaks on a
+      missed swing is stoned unangered: a miss never woke a
+      sleeper on either tree.
+      (d) mselftouch()'s other hero-credited callers were not
+      looked at for anger (the hero's glove theft, do_earthquake(),
+      cancel_monst()'s stoneskin strip from a zap).
+      (e) The row's two old notes stand: a life-saved shopkeeper
+      who survives a melee kill gets setmangry() and no
+      hot_pursuit(); a pet that the blow's abuse_dog() untames
+      misses the Elbereth guilt.
+      (f) Seen in the battery and left: an unseated steed stays
+      peaceful when its rider is angered (so before the fix); the
+      web a ball of webbing makes has madeby_u 0; tmiss() angers
+      one thrown miss in three (vanilla's); a wielded stack of
+      eggs is used up whole by one hit (vanilla's); "Your cursed
+      smoky potions turns against you!" for a wielded stack
+      (0.9.3's line too, a one-word fix); F on a peaceful asks no
+      "Really attack?" (both trees); every "peaceful watchman"
+      genesis is a racial variant.
+      (g) Harness: a `-d` directory other than the compiled-in
+      HACKDIR is read FLAT - perm, record, logfile, xlogfile,
+      livelog, wishtracker, save/ and whereis/ at its top level,
+      not under var/ (chdirx() sets the var prefix only for
+      HACKDIR); a plain copy of the install fails with "Cannot
+      open file perm". gdb `break` + commands tracers detached by
+      themselves in the E1 runs; dprintf tracers held.
+      (h) NOT STAGED: a cancel that kills a peaceful shapeshifter
+      (the egg, Magicbane), a webbed rider's death on landing, a
+      glove breaking on a deflected miss, a pet's blow breaking a
+      glove, the two-kick loop at a stoned target.
 - [ ] LOW: session 400's residue, the door frame rule and two
       upstream fixes taken by hand (minted 2026-12-19). Record only;
       nothing here is a regression of the session's fixes.
@@ -51204,6 +51361,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-19 | show_map_spot(): cd1f15cb9 (the fix for #1750) removes a stale remembered 'I' AFTER the remap, and unmap_object() ends by turning a remembered unlit room square into S_stone, so with dark_room on the square is left blank among its mapped neighbours until the hero sees it (session 400; the code reviewer's find, by reading on 6f2edd957; not run on upstream). Done ahead of the remap, magic_map_background() finds a map-symbol glyph and redraws the dark floor - shown on the branch, the square 2244 -> 5701 like its neighbours | fixed on the branch inside the hand-port (BUG-3647, dc596cbc9: the removal moved ahead of the remap); not sent; no patch cut; run it on unmodified upstream first |
 | 2026-12-19 | Flung monsters and five placements of the hero cross a door's frame diagonally where a step cannot (session 400; shown on the branch's old build, by reading on upstream): mhurtle_step() has no door test at all; drag_ball()'s jerk-back, float_down_core()'s pull to the ball, landing_spot()'s enexto() fallback and mattacku()'s ceiling-hider drop put the hero on a diagonal neighbour through a frame; hurtle_step()'s way-in test looks for D_ISOPEN only, so on the Rogue level, whose doorways test_move() and mfndpos() treat as framed, a flung hero enters one diagonally. The hero's way out is the 2026-11-15 row | fixed on the branch by ruling (BUG-3650 to 3653, ff0679097); not sent; no patch cut (a design ruling); triage pending |
 | 2026-12-19 | hurtle_step() calls in_out_region() for the square ahead before it tests for a wall, a door or a monster there, so a hero stopped on the first step has had a gas cloud's enter or leave callback run for a square he never reached, and hurtle_core() resyncs only when he moved (session 400; the code reviewer's find, by reading; the same order in Official_nh50) | open (vanilla's own; session 400's residue row (a)); not sent; no patch cut; needs a repro on unmodified upstream |
+| 2026-12-20 | Kills inside a callee of the hero's blow find the target unangered, an extension of the 2026-10-12 row (session 402; SEEN on the branch's old build for the potion, by reading on Official_nh50, whose code is the same at each site): hmon_hitmon_potion() -> potionhit() -> killed(mon) for a WIELDED potion of acid or holy water, where the survivor's `if (angermon) wakeup(mon, TRUE)` comes after; the thrown pyrolisk egg's `explode(mon->mx, mon->my, -11, ...)`, a monster-typed blast whose zap_over_floor() angers nobody and whose kill arm runs xkilled() on a peaceful; and Mb_hit()'s cancel_monst() on a shapeshifter that dies of reverting. Each is scored as a peaceful kill (murder) where a two-blow kill is a hostile one. Fix on the branch: setmangry(mon, TRUE) before potionhit()'s killed() lines for POTHIT_HERO_BASH, before the egg's explode(), and before Magicbane's cancel_monst() (BUG-3656, 3657, 3658). wakeup() cannot be used early on a target that may live: it would fire a temple priest's ghod_hitsu() before the effect. | found (branch-fixed); not sent; no patch cut; rides the 2026-10-12 row's patch, which is not cut either |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -51995,6 +52153,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-18 | The rest of the hero placements past a shop door (Phase 2 session 399, "resume phase 2"; AskUserQuestion x3 with six questions, all as recommended, one of them a re-ask on a corrected premise; plan approved). (0) START: tree clean and pushed at 49093bd8e, CI run 50198137965 green, installed binary 3bf2674f, var/save empty; upstream fetched: 9ec87195b, eight commits past the base 332f0fd13, nothing new since session 398. (1) UPSTREAM'S THREE COMMITS NOT ASKED ABOUT BEFORE (2d0c21ca9 the Xcode project, 9ec87195b the fixes file, 741f70a90 the exploding chest's death text - "killed by an exploding chest named Fred" becomes "killed by an exploding chest", and as written "an exploding an iron chest" for EvilHack's iron chests), four options: HOLD ALL THREE FOR THE NEXT CATCH-UP (recommended; taken) over hand-porting the chest text now, holding and keeping 0.9.3's text at the merge, and catch-up merge 10 now. The article fix the merge needs is session 399's residue note (a). (2) THE PICK, four options: THE REST OF THE SHOP-DOOR PLACEMENTS ROW, staged in wizard-mode test games before any fix (recommended; taken - its text covered the launches) over the restored gem's glyph, the diagonal doorway hurtle and the pre-kill anger gaps. (3) THE THREE STAGED ROUTES (the rider's fallback landing, the chain's jerk-back, the hiding piercer's drop; each open on the way in with a pick-axe, none a free way out), three options: BLOCK ALL THREE, BOTH WAYS (recommended; taken; the option named what the player sees at each site) over the way in only and record only. (4) THE ENGULFER, two options: RECORD ONLY (recommended; taken - random, cannot be aimed, no free exit) over blocking it too. (5) BESIDE THE SLICE, one multi-select with "I recommend both": FIX THE GRID-BUG DISMOUNT TEST and CLOSE THE FIVE SITES BY READING (both taken) over rows instead. (6) THE RE-ASK, in plan mode: the grid-bug fix alone changes nothing in play (a straight square always wins, and with none the last resort picks a diagonal anyway); three options: THE CHARACTER ONLY (recommended; taken) over making the last resort honour it and over leaving it recorded. (7) THE PLAN, approved as written; FOLDED under ruling (3) with no new question: the reviewer's MEDIUM, a long worm's second pick in the piercer's drop, with its own review pass and test legs. Not asked, recorded in the residue row: the reviewer's LOW notes. |
 | 2026-12-19 | The door frame rule for forced movement, and two upstream fixes by hand (Phase 2 session 400, "resume phase 2"; AskUserQuestion x3 with nine questions, all as recommended; plan approved). (0) START: tree clean and pushed at d17092b6f, CI run 50227216719 green, installed binary b32885dd, var/save empty; upstream fetched: 6f2edd957, 21 commits past the base 332f0fd13 and 13 past session 399's check. (1) UPSTREAM'S THIRTEEN, four options: HAND-PORT THE TWO GAMEPLAY FIXES - #1750's stale 'I' and #1798's polymorphed priest, the latter corrected - AND HOLD ELEVEN (recommended; taken) over hand-porting a third (fb70f16a7, the tty topline `#if 0`), holding all thirteen, and catch-up merge 10 now (upstream's status-timing work was reverted the same day and unfinished). (2) THE PICK, four options: THE DOORWAY HURTLE ROW (recommended; taken) over the pre-kill anger gaps, the sysconf leftovers and the restored gem's glyph. (3) THE HERO'S COST on the way out of a framed door, two options: THE FRAME BUMP AS ON THE WAY IN - the same lines, rnd(2 + range), he stays (recommended; taken) over just no move (a free anchor against every diagonal push). (4) THE JUMPING SPELL, two options: KEEP ITS EXEMPTION, as vanilla and 0.9.3 have it (recommended; taken) over the spell following #jump. (5) MONSTERS, two options: INCLUDE THEM, STOP SHORT, NO DAMAGE (recommended; taken; who loses: a hero who clears a doorway by knocking its occupant out diagonally) over hero only. (6) SESSION 399'S FOUR PLACEMENTS, three options: ALL FOUR, WHERE ANOTHER SPOT EXISTS (recommended; taken) over flights only and the ball's jerk-back only. (7) THE PLAN, approved as written; decided in it: telekinesis's slam gets no door-frame case, a monster's leap stays exempt like the spell, a walking engulfer's placement is recorded; the launches (a PRE battery, an unmodified-upstream leg, two POST testers) were approved with it. (8) AFTER THE REVIEW, three questions on its findings. THE FORCED DISMOUNT with only a frame diagonal free, three options: HE STAYS, THE STEED MOVES OFF, as session 399 arranged for a keeper-barred landing, the ceiling hider taking a straight neighbour or the attacker drawing back (recommended; taken) over the nearest other square however far (as first coded) and the diagonal standing when nothing straight is free. THE STALE 'I', two options: FIX UPSTREAM'S BLANK SQUARE HERE by moving the removal ahead of the remap (recommended; taken) over keeping upstream's lines unchanged. THE ROGUE LEVEL, three options: BUMP BOTH WAYS (recommended; taken) over no bump either way there and leaving it uneven. FOLDED with no new question: the reviewer's fifth placement, float_down_core()'s pull to the ball, as the ruled jerk's sibling; the stale comment above shk_bars_way(); the delta review's MEDIUM (the Rogue term reached jumps, against ruling (4)). One commit for the door frame work instead of the plan's two: the shared prototypes in extern.h cannot be split by path. Not asked, recorded in the residue row: the reviewer's other LOW notes. |
 | 2026-12-19 | The line-drawing symsets' wall colors (Phase 2 session 401, a maintainer report - "the walls in the valley and gehennom are red instead of black like in 0.9.3" - with a request for a summary of colored walls on both trees; AskUserQuestion x1 with two questions, one as recommended; plan approved). (0) START: tree clean at 1a70575ce, var/save empty. (1) THE SUMMARY, shown before the questions: wall colors by place and by room type, 0.9.3 against the branch with the default symbols and with the seven stock line-drawing symsets. Three differences in all: the symset override (Valley and Gehennom red, Sokoban blue, Fort Ludios yellow), Vlad's rust shade on 256 colors (waits for the customcolor row) and the Wizard's Tower's dead magenta (ruled gray, session 389). (2) THE FIX'S SHAPE, two options: STRIP THE WALL COLORS FROM dat/symbols (recommended; taken - no code, and a player's own glyph color line still beats the game's color, as CUSTOMCOLOR does in 0.9.3; cost: the file moves further from vanilla's) over the game's color always winning (one hunk in map_glyphinfo() dropping a wall glyph's customcolor where themed_color() answers; the file stays vanilla's; a player could no longer recolor a wall the game colors). (3) FORT LUDIOS, three options: YELLOW EVERYWHERE, a new EvilHack place rule beyond 0.9.3, the default symbols included (taken) over gray as 0.9.3 (recommended) and over leaving it to the symset (yellow or pale cyan with the seven, gray with the default symbols). (4) THE PLAN, approved as written; decided in it and flagged for veto: Sokoban goes back to 0.9.3's cyan under the seven sets; the launches (a PRE playground with the old file, five POST legs) were approved with it. NOT ASKED: the reviewer's LOW notes - the comment's wording fixed; Enhanced1's kept G_ lines now repeat its S_ lines and stay, for a small diff; with no symset loaded 5.0 takes no glyph color line at all, so the override of ruling (2) exists under a named symset only (the battery showed it under DECgraphics) - said in the hand-off. |
+| 2026-12-20 | The kills inside a blow anger their target first (Phase 2 session 402, "resume phase 2"; AskUserQuestion x2 with four questions, all as recommended; plan approved). (0) START: tree clean and pushed at 93598eebc, CI run 50585959678 green on all nine, installed binary a34cca50, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK: the pre-kill anger gaps (session 218's LOW row), as recommended, over a restored gem's glyph, the sysconf leftovers and the 3DS port. (2) THREE RULINGS in one round, after reading each route on both trees: POTIONS - bashed only, as 0.9.3; a wielded potion whose contents kill a peaceful costs what any killing blow costs, and a thrown or kicked one stays a murder with "You murderer!" and the lost telepathy, as on 0.9.3 and vanilla (rejected: bashed and thrown alike, the way a thrown dagger already is). TELEKINESIS - a cockatrice corpse or egg pushed into a monster angers it like every other pushed object, the stoning a hostile kill and a survivor hostile; a 0.9.3 bug left frozen-unfixed (rejected: leave it the one strike that never angers). KILL CREDIT - found while reading: a monster's blow that breaks another monster's glass gauntlets over its cockatrice corpse is nobody's kill, where the hero got experience or a murder (rejected: record only). (3) NOT ASKED, folded and said in the hand-off: missum() wakes its target before the deflecting glove can break, 0.9.3's order too - the reviewer asked for a ruling, taken as covered by the telekinesis ruling's reason (an attack angers its target first), a sleeping target left as it is; the web gate's carve-out; a stop in kick_monster()'s two-kick loop at a target the first kick's deflection stoned (not in the approved plan); and the grammar of "gauntlets fracture and shatters!", its own commit. (4) NOT ASKED, recorded in the residue row: a Rogue's empty-handed F never angers a peaceful on either tree (needs its own ruling); "cursed potions turns against you". |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
