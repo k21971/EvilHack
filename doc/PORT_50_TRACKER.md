@@ -43,7 +43,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   acid watchman now "gets angry!" first, record net +10, telepathy
   kept; the thrown one is a murder as before; the shopkeeper still
   follows and the god's bolt still comes. No paniclog. BUG-3656 to
-  3663 (the last a grammar fix, its own commit); commits pending.
+  3663 (37ced0ee8; the last a grammar fix, 05913bada; tracker
+  00f5a90cf).
   One row closed, one minted (the residue row). NEXT: as before -
   pick from the LOW rows -
   session 401, 2026-12-20: THE
@@ -15843,8 +15844,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       stays TRUE, so the tail's wakeup() is skipped); a pet that the
       blow's abuse_dog() untames misses the Elbereth hypocrisy that
       master charged. Record-only.
-      CLOSED 2026-12-20 (session 402; BUG-3656 to 3662, commit
-      pending, tracker commit pending). The pick of the session
+      CLOSED 2026-12-20 (session 402; BUG-3656 to 3662, 37ced0ee8,
+      tracker 00f5a90cf). The pick of the session
       (AskUserQuestion, as recommended). RULED (AskUserQuestion,
       three questions, all as recommended): (1) potions - BASHED
       ONLY, as 0.9.3; a thrown or kicked potion that kills a
@@ -15910,8 +15911,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       rider's death, the deflected-miss break, the monster's-blow
       break, the two-kick loop.
       Also this session, its own commit: erode_obj()'s "gauntlets
-      fracture and shatters!" (BUG-3663, seen in E1; 0.9.3's line
-      too). 0.9.3: BUG-3661, 3662, the miss half of 3660 and 3663
+      fracture and shatters!" (BUG-3663, 05913bada, seen in E1;
+      0.9.3's line too). 0.9.3: BUG-3661, 3662, the miss half of
+      3660 and 3663
       are its code too, frozen-unfixed; BUG-3656 to 3659 and the
       hit half of 3660 do not exist there (top-of-blow wakeup).
       Upstream row 2026-12-20. REMOVALS: no line - nothing of
