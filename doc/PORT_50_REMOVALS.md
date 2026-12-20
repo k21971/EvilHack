@@ -907,8 +907,8 @@ tracker; sNNN = port session.
   Kept by ruling, as a rule of the place in themed_color(): Fort
   Ludios's walls are yellow, now with any symbols (0.9.3: gray).
   After a catch-up `rg -n 'G_.*/' dat/symbols` must list the two
-  G_fountain lines and nothing else (ruled s401, BUG-3655, commit
-  pending).
+  G_fountain lines and nothing else (ruled s401, BUG-3655,
+  3f1a763b8 and 73c3de671).
 - [x] Summoning toned down to make up for the cast rate (upstream
   8790cae03, 2026-12-13; it arrived with catch-up 8 and was never
   played on the branch): summon insects making at most a quarter of

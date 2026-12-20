@@ -36,7 +36,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   beyond 0.9.3 (over gray as 0.9.3 and over leaving it to the
   symset). 220 lines deleted in the five plain sets; 88 in the
   Enhanced sets keep their U+ glyph and lose the color
-  (BUG-3655; commit pending). PRE, the old file with DECgraphics:
+  (BUG-3655; 3f1a763b8 the file, 73c3de671 the Fort Ludios
+  rule). PRE, the old file with DECgraphics:
   Valley red, Sokoban blue. POST one tester, 23 cases in seven
   games, colors read as bytes: tty with DECgraphics and with the
   default symbols equal on six levels (Valley and a Gehennom
@@ -48877,8 +48878,9 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       nh_color_3 where the old build's were nh_color_7. Paniclogs
       empty. Reviewer PASS, the port rule for rule and value for
       value with 0.9.3's.
-      FOLLOW-UP 2026-12-19 / 20 (session 401, BUG-3655, commit
-      pending): battery A ran with the default symbols. Under
+      FOLLOW-UP 2026-12-19 / 20 (session 401, BUG-3655, 3f1a763b8
+      and 73c3de671, tracker aea11d1e6): battery A ran with the
+      default symbols. Under
       DECgraphics, curses, the three IBMgraphics sets, Enhanced1 or
       Enhanced2, vanilla's dat/symbols gave the four branch wall
       glyph sets a customcolor of their own (Sokoban blue, Gehennom
