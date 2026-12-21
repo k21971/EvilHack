@@ -689,6 +689,13 @@ typedef unsigned char uchar;
 
 #define USE_ISAAC64 /* Use cross-platform, bundled RNG */
 
+/* An altar is drawn in the color of its alignment (lawful white,
+   neutral gray, chaotic black) on every build, as in EvilHack 0.9.3;
+   vanilla leaves this to a hints file's compiler flags */
+#ifndef USE_GENERAL_ALTAR_COLORS
+#define USE_GENERAL_ALTAR_COLORS
+#endif
+
 /* undef this to check if sandbox breaks something, but only for debugging! */
 #define NHL_SANDBOX
 
