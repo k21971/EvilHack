@@ -199,8 +199,15 @@ fightm(struct monst *mtmp)
 {
     struct monst *mon, *nmon;
     int result, has_u_swallowed;
+    /* a second roll, on the monster's magic resistance: a monster that
+       makes the roll fights only those it holds a grudge against */
+    boolean conflict = Conflict && !resist(mtmp, RING_CLASS, 0, 0);
+
     /* perhaps the monster will resist Conflict */
     if (resist_conflict(mtmp))
+        return 0;
+    /* pets and covetous monsters need both rolls to fail */
+    if ((mtmp->mtame || is_covetous(mtmp->data)) && !conflict)
         return 0;
 
     if (u.ustuck == mtmp) {
@@ -221,6 +228,8 @@ fightm(struct monst *mtmp)
          */
         if (mon != mtmp && !DEADMONSTER(mon)) {
             if (monnear(mtmp, mon->mx, mon->my)) {
+                if (!conflict && !mm_aggression(mtmp, mon))
+                    continue;
                 if (!u.uswallow && (mtmp == u.ustuck)) {
                     if (!rn2(4)) {
                         set_ustuck((struct monst *) 0);
