@@ -7080,7 +7080,11 @@ xkilled(
                                mname ? ", " : "",
                                uhis(), pmname(mdat, Mgender(mtmp)));
         }
-    } else if (mtmp->mpeaceful) {
+    } else if (mtmp->mpeaceful
+               /* setmangry() charges a Convict nothing for turning on
+                  a peaceful monster, so the kill of one that was hit
+                  first is charged here, as a one-blow kill is */
+               || (mtmp->mprovoked && Role_if(PM_CONVICT))) {
         if (u.ualign.type != A_NONE) {
             /* same alignment unicorn feedback handled before we reach
                this part of the code, and a murder has said it above;
@@ -7100,10 +7104,11 @@ xkilled(
         }
     } else if (mtmp->mprovoked) {
         /* the hero turned on this one while it was peaceful, and
-           whatever guilt setmangry() charges was charged then; it is
-           not charged again, but it limits the malign penalty below
-           as the arm above does, so that one blow and several cost
-           the same */
+           whatever guilt setmangry() charges was charged then (a
+           Convict, whom it charges nothing, is charged in the arm
+           above); it is not charged again, but it limits the malign
+           penalty below as the arm above does, so that one blow and
+           several cost the same */
         if (u.ualign.type != A_NONE)
             scenario_penalty = u.ualign.type > A_CHAOTIC ? -5 : -1;
     }
@@ -8069,107 +8074,96 @@ setmangry(struct monst *mtmp, boolean via_attack)
     }
 
     /* AIS: Should this be in both places, or just in wakeup()? */
-    if (!(via_attack
-          && (Role_if(PM_ROGUE) && !uwep
-              && svc.context.forcefight && !Upolyd))) {
-        mtmp->mstrategy &= ~STRAT_WAITMASK;
-        if (!mtmp->mpeaceful)
-            return;
-        /* [FIXME: this logic seems wrong; peaceful humanoids gasp or exclaim
-           when they see you attack a peaceful monster but they just casually
-           look the other way when you attack a pet?] */
-        if (mtmp->mtame)
-            return;
-        mtmp->mpeaceful = 0;
-        /* a peaceful monster the hero turned on is no renegade; see
-           set_malign(). Blundering into one is not turning on it */
-        if (via_attack && !accidental)
-            mtmp->mprovoked = 1;
-        set_malign(mtmp);
-        /* clear peaceful glyph; a vault guard parked off the map has
-           none */
-        if (isok(mtmp->mx, mtmp->my))
-            newsym(mtmp->mx, mtmp->my);
-        if (mtmp->wormno)
-            redraw_worm(mtmp);
-        /* peacefuls always catch convicts stealing. but, convicts don't
-           feel guilty about it. (note there's still an alignment penalty
-           for failing to steal from a priest in steal_it()) */
-        if (!(via_attack
-              && (Role_if(PM_CONVICT)
-                  && !uwep && svc.context.forcefight && !Upolyd))) {
-            if (mtmp->ispriest) {
-                if (p_coaligned(mtmp)) {
-                    if (accidental) {
-                        /* blundering into your own deity's priest is
-                           not malice, so no alignment abuse, but the
-                           gods take a very dim view of it regardless */
-                        u.uluck = LUCKMIN;
-                        pline(accidental == ACCIDENT_COLLISION
-                                  ? "That was extremely unfortunate..."
-                                  : "That was extremely careless of you.");
-                    } else {
-                        if (canspotmon(mtmp))
-                            You_feel("guilty.");
-                        else
-                            You("have a vague sense of guilt.");
-                        adjalign(-5); /* very bad */
-                        record_abuse_event_mon(-5, ABUSE_ANGER_PRIEST, mtmp);
-                    }
-                } else {
-                    adjalign(2);
-                }
+    mtmp->mstrategy &= ~STRAT_WAITMASK;
+    if (!mtmp->mpeaceful)
+        return;
+    /* [FIXME: this logic seems wrong; peaceful humanoids gasp or exclaim
+       when they see you attack a peaceful monster but they just casually
+       look the other way when you attack a pet?] */
+    if (mtmp->mtame)
+        return;
+    mtmp->mpeaceful = 0;
+    /* a peaceful monster the hero turned on is no renegade; see
+       set_malign(). Blundering into one is not turning on it */
+    if (via_attack && !accidental)
+        mtmp->mprovoked = 1;
+    set_malign(mtmp);
+    /* clear peaceful glyph; a vault guard parked off the map has
+       none */
+    if (isok(mtmp->mx, mtmp->my))
+        newsym(mtmp->mx, mtmp->my);
+    if (mtmp->wormno)
+        redraw_worm(mtmp);
+    if (mtmp->ispriest) {
+        if (p_coaligned(mtmp)) {
+            if (accidental) {
+                /* blundering into your own deity's priest is
+                   not malice, so no alignment abuse, but the
+                   gods take a very dim view of it regardless */
+                u.uluck = LUCKMIN;
+                pline(accidental == ACCIDENT_COLLISION
+                          ? "That was extremely unfortunate..."
+                          : "That was extremely careless of you.");
             } else {
-                /* Infidels and Convicts don't feel guilt from this */
-                if (!(u.ualign.type == A_NONE || Role_if(PM_CONVICT))) {
-                    if (accidental) {
-                        /* contact with a monster the hero had no way
-                           to detect or avoid is not malice; charge
-                           luck instead of alignment */
-                        change_luck(-2);
-                        pline(accidental == ACCIDENT_COLLISION
-                                  ? "That was unfortunate..."
-                                  : "That was careless of you.");
-                    } else {
-                        int pen = u.ualign.type > A_CHAOTIC ? -5 : -1;
+                if (canspotmon(mtmp))
+                    You_feel("guilty.");
+                else
+                    You("have a vague sense of guilt.");
+                adjalign(-5); /* very bad */
+                record_abuse_event_mon(-5, ABUSE_ANGER_PRIEST, mtmp);
+            }
+        } else {
+            adjalign(2);
+        }
+    } else {
+        /* Infidels and Convicts don't feel guilt from this */
+        if (!(u.ualign.type == A_NONE || Role_if(PM_CONVICT))) {
+            if (accidental) {
+                /* contact with a monster the hero had no way
+                   to detect or avoid is not malice; charge
+                   luck instead of alignment */
+                change_luck(-2);
+                pline(accidental == ACCIDENT_COLLISION
+                          ? "That was unfortunate..."
+                          : "That was careless of you.");
+            } else {
+                int pen = u.ualign.type > A_CHAOTIC ? -5 : -1;
 
-                        if (canspotmon(mtmp))
-                            You_feel("guilty.");
-                        else
-                            You("have a vague sense of guilt.");
-                        /* attacking or merely angering peaceful monsters
-                           is bad; distinguish the two for the record */
-                        adjalign(pen);
-                        record_abuse_event_mon(pen,
-                                               via_attack
-                                                 ? ABUSE_ATTACK_PEACEFUL
-                                                 : ABUSE_ANGER_PEACEFUL,
-                                               mtmp);
-                    }
-                }
+                if (canspotmon(mtmp))
+                    You_feel("guilty.");
+                else
+                    You("have a vague sense of guilt.");
+                /* attacking or merely angering peaceful monsters
+                   is bad; distinguish the two for the record */
+                adjalign(pen);
+                record_abuse_event_mon(pen,
+                                       via_attack
+                                         ? ABUSE_ATTACK_PEACEFUL
+                                         : ABUSE_ANGER_PEACEFUL,
+                                       mtmp);
             }
         }
-        /* a template change: it lasts the rest of the game and travels
-           with the save (savemontemplate()) */
-        if (mtmp->data == &mons[PM_ORACLE])
-            mons[PM_ORACLE].mmove = 18;
-        if (mtmp->data == &mons[PM_CHARON])
-            mons[PM_CHARON].mmove = 18;
-        if (humanoid(mtmp->data) || mtmp->isshk || mtmp->isgd) {
-            if (couldsee(mtmp->mx, mtmp->my))
-                pline_mon(mtmp, "%s gets angry!", Monnam(mtmp));
-        } else {
-            growl(mtmp);
-        }
-
-        /* attacking your own quest leader will anger his or her guardians */
-        if (mtmp->data == &mons[quest_info(MS_LEADER)])
-            qst_guardians_respond();
-
-        /* make other peaceful monsters react */
-        if (!svc.context.mon_moving)
-            peacefuls_respond(mtmp, accidental);
     }
+    /* a template change: it lasts the rest of the game and travels
+       with the save (savemontemplate()) */
+    if (mtmp->data == &mons[PM_ORACLE])
+        mons[PM_ORACLE].mmove = 18;
+    if (mtmp->data == &mons[PM_CHARON])
+        mons[PM_CHARON].mmove = 18;
+    if (humanoid(mtmp->data) || mtmp->isshk || mtmp->isgd) {
+        if (couldsee(mtmp->mx, mtmp->my))
+            pline_mon(mtmp, "%s gets angry!", Monnam(mtmp));
+    } else {
+        growl(mtmp);
+    }
+
+    /* attacking your own quest leader will anger his or her guardians */
+    if (mtmp->data == &mons[quest_info(MS_LEADER)])
+        qst_guardians_respond();
+
+    /* make other peaceful monsters react */
+    if (!svc.context.mon_moving)
+        peacefuls_respond(mtmp, accidental);
 }
 
 /* Indicate via message that a monster has awoken. */

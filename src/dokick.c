@@ -518,6 +518,9 @@ ghitm(struct monst *mtmp, struct obj *gold)
                 goldreqd += (umoney + u.ulevel * rn2(5)) / ACURR(A_CHA);
                 if (value > goldreqd) {
                     mtmp->mpeaceful = TRUE;
+                    /* at peace again: what the hero did to it before
+                       no longer counts against a later kill */
+                    set_malign(mtmp);
                     newsym(mtmp->mx, mtmp->my); /* enable peaceful glyph */
                 }
             }
