@@ -1647,6 +1647,9 @@ newgame(void)
     (void) makedog();
 
     u_init_inventory_attrs();
+    /* a player's glyph customizations follow this game's shuffled
+       looks; settle that before the map is first drawn */
+    maybe_shuffle_customizations();
     docrt();
     flush_screen(1);
     bot();

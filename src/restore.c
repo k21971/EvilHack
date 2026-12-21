@@ -1153,6 +1153,10 @@ dorecover(NHFILE *nhfp)
     u.usteed_mid = u.ustuck_mid = 0;
     program_state.beyond_savefile_load = 1;
 
+    /* a player's glyph customizations follow this game's shuffled
+       looks; settle that before the map is first drawn, or the cells
+       under the prompts below show an object's unshuffled look */
+    maybe_shuffle_customizations();
     docrt();
     clear_nhwindow(WIN_MESSAGE);
 
