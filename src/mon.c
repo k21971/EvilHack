@@ -32,6 +32,7 @@ staticfn void icequeenrevive(struct monst *);
 staticfn void mon_leaving_level(struct monst *);
 staticfn void m_detach(struct monst *, struct permonst *, boolean);
 staticfn void set_mon_min_mhpmax(struct monst *, int);
+staticfn boolean mon_race_genocided(struct monst *) NONNULLARG1;
 staticfn void lifesaved_monster(struct monst *);
 staticfn boolean vamprises(struct monst *);
 staticfn void logdeadmon(struct monst *, int, boolean, struct monst *);
@@ -5539,7 +5540,8 @@ lifesaved_monster(struct monst *mtmp)
         /* equip replacement amulet, if any, on next move */
         check_gear_next_turn(mtmp);
 
-        surviver = !(svm.mvitals[monsndx(mtmp->data)].mvflags & G_GENOD);
+        surviver = !(svm.mvitals[monsndx(mtmp->data)].mvflags & G_GENOD)
+                   && !mon_race_genocided(mtmp);
         /* life saving does not undo limbs already turned to stone */
         if (!mtmp->mstone || mtmp->mstone > 2)
             mtmp->mcanmove = 1;
@@ -10072,6 +10074,15 @@ kill_eggs(struct obj *obj_list)
         }
 }
 
+/* has mtmp's race, as distinct from its species, been genocided? */
+staticfn boolean
+mon_race_genocided(struct monst *mtmp)
+{
+    return (boolean) (has_erac(mtmp) && ismnum(ERAC(mtmp)->rmnum)
+                      && (svm.mvitals[ERAC(mtmp)->rmnum].mvflags
+                          & G_GENOD) != 0);
+}
+
 /* kill all members of genocided species */
 void
 kill_genocided_monsters(void)
@@ -10098,7 +10109,9 @@ kill_genocided_monsters(void)
         mndx = monsndx(mtmp->data);
         kill_cham = (ismnum(mtmp->cham)
                      && (svm.mvitals[mtmp->cham].mvflags & G_GENOD));
-        if ((svm.mvitals[mndx].mvflags & G_GENOD) || kill_cham) {
+        if ((svm.mvitals[mndx].mvflags & G_GENOD) || kill_cham
+            /* a monster of a genocided race goes with its race */
+            || mon_race_genocided(mtmp)) {
             if (ismnum(mtmp->cham) && !kill_cham)
                 (void) newcham(mtmp, (struct permonst *) 0, NC_SHOW_MSG);
             else
