@@ -1603,6 +1603,8 @@ newgame(void)
     svc.context.tribute.enabled = TRUE;   /* turn on 3.6 tributes    */
     svc.context.tribute.tributesz = sizeof(struct tribute_info);
     svc.context.inf_aligns = rn2(6);      /* randomness for the Infidel role */
+    /* extra entropy on top of the server's seed; saved with the game */
+    svc.context.serverseed_mix = rn2(8000000);
     svc.context.next_moloch_offering = 6000; /* give a grace period before
                                               * the first sacrifice */
     get_nhuuid();

@@ -7513,6 +7513,8 @@ initoptions(void)
      * lists of usernames into arrays with one name per element.
      */
 #endif
+    /* if SERVERSEED_FILE was configured, read the seed from the file */
+    read_serverseed_file();
 #endif /* SYSCF */
 
     /* Carry out options that got deferred from early_options */

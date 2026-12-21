@@ -150,6 +150,8 @@ install_atomic "$NETHACK_GIT/dat/nhdat"      "$HDF_CHROOT/$NHSUBDIR/nhdat"      
 install_atomic "$NETHACK_GIT/dat/symbols"    "$HDF_CHROOT/$NHSUBDIR/symbols"    644
 install_atomic "$NETHACK_GIT/dat/license"    "$HDF_CHROOT/$NHSUBDIR/license"    644
 install_atomic "$NETHACK_GIT/dat/NHdump.css" "$HDF_CHROOT/$NHSUBDIR/NHdump.css" 644
+# the seed that sysconf's SERVERSEED_FILE names; 'make all' writes it once
+install_atomic "$NETHACK_GIT/dat/serverseed" "$HDF_CHROOT/$NHSUBDIR/serverseed" 644
 
 echo "Copying sysconf file"
 SYSCF="$HDF_CHROOT/$NHSUBDIR/sysconf"

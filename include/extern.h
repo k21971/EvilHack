@@ -384,6 +384,9 @@ extern int config_error_done(void);
 /* arg1 of read_config_file can be NULL to pass through
  * to fopen_config_file() to mean 'use the default config file name' */
 extern boolean read_config_file(const char *, int);
+#ifdef SYSCF
+extern void read_serverseed_file(void);
+#endif
 extern boolean parse_conf_str(const char *str, boolean (*proc)(char *));
 extern boolean parse_conf_file(FILE *fp, boolean (*proc)(char *arg));
 extern void set_configfile_name(const char *);
@@ -3179,6 +3182,7 @@ extern int rnd(int);
 extern int d(int, int);
 extern int rne(int);
 extern int rnz(int);
+extern unsigned int server_seed(void);
 extern unsigned int coord_hash(coordxy, coordxy, int);
 extern void init_random(int(*fn)(int));
 extern void reseed_random(int(*fn)(int));

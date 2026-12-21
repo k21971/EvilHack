@@ -563,6 +563,20 @@ POSTINSTALL+= test -f $(TESTGDBPATH) || \
 POSTUPDATE+= test -f $(TESTGDBPATH) || \
 		sed -i -e 's;^GDBPATH=/usr/bin/gdb;\#GDBPATH=/usr/bin/gdb;' \
 		-e 's;PANICTRACE_GDB=1;PANICTRACE_GDB=0;' $(INSTDIR)/sysconf;
+# the seed file that the server's sysconf names (SERVERSEED_FILE); the
+# dat/serverseed target is in Makefile.top. Both lines are kept last, so
+# that a failed copy fails the install or the update. An update keeps a
+# seed that is already installed, as it keeps the sysconf
+PRECHECK += dat/serverseed
+POSTINSTALL+= cp dat/serverseed $(INSTDIR)/serverseed && \
+		$(CHOWN) $(GAMEUID) $(INSTDIR)/serverseed && \
+		$(CHGRP) $(GAMEGRP) $(INSTDIR)/serverseed && \
+		chmod $(VARFILEPERM) $(INSTDIR)/serverseed;
+POSTUPDATE+= test -f $(INSTDIR)/serverseed || \
+		( cp dat/serverseed $(INSTDIR)/serverseed && \
+		$(CHOWN) $(GAMEUID) $(INSTDIR)/serverseed && \
+		$(CHGRP) $(GAMEGRP) $(INSTDIR)/serverseed && \
+		chmod $(VARFILEPERM) $(INSTDIR)/serverseed );
 endif  #MAKEFILE_TOP
 
 ifeq '$(USE_NONOSTATICFN)' '1'

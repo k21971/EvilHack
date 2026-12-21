@@ -70,6 +70,18 @@ RECOVER=Start the game again to attempt recovery.
 # incubi to use nymphs' charm behavior rather than their own seduce behavior.
 #SEDUCE=0
 
+# Number added into the game's deterministic hash functions to prevent
+# players from computing the result of said functions. Mostly useful on
+# multi-user installs.
+# Do NOT keep this default value of 100 (maximum of 2147483647), choose
+# an arbitrary one, and don't disclose it to your players.
+#SERVERSEED=100
+
+# Alternatively, set SERVERSEED_FILE to point to a file containing
+# a single positive integer (1-2147483647). When set, this overrides
+# SERVERSEED above.
+#SERVERSEED_FILE=serverseed
+
 # Uncomment the next line to enable some accessibility features such
 # as S_hero_override and S_pet_override symbols for screen readers
 # in the user config file.
@@ -123,6 +135,10 @@ RECOVER=Start the game again to attempt recovery.
 # 0x4000 - Include as 'major' event in dumplog; can be hidden from livelog
 # 0x8000 - Livelog debug msgs
 #LIVELOG=0x1FFF
+
+# Do not livelog breaking of conducts before this turncount
+# Cuts down on spam
+#LLC_TURNS=3000
 
 # Show debugging information originating from these source files.
 # Use '*' for all, or list source files separated by spaces.

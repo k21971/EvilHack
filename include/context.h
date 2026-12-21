@@ -158,6 +158,8 @@ struct context_info {
     int rndencode;          /* randomized escape sequence introducer */
     int startingpet_typ;    /* monster type for initial pet */
     int warnlevel;          /* threshold (digit) to warn about unseen mons */
+    int serverseed_mix;     /* this game's own share of the server's seed
+                               (per-game random, hidden) */
     long next_attrib_check; /* next attribute check */
     long seer_turn;         /* when random clairvoyance will next kick in */
     long timeout_start;     /* turn at which monster-spawn rate curve

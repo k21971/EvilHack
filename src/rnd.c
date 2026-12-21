@@ -328,18 +328,29 @@ reseed_random(int (*fn)(int))
         init_random(fn);
 }
 
+/* the server's seed (sysconf's SERVERSEED or SERVERSEED_FILE) plus this
+   game's own share of it, which is rolled at new game and saved. The
+   sum is taken unsigned and masked to a non-negative int's range, so a
+   seed near INT_MAX cannot overflow */
+unsigned int
+server_seed(void)
+{
+    return ((unsigned int) sysopt.serverseed
+            + (unsigned int) svc.context.serverseed_mix) & 0x7fffffffU;
+}
+
 /* Deterministic hash of three coordinates (intended x, y, z; z is usually
-   ledger_no() so it stays unique among levels). ubirthday is mixed in so
-   the result cannot be read off the visible game state; the server-seed
-   term master also folds in is pending its own port. Adapted from
-   xNetHack */
+   ledger_no() so it stays unique among levels). ubirthday and the server
+   seed are mixed in so the result cannot be read off the visible game
+   state. Adapted from xNetHack */
 unsigned int
 coord_hash(coordxy x, coordxy y, int z)
 {
     const int magic_number = 0x45d9f3b;
     /* Cantor pairing reduces (x,y) to a single number */
     unsigned int a = ((x + y) * (x + y + 1) / 2) + x + z
-                     + (unsigned int) ubirthday;
+                     + (unsigned int) ubirthday
+                     + server_seed();
 
     a = a * magic_number;
     a = ((a >> 16) ^ a) * magic_number;

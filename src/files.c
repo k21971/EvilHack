@@ -4049,6 +4049,11 @@ livelog_add(long ll_type, const char *str)
     if (!(ll_type & sysopt.livelog))
         return;
 
+    /* a broken conduct is not news early in a game; a line that is
+       something else as well (a wish, a genocide) is written anyway */
+    if (ll_type == LL_CONDUCT && svm.moves < sysopt.ll_conduct_turns)
+        return;
+
     if (discover) /* don't livelog in explore mode */
         return;
 

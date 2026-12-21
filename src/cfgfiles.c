@@ -79,6 +79,8 @@ staticfn boolean cnf_line_RECOVER(char *);
 staticfn boolean cnf_line_CHECK_SAVE_UID(char *);
 staticfn boolean cnf_line_CHECK_PLNAME(char *);
 staticfn boolean cnf_line_SEDUCE(char *);
+staticfn boolean cnf_line_SERVERSEED_FILE(char *);
+staticfn boolean cnf_line_SERVERSEED(char *);
 staticfn boolean cnf_line_HIDEUSAGE(char *);
 staticfn boolean cnf_line_MAXPLAYERS(char *);
 staticfn boolean cnf_line_MAX_REROLL_RATE(char *);
@@ -88,6 +90,7 @@ staticfn boolean cnf_line_ENTRYMAX(char *);
 staticfn boolean cnf_line_POINTSMIN(char *);
 staticfn boolean cnf_line_MAX_STATUENAME_RANK(char *);
 staticfn boolean cnf_line_LIVELOG(char *);
+staticfn boolean cnf_line_LLC_TURNS(char *);
 staticfn boolean cnf_line_PANICTRACE_LIBC(char *);
 staticfn boolean cnf_line_PANICTRACE_GDB(char *);
 staticfn boolean cnf_line_GDBPATH(char *);
@@ -1045,6 +1048,27 @@ cnf_line_SEDUCE(char *bufp)
     return TRUE;
 }
 
+/* a file holding the server's seed; read_serverseed_file() reads it
+   once the whole sysconf has been parsed, and its number then replaces
+   SERVERSEED's */
+staticfn boolean
+cnf_line_SERVERSEED_FILE(char *bufp)
+{
+    if (sysopt.serverseed_file)
+        free((genericptr_t) sysopt.serverseed_file);
+    sysopt.serverseed_file = dupstr(bufp);
+    return TRUE;
+}
+
+/* a number mixed into the game's deterministic hashes so that players
+   cannot work their results out from the game's public start time */
+staticfn boolean
+cnf_line_SERVERSEED(char *bufp)
+{
+    sysopt.serverseed = atoi(bufp);
+    return TRUE;
+}
+
 staticfn boolean
 cnf_line_HIDEUSAGE(char *bufp)
 {
@@ -1161,6 +1185,21 @@ cnf_line_LIVELOG(char *bufp)
         return 0;
     }
     sysopt.livelog = L;
+    return TRUE;
+}
+
+/* the turn before which a broken conduct is kept out of the livelog */
+staticfn boolean
+cnf_line_LLC_TURNS(char *bufp)
+{
+    int n = atoi(bufp);
+
+    if (n < 0) {
+        config_error_add("Illegal value in LLC_TURNS"
+                         " (must be a positive integer).");
+        return FALSE;
+    }
+    sysopt.ll_conduct_turns = n;
     return TRUE;
 }
 
@@ -1470,6 +1509,8 @@ static const struct match_config_line_stmt {
     CNFL_S(CHECK_SAVE_UID, 14),
     CNFL_S(CHECK_PLNAME, 12),
     CNFL_S(SEDUCE, 6),
+    CNFL_S(SERVERSEED_FILE, 15),
+    CNFL_S(SERVERSEED, 10),
     CNFL_S(HIDEUSAGE, 9),
     CNFL_S(MAXPLAYERS, 10),
     CNFL_S(MAX_REROLL_RATE, 10),
@@ -1479,6 +1520,7 @@ static const struct match_config_line_stmt {
     CNFL_S(POINTSMIN, 9),
     CNFL_S(MAX_STATUENAME_RANK, 10),
     CNFL_S(LIVELOG, 7),
+    CNFL_S(LLC_TURNS, 9),
     CNFL_S(PANICTRACE_LIBC, 15),
     CNFL_S(PANICTRACE_GDB, 14),
     CNFL_S(CRASHREPORTURL, 13),
@@ -2359,6 +2401,35 @@ assure_syscf_file(void)
 }
 
 #endif /* SYSCF_FILE */
+
+/* if the sysconf named a SERVERSEED_FILE, take the server's seed from
+   it; the server's build writes the file. A file that cannot be read
+   is reported and SERVERSEED's own number stands */
+void
+read_serverseed_file(void)
+{
+    FILE *fp;
+    char buf[32];
+    const char *path = sysopt.serverseed_file;
+
+    if (!path || !*path)
+        return;
+
+    fp = fopen(path, "r");
+    if (fp) {
+        if (fgets(buf, (int) sizeof buf, fp)) {
+            long val = atol(buf);
+
+            if (val > 0L && val <= 2147483647L)
+                sysopt.serverseed = (int) val;
+        }
+        (void) fclose(fp);
+        return;
+    }
+
+    raw_printf("SERVERSEED_FILE: cannot open %s: %s", path,
+               strerror(errno));
+}
 #endif /* SYSCF */
 
 /* ----------  END CONFIG FILE HANDLING ----------- */

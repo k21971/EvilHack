@@ -59,6 +59,8 @@ jobs:
         cd $HOME/nh/install/games/lib/evilhack50dir
         test -f nhdat
         test -f sysconf
+        # the seed file that the server's sysconf names
+        test -s serverseed
         ./evilhack --version
         # reads the installed sysconf, which has to parse
         ./evilhack --showpaths < /dev/null

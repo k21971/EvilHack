@@ -143,6 +143,15 @@ all:    $(ALLDEP)
 $(GAME): $(LUA_LIB)
 	( cd src ; $(MAKE) $(GAME) )
 
+# The server's seed, read through SERVERSEED_FILE in the server's sysconf.
+# Only the hints files that install that sysconf ask for it (PRECHECK).
+# It is written once and then kept, so that every install from this tree
+# carries the same seed; 'make spotless' removes it.
+dat/serverseed:
+	od -An -tu4 -N4 /dev/urandom \
+		| awk '{v=$$1%2147483647; if(v<1)v=1; print v}' > $@; \
+		test -s $@ || { rm -f $@; echo "could not write $@" >&2; exit 1; }
+
 # Several top-level targets reach the host 'makedefs' tool through their own
 # recursive sub-make, so under -jN they would build (and race on) it at the
 # same time.  Serialize the top level so makedefs is built once; the sub-makes
@@ -447,6 +456,7 @@ spotless-keep-lib: clean-keep-lib
 	( cd util ; $(MAKE) spotless )
 	( cd dat ; $(MAKE) spotless )
 	( cd doc ; $(MAKE) spotless )
+	-rm -f dat/serverseed
 spotless-clean-submodule:
 	@( if test -f submodules/lua/lua.h ; then \
 	    git submodule deinit submodules/lua ; fi )

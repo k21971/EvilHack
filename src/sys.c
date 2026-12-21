@@ -67,6 +67,9 @@ sys_early_init(void)
     sysopt.maxrerollrate = 0;
     sysopt.bones_pools = 0;
     sysopt.livelog = LL_NONE;
+    sysopt.ll_conduct_turns = 0;
+    sysopt.serverseed = 0;
+    sysopt.serverseed_file = (char *) 0;
 
     /* record file */
     sysopt.persmax = max(PERSMAX, 1);
@@ -151,6 +154,9 @@ sysopt_release(void)
         free((genericptr_t) sysopt.gdbpath), sysopt.gdbpath = (char *) 0;
     if (sysopt.greppath)
         free((genericptr_t) sysopt.greppath), sysopt.greppath = (char *) 0;
+    if (sysopt.serverseed_file)
+        free((genericptr_t) sysopt.serverseed_file),
+            sysopt.serverseed_file = (char *) 0;
 
 #ifdef CRASHREPORT
     if (gc.crash_email)

@@ -36,6 +36,9 @@ struct sysopt_s {
     int check_plname; /* use plname for checking wizards/explorers/shellers */
     int bones_pools;
     long livelog; /* LL_foo events to livelog */
+    int ll_conduct_turns; /* do not livelog conducts before this turncount */
+    int serverseed; /* added to ubirthday to prevent server dependence */
+    char *serverseed_file; /* path to file containing serverseed value */
 
     /* record file */
     int persmax;
