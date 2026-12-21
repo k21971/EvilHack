@@ -4613,9 +4613,11 @@ offer_ok(struct obj *obj)
         && !is_art(obj, ART_EYE_OF_VECNA))
         return GETOBJ_EXCLUDE_SELECTABLE;
 
-    /* suppress corpses on astral, amulets elsewhere
+    /* suppress corpses on astral (or in the sanctum, where an Infidel
+     * offers the Amulet), amulets elsewhere
      * (!astral && amulet) || (astral && !amulet) */
-    if (Is_astralevel(&u.uz) ^ (obj->oclass == AMULET_CLASS))
+    if ((Is_astralevel(&u.uz) || Is_sanctum(&u.uz))
+        ^ (obj->oclass == AMULET_CLASS))
         return GETOBJ_DOWNPLAY;
 
     return GETOBJ_SUGGEST;
