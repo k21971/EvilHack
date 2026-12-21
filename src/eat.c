@@ -1883,7 +1883,20 @@ consume_tin(const char *mesg)
 
         if (!always_eat) {
             pline("It smells like %s.", what);
-            if (!Upolyd && Race_if(PM_DRAUGR)) {
+            if (!is_edible(tin)) {
+                /* a tin opener gets here without doeat()'s test of
+                   the hero's diet */
+                You("cannot eat that!");
+                if (flags.verbose)
+                    You("discard the open tin.");
+                if (!Hallucination) {
+                    observe_object(tin);
+                    tin->known = 1;
+                }
+                tin = costly_tin(COST_OPEN);
+                use_up_tin(tin);
+                return;
+            } else if (!Upolyd && Race_if(PM_DRAUGR)) {
                 /* no prompt for draugr; they can only eat meaty tins
                    that have gone rotten */
                 if (vegan(&safe_mons(mnum))) {
@@ -1996,7 +2009,15 @@ consume_tin(const char *mesg)
             tin->known = 1;
         }
 
-        if (!always_eat && y_n("Eat it?") == 'n') {
+        if (!is_edible(tin)) {
+            /* as for a tin of meat above */
+            You("cannot eat that!");
+            if (flags.verbose)
+                You("discard the open tin.");
+            tin = costly_tin(COST_OPEN);
+            use_up_tin(tin);
+            return;
+        } else if (!always_eat && y_n("Eat it?") == 'n') {
             if (flags.verbose)
                 You("discard the open tin.");
             tin = costly_tin(COST_OPEN);
