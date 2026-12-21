@@ -195,7 +195,7 @@ tracker; sNNN = port session.
   in include/config.h for every build: lawful white, neutral gray,
   chaotic black, as 0.9.3 draws them everywhere. The two server
   hints files still pass the flag, as vanilla's do; config.h's
-  define is inside `#ifndef` (ruled s404, commit pending).
+  define is inside `#ifndef` (ruled s404, BUG-3681, 71427ff28).
 
 ### 2.2 Monster AI
 
@@ -952,11 +952,12 @@ tracker; sNNN = port session.
   (c5366037b, 2025-04-12: both conditions at once, so that monsters
   all but never fight each other; the commit does not mention
   it), which was offered beside it and not taken. Monsters
-  attacking the hero are unchanged (ruled s404, commit pending).
+  attacking the hero are unchanged (ruled s404, BUG-3682,
+  393816ff0).
 - [x] #name accepting an item the hero has never seen (5.0 only
   moves it down the prompt's list) -> "You would never recognize it
   later.", 0.9.3's a60257bfa; an unseen artifact no longer answers
-  with its own name (s404, commit pending).
+  with its own name (ruled s404, BUG-3678, 25b128f0e).
 
 ### 2.4 Text and logs
 
