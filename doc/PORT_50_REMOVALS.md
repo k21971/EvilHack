@@ -189,6 +189,13 @@ tracker; sNNN = port session.
   the branch's side (ruled 2026-10-17 for tty and curses,
   2026-12-07 for the Amiga and the classic Mac, s383, BUG-3568,
   1f030be6f).
+- [x] Altar colours as a build option (USE_GENERAL_ALTAR_COLORS,
+  set only by a hints file's compiler flags, so that a build without
+  it draws lawful, neutral and chaotic altars all gray) -> defined
+  in include/config.h for every build: lawful white, neutral gray,
+  chaotic black, as 0.9.3 draws them everywhere. The two server
+  hints files still pass the flag, as vanilla's do; config.h's
+  define is inside `#ifndef` (ruled s404, commit pending).
 
 ### 2.2 Monster AI
 
@@ -935,6 +942,21 @@ tracker; sNNN = port session.
   a peaceful. A weapon blow already worked that way in 5.0. A
   catch-up hunk at either place keeps the branch's order (ruled
   s403, BUG-3665; 5fb8cdfd6).
+- [x] Conflict making a monster that fails the one Charisma roll
+  attack ANY monster beside it, pets and covetous monsters included
+  (fightm()) -> 0.9.3's rule of 2019 to April 2025: it attacks a
+  neighbour only if it also fails a second, magic-resistance roll
+  (`resist(mtmp, RING_CLASS, 0, 0)`), or holds a grudge against that
+  neighbour (mm_aggression()); a pet or a covetous monster joins in
+  only on the second failed roll. NOT 0.9.3's present line
+  (c5366037b, 2025-04-12: both conditions at once, so that monsters
+  all but never fight each other; the commit does not mention
+  it), which was offered beside it and not taken. Monsters
+  attacking the hero are unchanged (ruled s404, commit pending).
+- [x] #name accepting an item the hero has never seen (5.0 only
+  moves it down the prompt's list) -> "You would never recognize it
+  later.", 0.9.3's a60257bfa; an unseen artifact no longer answers
+  with its own name (s404, commit pending).
 
 ### 2.4 Text and logs
 

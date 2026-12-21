@@ -17,7 +17,48 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-20, session 403: A KILLING
+- Phase 2 status (refreshed 2026-12-21, session 404: FOUR SLICES
+  AND A CENSUS - THE SYSCONF LEFTOVERS, THE ANGER LEFTOVERS, THE
+  RESTORED GEM'S GLYPH, AND THE CALLEE CENSUS WITH ITS SEVEN FIXES.
+  The pick (AskUserQuestion, multiSelect) was all four offered
+  slices. (1) SYSCONF: 0.9.3's LLC_TURNS (no conduct line in the
+  livelog before turn 3000) and its server seed (SERVERSEED,
+  SERVERSEED_FILE, the generated dat/serverseed, mixed into
+  shopkeeper names and the booby-trapped door pick) are ported;
+  the game's own share of the seed is SAVED (ruled; 0.9.3 loses
+  it at the first restore) and both seed keys are sysconf-only
+  (0.9.3 takes SERVERSEED from a player's rc); the five 5.0-only
+  keys stay as they are (ruled). The two Phase 6 rows are CLOSED.
+  (2) ANGER: the two F-to-steal clauses are gone from setmangry()
+  (a Rogue's empty-handed F angers like any attack), a Convict is
+  charged at the kill, a bribed mercenary loses the provoked
+  mark, and seven sites no longer act on a temple priest whom his
+  god's bolt killed inside wakeup() (vanilla's too). (3) GLYPHS:
+  the pending customization shuffle runs before the first map
+  draw of a restore and a new game (vanilla's order). (4) THE
+  CENSUS: calleeset.py compared the calls of 3,732 same-named
+  functions - 651 candidates, 419 whose line is nowhere on the
+  branch, 114 of them in functions no earlier census had read.
+  Two readers gave each a verdict (108 not gaps); six gaps and
+  one lead were re-read and ALL RULED IN: the tin opener and the
+  hero's diet, genocide and a monster's race, #name on an unseen
+  item, the Infidel's ring prompt, the Sanctum's offering prompt,
+  altar colours on every build, and Conflict by 0.9.3's rule of
+  2019 to April 2025 (a second roll or a grudge; neither
+  vanilla's rule nor 0.9.3's present line). Reviews: slices 1
+  and 2 a CONDITIONAL PASS (one MEDIUM, `make update` and the
+  seed; lows folded, among them four more dead-after-wakeup
+  sites), delta pass PASS; the glyph fix PASS; the census fixes
+  PASS and a delta PASS. Batteries, PRE and POST, ten tester
+  runs, every leg PASS, no paniclog: the livelog and seed legs,
+  the Rogue's punch and the Convict's charges, the priest killed
+  inside the blow (by a lever), the gem cells under the restore
+  prompts in tty and curses, and the seven census legs (the
+  ki-rin's 40 Conflict attacks on a newt became 0). BUG-3667 to
+  3682, twelve commits (pending). One residue row minted. NEXT:
+  as before - pick from the LOW rows; the census's unread tiers
+  are named in the residue row -
+  session 403, 2026-12-20: A KILLING
   BLOW ANGERS NOBODY - KILLING A PEACEFUL IS A MURDER - SESSIONS
   218 AND 402 REVERSED BY RULING. After session 402's battery the
   maintainer asked whether a monster killed in one blow has time
@@ -1604,8 +1645,13 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
-  prefix; 85 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 84 LOW;
-  recounted 2026-12-20, session 403: one row minted and closed
+  prefix; 86 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 85 LOW;
+  recounted 2026-12-21, session 404: no Phase 2 row closed and
+  one LOW minted, the session's residue row; the residue rows of
+  sessions 394, 402 and 403 updated; two Phase 6 rows closed (the
+  sysconf reconciliation and the server seed); two
+  Upstream-reportable rows;
+  session 403 on 2026-12-20: one row minted and closed
   (a killing blow angers nobody) and one LOW minted, the
   session's residue row; the two upstream rows of the pre-kill
   anger reworded;
@@ -1735,7 +1781,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   the same day closed no Phase 2 row and minted one,
   its residue row; session 363 the same day
   closed the hero knocked over water and minted its residue row):
-  873 rows closed, 85 open
+  873 rows closed, 86 open
   (the two [~]
   umbrellas, Materials and Racial monsters, were never counted and
   are now closed). Of the open rows:
@@ -2530,7 +2576,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
     the endgame plane order and the Convict / Infidel pet names
     turned out landed in Phase 3 and were ticked by session 310),
     and the standing per-subsystem archive sweep.
-  - 83 LOW: small parity rows, quirks and watch/record-only items.
+  - 85 LOW: small parity rows, quirks and watch/record-only items.
+    Session 404 minted its residue row (the sysconf leftovers, the
+    anger leftovers, the restored gem's glyph and the callee
+    census).
     Session 309 closed the session 302 record pair: a hero under the
     water with goggles sees through puddles and sewage, and a tiny
     hero under a puddle that dries up comes out at once
@@ -10204,7 +10253,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       DISCHARGED 2026-08-21 by the Croesus/gold slice - all six
       consumer arms wired, BUG-1627 commit 7611f2500; the
       STONE_TO_FLESH half was already 5.0-native); coord_hash serverseed
-      term -> Phase 6; master's 3 rnd(3) rain/spray
+      term -> Phase 6 (DONE 2026-12-21, session 404, BUG-3668);
+      master's 3 rnd(3) rain/spray
       water_damage_chain producers -> their own subsystems;
       BUG-924 scatter() uball fix -> open-air/ball-flight slice
       (precondition absent today: branch unpunish() frees only the
@@ -22113,7 +22163,12 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       Save-neutral: structlevel saves, both fields pre-existed in
       monst.h. NOT ported, adjudicated: fightm
       !(conflict && mm_aggression) hunk (5.0 fightm has no such
-      gate - callers gate Conflict; superseded); dog_move
+      gate - callers gate Conflict; superseded) [CORRECTED
+      2026-12-21, session 404: that reason did not hold - 0.9.3's
+      caller gates Conflict too, and the hunk is a further gate
+      inside it. RULED: fightm() takes 0.9.3's rule of 2019 to
+      April 2025 (a second roll, or a grudge), not this hunk's
+      form; BUG-3682]; dog_move
       "summoned" variable (dead logic - dog_hunger no-ops
       without edog; branch's if (edog && ...) supersedes);
       dat/symbols S_orb symset lines (branch dat/symbols lacks
@@ -41967,9 +42022,82 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: session 404's residue, the sysconf leftovers, the anger
+      leftovers, the restored gem's glyph and the callee census
+      (minted 2026-12-21). Record only; nothing here is a regression
+      of the session's fixes.
+      (a) Sysconf. `make update` never replaces an installed sysconf,
+      so an existing install gets neither LLC_TURNS nor the seed
+      keys until it is reinstalled or edited by hand (it does get
+      the seed file). LLC_TURNS=0 is accepted although the error
+      text for a negative value says "must be a positive integer"
+      (0.9.3's wording). SERVERSEED_FILE is opened relative to the
+      directory the game starts in, so a flat `-d` test copy needs
+      its own `serverseed` (a copy made after the install has one).
+      The chroot installer gives the seed mode 644, as on 0.9.3.
+      The Guidebook documents SERVERSEED only, as 0.9.3's does.
+      A player with SERVERSEED= in their rc now gets an "Unknown
+      config statement" screen at every start (ruled).
+      (b) Anger. A peaceful bystander of the attacked monster's own
+      kind turns hostile too and costs alignment of its own
+      (peacefuls_respond(); the PRE control read -2 for one blow).
+      The god's bolt can hit the hero two or three times for one
+      "Thou dost profane my shrine!" (it bounces). A wand of opening
+      at a cross-aligned temple priest gives +2 and no guilt line
+      (setmangry()'s priest arm). NOT STAGED: the real bolt kill
+      (the battery used a lever that calls mondead() from
+      ghod_hitsu()), and the mhurtle(), attack_checks(), bhitm()
+      and grapnel guards of BUG-3674; a bribed mercenary's mark
+      (BUG-3673).
+      (c) The glyph shuffle, the reviewer's notes: options.c
+      reset_needed_visuals() re-applies and draws before the next
+      shuffle, the same order in play under the options menu;
+      toggling customcolors or customsymbols re-applies one field
+      and shuffles all three (session 392's (b)); restnames() does
+      not range-check oc_descr_idx. curses shows no welcome
+      --More-- on a restore, so its first prompt is the keep-save
+      question.
+      (d) The callee census, read but not changed. RULED or
+      recorded before: the zombie grudge arm, is_true_ent(), the
+      whip splash, rloc_to()'s refusal of an occupied square
+      (session 357's row). Leads noted only: engulf_target() is
+      vanilla 5.0's form (c1045cc18), so a xorn standing in rock
+      can be engulfed where 0.9.3 refuses; hideunder() lets a hider
+      use terrain cover on a square with a lone cockatrice corpse;
+      move_special() gives a giant-raced shopkeeper or priest
+      BUSTDOOR. From the review of the fixes: an item first seen
+      while hallucinating stays unseen for #name (observe_object()
+      does nothing then; vanilla's 'o' arm the same); the Sanctum's
+      Amulet suggestion is for every hero, and offering it is as
+      fatal for a non-Infidel as before; the Eye of Vecna is
+      downplayed in the Sanctum; a shapeshifter stuck in a form of
+      a genocided race loses its amulet, gets the "still
+      genocided" line and then rises in its own shape. NOT READ:
+      the 305 candidate calls in functions the statement and
+      own-function censuses had read, the 232 whose line exists
+      elsewhere on the branch, and the 810 whose callee is absent
+      from the branch (the name census's ground).
+      (e) Seen in the batteries and left: the greeting still says
+      "welcome to NetHack!" and #versionshort "Unix NetHack" (the
+      branding row); a wished Excalibur blasts a chaotic Rogue on
+      delivery; "uncursed ring of protection" came as -1; an
+      Infidel cannot keep a tame ki-rin (the tester's reading:
+      lawful angels are refused or untamed for an Infidel, by
+      design); peaceful player monsters fight each other within a
+      few turns; a vampire with nothing to drain gets "You don't
+      have anything to drain." from a bare `e`; an unseen item is
+      left out of #name's letter list but its letter is accepted.
+      (f) NOT RUN: Windows, macOS and the cross builds of the seed
+      keys and the altar define (the push's CI), VMS (by reading),
+      the chroot installer, a desktop build's altars on a terminal.
 - [ ] LOW: session 403's residue, a killing blow angers nobody
       (minted 2026-12-20). Record only; nothing here is a
       regression of the session's fixes.
+      UPDATE 2026-12-21 (session 404): (d) is FIXED (BUG-3672,
+      ruled "charge at the kill": a Convict's hit-then-kill now
+      costs what the one-blow kill costs) and (h) is FIXED
+      (BUG-3674: hmon_hitmon() and six sibling sites test for a
+      dead target after wakeup()).
       (a) The hero's other direct attacks still anger BEFORE their
       damage, vanilla's order: explosions and zaps
       (zap_over_floor()'s wakeup, bhitm()), polyself.c dogaze()'s
@@ -42031,6 +42159,10 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       life-saved shopkeeper now gets a full wakeup() from hmon(),
       pursuit included, and its just-untamed pet is unchanged;
       (d), (f), (g) and (h) stand.
+      UPDATE 2026-12-21 (session 404): (a) is FIXED (BUG-3671,
+      ruled "remove both": the Rogue's clause and the Convict's
+      sibling beside it are gone from setmangry(), and a
+      bare-handed F is an attack like any other).
       (a) A Rogue who uses F with nothing wielded never angers a
       peaceful: setmangry() skips its anger block for
       `Role_if(PM_ROGUE) && !uwep && svc.context.forcefight &&
@@ -42437,6 +42569,13 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       with pettype:none, not looked into.
 - [ ] LOW: session 394's residue, upstream catch-up 9 (minted
       2026-12-16). Record only; none is a regression of the merge.
+      UPDATE 2026-12-21 (session 404): (a) is FIXED (BUG-3675:
+      dorecover() and newgame() run the pending shuffle before
+      their first docrt(); the tutorial entry is covered by the
+      same call). (b) is narrower for it: on a restore and a new
+      game nothing is drawn before the shuffle, so curses holds no
+      stale pointer there; the option commands that re-apply in
+      play are unchanged.
       (a) After a restore a gem with a borrowed look shows the
       custom glyph of its own slot until the first prompt is
       answered: the map is drawn before moveloop_core() runs the
@@ -50718,7 +50857,23 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
 
 ## Phase 6 - Infra and server
 
-- [ ] serverseed persistence (+ hints install parity memory)
+- [x] serverseed persistence (+ hints install parity memory)
+      DONE 2026-12-21 (session 404, BUG-3668; commit pending). 0.9.3's
+      server seed is ported whole: the sysconf keys SERVERSEED and
+      SERVERSEED_FILE (sysconf only), read_serverseed_file(), the
+      seed in coord_hash() and in nameshk(), and the generated
+      dat/serverseed, which the build writes once and keeps, so every
+      install from one tree carries the same seed. RULED: the game's
+      own random share of the seed is kept and SAVED
+      (svc.context.serverseed_mix; 0.9.3 lost it at the first
+      restore, BUG-3669). The install parity of the memory note is
+      narrower here: only the two hints files that install the
+      server's sysconf (hints/hardfought, hints/linux-debug) and
+      install-to-chroot.sh copy the seed; the desktop sysconf keeps
+      both keys commented out, so linux.501, macOS, the MIPS package
+      and Windows need no seed file. `make update` installs the seed
+      only where none is there yet (the reviewer's MEDIUM). Battery
+      in the sysconf row below.
 - [ ] hints reconciliation (EvilHack vs NetHack50 hardfought hints;
       hints/hardfought + linux-debug + linux-minimal exist in BOTH
       trees; EvilHack-only hints needing re-derive: linux-chroot,
@@ -50740,7 +50895,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       /nh500.0-hdf. linux.500 / macOS.500 builds get
       vanilla's defaults back (-g, tty only, playground / ~/nh/install).
       Keep the includes vanilla on later catch-ups.
-- [ ] sysconf reconciliation (minted 2026-10-21, session 249, ruled
+- [x] sysconf reconciliation (minted 2026-10-21, session 249, ruled
       with the sparkle slice). The adopted sys/unix/sysconf is the
       Hardfought vanilla server's. Session 249 restored master's
       OPTIONS block (BUG-2489). Still different from master:
@@ -50770,6 +50925,39 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       in the battery and the same on master: no dump URL line reaches
       the livelog, because neither file sets DUMPLOGURL
       (livelog_dump_url() returns without one).
+      CLOSED 2026-12-21 (session 404, BUG-3667 to 3670; commit
+      pending; AskUserQuestion, both sysconf rulings as recommended).
+      (1) LLC_TURNS is PORTED (BUG-3667): the field, the sysconf key
+      and 0.9.3's exact test in livelog_add(); a conduct line that
+      is also a wish, a genocide or an artifact is still written,
+      and #chronicle and the dumplog keep every event.
+      sysconf.hardfought has LLC_TURNS=3000; the desktop and VMS
+      files carry the key commented out. (2) The server seed is
+      PORTED (BUG-3668, the row above). Two 0.9.3 faults found on
+      the way are closed here and frozen-unfixed there: the per-game
+      share lost at the first restore (BUG-3669) and SERVERSEED
+      accepted from a player's own rc file (BUG-3670; the loser is a
+      player with that line in their rc, who now gets an "Unknown
+      config statement" screen). (3) The five 5.0-only keys: RULED
+      KEEP ALL FIVE as the Hardfought 5.0 server has them
+      (MAX_REROLL_RATE=10 active; MSGHANDLER, HIDEUSAGE,
+      CRASHREPORTURL and PORTABLE_DEVICE_PATHS commented out; the
+      nethack.org URL in the comment is the branding row's). No file
+      change for them. Review: CONDITIONAL PASS (one MEDIUM, `make
+      update` recreating a sysconf without the seed, folded), delta
+      pass PASS. Battery (PRE on binary 2acddd9c, POST on c79ef2e4,
+      tester A in two phases, nine legs, all PASS, no paniclog):
+      PRE a meal at turn 1 wrote "ate for the first time"; POST no
+      such line, the wish line written, #chronicle shows both; with
+      LLC_TURNS=50 a meal at turn 63 is written; LLC_TURNS=-5 stops
+      the game at start-up naming line 144. The seed: no start-up
+      line, sysopt.serverseed = the file's number, the share and
+      coord_hash(10, 10, 5) identical across a save and restore, a
+      new game rolls another share; the file moved aside gives one
+      "SERVERSEED_FILE: cannot open" line and the seed 100;
+      SERVERSEED=5 in an rc is refused; four Minetown shopkeepers
+      named. Not run: Windows, macOS and the cross builds (the push's
+      CI), VMS (by reading), the chroot installer.
 - [x] Emergency-save recovery vs 5.0 SELF_RECOVER + CRASHREPORT
       DONE 2026-10-25 (BUG-2585, maintainer rulings via
       AskUserQuestion). VERDICT, level-file recovery: the branch's
@@ -51555,6 +51743,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-19 | Flung monsters and five placements of the hero cross a door's frame diagonally where a step cannot (session 400; shown on the branch's old build, by reading on upstream): mhurtle_step() has no door test at all; drag_ball()'s jerk-back, float_down_core()'s pull to the ball, landing_spot()'s enexto() fallback and mattacku()'s ceiling-hider drop put the hero on a diagonal neighbour through a frame; hurtle_step()'s way-in test looks for D_ISOPEN only, so on the Rogue level, whose doorways test_move() and mfndpos() treat as framed, a flung hero enters one diagonally. The hero's way out is the 2026-11-15 row | fixed on the branch by ruling (BUG-3650 to 3653, ff0679097); not sent; no patch cut (a design ruling); triage pending |
 | 2026-12-19 | hurtle_step() calls in_out_region() for the square ahead before it tests for a wall, a door or a monster there, so a hero stopped on the first step has had a gas cloud's enter or leave callback run for a square he never reached, and hurtle_core() resyncs only when he moved (session 400; the code reviewer's find, by reading; the same order in Official_nh50) | open (vanilla's own; session 400's residue row (a)); not sent; no patch cut; needs a repro on unmodified upstream |
 | 2026-12-20 | Kills inside a callee of the hero's blow find the target unangered, an extension of the 2026-10-12 row (session 402; SEEN on the branch's old build for the potion, by reading on Official_nh50, whose code is the same at each site): hmon_hitmon_potion() -> potionhit() -> killed(mon) for a WIELDED potion of acid or holy water, where the survivor's `if (angermon) wakeup(mon, TRUE)` comes after; the thrown pyrolisk egg's `explode(mon->mx, mon->my, -11, ...)`, a monster-typed blast whose zap_over_floor() angers nobody and whose kill arm runs xkilled() on a peaceful; and Mb_hit()'s cancel_monst() on a shapeshifter that dies of reverting. Each is scored as a peaceful kill (murder) where a two-blow kill is a hostile one. Fix on the branch: setmangry(mon, TRUE) before potionhit()'s killed() lines for POTHIT_HERO_BASH, before the egg's explode(), and before Magicbane's cancel_monst() (BUG-3656, 3657, 3658). wakeup() cannot be used early on a target that may live: it would fire a temple priest's ghod_hitsu() before the effect. | WITHDRAWN 2026-12-20 (session 403, by ruling): a kill inside the blow is rightly a murder, so vanilla's scoring here is no bug, and the branch's anger calls are gone again (BUG-3664). Nothing to send; the Elbereth and witness half is in the 2026-10-12 row |
+| 2026-12-21 | After wakeup(mon, TRUE) the hero's attack code goes on with a temple priest whom his god's bolt has just killed (session 404; by reading on Official_nh50 at 332f0fd13, whose code is the same at each site; on the branch SEEN fixed through a gdb lever that kills the priest inside ghod_hitsu()): wakeup() calls ghod_hitsu() for a peaceful priest in his temple, the bolt can pass over him or bounce back from a reflecting hero, and zhitm() adds destroy_items() damage even when he resists the lightning (a polymorphed priest resists nothing). hmon_hitmon()'s tail then calls mhitm_knockback() and returns "survived", so hmon() and known_hitum() treat him as alive, and its early-return branch does the same; attack_checks() returns FALSE after waking a sensed hider; mhurtle() stuns and flings him; openfallingtrap() calls mintrap() on him (down the trap door, with the wand learned); bhitm()'s tail calls m_respond(); use_grapple()'s two monster arms ignore attack_checks() and go on to rloc_to() or thitmonst(), a second kill; vanilla's hmonas() also wakes ahead of each natural attack and attacks on. Fix on the branch: a DEADMONSTER() test after each of those wakeups (BUG-3674). | no patch cut; by reading only - a repro on unmodified upstream (a priest carrying a wand or ring to blow up, few hit points, the bolt's line over him) comes first |
+| 2026-12-21 | A restore and a new game draw the map before the player's glyph customizations are shuffled onto the game's object looks (session 404; SEEN on the branch's build before the fix in tty and curses, by reading on upstream's head 6f2edd957, whose only maybe_shuffle_customizations() call is the one in moveloop_core()): dorecover() calls docrt() and then welcome() and wizard mode's "keep the save file?" question, newgame() calls docrt() and then the reroll menu and com_pager("legacy"), and maybe_do_tutorial() draws before the first turn as well. With `OPTIONS=symset:Enhanced1` and `OPTIONS=glyph:G_fluorite:U+25C6`, in a game where fluorite borrowed another gem's look, the fluorite is drawn as U+25C6 under those prompts and as `*` once play resumes; it is also the window in which curses' per-cell copy of a glyph pointer outlives the shuffle's free. Fix on the branch: maybe_shuffle_customizations() right before the first docrt() in dorecover() and in newgame(), the moveloop_core() call kept (BUG-3675). | no patch cut; run the two captures on unmodified upstream first |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -52348,6 +52538,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-19 | The line-drawing symsets' wall colors (Phase 2 session 401, a maintainer report - "the walls in the valley and gehennom are red instead of black like in 0.9.3" - with a request for a summary of colored walls on both trees; AskUserQuestion x1 with two questions, one as recommended; plan approved). (0) START: tree clean at 1a70575ce, var/save empty. (1) THE SUMMARY, shown before the questions: wall colors by place and by room type, 0.9.3 against the branch with the default symbols and with the seven stock line-drawing symsets. Three differences in all: the symset override (Valley and Gehennom red, Sokoban blue, Fort Ludios yellow), Vlad's rust shade on 256 colors (waits for the customcolor row) and the Wizard's Tower's dead magenta (ruled gray, session 389). (2) THE FIX'S SHAPE, two options: STRIP THE WALL COLORS FROM dat/symbols (recommended; taken - no code, and a player's own glyph color line still beats the game's color, as CUSTOMCOLOR does in 0.9.3; cost: the file moves further from vanilla's) over the game's color always winning (one hunk in map_glyphinfo() dropping a wall glyph's customcolor where themed_color() answers; the file stays vanilla's; a player could no longer recolor a wall the game colors). (3) FORT LUDIOS, three options: YELLOW EVERYWHERE, a new EvilHack place rule beyond 0.9.3, the default symbols included (taken) over gray as 0.9.3 (recommended) and over leaving it to the symset (yellow or pale cyan with the seven, gray with the default symbols). (4) THE PLAN, approved as written; decided in it and flagged for veto: Sokoban goes back to 0.9.3's cyan under the seven sets; the launches (a PRE playground with the old file, five POST legs) were approved with it. NOT ASKED: the reviewer's LOW notes - the comment's wording fixed; Enhanced1's kept G_ lines now repeat its S_ lines and stay, for a small diff; with no symset loaded 5.0 takes no glyph color line at all, so the override of ruling (2) exists under a named symset only (the battery showed it under DECgraphics) - said in the hand-off. |
 | 2026-12-20 | The kills inside a blow anger their target first (Phase 2 session 402, "resume phase 2"; AskUserQuestion x2 with four questions, all as recommended; plan approved). (0) START: tree clean and pushed at 93598eebc, CI run 50585959678 green on all nine, installed binary a34cca50, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK: the pre-kill anger gaps (session 218's LOW row), as recommended, over a restored gem's glyph, the sysconf leftovers and the 3DS port. (2) THREE RULINGS in one round, after reading each route on both trees: POTIONS - bashed only, as 0.9.3; a wielded potion whose contents kill a peaceful costs what any killing blow costs, and a thrown or kicked one stays a murder with "You murderer!" and the lost telepathy, as on 0.9.3 and vanilla (rejected: bashed and thrown alike, the way a thrown dagger already is). TELEKINESIS - a cockatrice corpse or egg pushed into a monster angers it like every other pushed object, the stoning a hostile kill and a survivor hostile; a 0.9.3 bug left frozen-unfixed (rejected: leave it the one strike that never angers). KILL CREDIT - found while reading: a monster's blow that breaks another monster's glass gauntlets over its cockatrice corpse is nobody's kill, where the hero got experience or a murder (rejected: record only). (3) NOT ASKED, folded and said in the hand-off: missum() wakes its target before the deflecting glove can break, 0.9.3's order too - the reviewer asked for a ruling, taken as covered by the telekinesis ruling's reason (an attack angers its target first), a sleeping target left as it is; the web gate's carve-out; a stop in kick_monster()'s two-kick loop at a target the first kick's deflection stoned (not in the approved plan); and the grammar of "gauntlets fracture and shatters!", its own commit. (4) NOT ASKED, recorded in the residue row: a Rogue's empty-handed F never angers a peaceful on either tree (needs its own ruling); "cursed potions turns against you". |
 | 2026-12-20 | A killing blow angers nobody; killing a peaceful is a murder (Phase 2 session 403, the same day, begun from the maintainer's question after session 402's hand-off; one free-text ruling, AskUserQuestion x1 with three questions, all as recommended; plan approved; one request afterwards). (0) THE QUESTION: "if you one-shot kill a monster, do they even have time to get angry first? what do you think? tell me how that should play out logically". ANSWERED: no; "anger" bundles the victim's reaction (only a survivor has one), the hero's deed (judged on what the victim was when struck) and the witnesses and vows (which hold whether or not the victim lives); and the real fault is that EvilHack re-scores an angered always-peaceful monster as a renegade worth +15, which vanilla never does and 0.9.3 has done only since 2026-03-15 - with it, anger-first turned every melee murder into a +10 reward. A claim in the same exchange was corrected first: vanilla's hit-then-kill is a murder, not +14. (1) FREE-TEXT RULING: "we need to revert the code that angers a peaceful on a one-shot kill, and it looks like 0.9.3 had this wrong as well to some degree. one-shot blow should be murder; no anger because the target is no longer alive to even become angry". (2) HIT-THEN-KILL: still a murder - a peaceful the hero angers by attacking it keeps the standing it had, the attacked monster only, at the cost of one new flag bit (rejected: also witnesses and the watch the hero's deeds angered; one blow only, leaving two blows at +10). (3) ON THE KILL: both - Elbereth fades with the hypocrisy and peaceful witnesses react, after the kill line, the victim untouched (rejected: Elbereth only; witnesses only; neither, as vanilla 5.0). (4) KICKS AND NATURAL ATTACKS: the same rule in this slice (rejected: leave them and record a row). (5) REQUEST after the battery: a one-blow murder said "You feel guilty." twice - "lets fix that as well please"; done directly, with no new plan. SUPERSEDES the 2026-10-12 rulings "anger every hit" and "renegade scoring kept", and session 402's rulings on the bashed potion and the telekinesis push; session 402's kill credit ruling stands. NOT ASKED, decided in the plan or folded from review and said in the hand-off: an accidental bump sets no mark; quest guardians angered over their leader are not marked; a missed polymorphed kick angers before missum() so that it still gives neither bolt nor pursuit; a pet the blow has just lost is treated as the pet it was. NOT ASKED, recorded in the residue row for a later ruling: a Convict's hit-then-kill is slightly cheaper than one blow; explosions, zaps, the fiery gaze and polymorphed spells still print their anger line first. |
+| 2026-12-21 | Four slices and a census (Phase 2 session 404, "resume phase 2"; AskUserQuestion x3 with eight questions - the pick took all four slices where one was recommended, the other seven as recommended; three plans approved). (0) START: tree clean and pushed at c0f180f5a, CI run 50690241404 green on all nine, installed binary 2acddd9c, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK (one multiSelect question): ALL FOUR offered slices - the sysconf leftovers, the anger leftovers of sessions 402 and 403, the restored gem's glyph, the callee-set census. (2) RULED, round one (four questions): the server seed's per-game share is KEPT AND SAVED (over 0.9.3's unsaved share and over no share at all); the five 5.0-only sysconf keys KEEP ALL FIVE as the Hardfought 5.0 server has them (over hiding the usage help and over trimming the server's file); setmangry()'s two F-to-steal clauses REMOVE BOTH (over the Rogue's only and over 0.9.3's); a Convict's kill of a peaceful is CHARGED AT THE KILL (over nothing either way and over leaving it). (3) Made without a question: the dead-after-wakeup guards (a bug, vanilla's too) with the reviewers' siblings in mhurtle(), attack_checks(), bhitm() and the grapnel; set_malign() at a mercenary's bribe; `make update` installing the seed where none is yet; both seed keys sysconf-only. (4) The gem glyph needed no ruling (what the player sees after the first prompt is unchanged). (5) THE CENSUS, read-only: 114 calls read, six gaps and one lead confirmed by re-reading. RULED, round two (three questions): PORT ALL THREE lost rules - the tin opener and the hero's diet, genocide and a monster's race, #name on an unseen item; PUT BACK ALL THREE display items - the Infidel's ring prompt, the Sanctum's offering prompt, altar colours on every build; Conflict takes 0.9.3's rule of 2019 to APRIL 2025 (a second roll, or a grudge) over 0.9.3's present line (c5366037b, both at once) and over the branch's vanilla rule. FOLDED UNDER THE GENOCIDE RULING, beyond 0.9.3, and flagged for veto in the hand-off: an amulet of life saving does not save a monster of a genocided race. (6) Corrections made on the way: the saved share fills a hole in the context struct, so old saves are not refused (the question had said they would be); the wakeup fault is vanilla's as well (the plan had first called it EvilHack's own); a symset change in play drops the config file's glyph lines (session 392's residue), which the glyph plan had assumed is re-applied. BUG-3667 to 3682; eleven code commits and the tracker's (pending). |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
