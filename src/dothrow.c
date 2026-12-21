@@ -1458,6 +1458,10 @@ mhurtle(struct monst *mon, int dx, int dy, int range)
         return;
 
     wakeup(mon, !svc.context.mon_moving);
+    /* an angered temple priest's god answers with a bolt, which can
+       strike the priest down first */
+    if (DEADMONSTER(mon))
+        return;
     /* at the very least, debilitate the monster; unique monsters
        resist stun most of the time and only lose one action instead
        of all accumulated movement, preventing indefinite stun-locking

@@ -1054,8 +1054,10 @@ bhitm(struct monst *mtmp, struct obj *otmp)
         if (!already_woke)
             wakeup(mtmp, helpful_gesture ? FALSE : TRUE);
         /* a target sent off the level (knocked down a hole, banished,
-           or into limbo) has no spot left to respond from */
-        if (mtmp->mx)
+           or into limbo) has no spot left to respond from, and a temple
+           priest struck down by the bolt his god answers the anger with
+           does not respond either */
+        if (mtmp->mx && !DEADMONSTER(mtmp))
             m_respond(mtmp);
         /* helping a shopkeeper from outside his shop is not an attack;
            a banished one still gives chase */

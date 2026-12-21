@@ -5113,6 +5113,11 @@ use_grapple(struct obj *obj)
             flags.confirm = FALSE;
             (void) attack_checks(mtmp, uwep);
             flags.confirm = save_confirm;
+            /* attack_checks() angers its target, and an angered temple
+               priest's god answers with a bolt, which can strike the
+               priest down first */
+            if (DEADMONSTER(mtmp))
+                return ECMD_TIME;
             check_caitiff(mtmp); /* despite fact there's no damage */
             You("pull in %s!", mon_nam(mtmp));
             mtmp->mundetected = 0;
@@ -5123,6 +5128,9 @@ use_grapple(struct obj *obj)
             flags.confirm = FALSE;
             (void) attack_checks(mtmp, uwep);
             flags.confirm = save_confirm;
+            /* as above: the bolt may have left nothing to hit */
+            if (DEADMONSTER(mtmp))
+                return ECMD_TIME;
             (void) thitmonst(mtmp, uwep);
             return ECMD_TIME;
         }

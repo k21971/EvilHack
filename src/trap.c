@@ -7728,13 +7728,21 @@ openfallingtrap(
         dotrap(t, FORCETRAP);
         result = (u.utrap != 0);
     } else {
+        boolean seen;
+
         if (mon->mtrapped)
             return FALSE; /* already trapped */
         /* you notice it if you see the trap close/tremble/whatever
            or if you sense the monster who becomes trapped */
-        *noticed = cansee(t->tx, t->ty) || canspotmon(mon);
+        seen = cansee(t->tx, t->ty) || canspotmon(mon);
         /* monster will be angered; mintrap doesn't handle that */
         wakeup(mon, TRUE);
+        /* an angered temple priest's god answers with a bolt, which can
+           strike the priest down first; the trap never goes off, so
+           there is nothing to notice */
+        if (DEADMONSTER(mon))
+            return TRUE;
+        *noticed = seen;
         result = (mintrap(mon, FORCETRAP) != Trap_Effect_Finished);
         /* mon might now be on the migrating monsters list */
     }

@@ -351,6 +351,10 @@ attack_checks(
     if ((mtmp->mundetected || M_AP_TYPE(mtmp)) && sensemon(mtmp)) {
         mtmp->mundetected = 0;
         wakeup(mtmp, TRUE);
+        /* an angered temple priest's god answers with a bolt, which
+           can strike the priest down first; nothing is left to attack */
+        if (DEADMONSTER(mtmp))
+            return TRUE;
     }
 
     if (flags.confirm && mtmp->mpeaceful
@@ -2766,8 +2770,13 @@ hmon_hitmon(
            camera, an artifact's harmless swipe, a petrifying corpse or
            egg the target survived, a pyrolisk egg, a stone missile), so
            it wakes and angers the target as the tail below does */
-        if (hmd.retval && !DEADMONSTER(mon) && !mon_offmap(mon))
+        if (hmd.retval && !DEADMONSTER(mon) && !mon_offmap(mon)) {
             wakeup(mon, TRUE);
+            /* an angered temple priest's god answers with a bolt, which
+               can strike the priest down first */
+            if (DEADMONSTER(mon))
+                hmd.retval = FALSE;
+        }
         return hmd.retval;
     }
 
@@ -3148,9 +3157,14 @@ hmon_hitmon(
         int hitflags = M_ATTK_HIT;
 
         wakeup(mon, TRUE);
-        if (maybe_knockback
-            && mhitm_knockback(&gy.youmonst, mon, gy.youmonst.data->mattk,
-                               &hitflags, TRUE)) {
+        /* an angered temple priest's god answers with a bolt, which can
+           strike the priest down first; nothing is left to knock back */
+        if (DEADMONSTER(mon)) {
+            hmd.destroyed = TRUE;
+        } else if (maybe_knockback
+                   && mhitm_knockback(&gy.youmonst, mon,
+                                      gy.youmonst.data->mattk,
+                                      &hitflags, TRUE)) {
             if ((hitflags & M_ATTK_DEF_DIED) != 0)
                 hmd.destroyed = TRUE;
         }
