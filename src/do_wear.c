@@ -5006,7 +5006,8 @@ inaccessible_equipment(
         "need to take off %s to %s %s.";
     char buf[BUFSZ];
     boolean anycovering = !only_if_known_cursed; /* more comprehensible... */
-#define BLOCKSACCESS(x) (anycovering || ((x)->cursed && (x)->bknown))
+/* cursed(): a curse does not bind an Infidel's gear */
+#define BLOCKSACCESS(x) (anycovering || (cursed((x), TRUE) && (x)->bknown))
 
     if (!obj || !obj->owornmask)
         return FALSE; /* not inaccessible */
