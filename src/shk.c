@@ -81,6 +81,8 @@ staticfn void clear_unpaid_obj(struct monst *, struct obj *);
 staticfn void clear_unpaid(struct monst *, struct obj *);
 staticfn void clear_no_charge_obj(struct monst *, struct obj *);
 staticfn void clear_no_charge(struct monst *, struct obj *);
+staticfn void leave_one_shop(char *, boolean) NONNULLARG1;
+staticfn boolean enter_one_shop(char *, const char *) NONNULLARG12;
 staticfn void bill_pet_goods(struct obj *, struct monst *, boolean, long *,
                              long *, long *) NONNULLPTRS;
 staticfn long heros_gold(struct obj *) NONNULLARG1;
@@ -650,8 +652,26 @@ inside_shop(coordxy x, coordxy y)
     return rno;
 }
 
+/* called from check_special_room(hack.c); a gap in a wall can belong to
+   two shops, and leaving from there leaves both */
 void
 u_left_shop(char *leavestring, boolean newlev)
+{
+    char left[5], *p; /* sized like u.ushops_left[] */
+
+    if (!*leavestring) {
+        leave_one_shop(leavestring, newlev);
+        return;
+    }
+    Strcpy(left, leavestring);
+    for (p = left; *p; ++p)
+        leave_one_shop(p, newlev);
+}
+
+staticfn void
+leave_one_shop(
+    char *leavestring, /* only the first letter counts */
+    boolean newlev)
 {
     struct monst *shkp;
     struct eshk *eshkp;
@@ -846,17 +866,46 @@ deserted_shop(/*const*/ char *enterstring)
           !n ? "deserted" : "untended");
 }
 
-/* called from check_special_room(hack.c) */
+/* called from check_special_room(hack.c); a gap in a wall can belong to
+   two shops, and each shopkeeper has his say there */
 void
 u_entered_shop(char *enterstring)
 {
     static char empty_shops[5];
-    struct monst *shkp;
-    struct eshk *eshkp;
-    int rt;
+    char entered[5], untended[5], /* sized like u.ushops_entered[] */
+         *p, *q = untended;
 
     if (!*enterstring)
         return;
+
+    /* a shopkeeper's extra move can come back here, so work from a copy */
+    Strcpy(entered, enterstring);
+    for (p = entered; *p; ++p) {
+        /* the hero might have been moved during the one before */
+        if (p > entered && !strchr(in_rooms(u.ux, u.uy, SHOPBASE), *p))
+            continue;
+        if (!enter_one_shop(p, empty_shops))
+            *q++ = *p;
+    }
+    *q = '\0';
+    /* remember these, to tell of an untended shop only once; the list stays
+       as it is while the hero goes back and forth between two of them */
+    for (p = untended; *p; ++p)
+        if (!strchr(empty_shops, *p)) {
+            Strcpy(empty_shops, untended);
+            break;
+        }
+}
+
+/* returns False if nobody is minding the shop, otherwise True */
+staticfn boolean
+enter_one_shop(
+    char *enterstring, /* only the first letter counts */
+    const char *empty_shops)
+{
+    struct monst *shkp;
+    struct eshk *eshkp;
+    int rt;
 
     shkp = shop_keeper(*enterstring);
     if (!shkp) {
@@ -864,9 +913,8 @@ u_entered_shop(char *enterstring)
             && (in_rooms(u.ux, u.uy, SHOPBASE)
                 != in_rooms(u.ux0, u.uy0, SHOPBASE)))
             deserted_shop(enterstring);
-        Strcpy(empty_shops, u.ushops);
         remove_ushop(*enterstring);
-        return;
+        return FALSE;
     }
 
     eshkp = ESHK(shkp);
@@ -878,9 +926,8 @@ u_entered_shop(char *enterstring)
     if (!inhishop(shkp)) {
         if (!strchr(empty_shops, *enterstring))
             deserted_shop(enterstring);
-        Strcpy(empty_shops, u.ushops);
         remove_ushop(*enterstring);
-        return;
+        return FALSE;
     }
     record_achievement(ACH_SHOP);
 
@@ -894,7 +941,7 @@ u_entered_shop(char *enterstring)
     }
 
     if (muteshk(shkp) || eshkp->following)
-        return; /* no dialog */
+        return TRUE; /* no dialog */
 
     if (Invis) {
         pline("%s senses your presence.", Shknam(shkp));
@@ -905,7 +952,7 @@ u_entered_shop(char *enterstring)
             pline("%s stands firm as if %s knows you are there.",
                   Shknam(shkp), noit_mhe(shkp));
         }
-        return;
+        return TRUE;
     }
 
     if (shk_bans_on_sight())
@@ -1031,7 +1078,7 @@ u_entered_shop(char *enterstring)
         if (should_block)
             (void) dochug(shkp); /* shk gets extra move */
     }
-    return;
+    return TRUE;
 }
 
 /* called when removing a pick-axe or mattock from a container */
