@@ -1321,8 +1321,9 @@ makelevel(void)
                          TRUE, VAULT, FALSE);
                 svl.level.flags.has_vault = 1;
                 ++room_threshold;
+                /* its gold comes with the stock of the other special rooms
+                   at the end; filling it here too would double it */
                 svr.rooms[svn.nroom - 1].needfill = FILL_NORMAL;
-                fill_special_room(&svr.rooms[svn.nroom - 1]);
                 mk_knox_portal(gv.vault_x + w, gv.vault_y + h);
                 if (!svl.level.flags.noteleport && !rn2(3))
                     makevtele();
