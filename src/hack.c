@@ -629,6 +629,10 @@ moverock_core(coordxy sx, coordxy sy)
                     } else {
                         if (costly)
                             stolen_value(otmp, rx, ry, !ttmp->tseen, FALSE);
+                        else if (otmp->unpaid)
+                            /* on the bill since it was pushed to the shop's
+                               edge; see dopush() */
+                            stolen_value(otmp, sx, sy, TRUE, FALSE);
                         obj_extract_self(otmp);
                         add_to_migration(otmp);
                         get_level(&dest, newlev);

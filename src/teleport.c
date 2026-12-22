@@ -2510,7 +2510,7 @@ rloco(struct obj *obj)
            stays there, and the hero's own things need no mark once they
            are off a shop's floor */
         if (svc.context.mon_moving && (objinshop || onboundary)) {
-            unbill_for_shk(obj, shkp);
+            (void) unbill_for_shk(obj, shkp);
             if (!costly_spot(tx, ty)) {
                 obj->no_charge = 0;
                 if (Has_contents(obj))

@@ -1845,8 +1845,8 @@ impact_drop(
 {
     schar toloc;
     struct obj *obj, *obj2;
-    struct monst *shkp;
-    long oct, dct, price, debit, robbed;
+    struct monst *shkp, *owner, *creditor = (struct monst *) 0;
+    long oct, dct, price, debit, robbed, lost, owed = 0L;
     boolean angry, costly, isrock, by_mon;
     coord cc;
 
@@ -1911,7 +1911,22 @@ impact_drop(
             continue;
         obj_extract_self(obj);
 
-        if (costly) {
+        /* what is on a shopkeeper's bill can't stay on it once it has left
+           the level; when he isn't the one minding this square (he is out
+           of his shop, or the goods lie at his door or in another shop),
+           the hero owes him what it was billed at, or nothing when a
+           monster did it */
+        owner = obj_billed_by(obj, TRUE);
+        if (owner && (!costly || owner != shkp)) {
+            if (creditor && owner != creditor) {
+                owe_for_goods_lost(creditor, owed);
+                owed = 0L;
+            }
+            creditor = owner;
+            lost = unbill_for_shk(obj, owner);
+            if (!by_mon)
+                owed += lost;
+        } else if (costly) {
             if (!by_mon)
                 price += stolen_value(obj, x, y,
                                       (costly_spot(u.ux, u.uy)
@@ -1919,13 +1934,13 @@ impact_drop(
                                                 *in_rooms(x, y, SHOPBASE))),
                                       TRUE);
             else if (shkp)
-                unbill_for_shk(obj, shkp);
-            /* set obj->no_charge to 0 */
-            if (Has_contents(obj))
-                picked_container(obj); /* does the right thing */
-            if (obj->oclass != COIN_CLASS)
-                obj->no_charge = 0;
+                (void) unbill_for_shk(obj, shkp);
         }
+        /* set obj->no_charge to 0 */
+        if (Has_contents(obj))
+            picked_container(obj); /* does the right thing */
+        if (obj->oclass != COIN_CLASS)
+            obj->no_charge = 0;
 
         add_to_migration(obj);
         obj->ox = cc.x;
@@ -1951,6 +1966,8 @@ impact_drop(
                   dct == 1L ? "objects falls" : what, gg.gate_str);
     }
 
+    if (creditor)
+        owe_for_goods_lost(creditor, owed);
     if (costly && shkp && price) {
         if (ESHK(shkp)->robbed > robbed) {
             You("removed %ld %s worth of goods!", price, currency(price));

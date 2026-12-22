@@ -3368,7 +3368,8 @@ extern boolean billable(struct monst **, struct obj *, char,
 extern void addtobill(struct obj *, boolean, boolean, boolean) NONNULLARG1;
 extern void splitbill(struct obj *, struct obj *) NONNULLARG12;
 extern void subfrombill(struct obj *, struct monst *) NONNULLARG12;
-extern void unbill_for_shk(struct obj *, struct monst *) NONNULLARG12;
+extern long unbill_for_shk(struct obj *, struct monst *) NONNULLARG12;
+extern void owe_for_goods_lost(struct monst *, long) NONNULLARG1;
 extern void mon_returns_obj(struct obj *, coordxy, coordxy) NONNULLARG1;
 extern boolean obj_held_by_mon(struct obj *) NONNULLARG1;
 extern void set_heros_goods(struct obj *, boolean) NONNULLARG1;

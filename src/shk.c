@@ -4376,17 +4376,39 @@ subfrombill(struct obj *obj, struct monst *shkp)
 }
 
 /* take obj, and whatever unpaid it holds, off shkp's bill; an entry
-   that some other shopkeeper's bill holds is left alone */
-void
+   that some other shopkeeper's bill holds is left alone; returns the
+   price of what came off, without the used up part of a stack: that
+   stays billed */
+long
 unbill_for_shk(struct obj *obj, struct monst *shkp)
 {
     struct obj *otmp;
+    struct bill_x *bp;
+    long value = 0L;
 
-    if (obj->unpaid && onbill(obj, shkp, TRUE))
+    if (obj->unpaid && (bp = onbill(obj, shkp, TRUE)) != 0) {
+        value = min(bp->bquan, obj->quan) * bp->price;
         sub_one_frombill(obj, shkp);
+    }
     if (Has_contents(obj))
         for (otmp = obj->cobj; otmp; otmp = otmp->nobj)
-            unbill_for_shk(otmp, shkp);
+            value += unbill_for_shk(otmp, shkp);
+    return value;
+}
+
+/* goods that were on shkp's bill are gone from the level: what
+   unbill_for_shk() took off it is a debt now, less the hero's credit */
+void
+owe_for_goods_lost(struct monst *shkp, long amt)
+{
+    if (amt <= 0L || (amt = check_credit(amt, shkp)) <= 0L)
+        return;
+    /* an angry shopkeeper's charges all go here, as in stolen_value() */
+    if (ANGRY(shkp))
+        ESHK(shkp)->robbed += amt;
+    else
+        ESHK(shkp)->debit += amt;
+    You("owe %s %ld %s for goods lost.", shkname(shkp), amt, currency(amt));
 }
 
 /* a monster is putting obj down at <x,y>; inside the shop whose bill it
@@ -4401,7 +4423,7 @@ mon_returns_obj(struct obj *obj, coordxy x, coordxy y)
     if (!is_unpaid(obj) || !costly_spot(x, y))
         return;
     if ((shkp = shop_keeper(*in_rooms(x, y, SHOPBASE))) != 0)
-        unbill_for_shk(obj, shkp);
+        (void) unbill_for_shk(obj, shkp);
 }
 
 /* bill_from_pet()'s walk through obj and what it holds: whatever is
@@ -4547,8 +4569,9 @@ stolen_container(
             /* this assumes that we're being called by stolen_value()
                (or by a recursive call to self on behalf of it) where
                the cost of this object is about to be added to shop
-               debt in place of having it remain on the current bill */
-            billamt = bp->bquan * bp->price;
+               debt in place of having it remain on the current bill;
+               the used up part of a stack does remain there */
+            billamt = min(bp->bquan, otmp->quan) * bp->price;
             sub_one_frombill(otmp, shkp); /* avoid double billing */
         }
 
@@ -4602,8 +4625,9 @@ stolen_value(
            we need to check bill before deciding that shk doesn't care */
         if ((bp = onbill(obj, shkp, FALSE)) != 0) {
             assert(shkp != NULL); /* onbill() found shkp so it's not Null */
-            /* shk does care; take obj off bill to avoid double billing */
-            billamt = bp->bquan * bp->price;
+            /* shk does care; take obj off bill to avoid double billing;
+               the used up part of a stack stays on it */
+            billamt = min(bp->bquan, obj->quan) * bp->price;
             sub_one_frombill(obj, shkp);
         }
         /* with no shopkeeper there is nobody to owe */
