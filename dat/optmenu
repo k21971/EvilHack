@@ -7,7 +7,7 @@
  The full options menu shows the current value for all options and
  lets you pick ones that you'd like to change.  Picking them doesn't
  make any changes though.  That will take place once you close the
- menu.  For most of NetHack's interfaces, closing the menu is done
+ menu.  For most of EvilHack's interfaces, closing the menu is done
  by pressing the <enter> key or <return> key; others might require
  clicking on [ok].  Pressing the <escape> key or clicking on [cancel]
  will close the menu and discard any pending changes.

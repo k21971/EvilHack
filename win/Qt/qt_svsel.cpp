@@ -64,7 +64,7 @@ NetHackQtSavedGameSelector::NetHackQtSavedGameSelector(const char **saved)
 
     char cvers[BUFSZ];
     QString qvers =
-        QString("NetHack ") + QString(version_string(cvers, sizeof cvers));
+        QString("EvilHack ") + QString(version_string(cvers, sizeof cvers));
     QLabel *vers = new QLabel(qvers, this);
     vers->setAlignment(Qt::AlignCenter);
     vbl->addWidget(vers);

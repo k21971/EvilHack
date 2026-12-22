@@ -2627,7 +2627,7 @@ lock_file(const char *filename, int whichprefix,
     lockfd = open(filename, O_RDWR);
     if (lockfd == -1) {
         HUP raw_printf("Cannot open file %s. "
-                       " Is NetHack installed correctly?",
+                       " Is EvilHack installed correctly?",
                        filename);
         gn.nesting--;
         return FALSE;
@@ -2704,7 +2704,7 @@ lock_file(const char *filename, int whichprefix,
             /* take a wild guess at the underlying cause */
             HUP perror(lockname);
             HUP raw_printf("Cannot lock %s.", filename);
-            HUP raw_printf("(Perhaps you are running NetHack from"
+            HUP raw_printf("(Perhaps you are running EvilHack from"
                            " inside the distribution package?).");
             gn.nesting--;
             return FALSE;
@@ -3555,7 +3555,7 @@ reveal_paths(int code)
 #if defined(SYSCF) || !defined(UNIX) || defined(DLB)
     const char *filep;
 #ifdef SYSCF
-    const char *gamename = (gh.hname && *gh.hname) ? gh.hname : "NetHack";
+    const char *gamename = (gh.hname && *gh.hname) ? gh.hname : "EvilHack";
 #endif
 #endif
 #if defined(PREFIXES_IN_USE)
@@ -3565,7 +3565,7 @@ reveal_paths(int code)
     char *endp, *envp, cwdbuf[PATH_MAX];
 #endif
     if (nomakedefs.git_sha) {
-        raw_printf("NetHack Git Secure Hash: %s", nomakedefs.git_sha);
+        raw_printf("EvilHack Git Secure Hash: %s", nomakedefs.git_sha);
     }
 #ifdef PREFIXES_IN_USE
     int i, maxlen = 0;

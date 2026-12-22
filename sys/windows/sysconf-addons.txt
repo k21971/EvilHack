@@ -31,8 +31,8 @@
 # The location that file synchronization locks are stored (writeable)
 #LOCKDIR=c:\ProgramData\EvilHack\1.0
 
-# URL loaded for creating reports to the NetHack DevTeam
-#CRASHREPORTURL=https://nethack.org/links/cr-5.0.1.html
+# URL loaded for creating reports to the EvilHack developers
+#CRASHREPORTURL=https://github.com/k21971/EvilHack/issues
 
 # *** WINDOWS VALUES ***
 # These replace the values given for UNIX further up: when a setting

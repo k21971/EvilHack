@@ -191,8 +191,8 @@ GREPPATH=/bin/grep
 PANICTRACE_GDB=1
 PANICTRACE_LIBC=2
 
-# URL loaded for creating reports to the NetHack DevTeam
-#CRASHREPORTURL=https://nethack.org/links/cr-5.0.1.html
+# URL loaded for creating reports to the EvilHack developers
+#CRASHREPORTURL=https://github.com/k21971/EvilHack/issues
 
 # 'portable_device_paths' is only supported for Windows.  Starting with
 # 3.6.3, nethack on Windows treats the folder containing nethack.exe and

@@ -2031,12 +2031,12 @@ dump_headers(void)
     fprintf(dumphtml_file, "<html lang=\"en\">\n<head>\n");
     fprintf(dumphtml_file, "<meta charset=\"utf-8\">\n");
     /* the player name goes through the same escaping as the body text */
-    fprintf(dumphtml_file, "<title>NetHack %s (",
+    fprintf(dumphtml_file, "<title>EvilHack %s (",
             version_string(vers, sizeof vers));
     html_dump_str(dumphtml_file, svp.plname);
     fprintf(dumphtml_file, ")</title>\n");
     fprintf(dumphtml_file,
-            "<meta name=\"generator\" content=\"NetHack %s (", vers);
+            "<meta name=\"generator\" content=\"EvilHack %s (", vers);
     html_dump_str(dumphtml_file, svp.plname);
     fprintf(dumphtml_file, ")\">\n");
     fprintf(dumphtml_file, "<meta name=\"date\" content=\"%s\">\n", iso8601);

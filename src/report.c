@@ -294,8 +294,8 @@ submit_web_report(int cos, const char *msg, const char *why)
     char temp[200];
     char temp2[200];
     int countpp = 0; /* pre and post traceback lines */
-//  URL loaded for creating reports to the NetHack DevTeam
-// CRASHREPORTURL=https://nethack.org/links/cr-5.0.1.html
+//  URL loaded for creating reports to the EvilHack developers
+// CRASHREPORTURL=https://github.com/k21971/EvilHack/issues
     if (!sysopt.crashreporturl)
         return FALSE;
     SWR_ADD(sysopt.crashreporturl);
@@ -311,7 +311,7 @@ submit_web_report(int cos, const char *msg, const char *why)
         /* msg==NULL for #bugreport */
     if (msg) {
         SWR_ADD("&subject=");
-        Sprintf(temp, "%.40s report for NetHack %.40s",
+        Sprintf(temp, "%.40s report for EvilHack %.40s",
                 msg, version_string(temp2, sizeof temp2 ));
         SWR_ADD_URIcoded(temp);
     }

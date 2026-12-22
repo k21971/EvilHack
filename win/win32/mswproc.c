@@ -1455,7 +1455,7 @@ mswin_raw_print_flush(void)
 
                     TASKDIALOGCONFIG rawprint = { 0 };
                     rawprint.cbSize = sizeof(rawprint);
-                    rawprint.pszWindowTitle = L"NetHack Path Info";
+                    rawprint.pszWindowTitle = L"EvilHack Path Info";
                     rawprint.pszMainIcon = TD_ERROR_ICON;
                     rawprint.pszContent = rawprint_text;
                     rawprint.pButtons = buttons;

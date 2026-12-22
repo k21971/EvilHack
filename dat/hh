@@ -45,7 +45,7 @@ V     version   display version number
 Control characters are depicted as '^' followed by a letter.  Depress Ctrl
 or Control like a shift key then type the letter.  Control characters are
 case-insensitive; ^D is the same as ^d, Ctrl+d is same as Ctrl+Shift+d.
-There are a few non-letter control characters; nethack uses ^[ as a synonym
+There are a few non-letter control characters; EvilHack uses ^[ as a synonym
 for Escape (or vice versa) and ^_ for #retravel but none of the others.
 
 Game commands:

@@ -259,13 +259,13 @@ curses_init_nhwindows(
 # else
 #  ifdef VERSION_STRING
     Snprintf(window_title, sizeof window_title, "%s %s",
-                "NetHack", VERSION_STRING);
+                "EvilHack", VERSION_STRING);
 #  else
     if (nomakedefs.version_string)
         Snprintf(window_title, sizeof window_title, "%s %s",
-                    "NetHack", nomakedefs.version_string);
+                    "EvilHack", nomakedefs.version_string);
     else
-        Snprintf(window_title, sizeof window_title, "%s", "NetHack");
+        Snprintf(window_title, sizeof window_title, "%s", "EvilHack");
 #  endif
        /* VERSION_STRING */
 # endif/* DEF_GAME_NAME */

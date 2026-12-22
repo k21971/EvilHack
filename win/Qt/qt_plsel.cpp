@@ -77,7 +77,7 @@ void centerOnMain(QWidget *w);
 // hack: padded with blank lines by inserting breaks above and below in
 // order to force window to be tall enough to show all the roles at once
 static const char nh_attribution[] =
-    "<br><center><big>NetHack %1</big>"
+    "<br><center><big>EvilHack %1</big>"
     "<br><small>by the NetHack DevTeam</small></center><br>";
 
 //

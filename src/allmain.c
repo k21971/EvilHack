@@ -1752,7 +1752,7 @@ newgame(void)
     return;
 }
 
-/* show "welcome [back] to NetHack" message at program startup */
+/* show "welcome [back] to EvilHack" message at program startup */
 void
 welcome(boolean new_game) /* false => restoring an old game */
 {
@@ -1815,12 +1815,12 @@ welcome(boolean new_game) /* false => restoring an old game */
                                              : gu.urole.name.m);
 
     if (u.ualign.type == A_NONE)
-        pline(new_game ? "%s %s, welcome to NetHack!  You are an%s."
-                       : "%s %s, the%s, welcome back to NetHack!",
+        pline(new_game ? "%s %s, welcome to EvilHack!  You are an%s."
+                       : "%s %s, the%s, welcome back to EvilHack!",
               Hello((struct monst *) 0), svp.plname, buf);
     else
-        pline(new_game ? "%s %s, welcome to NetHack!  You are a%s."
-                       : "%s %s, the%s, welcome back to NetHack!",
+        pline(new_game ? "%s %s, welcome to EvilHack!  You are a%s."
+                       : "%s %s, the%s, welcome back to EvilHack!",
               Hello((struct monst *) 0), svp.plname, buf);
 
     if (new_game) {

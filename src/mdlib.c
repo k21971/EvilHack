@@ -345,7 +345,7 @@ version_id_string(char *outbuf, size_t bufsz, const char *build_date)
     Strcpy(&subbuf[1], PORT_SUB_ID);
 #endif
 
-    Snprintf(outbuf, bufsz, "%s NetHack%s Version %s%s - last %s %s.",
+    Snprintf(outbuf, bufsz, "%s EvilHack%s Version %s%s - last %s %s.",
              PORT_ID, subbuf, mdlib_version_string(versbuf, "."), statusbuf,
              date_via_env ? "revision" : "build", build_date);
     return outbuf;
@@ -608,7 +608,7 @@ static const char *const build_opts[] = {
     "launch browser to report issues",
 #endif
     save_bones_compat_buf,
-    "and basic NetHack features"
+    "and basic EvilHack features"
 };
 
 staticfn int
@@ -702,7 +702,7 @@ build_options(void)
 #else
 #define STATUS_ARG ""
 #endif /* NH_DEVEL_STATUS == NH_STATUS_RELEASED */
-    Sprintf(optbuf, "%sNetHack version %d.%d.%d%s\n",
+    Sprintf(optbuf, "%sEvilHack version %d.%d.%d%s\n",
             opt_indent, VERSION_MAJOR, VERSION_MINOR, PATCHLEVEL, STATUS_ARG);
     STOREOPTTEXT(optbuf);
     Sprintf(optbuf, "Options compiled into this edition:");
@@ -811,7 +811,7 @@ build_options(void)
 #if defined(MAKEDEFS_C) || defined(FOR_RUNTIME)
     {
         static const char *const lua_info[] = {
- "", "NetHack 5.0.* uses the 'Lua' interpreter to process some data:", "",
+ "", "EvilHack uses the 'Lua' interpreter to process some data:", "",
  "    :LUACOPYRIGHT:", "",
  /*        1         2         3         4         5         6         7
   1234567890123456789012345678901234567890123456789012345678901234567890123456

@@ -2066,7 +2066,7 @@ struct ext_func_tab extcmdlist[] = {
               dovanquished,
               IFBURIED | AUTOCOMPLETE | GENERALCMD | CMD_M_PREFIX, NULL },
     { M('v'), "version",
-              "list compile time options for this version of NetHack",
+              "list compile time options for this version of EvilHack",
               doextversion, IFBURIED | AUTOCOMPLETE | GENERALCMD, NULL },
     { 'V',    "versionshort", "show version and date+time program was built",
               doversion, IFBURIED | GENERALCMD | CMD_M_PREFIX, NULL },
@@ -3122,7 +3122,7 @@ dokeylist(void)
     Snprintf(buf2, sizeof buf2, "[%s]", key2txt(key, buf));
     Sprintf(buf, "%-21s", buf2);
 #endif
-    Strcat(buf, " interrupt: break out of NetHack (SIGINT)");
+    Strcat(buf, " interrupt: break out of EvilHack (SIGINT)");
     putstr(datawin, 0, buf);
     /* keyless special key commands, if any */
     if (spkey_gap) {

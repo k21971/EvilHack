@@ -1115,7 +1115,7 @@ parse_id(
     }
     if (dump_ids) {
         if (nomakedefs.git_sha) {
-            Fprintf(fp, "NetHack Git SHA: %s\n\n",
+            Fprintf(fp, "EvilHack Git SHA: %s\n\n",
                        nomakedefs.git_sha);
         }
 

@@ -52,7 +52,7 @@ menucolors     enable MENUCOLOR pattern matching to highlight     [False]
                bold, inverse, &c even when color is unavailable or toggled off
 nudist         start your character without armor                 [False]
 null           allow nulls to be sent to your terminal             [True]
-               try turning this option off (forcing NetHack to use its own
+               try turning this option off (forcing EvilHack to use its own
                delay code) if moving objects seem to teleport across rooms
 pauper         start your character with no possessions           [False]
 perm_invent    keep inventory in a permanent window               [False]
@@ -114,7 +114,7 @@ timed_delay    on unix and VMS, use a timer instead of sending     [True]
 
 Boolean option if ALTMETA was set at compile time:
 altmeta        For unix and VMS, treat two character sequence
-               "ESC c" as M-c (Meta+c, 8th bit set) when nethack  [False]
+               "ESC c" as M-c (Meta+c, 8th bit set) when evilhack [False]
                obtains a command from player's keyboard.
 
 Boolean option if TILES_IN_GLYPHMAP set at compile time (MSDOS):
@@ -186,7 +186,7 @@ disclose      the types of information you want         [ni na nv ng nc no]
               monsters, 'g' genocided and extinct monsters, 'c' conduct
               and achievements, 'o' dungeon overview)
 fruit         the name of a fruit you enjoy eating             [slime mold]
-              (basically a whimsy which NetHack uses from time to time).
+              (basically a whimsy which EvilHack uses from time to time).
 hilite_status specifies a rule for highlighting a status field           []
               (multiple instances are allowed)
 menustyle     user interface for selection of multiple objects:      [Full]
@@ -380,7 +380,7 @@ name       the name of your character      [defaults to username on multi-
            the username is classified as generic like "games"]
            MS Windows is treated as single-user even though it supports
            usernames.  If character name is specified on the command
-           line (typically via 'nethack -u myname' depending upon type
+           line (typically via 'evilhack -u myname' depending upon type
            of system and method of access to it), that name overrides
            'name' from your options.
 pettype    your preferred type of pet (cat, dog, horse, random,    [random]

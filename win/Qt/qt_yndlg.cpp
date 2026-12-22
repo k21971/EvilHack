@@ -44,7 +44,7 @@ NetHackQtYnDialog::NetHackQtYnDialog(QWidget *parent, const QString &q,
     y_btn((QPushButton *) NULL)
 /* clang-format on */
 {
-    setWindowTitle("NetHack: Question");
+    setWindowTitle("EvilHack: Question");
 
     // plain prompt doesn't show any room for an answer (answer won't be
     // echoed but the fact that a prompt is pending and accepts typed

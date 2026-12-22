@@ -5142,13 +5142,14 @@ docontact(void)
         putstr(cwin, 0, buf);
         putstr(cwin, 0, "");
     }
-    putstr(cwin, 0, "To contact the NetHack development team directly,");
+    putstr(cwin, 0, "To contact the EvilHack development team directly,");
+    putstr(cwin, 0, "visit #evilhack or #hardfought on Libera Chat IRC,");
     /*XXX overflow possibilities*/
-    Sprintf(buf, "see the 'Contact' form on our website or email <%s>.",
+    Sprintf(buf, "#evilhack on the Roguelikes Discord, or email <%s>.",
             DEVTEAM_EMAIL);
     putstr(cwin, 0, buf);
     putstr(cwin, 0, "");
-    putstr(cwin, 0, "For more information on NetHack, or to report a bug,");
+    putstr(cwin, 0, "For more information on EvilHack, or to report a bug,");
     Sprintf(buf, "visit our website \"%s\".", DEVTEAM_URL);
     putstr(cwin, 0, buf);
     display_nhwindow(cwin, FALSE);
@@ -5248,10 +5249,10 @@ static const struct {
     void (*f)(void);
     const char *text;
 } help_menu_items[] = {
-    { hmenu_doextversion, "About NetHack (version information)." },
+    { hmenu_doextversion, "About EvilHack (version information)." },
     { dispfile_help, "Long description of the game and commands." },
     { dispfile_shelp, "List of game commands." },
-    { hmenu_dohistory, "Concise history of NetHack." },
+    { hmenu_dohistory, "Concise history of EvilHack." },
     { hmenu_dowhatis, "Info on a character in the game display." },
     { hmenu_dowhatdoes, "Info on what a given key does." },
     { option_help, "List of game options." },
@@ -5260,9 +5261,9 @@ static const struct {
     { dokeylist, "Full list of keyboard commands." },
     { hmenu_doextlist, "List of extended commands." },
     { domenucontrols, "List menu control keys." },
-    { dispfile_usagehelp, "Description of NetHack's command line." },
+    { dispfile_usagehelp, "Description of EvilHack's command line." },
     { dispfile_guidebook, "The EvilHack Guidebook." },
-    { dispfile_license, "The NetHack license." },
+    { dispfile_license, "The EvilHack license." },
     { docontact, "Support information." },
 #ifdef PORT_HELP
     { port_help, "%s-specific help and commands." },
