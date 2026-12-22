@@ -1218,9 +1218,7 @@ boolean
 engulf_target(struct monst *magr, struct monst *mdef)
 {
     struct rm *lev;
-    int ax, ay, dx, dy;
-    boolean uatk = (magr == &gy.youmonst),
-            udef = (mdef == &gy.youmonst);
+    int dx, dy;
 
     /* can't swallow something that's too big */
     if (r_data(mdef)->msize >= MZ_HUGE
@@ -1240,25 +1238,20 @@ engulf_target(struct monst *magr, struct monst *mdef)
     if (magr->ridden_by || mdef->ridden_by || has_erid(magr))
         return FALSE;
 
-    /* if attacker is phasing in solid rock and defender can't move there,
-       or vice versa, don't allow engulf to succeed; otherwise expelling
-       might not be able to place attacker and defender both back on map;
-       when defender is the hero, a sanity_check complaint about placing
-       the hero on top of a monster can occur */
+    /* engulfers who can pass through walls (earth elementals) aren't
+       limited by rock, trees or bars */
+    if ((magr == &gy.youmonst) ? Passes_walls : passes_walls(magr->data))
+        return TRUE;
+
+    /* the engulfer moves onto its victim's square, so don't let it swallow
+       a wall-phaser in a spot where it couldn't otherwise go: it would end
+       up inside the wall */
     dx = (mdef == &gy.youmonst) ? u.ux : mdef->mx;
     dy = (mdef == &gy.youmonst) ? u.uy : mdef->my;
     lev = &levl[dx][dy];
-    if (!(udef ? Passes_walls : passes_walls(mdef->data))
-          && (IS_OBSTRUCTED(lev->typ) || closed_door(dx, dy) || IS_TREE(lev->typ)
-              /* not passes_bars(); engulfer isn't squeezing through */
-              || (lev->typ == IRONBARS && !is_whirly(magr->data))))
-        return FALSE;
-    ax = (magr == &gy.youmonst) ? u.ux : magr->mx;
-    ay = (magr == &gy.youmonst) ? u.uy : magr->my;
-    lev = &levl[ax][ay];
-    if (!(uatk ? Passes_walls : passes_walls(magr->data))
-        && (IS_OBSTRUCTED(lev->typ) || closed_door(ax, ay) || IS_TREE(lev->typ)
-            || (lev->typ == IRONBARS && !is_whirly(mdef->data))))
+    if (IS_OBSTRUCTED(lev->typ) || closed_door(dx, dy) || IS_TREE(lev->typ)
+        /* not passes_bars(); engulfer isn't squeezing through */
+        || (lev->typ == IRONBARS && !is_whirly(magr->data)))
         return FALSE;
 
     return TRUE;
