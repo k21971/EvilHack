@@ -1507,7 +1507,8 @@ make_spellbook_gift(short max_spell)
 
     while (--trycnt > 0) {
         if (otmp->otyp != SPE_BLANK_PAPER) {
-            if (known_spell(otmp->otyp) <= spe_Unknown
+            /* a forgotten spell counts as known, as for crowning */
+            if (known_spell(otmp->otyp) == spe_Unknown
                 && !P_RESTRICTED(spell_skilltype(otmp->otyp))
                 && !gift_recently_given((short) otmp->otyp))
                 break; /* usable, not yet known, not recently gifted */
@@ -1541,7 +1542,7 @@ bestow_spellbook_gift(short max_spell, boolean sacrifice)
     gift_otyp = otmp->otyp; /* save before potential obfree */
 
     if (!u.uconduct.literate && otmp->otyp != SPE_BLANK_PAPER
-        && known_spell(otmp->otyp) <= spe_Unknown) {
+        && known_spell(otmp->otyp) == spe_Unknown) {
         learned = (force_learn_spell(otmp->otyp) != '\0');
         if (learned)
             pline("Divine knowledge of the spell '%s' fills your mind!",
