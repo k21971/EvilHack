@@ -280,7 +280,11 @@ explode(
            makes zap_over_floor() call it "the blast" at a door */
         exploding_wand_typ = type;
     } else if (olet == TRAP_EXPLODE) {
-        type = 0; /* hardcoded to generic magic explosion */
+        /* always a generic magic explosion; one that a monster set off
+           passes the monster-side type, which keeps the blame off the
+           hero */
+        if (type >= 0)
+            type = 0;
     }
     /* muse_unslime: SCR_FIRE */
     if (expltype < 0) {
@@ -746,7 +750,7 @@ explode(
                     else if (str != svk.killer.name && str != hallu_buf)
                         Strcpy(svk.killer.name, str);
                     svk.killer.format = KILLED_BY_AN;
-                } else if (olet == TRAP_EXPLODE) {
+                } else if (olet == TRAP_EXPLODE && type >= 0) {
                     svk.killer.format = NO_KILLER_PREFIX;
                     Snprintf(svk.killer.name, sizeof svk.killer.name,
                              "caught %sself in a %s", uhim(),

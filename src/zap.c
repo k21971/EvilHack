@@ -27,8 +27,6 @@ staticfn void zhitu(int, int, const char *, coordxy, coordxy) NO_NNARGS;
 staticfn void revive_egg(struct obj *) NONNULLARG1;
 staticfn boolean zap_steed(struct obj *) NONNULLARG1;
 staticfn void skiprange(int, int *, int *) NONNULLPTRS;
-staticfn void maybe_explode_trap(struct trap *, struct obj *,
-                               boolean *) NONNULLARG3;
 staticfn void zap_map(coordxy, coordxy, struct obj *) NONNULLARG3;
 staticfn void bounce_dir(coordxy, coordxy, int *, int *, int) NO_NNARGS;
 staticfn int zap_hit(int, int, boolean);
@@ -5123,11 +5121,12 @@ skiprange(int range, int *skipstart, int *skipend)
 /* Maybe explode a trap hit by object otmp's effect;
    cancellation beam hitting a magical trap causes an explosion.
    Might delete the trap; won't destroy otmp. */
-staticfn void
+void
 maybe_explode_trap(
     struct trap *ttmp,
     struct obj *otmp,
-    boolean *learn_it)
+    boolean *learn_it) /* Null when a monster zapped: the blast isn't
+                          the hero's and teaches nothing about the wand */
 {
     if (!ttmp || !otmp)
         return;
@@ -5139,7 +5138,8 @@ maybe_explode_trap(
             if (cansee(x, y)) {
                 ttmp->tseen = 1;
                 newsym(x, y);
-                *learn_it = TRUE;
+                if (learn_it)
+                    *learn_it = TRUE;
             }
         } else if (is_magical_trap(ttmp->ttyp)) {
             int seeit = cansee(x, y);
@@ -5150,11 +5150,13 @@ maybe_explode_trap(
                and use it up */
             deltrap_with_ammo(ttmp, DELTRAP_DESTROY_AMMO);
             newsym(x, y);
+            if (!Deaf)
+                pline("Kaboom!");
             /* note: this explosion mustn't destroy otmp */
-            explode(x, y, -WAN_CANCELLATION,
+            explode(x, y, learn_it ? 0 : BZ_M_WAND(BZ_OFS_AD(AD_MAGM)),
                     20 + d(3, 6), TRAP_EXPLODE, EXPL_MAGICAL);
             newsym(x, y);
-            if (seeit)
+            if (seeit && learn_it)
                 *learn_it = TRUE;
         }
     }

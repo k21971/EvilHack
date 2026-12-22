@@ -4612,6 +4612,8 @@ extern struct monst *bhit(int, int, int, enum bhit_call_types,
                           int(*)(struct obj *, struct obj *),
                           struct obj **) NONNULLARG7;
 extern struct monst *boomhit(struct obj *, int, int) NONNULLARG1;
+extern void maybe_explode_trap(struct trap *, struct obj *,
+                               boolean *) NO_NNARGS;
 extern int zhitm(struct monst *, int, int, struct obj **) NONNULLPTRS;
 extern void destroy_one_item(struct obj *, int) NONNULLARG1;
 extern int burn_floor_objects(coordxy, coordxy, boolean, boolean);

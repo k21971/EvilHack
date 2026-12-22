@@ -2986,7 +2986,7 @@ mbhit(
     int (*fhito)(OBJ_P, OBJ_P),   /* fns called when mon/obj hit */
     struct obj *obj)              /* 2nd arg to fhitm/fhito */
 {
-    struct monst *mtmp;
+    struct monst *mtmp, *save_exploder = ge.exploder;
     uchar ltyp;
     int ddx, ddy, otyp = obj->otyp;
     /* a knockback's landing can fire a trap whose beam kills the zapper
@@ -3102,6 +3102,17 @@ mbhit(
             gb.bhitpos.y -= ddy;
             break;
         }
+        /* a cancellation beam blows up a magical trap it passes over; a
+           pet's zap gets the credit for what the blast kills */
+        ge.exploder = mon;
+        maybe_explode_trap(t_at(x, y), obj, (boolean *) 0);
+        ge.exploder = save_exploder;
+        /* the blast can set off other things, the zapper included */
+        gb.bhitpos.x = x;
+        gb.bhitpos.y = y;
+        if (mon_lost_in_rloc(mon)
+            || (obj_in_minvent && !o_on(obj_id, mon->minvent)))
+            break;
     }
     gl.last_hurtled = (struct monst *) 0;
 }
