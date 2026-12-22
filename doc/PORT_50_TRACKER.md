@@ -17,7 +17,22 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-22, session 406: DOUBLE VAULT
+- Phase 2 status (refreshed 2026-12-22, session 407: MONSTERS THAT
+  SWAPPED ARMOR FOREVER, AND GEAR IN CLOSED CONTAINERS. The pick
+  (AskUserQuestion, one multiSelect) was one of four offered
+  slices. (1) A worn magical piece scored nothing for its own
+  property, so a monster with two pairs of boots or two suits
+  traded them for good, helpless most of the time; armor is now
+  scored with its slot empty, as rings were, and a pet drops the
+  loser (BUG-3709). (2) Gear in a locked box or a cursed bag of
+  holding no longer hides the next best piece, and daggers are no
+  longer thrown through the lock (BUG-3710). One review pass,
+  PASS, seven LOWs, none folded; three testers, 22 legs, every
+  leg PASS, no paniclog line on the new build. 0.9.3 has both,
+  frozen-unfixed; vanilla has neither. BUG-3709 and 3710 (commit
+  pending). One residue row minted. NEXT: as before, pick from the
+  LOW rows -
+  session 406, the same day: DOUBLE VAULT
   GOLD, AND SHOP CHARGES FOR WHAT A MONSTER DID. The pick
   (AskUserQuestion, one multiSelect) was one of four offered
   slices. (1) A vault was stocked twice, at its making and in
@@ -1697,8 +1712,11 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
-  prefix; 88 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 87 LOW;
-  recounted 2026-12-22, session 406: no Phase 2 row closed and
+  prefix; 89 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 88 LOW;
+  recounted 2026-12-22, session 407: no Phase 2 row closed and
+  one LOW minted, the session's residue row; the residue rows of
+  sessions 282 and 293 updated; no Upstream-reportable row;
+  session 406, the same day: no Phase 2 row closed and
   one LOW minted, the session's residue row; the residue rows of
   sessions 353, 356, 357 and 362 updated; four Upstream-reportable
   rows;
@@ -17980,7 +17998,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
           find_silver_recurse() also search locked containers and
           cursed bags of holding, which mon_container_extract()
           refuses: a best pick in one leaves mon_wield_item()
-          returning 0 on every call with no next-best try.
+          returning 0 on every call with no next-best try. FIXED
+          2026-12-22 (session 407, BUG-3710), with the armor, sling
+          gem and spellbook searches.
       (c) score_artifact_weapon() rolls dice too (its own comment),
           so two near-equal artifacts of different types can churn
           pull / wield / stash like BUG-2860.
@@ -27574,7 +27594,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       wish too (master). (f) An Infidel's artifact gift can be silver
       (Werebane); master re-rolls silver only for regular gifts. (g)
       m_dowear() swaps two items back and forth on successive calls (boots,
-      cloaks; battery T3). (h) A wished potion of gain level earlier in the
+      cloaks; battery T3): FIXED 2026-12-22 (session 407, BUG-3709), endless
+      in play for boots and suits. (h) A wished potion of gain level earlier in the
       pack is drunk before the wand is zapped again (master's nomore order).
       (i) The monster scroll of fire's hero damage ignores partial fire
       resistance (master). LOW.
@@ -42088,6 +42109,50 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: session 407's residue, monsters that swapped armor forever
+      and gear in closed containers (minted 2026-12-22). Record only;
+      nothing here is a regression of the session's fixes. 0.9.3 the
+      same for (a) to (e), by reading.
+      (a) The reviewer's one leftover cycle, by reading and by a
+      model of the gear pass: with the Ring of P'hul, whose magic
+      resistance no score counts, a monster holding both a silver- and
+      a gray-scaled suit and shields of reflection and mobility could
+      still trade them for good. Only covetous monsters and fake
+      players can hold that ring. Accepted. The model (armor only,
+      300,000 random outfits) found 179,562 cycles under the old
+      scoring and none under the new.
+      (b) Rings, untouched on purpose: a flying monster scores a
+      carried ring of levitation 15 and a worn one 0, and teleport
+      control is worth 20 beside a teleportation ring and 5 alone, so
+      a few ring sets still trade places at each gear pass. Rings
+      take no time and do not call for another pass, so it does not
+      run on by itself.
+      (c) The searches still reach into a bag of treasure and a bag of
+      devouring, which find_items_recurse() and searches_for_item()
+      leave alone by rule; it needs contents the hero put there. Both
+      types could join mon_container_shut().
+      (d) m_stash_items() falls back to a cursed bag of holding when
+      there is no better one, and what goes in never comes out.
+      (e) is_better_armor() for the HERO still scores a worn magical
+      piece by its AC alone, so a pet may leave you a cloak that is no
+      upgrade. No loop.
+      (f) The closed-container test is still written out in
+      precheck(), find_items_recurse(), searches_for_item() and
+      mloot_container().
+      (g) Which gear could loop: only pieces with a putting-on delay
+      call for another gear pass (boots 2, suits 3 or 5). Cloaks and
+      shields have none and only swapped when something else called
+      for a pass. The pick question and the plan had said cloaks loop
+      too.
+      (h) Seen and left: a pet now drops the piece it won't wear, may
+      fetch it again as it does any odd item, and drops it again; it
+      never puts it back on. A dwarf lord with an unlocked box of
+      daggers stood still for six turns once.
+      (i) NOT RUN: a ridden steed's own gear pass with a second cloak
+      in its pack (its score was read by gdb, mounted: nothing
+      changed); speed boots in real sewage (the slowness was set by
+      gdb); only one throwing chance in line was confirmed on the new
+      build with daggers in the locked box.
 - [ ] LOW: session 406's residue, double vault gold and shop charges
       for what a monster did (minted 2026-12-22). Record only;
       nothing here is a regression of the session's fixes.
@@ -52756,6 +52821,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-21 | Four slices and a census (Phase 2 session 404, "resume phase 2"; AskUserQuestion x3 with eight questions - the pick took all four slices where one was recommended, the other seven as recommended; three plans approved). (0) START: tree clean and pushed at c0f180f5a, CI run 50690241404 green on all nine, installed binary 2acddd9c, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK (one multiSelect question): ALL FOUR offered slices - the sysconf leftovers, the anger leftovers of sessions 402 and 403, the restored gem's glyph, the callee-set census. (2) RULED, round one (four questions): the server seed's per-game share is KEPT AND SAVED (over 0.9.3's unsaved share and over no share at all); the five 5.0-only sysconf keys KEEP ALL FIVE as the Hardfought 5.0 server has them (over hiding the usage help and over trimming the server's file); setmangry()'s two F-to-steal clauses REMOVE BOTH (over the Rogue's only and over 0.9.3's); a Convict's kill of a peaceful is CHARGED AT THE KILL (over nothing either way and over leaving it). (3) Made without a question: the dead-after-wakeup guards (a bug, vanilla's too) with the reviewers' siblings in mhurtle(), attack_checks(), bhitm() and the grapnel; set_malign() at a mercenary's bribe; `make update` installing the seed where none is yet; both seed keys sysconf-only. (4) The gem glyph needed no ruling (what the player sees after the first prompt is unchanged). (5) THE CENSUS, read-only: 114 calls read, six gaps and one lead confirmed by re-reading. RULED, round two (three questions): PORT ALL THREE lost rules - the tin opener and the hero's diet, genocide and a monster's race, #name on an unseen item; PUT BACK ALL THREE display items - the Infidel's ring prompt, the Sanctum's offering prompt, altar colours on every build; Conflict takes 0.9.3's rule of 2019 to APRIL 2025 (a second roll, or a grudge) over 0.9.3's present line (c5366037b, both at once) and over the branch's vanilla rule. FOLDED UNDER THE GENOCIDE RULING, beyond 0.9.3, and flagged for veto in the hand-off: an amulet of life saving does not save a monster of a genocided race. (6) Corrections made on the way: the saved share fills a hole in the context struct, so old saves are not refused (the question had said they would be); the wakeup fault is vanilla's as well (the plan had first called it EvilHack's own); a symset change in play drops the config file's glyph lines (session 392's residue), which the glyph plan had assumed is re-applied. BUG-3667 to 3682; eleven code commits (d9f066024, 514f0e950, 04f0bcb45, bbd953559, 315c351a0, c03641d4d, 25b128f0e, c8b0a1cf6, afec34a43, 71427ff28, 393816ff0) and the tracker's (d0e88bfc5). |
 | 2026-12-22 | Lost 0.9.3 rules, a pet's shop goods, EvilHack's name, the census's second tier, small leftovers (Phase 2 session 405, "resume phase 2"; AskUserQuestion x9 with eighteen questions; one plan, stress-tested and approved). (0) START: tree clean and pushed at 0c479d785, CI run 50714145240 green on all nine, installed binary 4a676640, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK (two multiSelect questions): ALL FIVE offered slices. (2) SHOPS: what the hero handed over or paid for while the pet held it is HIS (recommended; not taken: only what was paid for; 0.9.3's double charge); on a gap shared by two shops BOTH KEEPERS REACT (recommended). (3) NAMES: every line about this game (recommended; not taken: only what 0.9.3 changed); the contact screen is 0.9.3's text PLUS THE ROGUELIKES DISCORD. (4) CENSUS: read the other 203 units now, on the pilot's measured cost and yield (recommended). (5) PET FOOD: 0.9.3's rule for shapeshifter corpses, 5.0's wider list kept (recommended). (6) ELEMENTALS: 0.9.3's rule whole was recommended; the answer was FREE TEXT, "Keep 5.0's pair but make elemental damage triple on their home planes to compensate for AC softening their attacks". Confirmed in a second round with the numbers for both readings: EVERY home-plane attack (over "engulfing only", the recommendation), and for EVERYONE, pets and a polymorphed hero included. (7) BACK TO 0.9.3, all three offered: forgotten spells in god gifts, engraving on a grave takes a turn, "Kaboom!". (8) THEFT STOP: the branch's kept, 0.9.3's looks like an accident of dfca32b4e. (9) TWO FINDS OF THE BATTERY, both "fix it now": the kick credit and the checkpoint after a recovery. Session calls, plan-approved: leaving a shared gap gets the same loop as entering it; gold and globs of different owners stay apart in a pet's pack; gold a pet drops in a shop is credited; a saddle or barding the hero put on counts as handed over; the angry leader's line whenever he is angry; the golem's remains stay. DROPPED: the troll corpse items (ruled "keep vanilla" in session 281; my question had offered them), hiding on grass over a lone cockatrice corpse (0.9.3's own dohide() allows it). WRONG IN MY QUESTIONS: the shared gap was described as "the second never greets you" - a hero who walks over from the first shop always was greeted; and the checkpoint fix was announced as three calls in the start-up files, but is one place in restore.c plus the flag's clearing on Unix and MS-DOS. BUG-3683 to 3703; fourteen code commits (866bfa5c1, b1fbaaa6f, df626726e, d2591e508, e8ce6d7e2, c65989b1d, 21cd4f560, 518d5d711, 45a94818f, 3a4e74397, 09227c89b, 3f7f845a4, a01966e71, 11675828a) and the tracker's (3653453b6). |
 | 2026-12-22 | Double vault gold, and shop charges for what a monster did (Phase 2 session 406, "resume phase 2"; AskUserQuestion x3; one plan, approved). (0) START: tree clean and pushed at 3facd4126, CI run 50946042739 green on all nine, installed binary 581fcab7, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK (one multiSelect, four slices): VAULT GOLD, SHOP BLAME (recommended). Not taken: resizing a curses terminal; interrupted dressing and lost bones; text slips and small leftovers. (2) GOODS A MONSTER'S TELEPORT BEAM MOVES: ANYWHERE, NO CHARGE, against the recommendation (they stay in the shop); not taken: 0.9.3's rule (on the bill, or theft from outside), 5.0's (theft at once). The option named the free route it leaves, a row of stock thrown into the street and a pet with the wand; it is accepted and not a fault to report. (3) TWO FINDS OF THE REVIEWER outside the diff, both FIXED HERE (recommended): goods a monster's missile knocks down a hole; the monsters-are-moving flag after a restore. Session calls, plan-approved: an unpaid thing the beam moves comes off that shopkeeper's bill wherever it lands. Session call, not asked: a hero who is himself on the hole, or dug it, still pays when a monster sent him there, since taking goods along would be a way out of the shop. WRONG IN MY QUESTIONS AND PLAN: the pick offered a shop figurine brought to life by a monster's beam, which cannot happen (corrected in the next question); the plan promised a frozen-unfixed entry for 0.9.3's sealed Quest expulsion, which nothing has called since 2019 (no entry). BUG-3704 to 3708; three code commits (2c32904a3, b90a254ac, e3b6d1e76) and the tracker's (963563008). |
+| 2026-12-22 | Monsters that swapped armor forever, and gear in closed containers (Phase 2 session 407, "resume phase 2"; AskUserQuestion x1; one plan, approved). (0) START: tree clean and pushed at a065bff6e, CI run 50980006708 green on all nine, installed binary 6aea67ee, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK (one multiSelect, four slices): ENDLESS ARMOR SWAPPING, with the closed containers named as its sibling (recommended). Not taken: resizing a curses terminal; state lost at a bad moment (a hangup while dressing, the Windows recovery flag, a panic with the ball in the air); text slips. (2) Plan-approved, no question: 0.9.3's property values are kept, so a monster settles on the magical piece whatever its AC; rings keep their scores; the hero's side of the pet's test is left; a monster no longer throws or slings out of a container it can't open. Session call: none of the reviewer's seven LOWs was folded, all are in the residue row. WRONG IN MY QUESTION AND PLAN: both said two cloaks are traded for good and that a cloak swap costs two turns; cloaks have no delay and only boots and suits loop (corrected to the maintainer as soon as the old build's battery showed it). BUG-3709 and 3710; two code commits and the tracker's (commit pending). |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
