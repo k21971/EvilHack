@@ -677,6 +677,9 @@ restgamestate(NHFILE *nhfp)
 #endif  /* SFCTOOL */
     newgamecontext = svc.context; /* copy statically init'd context */
     Sfi_context_info(nhfp, &svc.context, "gamestate-context");
+    /* a checkpoint or panic save made while monsters were moving has this
+       set, but it is the hero who moves first in a restored game */
+    svc.context.mon_moving = FALSE;
     relative_time_to_moves(&svc.context.seer_turn);
     relative_time_to_moves(&svc.context.digging.lastdigtime);
     svc.context.warntype.species = (ismnum(svc.context.warntype.speciesidx))
