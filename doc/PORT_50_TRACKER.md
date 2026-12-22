@@ -17,7 +17,27 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-22, session 407: MONSTERS THAT
+- Phase 2 status (refreshed 2026-12-22, session 408: THE LEASH THAT
+  THREW A PET INTO THE MAP CORNER, BILLED GOODS DOWN A HOLE, AND
+  PETS THAT STOOD STILL. Began with GitHub issue #201 (0.9.3, a
+  leashed dragon in Goblin Town), then one of three offered slices.
+  (1) A leashed pet that falls behind is pulled to the nearest free
+  square beside the hero; when the first one was blocked the code
+  used directions as map squares and put it at (1,0) or (1,1)
+  (BUG-3712; vanilla the same, their issue #1832). (2) Billed goods
+  that fall to the next level become a debt to the shopkeeper whose
+  bill holds them, also when he is out or the hole is in another
+  shop (BUG-3713), and so does a billed boulder on a level
+  teleporter (BUG-3714); a partly used stack is charged once
+  (BUG-3715, ruled in). (3) Found by the leash battery and ruled
+  in: a pet with a breath or another ranged attack spent every move
+  on an enemy in line, even when nothing came of it (BUG-3716).
+  Five review passes, four MEDIUMs folded; three testers, 42 legs,
+  no paniclog line on a new build. 0.9.3 has all five,
+  frozen-unfixed. BUG-3712 (a8d34ba73), BUG-3716 (740f707b6),
+  BUG-3713 to 3715 (f606530d9). One residue row and one bug row
+  minted. NEXT: as before, pick from the LOW
+  rows - session 407, the same day: MONSTERS THAT
   SWAPPED ARMOR FOREVER, AND GEAR IN CLOSED CONTAINERS. The pick
   (AskUserQuestion, one multiSelect) was one of four offered
   slices. (1) A worn magical piece scored nothing for its own
@@ -40699,7 +40719,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       past_due_charges()'s entry test still names loan. (j)
       stolen_value() prices the hero's own container when it holds
       unpaid goods (4 for the sack in the battery; tended shops too)
-      and charges a partly used stack in full; shkgone() sweeps only
+      and charges a partly used stack in full (the stack: FIXED
+      2026-12-22, session 408, BUG-3715); shkgone() sweeps only
       top-level floor objects and settles only when the hero is in the
       shop. (k) sellobj()'s robbed arm keeps a gift's excess over the
       debt without credit, and the shopkeeper keeps a given container
@@ -42112,6 +42133,62 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: elves, drow and driders never draw a safe copy of a weapon
+      type whose usual material they hate (minted 2026-12-22, session
+      408, by battery P; SEEN). select_hwep_vs()'s hwep[] loop
+      (weapon.c) tests mon_hates_material() on
+      objects[].oc_material, the type's material, so a drider with a
+      dark elven bow in hand and an adamantine long sword in its pack
+      (iron by type) got NULL ten times out of ten and hit with the
+      bow until it broke; a troll drew the same sword at once.
+      oselect() tests the object's own material already, for every
+      pick. Fix shape: drop the loop's test. Look first at the types
+      it now keeps out for good reason, if any, and at BUG-2821 (the
+      base-type oc_material sweep, session 287), which left it.
+      0.9.3 has the same line.
+- [ ] LOW: session 408's residue, the leash, billed goods down a hole
+      and pets that stood still (minted 2026-12-22). Record only;
+      nothing here is a regression of the session's fixes. 0.9.3 the
+      same for (a) to (d), by reading.
+      (a) Shops: a sack that holds goods from two shopkeepers' bills
+      is settled with one of them only, and B's own stock container
+      with a thing from A's bill in it falls free of charge; it takes
+      a gap in a shared wall and a pet to make. stolen_value() still
+      prices the hero's own container with its unpaid contents (sack
+      12 zm in the battery), for what is thrown or falls by itself.
+      breakchestlock() sets a stack to 1 around the charge, so unpaid
+      potions put in a shop's box while its keeper was out, the box
+      forced later, cost 3 for 1 broken (5 before). An angry
+      shopkeeper who is out: the sum goes to `robbed`, and if that was
+      all of his bill, leaving is no robbery (as ship_object()).
+      trap.c's rolling boulder arm on a level teleporter charges
+      nothing; no way found to have a billed boulder there.
+      (b) Leash: a hero with speed makes 4 or more steps between two
+      moves of a dragon (speed 9) now and then, and the leash snaps
+      past 5 squares: on both builds, no enemy about, 4 of 9 walks of
+      20 turns; never in 6 walks at equal speed. The random rounding
+      of a monster's movement; not touched.
+      (c) Pets: a drider, the one ordinary pet with a web AND a bow,
+      may still draw the bow for a target it then can't shoot (7 or 8
+      squares off, fleeing) with an enemy beside it; two runs of 20
+      moves showed no swapping. A bow pet with two far targets of
+      equal difficulty, one of them out of range, may draw the bow
+      and the sword by turns when an enemy is adjacent. A weapon
+      taken out of a bag or a fumbled spell no longer costs an innate
+      attacker the move. An Archon's blinding gaze reports a miss, so
+      the pet walks on after it.
+      (d) A pet told to come skips the first ranged block, but
+      pet_ranged_attk() further down has no such test, so it can
+      still shoot, against the comment there.
+      (e) NOT RUN: a thrown boulder's target behind another pet (now
+      refused by m_lined_up(), and the pet moves); a digger with a
+      pick and a crossbow; a winter wolf beside a long worm's head
+      with the tail in line; a hungry breather with food about.
+      (f) Lore: `#wizloaddes` flips maps at random; a scroll of light
+      read in a shop can blind and anger the keeper with the bill
+      still open; stepping into the doorway with a FROZEN shopkeeper
+      in his shop is robbery at once; tamedog() refuses human
+      monsters, so a pet for a polearm leg is a troll or an Uruk-hai.
 - [ ] LOW: session 407's residue, monsters that swapped armor forever
       and gear in closed containers (minted 2026-12-22). Record only;
       nothing here is a regression of the session's fixes. 0.9.3 the
@@ -42169,7 +42246,9 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       impact_drop() settles nothing, for the hero's own missiles and
       falls too. A fix has to turn the bill into a debt just before
       the migration, for every caller; taking the goods off the bill
-      would break session 351's rule.
+      would break session 351's rule. FIXED 2026-12-22 (session 408,
+      BUG-3713), with goods at the shop's door and a billed boulder
+      on a level teleporter (BUG-3714).
       (b) By reading: the hero's own thing on a shop's door or free
       spot loses its mark when a monster's beam sends it to another
       boundary square, so a second beam back inside would make it
@@ -52029,6 +52108,9 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-22 | The hero pays for what a monster does to a shop's goods, three places (session 406; all SEEN on the branch's old build, the code the same at 6f2edd957): rloco()'s billing arm (a monster's teleport beam over shop goods makes the hero a thief at once, in the shop or out of it; BUG-3705); passive_obj()'s `drain_item(obj, TRUE)` for a monster's missile that a disenchanter drains on a shop floor (BUG-3706; first noted in the 2026-11-25 row); impact_drop() for goods a monster's missile knocks down a hole (BUG-3707). bhito(), cancel_item() and animate_statue() already ask svc.context.mon_moving. What happens to teleported goods is a design choice; the branch charges nothing | fixed on the branch (b90a254ac); no patch cut |
 | 2026-12-22 | svc.context.mon_moving is saved and never cleared on a restore (session 406; the flag SEEN on the branch's old build, set by gdb before the checkpoint: 1 at the first prompt after a recovery). movemon() -> deferred_goto() -> goto_level() writes the checkpoint with the flag TRUE, and so does a panic save during monster movement; the hero's first action in the recovered game is then a monster's to every test of the flag. Fix: clear it in restgamestate() (BUG-3708) | fixed on the branch (e3b6d1e76); no patch cut |
 | 2026-12-22 | util/sftags reads uninitialised memory (session 406; SEEN: 11 bad runs in 400 on one input, two binaries): parseExtensionFields() reads tag fields that were never filled (MemorySanitizer) and deeol() reads outside a global buffer (AddressSanitizer); a bad run writes sfproto.h and sfdata.c without `struct` and `union` and `make sfctool` fails to compile them, then keeps failing, since make sees fresh files. No BUG id | not fixed on the branch; no patch cut |
+| 2026-12-22 | A leashed pet that falls behind is put at (1,0) or (1,1) when the square beside the hero is blocked (session 408; SEEN on the branch's old build, the code the same at 6f2edd957): the two fallback loops at the end of dog_move() use dirtocoord()'s directions as map squares and compare them after they have wrapped. REPORTED THERE: issue #1832 (raysuliteanu, 2026-12-21, open), which says "the pet stays out of reach" and names neither the jump, which needs floor in the map's first column, nor the m_in_out_region() call with the pet's old square, which leaves a pet pulled out of a gas cloud on its list. With a cursed leash the next step chokes the pet. Fix: BUG-3712 | fixed on the branch (a8d34ba73); no patch cut; read issue #1832 first |
+| 2026-12-22 | Goods on a bill leave the level still marked unpaid (session 408; SEEN on the branch's old build; by reading at 6f2edd957): impact_drop() settles only with the shopkeeper of the square, so goods at his door, goods on another shop's bill and all goods while he is out raise "unpaid object migrating to another level?" and stay marked below; the wrong shopkeeper of two charges for them (BUG-3713). moverock_core()'s LEVEL_TELEP arm does the same with a boulder billed at the door (BUG-3714). The branch's bill stays open while the keeper is out (its row of 2026-11-21); check what vanilla does there first | fixed on the branch (f606530d9); no patch cut |
+| 2026-12-22 | stolen_value() and stolen_container() charge bp->bquan units while sub_one_frombill() leaves the used ones on the bill (session 408; SEEN on the branch's old build, 1500 for 900 worth of scrolls; the lines the same at 6f2edd957): take 3, use 2, throw the last one out of the shop. Fix: min(bquan, quan) in both (BUG-3715) | fixed on the branch (f606530d9); no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -52826,6 +52908,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-22 | Lost 0.9.3 rules, a pet's shop goods, EvilHack's name, the census's second tier, small leftovers (Phase 2 session 405, "resume phase 2"; AskUserQuestion x9 with eighteen questions; one plan, stress-tested and approved). (0) START: tree clean and pushed at 0c479d785, CI run 50714145240 green on all nine, installed binary 4a676640, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK (two multiSelect questions): ALL FIVE offered slices. (2) SHOPS: what the hero handed over or paid for while the pet held it is HIS (recommended; not taken: only what was paid for; 0.9.3's double charge); on a gap shared by two shops BOTH KEEPERS REACT (recommended). (3) NAMES: every line about this game (recommended; not taken: only what 0.9.3 changed); the contact screen is 0.9.3's text PLUS THE ROGUELIKES DISCORD. (4) CENSUS: read the other 203 units now, on the pilot's measured cost and yield (recommended). (5) PET FOOD: 0.9.3's rule for shapeshifter corpses, 5.0's wider list kept (recommended). (6) ELEMENTALS: 0.9.3's rule whole was recommended; the answer was FREE TEXT, "Keep 5.0's pair but make elemental damage triple on their home planes to compensate for AC softening their attacks". Confirmed in a second round with the numbers for both readings: EVERY home-plane attack (over "engulfing only", the recommendation), and for EVERYONE, pets and a polymorphed hero included. (7) BACK TO 0.9.3, all three offered: forgotten spells in god gifts, engraving on a grave takes a turn, "Kaboom!". (8) THEFT STOP: the branch's kept, 0.9.3's looks like an accident of dfca32b4e. (9) TWO FINDS OF THE BATTERY, both "fix it now": the kick credit and the checkpoint after a recovery. Session calls, plan-approved: leaving a shared gap gets the same loop as entering it; gold and globs of different owners stay apart in a pet's pack; gold a pet drops in a shop is credited; a saddle or barding the hero put on counts as handed over; the angry leader's line whenever he is angry; the golem's remains stay. DROPPED: the troll corpse items (ruled "keep vanilla" in session 281; my question had offered them), hiding on grass over a lone cockatrice corpse (0.9.3's own dohide() allows it). WRONG IN MY QUESTIONS: the shared gap was described as "the second never greets you" - a hero who walks over from the first shop always was greeted; and the checkpoint fix was announced as three calls in the start-up files, but is one place in restore.c plus the flag's clearing on Unix and MS-DOS. BUG-3683 to 3703; fourteen code commits (866bfa5c1, b1fbaaa6f, df626726e, d2591e508, e8ce6d7e2, c65989b1d, 21cd4f560, 518d5d711, 45a94818f, 3a4e74397, 09227c89b, 3f7f845a4, a01966e71, 11675828a) and the tracker's (3653453b6). |
 | 2026-12-22 | Double vault gold, and shop charges for what a monster did (Phase 2 session 406, "resume phase 2"; AskUserQuestion x3; one plan, approved). (0) START: tree clean and pushed at 3facd4126, CI run 50946042739 green on all nine, installed binary 581fcab7, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK (one multiSelect, four slices): VAULT GOLD, SHOP BLAME (recommended). Not taken: resizing a curses terminal; interrupted dressing and lost bones; text slips and small leftovers. (2) GOODS A MONSTER'S TELEPORT BEAM MOVES: ANYWHERE, NO CHARGE, against the recommendation (they stay in the shop); not taken: 0.9.3's rule (on the bill, or theft from outside), 5.0's (theft at once). The option named the free route it leaves, a row of stock thrown into the street and a pet with the wand; it is accepted and not a fault to report. (3) TWO FINDS OF THE REVIEWER outside the diff, both FIXED HERE (recommended): goods a monster's missile knocks down a hole; the monsters-are-moving flag after a restore. Session calls, plan-approved: an unpaid thing the beam moves comes off that shopkeeper's bill wherever it lands. Session call, not asked: a hero who is himself on the hole, or dug it, still pays when a monster sent him there, since taking goods along would be a way out of the shop. WRONG IN MY QUESTIONS AND PLAN: the pick offered a shop figurine brought to life by a monster's beam, which cannot happen (corrected in the next question); the plan promised a frozen-unfixed entry for 0.9.3's sealed Quest expulsion, which nothing has called since 2019 (no entry). BUG-3704 to 3708; three code commits (2c32904a3, b90a254ac, e3b6d1e76) and the tracker's (963563008). |
 | 2026-12-22 | Monsters that swapped armor forever, and gear in closed containers (Phase 2 session 407, "resume phase 2"; AskUserQuestion x1; one plan, approved). (0) START: tree clean and pushed at a065bff6e, CI run 50980006708 green on all nine, installed binary 6aea67ee, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK (one multiSelect, four slices): ENDLESS ARMOR SWAPPING, with the closed containers named as its sibling (recommended). Not taken: resizing a curses terminal; state lost at a bad moment (a hangup while dressing, the Windows recovery flag, a panic with the ball in the air); text slips. (2) Plan-approved, no question: 0.9.3's property values are kept, so a monster settles on the magical piece whatever its AC; rings keep their scores; the hero's side of the pet's test is left; a monster no longer throws or slings out of a container it can't open. Session call: none of the reviewer's seven LOWs was folded, all are in the residue row. WRONG IN MY QUESTION AND PLAN: both said two cloaks are traded for good and that a cloak swap costs two turns; cloaks have no delay and only boots and suits loop (corrected to the maintainer as soon as the old build's battery showed it). PULL REQUEST #202 (marcwan, opened 2026-12-17: the same fault, found in play on 0.9.3 with a pet titan and a pet djinni, and the same fix) was open all along and not looked at before the pick; read after the commits landed, on the maintainer's question. Same scores for all armor and the same saved fields; it leaves closed containers alone, and it scored a carried ring of levitation 20 like a worn one, where the branch had kept 0.9.3's 15. RULED the same day: the PULL REQUEST'S score (recommended), so monsters pick levitation over teleportation and small bonus rings a little more often than on 0.9.3 (BUG-3711, commit "Fix: a ring of levitation was worth less off than on.", the one before this row's update; delta review PASS, six legs on both builds). LESSON: list the open pull requests at the session's start. BUG-3709 and 3710; two code commits (2b371be6c, 9ab1a4ed7) and the tracker's (37622fa15). |
+| 2026-12-22 | The leash that threw a pet into the map corner, billed goods down a hole, and pets that stood still (Phase 2 session 408, "resume phase 2"; AskUserQuestion x3 with four questions, all as recommended; two plans, both approved). (0) START: tree clean and pushed at 91cfcd7de, installed binary d6de4459, var/save empty; CI run 51105737118 (dbf015364) reads "failure" only because its macOS job was cancelled in the queue, the other eight build jobs green; run 51163899912 (91cfcd7de) eight green, macOS queued; upstream fetched: 6f2edd957, unchanged; pull request #202 no longer open, #186 and issue #201 are. (1) ISSUE #201 first, as agreed the day before. RULED: the pull ignores walls and bars between hero and pet, as it did when the first square was free. (2) THE PICK (one multiSelect): SHOP GOODS DOWN A HOLE (recommended). Not taken: disguises and the defeated list (farlook shows a disguised Wizard clone's real gear, cure sickness names a hiding mimic, Bourbon and Ozzy never count as defeated); state lost at a bad moment (the third time). (3) RULED after the first review: stolen_value()'s double charge for a partly used stack is fixed here. (4) RULED after the leash battery: the pet that stands still is fixed now, with its own plan. WRONG IN MY PLANS: the first said that stolen_value() leaves the sum owed unchanged (it priced the hero's own sack and charged used units twice; the bill's own prices are used instead); the second let every miss go on, which would have had a pet swap a polearm and a sword for good. WRONG IN MY BRIEFS: a "tame soldier" (human monsters can't be tamed), a polearm is picked only with the hero within two squares, and a leash held at any speed (a fast hero snaps it on both builds, with no enemy about; shown by a control). LESSON: chase a run that a tester throws out: the best find of the session was one. BUG-3712 to 3716; three code commits (a8d34ba73, 740f707b6, f606530d9), then the tracker's. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
