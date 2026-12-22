@@ -1523,6 +1523,8 @@ find_best_armor_recurse(
     for (obj = start; obj; obj = obj->nobj) {
         /* recurse into containers */
         if (Is_container(obj) && obj->cobj) {
+            if (mon_container_shut(obj))
+                continue;
             found = find_best_armor_recurse(mon, obj->cobj, best, flag,
                                             creation, racialexception);
             if (found)

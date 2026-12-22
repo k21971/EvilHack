@@ -10399,6 +10399,17 @@ check_gear_next_turn(struct monst *mon)
     mon->misc_worn_check |= I_SPECIAL;
 }
 
+/* is 'container', which a monster is carrying, one that it will never take
+   anything out of? It can't open a locked one and stays out of a cursed
+   bag of holding. Searches for the best item to use skip what is in
+   there, or it would hide the next best one in open inventory */
+boolean
+mon_container_shut(struct obj *container)
+{
+    return (container->olocked
+            || (Is_mbag(container) && container->cursed));
+}
+
 /* Extract an object from a container that a monster is carrying.
  * Returns: 0 = extraction failed (locked, cursed BoH, etc.)
  *          1 = object was already in open inventory (no action needed)
@@ -10425,13 +10436,10 @@ mon_container_extract(struct monst *mon, struct obj *obj)
 
     container = obj->ocontainer;
 
-    /* prevent accessing locked containers, or containers that are
-       empty or non-existent */
-    if (!container || !Has_contents(container) || container->olocked)
-        return 0;
-
-    /* using a cursed bag of holding = bad */
-    if (Is_mbag(container) && container->cursed)
+    /* prevent accessing locked containers and cursed bags of holding, or
+       containers that are empty or non-existent */
+    if (!container || !Has_contents(container)
+        || mon_container_shut(container))
         return 0;
 
     vis = cansee(mon->mx, mon->my);

@@ -971,6 +971,8 @@ oselect_recurse(struct monst *mtmp, struct obj *start, int type,
     for (otmp = start; otmp; otmp = otmp->nobj) {
         /* recurse into containers */
         if (Is_container(otmp) && otmp->cobj) {
+            if (mon_container_shut(otmp))
+                continue;
             obest = oselect_recurse(mtmp, otmp->cobj, type, obest);
             continue;
         }
@@ -1022,6 +1024,8 @@ find_artifact_recurse(struct monst *mtmp, struct obj *start,
         /* recurse into containers; refresh best_score afterwards
            because best may have been replaced inside the recursion */
         if (Is_container(otmp) && otmp->cobj) {
+            if (mon_container_shut(otmp))
+                continue;
             best = find_artifact_recurse(mtmp, otmp->cobj, mdef,
                                          strong, wearing_shield, best);
             best_score = best ? score_artifact_weapon(mtmp, best, mdef)
@@ -1068,6 +1072,8 @@ find_silver_recurse(struct monst *mtmp, struct obj *start,
     for (otmp = start; otmp; otmp = otmp->nobj) {
         /* recurse into containers */
         if (Is_container(otmp) && otmp->cobj) {
+            if (mon_container_shut(otmp))
+                continue;
             found = find_silver_recurse(mtmp, otmp->cobj, mdef, strong,
                                         wearing_shield);
             if (found)
@@ -1094,6 +1100,8 @@ find_gem_recurse(struct monst *mtmp, struct obj *start)
     for (otmp = start; otmp; otmp = otmp->nobj) {
         /* recurse into containers */
         if (Is_container(otmp) && otmp->cobj) {
+            if (mon_container_shut(otmp))
+                continue;
             found = find_gem_recurse(mtmp, otmp->cobj);
             if (found)
                 return found;

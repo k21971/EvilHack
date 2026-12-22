@@ -3920,6 +3920,8 @@ find_spellbook_recurse(struct monst *mtmp, struct obj *start, int otyp)
     for (obj = start; obj; obj = obj->nobj) {
         /* recurse into containers */
         if (Is_container(obj) && obj->cobj) {
+            if (mon_container_shut(obj))
+                continue;
             found = find_spellbook_recurse(mtmp, obj->cobj, otyp);
             if (found)
                 return found;
