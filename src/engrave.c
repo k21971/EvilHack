@@ -1126,6 +1126,7 @@ doengrave(void)
                happens when kicking; sets levl[ux][uy]->disturbed so
                that it'll only happen once */
             disturb_grave(u.ux, u.uy);
+            de->ret = ECMD_TIME; /* the attempt uses the turn */
             goto doengr_exit;
         }
     }
