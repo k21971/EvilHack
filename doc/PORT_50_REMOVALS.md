@@ -982,6 +982,12 @@ tracker; sNNN = port session.
 - [x] The refund for a kicked container's gold on every kick inside a
   shop -> only for a container that was on the bill (ruled s405,
   BUG-3702, a01966e71).
+- [x] The hero called a thief, or billed, for shop goods that a
+  monster's teleport beam moves -> he owes nothing wherever they land,
+  and an unpaid thing comes off that shopkeeper's bill; goods in the
+  street are free to take. Neither 5.0's nor 0.9.3's rule (ruled s406,
+  BUG-3705, commit pending). The same for goods a missile knocks down a
+  hole while a monster is acting (ruled s406, BUG-3707, commit pending).
 
 ### 2.4 Text and logs
 
