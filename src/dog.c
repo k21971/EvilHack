@@ -1659,10 +1659,9 @@ dogfood(struct monst *mon, struct obj *obj)
                 || (zombie_infected(obj) && !(resists_sick(mon)
                                               || defended(mon, AD_DISE))))
                 return POISON;
-            /* avoid polymorph unless starving or abused (in which case the
-               pet will consider it for a chance to become more powerful) */
-            else if (polyfood(obj) && mon->mtame > 1 && !starving)
-                return MANFOOD;
+            /* avoid polymorph unless starving */
+            else if (polyfood(obj))
+                return starving ? ACCFOOD : MANFOOD;
             /* a corpse that would give the pet an intrinsic it lacks
                is a treat */
             else if (vegan(fptr))
