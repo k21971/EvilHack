@@ -860,11 +860,12 @@ getmattk(
 
     }
 
-    /* elementals on their home plane do double damage */
+    /* elementals on their home plane do triple damage; armor class softens
+       all of it, engulfing included */
     if (attk != alt_attk_buf && is_home_elemental(mptr)) {
         *alt_attk_buf = *attk;
         attk = alt_attk_buf;
-        attk->damn *= 2;
+        attk->damn *= 3;
     }
 
     return attk;
