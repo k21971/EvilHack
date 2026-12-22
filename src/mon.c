@@ -1368,9 +1368,18 @@ minliquid_core(struct monst *mtmp)
         if (mtmp->mhp > mtmp->mhpmax)
             mtmp->mhp = mtmp->mhpmax;
         if (DEADMONSTER(mtmp)) {
+            boolean seen = canseemon(mtmp), tame = mtmp->mtame != 0;
+            char petname[BUFSZ];
+
+            Strcpy(petname, mon_nam(mtmp));
+            if (seen)
+                pline_mon(mtmp, "%s falls to pieces.", Monnam(mtmp));
             mondied(mtmp);
-            if (DEADMONSTER(mtmp))
+            if (DEADMONSTER(mtmp)) {
+                if (tame && !seen)
+                    pline("May %s rust in peace.", petname);
                 return 1;
+            }
         }
         if (inshallow)
             /* shallow water only wets an iron golem's feet */

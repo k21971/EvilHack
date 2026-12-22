@@ -2157,10 +2157,12 @@ mcast_insects(struct monst *mtmp, struct monst *mdef)
     if (quan < 3)
         quan = 3;
     for (i = 0; i <= quan; i++) {
-        if (!enexto(&bypos, mtmp->mux, mtmp->muy, mtmp->data))
-            return;
-        if ((pm = mkclass(let, 0)) != 0
-            && (mtmp2 = makemon(pm, bypos.x, bypos.y, MM_ANGRY | MM_NOMSG))
+        if ((pm = mkclass(let, 0)) == 0)
+            continue;
+        /* with no room left, still tell of those that did arrive */
+        if (!enexto(&bypos, mtmp->mux, mtmp->muy, pm))
+            break;
+        if ((mtmp2 = makemon(pm, bypos.x, bypos.y, MM_ANGRY | MM_NOMSG))
             != 0) {
             success = TRUE;
             mtmp2->msleeping = mtmp2->mpeaceful = mtmp2->mtame = 0;

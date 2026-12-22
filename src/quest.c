@@ -656,7 +656,10 @@ void
 quest_chat(struct monst *mtmp)
 {
     if (mtmp->m_id == Qstat(leader_m_id)) {
-        chat_with_leader(mtmp);
+        if (Qstat(pissed_off))
+            verbalize("Your bones shall serve to warn others.");
+        else
+            chat_with_leader(mtmp);
         /* leader might have become pissed during the chat */
         if (Qstat(pissed_off))
             setmangry(mtmp, FALSE);
