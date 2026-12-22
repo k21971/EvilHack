@@ -2281,30 +2281,25 @@ dog_move(
         /* an incredible kludge, but the only way to keep pooch near
          * after it spends time eating or in a trap, etc.
          */
+        static const int turns[] = { 0, -1, 1, -2, 2 };
         coord cc;
 
-        nx = sgn(omx - u.ux);
-        ny = sgn(omy - u.uy);
-        cc.x = u.ux + nx;
-        cc.y = u.uy + ny;
-        if (goodpos(cc.x, cc.y, mtmp, 0))
-            goto dognext;
+        /* the square beside the hero on the pet's side, or else the
+           nearest free one to either side of that, whatever stands
+           between the two of them; with none free, pooch stays put */
+        i = xytodir(sgn(omx - u.ux), sgn(omy - u.uy));
+        for (j = 0; j < SIZE(turns); j++) {
+            /* dirtocoord() gives a direction, not a map square */
+            dirtocoord(&cc, DIR_CLAMP(i + turns[j]));
+            cc.x += u.ux;
+            cc.y += u.uy;
+            if (goodpos(cc.x, cc.y, mtmp, 0))
+                break;
+        }
+        if (j == SIZE(turns))
+            return MMOVE_MOVED;
 
-        i = xytodir(nx, ny);
-        for (j = DIR_LEFT(i); j < DIR_RIGHT(i); j++) {
-            dirtocoord(&cc, j);
-            if (goodpos(cc.x, cc.y, mtmp, 0))
-                goto dognext;
-        }
-        for (j = DIR_LEFT2(i); j < DIR_RIGHT2(i); j++) {
-            dirtocoord(&cc, j);
-            if (goodpos(cc.x, cc.y, mtmp, 0))
-                goto dognext;
-        }
-        cc.x = mtmp->mx;
-        cc.y = mtmp->my;
- dognext:
-        if (!m_in_out_region(mtmp, nix, niy))
+        if (!m_in_out_region(mtmp, cc.x, cc.y))
             return MMOVE_MOVED;
         /* m_in_out_region transition callback may kill mtmp;
            no current region triggers this, but guard against future ones */
