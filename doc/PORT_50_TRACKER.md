@@ -17,7 +17,37 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-21, session 404: FOUR SLICES
+- Phase 2 status (refreshed 2026-12-22, session 405: LOST 0.9.3
+  RULES, A PET'S SHOP GOODS, EVILHACK'S NAME, THE CALLEE CENSUS'S
+  SECOND TIER AND THE SMALL LEFTOVER ROWS. The pick
+  (AskUserQuestion, two multiSelects) was all five offered
+  slices. (1) CENSUS: the 305 candidates in functions earlier
+  censuses had read, less 42 plain renames: 263 units, five
+  readers (a pilot of 60 first), every quote checked. Three lost
+  rules - a monster's cancellation wand blows up magical traps,
+  a limbless form gets out of the iron chain, home-plane
+  elementals - and leads that gave three more; the tier is
+  CLOSED. (2) RULES: ten fixes (BUG-3683 to 3693), all seen on
+  both builds; the elementals went a third way by ruling, 5.0's
+  armor rule with TRIPLE damage at home. (3) SHOPS: what the hero
+  hands his pet, or pays for while the pet holds it, is his, and
+  taking it back in a shop is free; `no_charge` on anything in a
+  monster's pack now means "the hero's own" (BUG-3694). The same
+  design closes the route by which a pet with one coin laundered
+  a shop's gold (BUG-3695). Two shops on one gap both react, in
+  and out (BUG-3696, 3697). (4) NAMES: the branding row is
+  CLOSED, every line about the game says EvilHack (BUG-3698). (5)
+  LEFTOVERS: four rows closed (BUG-1091's check, BUG-771's Knox
+  arm, recover_savefile()'s short file, the sfctool residue). TWO
+  FINDS OF THE SESSION, ruled in: free credit from kicking a sack
+  of gold (BUG-3702) and no checkpoint after a recovery
+  (BUG-3703), both vanilla's. A stress test before the code and
+  three review passes found eight faults in the shop design and
+  code, all folded. Four testers, 50-odd legs on PRE and POST,
+  every leg PASS on the final code, no sanity line. BUG-3683 to
+  3703 (commit pending). One residue row minted. NEXT: as before,
+  pick from the LOW rows -
+  session 404, 2026-12-21: FOUR SLICES
   AND A CENSUS - THE SYSCONF LEFTOVERS, THE ANGER LEFTOVERS, THE
   RESTORED GEM'S GLYPH, AND THE CALLEE CENSUS WITH ITS SEVEN FIXES.
   The pick (AskUserQuestion, multiSelect) was all four offered
@@ -1647,8 +1677,14 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
-  prefix; 86 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 85 LOW;
-  recounted 2026-12-21, session 404: no Phase 2 row closed and
+  prefix; 87 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 86 LOW;
+  recounted 2026-12-22, session 405: no Phase 2 row closed and
+  one LOW minted, the session's residue row; the residue rows of
+  sessions 357, 358, 361, 366 and 404 updated; two Phase 5 rows
+  (BUG-1091, BUG-771) and three Phase 6 rows (branding,
+  recover_savefile(), sfctool) closed; six Upstream-reportable
+  rows;
+  session 404 on 2026-12-21: no Phase 2 row closed and
   one LOW minted, the session's residue row; the residue rows of
   sessions 394, 402 and 403 updated; two Phase 6 rows closed (the
   sysconf reconciliation and the server seed); two
@@ -2578,7 +2614,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
     the endgame plane order and the Convict / Infidel pet names
     turned out landed in Phase 3 and were ticked by session 310),
     and the standing per-subsystem archive sweep.
-  - 85 LOW: small parity rows, quirks and watch/record-only items.
+  - 86 LOW: small parity rows, quirks and watch/record-only items.
+    Session 405 minted its residue row (lost rules, a pet's shop
+    goods, names, leftovers).
     Session 404 minted its residue row (the sysconf leftovers, the
     anger leftovers, the restored gem's glyph and the callee
     census).
@@ -40853,6 +40891,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
 - [ ] LOW, record: session 366 residue (minted 2026-12-03, the two
       hand-ported upstream fixes and the potion fold: what was seen
       and NOT changed; all of it upstream's shape since 2651e0485).
+      UPDATE 2026-12-22 (session 405): (a) is FIXED (BUG-3696, and
+      its twin on the way out, BUG-3697).
       (a) By reading (the reviewer), not run: u_entered_shop() only
       looks at the first letter of u.ushops_entered. Once an untended
       first shop is taken off the list on a shared square, the other
@@ -42024,10 +42064,64 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: session 405's residue, the lost rules, a pet's shop goods,
+      the names and the leftovers (minted 2026-12-22). Record only;
+      nothing here is a regression of the session's fixes.
+      (a) Shops. The hero's own sack that he drops in a shop without
+      selling is billed to him once his pet has picked it up from
+      the floor (s356's rule, seen: 3 to 5 zm); so is the pet's own
+      starting gear (0.9.3 the same, ruled as it is). A sack given
+      with gold in it comes back with two gold stacks when the pet
+      has stashed shop gold beside it ("3 items"). A free glob and
+      an unpaid one merge in the HERO's pack and the bill grows by
+      the free one's price (vanilla's). Things given to a pet by
+      throwing are the shop's when taken back, not the hero's: the
+      ruling was about #order, a saddle and barding. An open bill at
+      a teleport out uses up the whole credit, however large (both
+      builds). NOT RUN: a gap really dug with a wand (it was made by
+      gdb), natural pet pickups of gold, barding, a shop whose
+      keeper comes back to marked goods.
+      (b) Rules. explum() with no target makes a real blast; 0.9.3's
+      Null check (64234d766) had silenced it by accident: kept.
+      Cutting a web uses upstream's 2024 odds, 0.9.3 its 2022 ones
+      (45% against 55% at strength 10). A hero who dies
+      hallucinating loses "saddled" / "barded" from the killer's
+      name. A polymorphed thief's strip-it-bare theft goes on after
+      a dropped item (RULED kept; 0.9.3 stops by accident). Hiding
+      on grass over a lone cockatrice corpse: kept, 0.9.3's own
+      dohide() allows it. dog_move() places a pet without
+      rloc_to(): no reach. punish() still chains a hero who is
+      limbless already, as on 0.9.3. A gdb-called mbhit() with
+      mon_moving 0 blames the hero for the blast (staging).
+      (c) Names left as they are: see BUG-3698's entry and the 3DS
+      port's row; sys/windows/vs/NetHackPackage.appxmanifest still
+      shows "NetHack 5.0" (the store package, not built). The
+      support screen's first line is 81 columns with the server's
+      SUPPORT text (sysconf's own, both builds). #version does not
+      print mdlib.c's "EvilHack version" line (vanilla skips it).
+      (d) Recovery. windmain.c still clears in_self_recover inside
+      its restore block, so a recovered file that fails to load
+      leaves a Windows game without checkpoints until it is
+      restarted. 0wizard.0 grows by 146 bytes with each recovery in
+      a row (not looked into). sfctool ends with exit code 0 after
+      "Unable to create ..." and prints its "converting" line three
+      times into a pipe (vanilla's). The keep-the-save-file prompt
+      stays on the top line until a redraw.
+      (e) NOT RUN: MS-DOS (cross-built only), Windows and macOS (the
+      push's CI), the X11 and Qt titles on a screen, the fuzzer.
+      (f) The census: the 42 renames, the 232 candidates whose line
+      exists elsewhere on the branch and the 810 whose callee is
+      absent stay unread. Records in doc/claude/fixcensus/callee/
+      tier2/.
 - [ ] LOW: session 404's residue, the sysconf leftovers, the anger
       leftovers, the restored gem's glyph and the callee census
       (minted 2026-12-21). Record only; nothing here is a regression
       of the session's fixes.
+      UPDATE 2026-12-22 (session 405): of (d), engulf_target() is
+      FIXED (BUG-3685), the hider on a lone cockatrice corpse is
+      kept as the branch has it, and the 305 unread calls are READ
+      (session 405's row); of (e), the greeting and the version line
+      are FIXED (BUG-3698).
       (a) Sysconf. `make update` never replaces an installed sysconf,
       so an existing install gets neither LLC_TURNS nor the seed
       keys until it is reinstalled or edited by hand (it does get
@@ -42888,7 +42982,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       hero). Leads not taken: (n) update_inventory() after "Your ... is
       no longer poisoned." (0.9.3 a71447d6c, a perm_invent refresh); the
       angered quest leader's "Your bones shall serve to warn others."
-      when chatted with; sp_lev.c create_object() cannot tell `recharged
+      when chatted with (FIXED 2026-12-22, session 405, BUG-3693);
+      sp_lev.c create_object() cannot tell `recharged
       = 0` from unset (latent); dotip() under menustyle Traditional
       (5.0's menu and its m prefix); the curses perm_invent glyph column
       (Phase 4); tip-into offers only the magic chest among floor
@@ -43006,6 +43101,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
 - [ ] LOW, record: session 358 residue (minted 2026-11-26, the review-
       fix sweep's P4 sample and its fix slice: what was seen and NOT
       changed; record unless a ruling or a later read wants it).
+      UPDATE 2026-12-22 (session 405): (a) is RULED 0.9.3's and
+      FIXED (BUG-3690).
       Leads and rulings: (a) dogfood() has 5.0's `polyfood(obj) &&
       mon->mtame > 1 && !starving` where 0.9.3 has `is_shapeshifter()
       -> starving ? ACCFOOD : MANFOOD`: a pet at tameness 1 eats a
@@ -43096,6 +43193,10 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       hero pays twice; a pet's own gear shed in a shop becomes stock.
       Both follow from 5.0's rule that what a pet carries in a shop
       is the shop's (kept 2026-11-22) - worth a ruling if it bites.
+      RULED and FIXED 2026-12-22 (session 405, BUG-3694): what the
+      hero hands over or pays for is his. Fixed that day too: (a)
+      the golem's lines (BUG-3691) and (b) the insect spell
+      (BUG-3692).
       (p) Walking into the peaceful shopkeeper prints "You do not owe
       <name> anything."; an unlit shop answers `p` from two squares
       with "There appears to be no shopkeeper here". Not ported: (q)
@@ -50368,7 +50469,12 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       animate_statue(), revive_corpse() and revive(),
       special_corpse(), edibility_prompts(), and eatcorpse()'s
       lookups behind vanilla's assert.
-- [ ] BUG-1091 re-port check (routed 2026-08-16 by the dungeon.lua
+- [x] BUG-1091 re-port check - CLOSED 2026-12-22 (session 405), no
+      code: read again and confirmed. bhitpile() skips a deleted
+      ball or chain (`otmp->where != OBJ_FLOOR`) and nothing acts on
+      one. What is left is cosmetic: on an open-air square the same
+      zap misses what lies below the ball in the pile. Original row:
+      (routed 2026-08-16 by the dungeon.lua
       remainder slice's archive sweep): master's defer_unpunish
       machinery (zap.c bhitpile/mbhit uchain UAF via unpunish(),
       Plane-of-Air open-air uball path) is absent on the branch;
@@ -50381,7 +50487,9 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       what is left is cosmetic - bhitpile() stops at the deleted ball,
       so objects listed after it on that square are not hit. Confirm
       that reading and close
-- [ ] BUG-771 knox arm (routed 2026-08-16, same sweep): the
+- [x] BUG-771 knox arm - DONE 2026-12-22 (session 405, BUG-3701,
+      commit pending; by reading). Original row:
+      (routed 2026-08-16, same sweep): the
       branch's debug_fuzzer level_tele walk excludes astral dnum +
       unconnected + empty dungeons but NOT knox_level.dnum (master
       excludes both); fuzzer-only code, reconcile with the
@@ -50987,7 +51095,11 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       CHECK_PANIC_SAVE added to windconf.h (Windows parity, uncompiled
       here). CRASHREPORT is not part of this row; it stays with the
       "crash logging" extras row.
-- [ ] LOW: recover_savefile()'s short-.0 early return (minted
+- [x] LOW: recover_savefile()'s short-.0 early return - FIXED
+      2026-12-22 (session 405, BUG-3699, commit pending; staged and
+      seen on both builds). The test run found that NO recovered
+      game wrote a checkpoint before the next level change: fixed
+      the same day (BUG-3703). Original row: (minted
       2026-10-25 with BUG-2585; upstream 5.0). When the level-0 file
       is shorter than the checkpoint header and a save file already
       exists, it deletes the .0 and returns TRUE without setting
@@ -51134,7 +51246,10 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       52!", trickery paniclog line). T3: the CRLF rc parses the same
       on PRE and POST (no config errors; dogname 62, plname 31,
       catname "Whiskers"; both menucolors; MSGTYPE).
-- [ ] LOW: sfctool build residue (minted 2026-11-07, session 304).
+- [x] LOW: sfctool build residue - FIXED 2026-12-22 (session 405,
+      BUG-3700, commit pending; the crash seen on the old tool, a
+      clean end on the new one). Original row:
+      (minted 2026-11-07, session 304).
       `make sfctool` warns that files.c's static whereis_file is
       unused under SFCTOOL (the fork's WHEREIS_FILE code), and at -O2
       vanilla sfctool.c calls close_nhfile() on the NULL that a
@@ -51143,7 +51258,14 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       !SFCTOOL); the second is vanilla 5.0 (upstream candidate).
       LOW (optional tool).
 - [ ] Fuzzer harness re-target (paths, randomkey hook)
-- [ ] LOW: branding follow-up (minted 2026-09-27, session 148). Several
+- [x] LOW: branding follow-up - DONE 2026-12-22 (session 405,
+      BUG-3698, commit pending). RULED: every line about this game
+      says EvilHack; the licence text, the rest of the history,
+      credits, the junk mail and the "studio audience" joke stay.
+      The contact screen has 0.9.3's text plus the Roguelikes
+      Discord. The sample CRASHREPORTURL lines point at EvilHack's
+      issues page. The Windows folders had been renamed before.
+      Original row: (minted 2026-09-27, session 148). Several
       rows defer re-brand gaps to a "branding follow-up" that had no
       row. Collected here:
       - allmain.c welcome() still says "welcome to NetHack!" (master:
@@ -51747,6 +51869,12 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-20 | Kills inside a callee of the hero's blow find the target unangered, an extension of the 2026-10-12 row (session 402; SEEN on the branch's old build for the potion, by reading on Official_nh50, whose code is the same at each site): hmon_hitmon_potion() -> potionhit() -> killed(mon) for a WIELDED potion of acid or holy water, where the survivor's `if (angermon) wakeup(mon, TRUE)` comes after; the thrown pyrolisk egg's `explode(mon->mx, mon->my, -11, ...)`, a monster-typed blast whose zap_over_floor() angers nobody and whose kill arm runs xkilled() on a peaceful; and Mb_hit()'s cancel_monst() on a shapeshifter that dies of reverting. Each is scored as a peaceful kill (murder) where a two-blow kill is a hostile one. Fix on the branch: setmangry(mon, TRUE) before potionhit()'s killed() lines for POTHIT_HERO_BASH, before the egg's explode(), and before Magicbane's cancel_monst() (BUG-3656, 3657, 3658). wakeup() cannot be used early on a target that may live: it would fire a temple priest's ghod_hitsu() before the effect. | WITHDRAWN 2026-12-20 (session 403, by ruling): a kill inside the blow is rightly a murder, so vanilla's scoring here is no bug, and the branch's anger calls are gone again (BUG-3664). Nothing to send; the Elbereth and witness half is in the 2026-10-12 row |
 | 2026-12-21 | After wakeup(mon, TRUE) the hero's attack code goes on with a temple priest whom his god's bolt has just killed (session 404; by reading on Official_nh50 at 332f0fd13, whose code is the same at each site; on the branch SEEN fixed through a gdb lever that kills the priest inside ghod_hitsu()): wakeup() calls ghod_hitsu() for a peaceful priest in his temple, the bolt can pass over him or bounce back from a reflecting hero, and zhitm() adds destroy_items() damage even when he resists the lightning (a polymorphed priest resists nothing). hmon_hitmon()'s tail then calls mhitm_knockback() and returns "survived", so hmon() and known_hitum() treat him as alive, and its early-return branch does the same; attack_checks() returns FALSE after waking a sensed hider; mhurtle() stuns and flings him; openfallingtrap() calls mintrap() on him (down the trap door, with the wand learned); bhitm()'s tail calls m_respond(); use_grapple()'s two monster arms ignore attack_checks() and go on to rloc_to() or thitmonst(), a second kill; vanilla's hmonas() also wakes ahead of each natural attack and attacks on. Fix on the branch: a DEADMONSTER() test after each of those wakeups (BUG-3674). | no patch cut; by reading only - a repro on unmodified upstream (a priest carrying a wand or ring to blow up, few hit points, the bolt's line over him) comes first |
 | 2026-12-21 | A restore and a new game draw the map before the player's glyph customizations are shuffled onto the game's object looks (session 404; SEEN on the branch's build before the fix in tty and curses, by reading on upstream's head 6f2edd957, whose only maybe_shuffle_customizations() call is the one in moveloop_core()): dorecover() calls docrt() and then welcome() and wizard mode's "keep the save file?" question, newgame() calls docrt() and then the reroll menu and com_pager("legacy"), and maybe_do_tutorial() draws before the first turn as well. With `OPTIONS=symset:Enhanced1` and `OPTIONS=glyph:G_fluorite:U+25C6`, in a game where fluorite borrowed another gem's look, the fluorite is drawn as U+25C6 under those prompts and as `*` once play resumes; it is also the window in which curses' per-cell copy of a glyph pointer outlives the shuffle's free. Fix on the branch: maybe_shuffle_customizations() right before the first docrt() in dorecover() and in newgame(), the moveloop_core() call kept (BUG-3675). | no patch cut; run the two captures on unmodified upstream first |
+| 2026-12-22 | engulf_target() refuses nothing: its two rock / door / tree / bars tests ask whether each monster can be where it already stands (session 405; SEEN by calls on the branch's old build, whose function was vanilla's; the same text at upstream's head 6f2edd957). The comment wants "attacker is phasing in solid rock and defender can't move there, or vice versa"; as written the defender's square is tested against the defender's own phasing and the attacker's against the attacker's. A purple worm swallows a xorn standing in stone. Fix shape: swap the two monsters in the two tests - which would also stop an earth elemental in rock from engulfing, so upstream may want the first half only (the branch took 0.9.3's older form, BUG-3685) | found; not sent; no patch cut; needs a repro on unmodified upstream |
+| 2026-12-22 | A gap in a wall that two shops share is one shop on the way in and on the way out (session 405; SEEN on the branch's old build, by reading on upstream): u_entered_shop(u.ushops_entered) and u_left_shop(u.ushops_left) look at the first letter only. Arriving on the gap from outside both, the second shopkeeper never greets, counts no visit and never objects to a pick-axe; leaving it by teleport with the second shop's goods is no robbery, the bill stays open, and impossible("unpaid_cost: object wasn't on any bill.") follows. Branch: a loop over a copy of the list at both (BUG-3696, 3697) | found; not sent; no patch cut |
+| 2026-12-22 | really_kick_object() credits a container's gold on every kick that keeps it inside the shop (session 405; SEEN on the branch's old build: 501 gold, three kicks, 1503 credit from nothing; the same code in Official_nh50): "if billed for contained gold during kick, get a refund now", but the addtobill() it refunds is under `#if 0`. Fix: refund only for a container that was unpaid (BUG-3702) | found; not sent; no patch cut; worth sending first of these |
+| 2026-12-22 | A game recovered by SELF_RECOVER has no checkpoint until the next level change, so a second crash before that loses it (session 405; SEEN on the branch's old build: level 0 file of 4 bytes, save file already deleted; the same code in Official_nh50): save_currentstate() and savestateinlock() return while program_state.in_self_recover is set, and main() clears it only after dorecover(). sys/share/pcmain.c never clears it, so on MS-DOS no checkpoint is written for the rest of the session. The short-.0 arm of recover_savefile() returns TRUE without the flag, which unixunix.c's getlock() reads as "Couldn't recover old game." Branch: BUG-3699, BUG-3703 | found; not sent; no patch cut; data loss, so send early |
+| 2026-12-22 | sfctool dereferences a NULL when the output file can't be created (session 405; SEEN, SIGSEGV in close_nhfile(0x0) from process_savefile(); gcc's -Wnonnull points at it at -O2): it closes nhfp[dstidx], the file that was not opened, and leaves the source open. Fix: nhfp[srcidx] (BUG-3700) | found; not sent; no patch cut |
+| 2026-12-22 | Lesser candidates of session 405, each read in vanilla: engraving on an undisturbed grave raises the ghoul and uses no time (de->ret stays ECMD_OK; 3.6 returned 1; BUG-3689, SEEN); mcast_insects() returns without its message when enexto() finds no room after some insects have arrived, and asks for room for the caster (BUG-3692, SEEN); two shop globs merging in a pet's pack give the hero credit through globby_bill_fixup()'s scenario 2 (BUG-3695, SEEN) | fixed on the branch; not sent; triage pending |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -52541,6 +52669,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-20 | The kills inside a blow anger their target first (Phase 2 session 402, "resume phase 2"; AskUserQuestion x2 with four questions, all as recommended; plan approved). (0) START: tree clean and pushed at 93598eebc, CI run 50585959678 green on all nine, installed binary a34cca50, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK: the pre-kill anger gaps (session 218's LOW row), as recommended, over a restored gem's glyph, the sysconf leftovers and the 3DS port. (2) THREE RULINGS in one round, after reading each route on both trees: POTIONS - bashed only, as 0.9.3; a wielded potion whose contents kill a peaceful costs what any killing blow costs, and a thrown or kicked one stays a murder with "You murderer!" and the lost telepathy, as on 0.9.3 and vanilla (rejected: bashed and thrown alike, the way a thrown dagger already is). TELEKINESIS - a cockatrice corpse or egg pushed into a monster angers it like every other pushed object, the stoning a hostile kill and a survivor hostile; a 0.9.3 bug left frozen-unfixed (rejected: leave it the one strike that never angers). KILL CREDIT - found while reading: a monster's blow that breaks another monster's glass gauntlets over its cockatrice corpse is nobody's kill, where the hero got experience or a murder (rejected: record only). (3) NOT ASKED, folded and said in the hand-off: missum() wakes its target before the deflecting glove can break, 0.9.3's order too - the reviewer asked for a ruling, taken as covered by the telekinesis ruling's reason (an attack angers its target first), a sleeping target left as it is; the web gate's carve-out; a stop in kick_monster()'s two-kick loop at a target the first kick's deflection stoned (not in the approved plan); and the grammar of "gauntlets fracture and shatters!", its own commit. (4) NOT ASKED, recorded in the residue row: a Rogue's empty-handed F never angers a peaceful on either tree (needs its own ruling); "cursed potions turns against you". |
 | 2026-12-20 | A killing blow angers nobody; killing a peaceful is a murder (Phase 2 session 403, the same day, begun from the maintainer's question after session 402's hand-off; one free-text ruling, AskUserQuestion x1 with three questions, all as recommended; plan approved; one request afterwards). (0) THE QUESTION: "if you one-shot kill a monster, do they even have time to get angry first? what do you think? tell me how that should play out logically". ANSWERED: no; "anger" bundles the victim's reaction (only a survivor has one), the hero's deed (judged on what the victim was when struck) and the witnesses and vows (which hold whether or not the victim lives); and the real fault is that EvilHack re-scores an angered always-peaceful monster as a renegade worth +15, which vanilla never does and 0.9.3 has done only since 2026-03-15 - with it, anger-first turned every melee murder into a +10 reward. A claim in the same exchange was corrected first: vanilla's hit-then-kill is a murder, not +14. (1) FREE-TEXT RULING: "we need to revert the code that angers a peaceful on a one-shot kill, and it looks like 0.9.3 had this wrong as well to some degree. one-shot blow should be murder; no anger because the target is no longer alive to even become angry". (2) HIT-THEN-KILL: still a murder - a peaceful the hero angers by attacking it keeps the standing it had, the attacked monster only, at the cost of one new flag bit (rejected: also witnesses and the watch the hero's deeds angered; one blow only, leaving two blows at +10). (3) ON THE KILL: both - Elbereth fades with the hypocrisy and peaceful witnesses react, after the kill line, the victim untouched (rejected: Elbereth only; witnesses only; neither, as vanilla 5.0). (4) KICKS AND NATURAL ATTACKS: the same rule in this slice (rejected: leave them and record a row). (5) REQUEST after the battery: a one-blow murder said "You feel guilty." twice - "lets fix that as well please"; done directly, with no new plan. SUPERSEDES the 2026-10-12 rulings "anger every hit" and "renegade scoring kept", and session 402's rulings on the bashed potion and the telekinesis push; session 402's kill credit ruling stands. NOT ASKED, decided in the plan or folded from review and said in the hand-off: an accidental bump sets no mark; quest guardians angered over their leader are not marked; a missed polymorphed kick angers before missum() so that it still gives neither bolt nor pursuit; a pet the blow has just lost is treated as the pet it was. NOT ASKED, recorded in the residue row for a later ruling: a Convict's hit-then-kill is slightly cheaper than one blow; explosions, zaps, the fiery gaze and polymorphed spells still print their anger line first. |
 | 2026-12-21 | Four slices and a census (Phase 2 session 404, "resume phase 2"; AskUserQuestion x3 with eight questions - the pick took all four slices where one was recommended, the other seven as recommended; three plans approved). (0) START: tree clean and pushed at c0f180f5a, CI run 50690241404 green on all nine, installed binary 2acddd9c, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK (one multiSelect question): ALL FOUR offered slices - the sysconf leftovers, the anger leftovers of sessions 402 and 403, the restored gem's glyph, the callee-set census. (2) RULED, round one (four questions): the server seed's per-game share is KEPT AND SAVED (over 0.9.3's unsaved share and over no share at all); the five 5.0-only sysconf keys KEEP ALL FIVE as the Hardfought 5.0 server has them (over hiding the usage help and over trimming the server's file); setmangry()'s two F-to-steal clauses REMOVE BOTH (over the Rogue's only and over 0.9.3's); a Convict's kill of a peaceful is CHARGED AT THE KILL (over nothing either way and over leaving it). (3) Made without a question: the dead-after-wakeup guards (a bug, vanilla's too) with the reviewers' siblings in mhurtle(), attack_checks(), bhitm() and the grapnel; set_malign() at a mercenary's bribe; `make update` installing the seed where none is yet; both seed keys sysconf-only. (4) The gem glyph needed no ruling (what the player sees after the first prompt is unchanged). (5) THE CENSUS, read-only: 114 calls read, six gaps and one lead confirmed by re-reading. RULED, round two (three questions): PORT ALL THREE lost rules - the tin opener and the hero's diet, genocide and a monster's race, #name on an unseen item; PUT BACK ALL THREE display items - the Infidel's ring prompt, the Sanctum's offering prompt, altar colours on every build; Conflict takes 0.9.3's rule of 2019 to APRIL 2025 (a second roll, or a grudge) over 0.9.3's present line (c5366037b, both at once) and over the branch's vanilla rule. FOLDED UNDER THE GENOCIDE RULING, beyond 0.9.3, and flagged for veto in the hand-off: an amulet of life saving does not save a monster of a genocided race. (6) Corrections made on the way: the saved share fills a hole in the context struct, so old saves are not refused (the question had said they would be); the wakeup fault is vanilla's as well (the plan had first called it EvilHack's own); a symset change in play drops the config file's glyph lines (session 392's residue), which the glyph plan had assumed is re-applied. BUG-3667 to 3682; eleven code commits (d9f066024, 514f0e950, 04f0bcb45, bbd953559, 315c351a0, c03641d4d, 25b128f0e, c8b0a1cf6, afec34a43, 71427ff28, 393816ff0) and the tracker's (d0e88bfc5). |
+| 2026-12-22 | Lost 0.9.3 rules, a pet's shop goods, EvilHack's name, the census's second tier, small leftovers (Phase 2 session 405, "resume phase 2"; AskUserQuestion x9 with eighteen questions; one plan, stress-tested and approved). (0) START: tree clean and pushed at 0c479d785, CI run 50714145240 green on all nine, installed binary 4a676640, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK (two multiSelect questions): ALL FIVE offered slices. (2) SHOPS: what the hero handed over or paid for while the pet held it is HIS (recommended; not taken: only what was paid for; 0.9.3's double charge); on a gap shared by two shops BOTH KEEPERS REACT (recommended). (3) NAMES: every line about this game (recommended; not taken: only what 0.9.3 changed); the contact screen is 0.9.3's text PLUS THE ROGUELIKES DISCORD. (4) CENSUS: read the other 203 units now, on the pilot's measured cost and yield (recommended). (5) PET FOOD: 0.9.3's rule for shapeshifter corpses, 5.0's wider list kept (recommended). (6) ELEMENTALS: 0.9.3's rule whole was recommended; the answer was FREE TEXT, "Keep 5.0's pair but make elemental damage triple on their home planes to compensate for AC softening their attacks". Confirmed in a second round with the numbers for both readings: EVERY home-plane attack (over "engulfing only", the recommendation), and for EVERYONE, pets and a polymorphed hero included. (7) BACK TO 0.9.3, all three offered: forgotten spells in god gifts, engraving on a grave takes a turn, "Kaboom!". (8) THEFT STOP: the branch's kept, 0.9.3's looks like an accident of dfca32b4e. (9) TWO FINDS OF THE BATTERY, both "fix it now": the kick credit and the checkpoint after a recovery. Session calls, plan-approved: leaving a shared gap gets the same loop as entering it; gold and globs of different owners stay apart in a pet's pack; gold a pet drops in a shop is credited; a saddle or barding the hero put on counts as handed over; the angry leader's line whenever he is angry; the golem's remains stay. DROPPED: the troll corpse items (ruled "keep vanilla" in session 281; my question had offered them), hiding on grass over a lone cockatrice corpse (0.9.3's own dohide() allows it). WRONG IN MY QUESTIONS: the shared gap was described as "the second never greets you" - a hero who walks over from the first shop always was greeted; and the checkpoint fix was announced as three calls in the start-up files, but is one place in restore.c plus the flag's clearing on Unix and MS-DOS. BUG-3683 to 3703; commit pending. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 

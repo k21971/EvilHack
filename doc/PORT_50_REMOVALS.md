@@ -958,6 +958,30 @@ tracker; sNNN = port session.
   moves it down the prompt's list) -> "You would never recognize it
   later.", 0.9.3's a60257bfa; an unseen artifact no longer answers
   with its own name (ruled s404, BUG-3678, 25b128f0e).
+- [x] An elemental on its home plane doing double damage -> TRIPLE,
+  for every attack and against everyone; 5.0's armor reduction of
+  engulf damage stays. Neither 5.0's nor 0.9.3's rule (ruled s405,
+  BUG-3686, commit pending).
+- [x] engulf_target()'s two tests of each monster against its own
+  square -> 0.9.3's one test of the engulfer against its victim's
+  square; a phasing engulfer is exempt (s405, BUG-3685, commit
+  pending).
+- [x] Engraving on an undisturbed grave taking no time -> it takes
+  the turn (ruled s405, BUG-3689, commit pending).
+- [x] A god's spellbook for a forgotten spell -> a forgotten spell
+  counts as known (ruled s405, BUG-3688, commit pending).
+- [x] An abused pet (tameness 1) eating a shapeshifter's corpse, and
+  a starving plant eater refusing it -> no pet eats one unless it is
+  starving, then any does; 5.0's wider list of such corpses stays
+  (ruled s405, BUG-3690, commit pending).
+- [x] A shopkeeper clearing the no-charge mark on what pets carry
+  (clear_no_charge_pets(), and the clearing in mon_leave() and
+  rloc_to_core() for a pet) -> gone: the mark on anything in a pet's
+  pack means that it is the hero's own (ruled s405, BUG-3694, commit
+  pending).
+- [x] The refund for a kicked container's gold on every kick inside a
+  shop -> only for a container that was on the bill (ruled s405,
+  BUG-3702, commit pending).
 
 ### 2.4 Text and logs
 
