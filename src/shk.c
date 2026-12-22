@@ -134,7 +134,6 @@ staticfn void litter_scatter(uint8 *, coordxy, coordxy, struct monst *);
 staticfn void litter_newsyms(uint8 *, coordxy, coordxy);
 staticfn int repair_damage(struct monst *, struct damage *, boolean);
 staticfn void sub_one_frombill(struct obj *, struct monst *) NONNULLPTRS;
-staticfn void unbill_for_shk(struct obj *, struct monst *) NONNULLPTRS;
 staticfn void add_one_tobill(struct obj *, boolean, struct monst *);
 staticfn void dropped_container(struct obj *, struct monst *, boolean);
 staticfn void add_to_billobjs(struct obj *);
@@ -4378,7 +4377,7 @@ subfrombill(struct obj *obj, struct monst *shkp)
 
 /* take obj, and whatever unpaid it holds, off shkp's bill; an entry
    that some other shopkeeper's bill holds is left alone */
-staticfn void
+void
 unbill_for_shk(struct obj *obj, struct monst *shkp)
 {
     struct obj *otmp;

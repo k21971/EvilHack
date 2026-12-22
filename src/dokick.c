@@ -1847,7 +1847,7 @@ impact_drop(
     struct obj *obj, *obj2;
     struct monst *shkp;
     long oct, dct, price, debit, robbed;
-    boolean angry, costly, isrock;
+    boolean angry, costly, isrock, by_mon;
     coord cc;
 
     if (!OBJ_AT(x, y))
@@ -1857,6 +1857,11 @@ impact_drop(
     drop_to(&cc, toloc, x, y);
     if (!cc.y)
         return;
+
+    /* what a missile knocks down while a monster is acting costs the hero
+       nothing; with no missile it is the hero who is on the hole or dug
+       it, and he pays even when a monster sent him there */
+    by_mon = (missile && svc.context.mon_moving);
 
     if (dlev) {
         /* send objects next to player falling through trap door.
@@ -1907,11 +1912,14 @@ impact_drop(
         obj_extract_self(obj);
 
         if (costly) {
-            price += stolen_value(obj, x, y,
-                                  (costly_spot(u.ux, u.uy)
-                                   && strchr(u.urooms,
-                                            *in_rooms(x, y, SHOPBASE))),
-                                  TRUE);
+            if (!by_mon)
+                price += stolen_value(obj, x, y,
+                                      (costly_spot(u.ux, u.uy)
+                                       && strchr(u.urooms,
+                                                *in_rooms(x, y, SHOPBASE))),
+                                      TRUE);
+            else if (shkp)
+                unbill_for_shk(obj, shkp);
             /* set obj->no_charge to 0 */
             if (Has_contents(obj))
                 picked_container(obj); /* does the right thing */

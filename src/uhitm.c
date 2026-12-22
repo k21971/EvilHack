@@ -10501,7 +10501,8 @@ passive_obj(
         break;
     case AD_ENCH:
         if (!mon->mcan) {
-            if (drain_item(obj, TRUE) && carried(obj)
+            /* a missile some other monster threw comes through here too */
+            if (drain_item(obj, !svc.context.mon_moving) && carried(obj)
                 && (obj->known || obj->oclass == ARMOR_CLASS)) {
                 pline("%s less effective.", Yobjnam2(obj, "seem"));
                 ret = ER_DAMAGED;

@@ -2505,6 +2505,20 @@ rloco(struct obj *obj)
         boolean objinshop = shkp && costly_spot(otx, oty),
                 onboundary = shkp && costly_adjacent(shkp, otx, oty);
 
+        /* a monster's doing: the hero owes nothing for what it moves,
+           wherever that lands; what some other shopkeeper's bill holds
+           stays there, and the hero's own things need no mark once they
+           are off a shop's floor */
+        if (svc.context.mon_moving && (objinshop || onboundary)) {
+            unbill_for_shk(obj, shkp);
+            if (!costly_spot(tx, ty)) {
+                obj->no_charge = 0;
+                if (Has_contents(obj))
+                    picked_container(obj);
+            }
+            objinshop = onboundary = FALSE; /* settled */
+        }
+
         /*
          * If object starts inside shop or is unpaid and on shop boundary:
          * if hero is outside the shop, treat this as theft;
