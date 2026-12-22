@@ -36,6 +36,7 @@ is_better_armor(struct monst *mtmp, struct obj *otmp)
 {
     struct obj *obj, *old;
     struct obj *best = (struct obj *) 0;
+    long slot = 0L; /* stays 0 for the hero (see extra_pref()) */
 
     if (otmp->oclass != ARMOR_CLASS)
         return FALSE;
@@ -57,7 +58,8 @@ is_better_armor(struct monst *mtmp, struct obj *otmp)
            cursed item to make room */
         if (is_shirt(otmp) && (mtmp->misc_worn_check & W_ARM))
             return FALSE;
-        old = which_armor(mtmp, armcat_to_wornmask(armcat_of(otmp)));
+        slot = armcat_to_wornmask(armcat_of(otmp));
+        old = which_armor(mtmp, slot);
         if (old && old->cursed)
             return FALSE;
     }
@@ -84,15 +86,14 @@ is_better_armor(struct monst *mtmp, struct obj *otmp)
             continue;
 
         if (!best
-            || (armor_bonus(obj) + extra_pref(mtmp, obj, 0L)
-                > armor_bonus(best) + extra_pref(mtmp, best, 0L)))
+            || (armor_bonus(obj) + extra_pref(mtmp, obj, slot)
+                > armor_bonus(best) + extra_pref(mtmp, best, slot)))
             best = obj;
     }
 
-    /* armor only reaches here, so no ring slot is being filled */
     return ((best == (struct obj *) 0)
-            || (armor_bonus(otmp) + extra_pref(mtmp, otmp, 0L)
-                > armor_bonus(best) + extra_pref(mtmp, best, 0L)));
+            || (armor_bonus(otmp) + extra_pref(mtmp, otmp, slot)
+                > armor_bonus(best) + extra_pref(mtmp, best, slot)));
 }
 
 /* does 'obj' hold charges a pet would count, so that an empty or

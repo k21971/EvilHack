@@ -15,6 +15,7 @@ staticfn boolean m_armor_candidate(struct monst *, struct obj *, long,
 staticfn struct obj *find_best_armor_recurse(struct monst *, struct obj *,
                                              struct obj *, long, boolean,
                                              boolean) NONNULLARG1;
+staticfn int gear_prop_pref(struct monst *, struct obj *) NONNULLPTRS;
 
 static const struct worn {
     long w_mask;
@@ -705,10 +706,11 @@ obj_has_prop(struct obj *obj, int which)
      ? (POISON_RES + ACID_RES - objects[(o)->otyp].oc_oprop)    \
      : 0)
 
-/* set while extra_pref() temporarily strips a worn ring to score a
+/* set while extra_pref() temporarily strips a worn item to score a
    candidate for its slot; update_mon_extrinsics() then skips the
-   player-facing side effects of a real change (the lift lines and the
-   steed's landing) because the ring goes straight back on */
+   player-facing side effects of a real change (the lift lines, the
+   terrain below and the steed's landing) because the item goes straight
+   back on */
 static boolean probing_gear = FALSE;
 
 /* does worn gear other than 'except' grant property 'which' to mon?
@@ -789,8 +791,8 @@ update_mon_extrinsics(
 
             mon->mextrinsics |= MR2_LEVITATE;
             /* silently: a monster created wearing it never stood on
-               the ground, and a probe puts the ring straight back */
-            if (!unseen && !was_levitating && !silently && !probing_gear)
+               the ground */
+            if (!unseen && !was_levitating && !silently)
                 pline_mon(mon, "%s starts to float in the air!", Monnam(mon));
             break;
         }
@@ -802,7 +804,7 @@ update_mon_extrinsics(
                                  || can_levitate(mon) || can_fly(mon));
 
             mon->mextrinsics |= MR2_FLY;
-            if (!unseen && !could_fly && !silently && !probing_gear)
+            if (!unseen && !could_fly && !silently)
                 pline_mon(mon, "%s starts to fly!", Monnam(mon));
             break;
         }
@@ -2209,19 +2211,11 @@ mon_break_armor(struct monst *mon, boolean polyspot)
     return;
 }
 
-/* bias a monster's preferences towards armor that has special benefits. */
-int
-extra_pref(
-    struct monst *mon,
-    struct obj *obj,
-    long slot) /* ring slot being filled (W_RINGL or W_RINGR), or 0 */
+/* how much does 'mon' want the property that 'obj' confers? 0 when it
+   confers none of these, or none that mon doesn't have already */
+staticfn int
+gear_prop_pref(struct monst *mon, struct obj *obj)
 {
-    struct obj *old, *mwep, *mswap;
-    long oldmask = 0L;
-    int rc = 1;
-
-    if (!obj)
-        return 0;
     if (obj_has_prop(obj, ANTIMAGIC)
         && !(resists_magm(mon) || defended(mon, AD_MAGM)))
         return 50;
@@ -2242,30 +2236,54 @@ extra_pref(
         return 10;
     if (obj_has_prop(obj, WWALKING) && !can_wwalk(mon))
         return 10;
-    if (obj->oclass != RING_CLASS)
-        return 0;
+    return 0;
+}
 
-    /* Find out whether the monster already has some resistance.
-       Temporarily strip only the ring in the slot being filled - the one
-       that would actually be replaced - so the resists_*(), defended()
-       and mon_prop() queries inside the switch see the prospective
-       "wearing this object instead" state. Keeping the other hand's ring
-       on lets those queries notice a property the monster already has
-       from it, so a redundant duplicate ring is not over-valued. The
-       worn mask comes off too: resists_fire() and mon_prop() walk the
-       worn objects as well as the bits, and with the mask left on the
-       slot's own ring would score as if it conferred nothing, so a
-       monster with one usable hand would swap two rings back and forth
-       every gear pass. probing_gear keeps update_mon_extrinsics() from
-       announcing the strip or landing a ridden monster. The matching
-       restore is at the function tail; no return may come between */
-    old = (slot & W_RING) ? which_armor(mon, slot) : (struct obj *) 0;
+/* bias a monster's preferences towards armor that has special benefits. */
+int
+extra_pref(
+    struct monst *mon,
+    struct obj *obj,
+    long slot) /* slot being filled; 0 for the hero, who isn't stripped */
+{
+    struct obj *old, *mwep, *mswap;
+    long oldmask = 0L;
+    unsigned long save_mextrinsics = mon->mextrinsics;
+    unsigned save_minvis = mon->minvis, save_invis_blkd = mon->invis_blkd,
+             save_mspeed = mon->mspeed;
+    int rc;
+
+    if (!obj)
+        return 0;
+    /* a ring that adds one of these to all that is worn now is worth
+       that much; any other ring is scored by its type below */
+    if (obj->oclass == RING_CLASS
+        && (rc = gear_prop_pref(mon, obj)) != 0)
+        return rc;
+
+    /* Find out whether the monster already has some property.
+       Temporarily strip only the item in the slot being filled - the one
+       that would actually be replaced - so the resists_*(), defended(),
+       mon_reflects() and mon_prop() queries see the prospective "wearing
+       this object instead" state. Keeping the other slots' gear on lets
+       those queries notice a property the monster already has from it,
+       so a redundant duplicate is not over-valued. The worn mask comes
+       off too: resists_fire() and mon_prop() walk the worn objects as
+       well as the bits. With the slot's own item left on it would score
+       as if it conferred nothing, and a monster would swap two rings, or
+       boots of water walking and a sturdier pair, back and forth for
+       good. probing_gear keeps update_mon_extrinsics() from announcing
+       the strip or landing a ridden monster. The matching restore is at
+       the function tail; no return may come between */
+    old = slot ? which_armor(mon, slot) : (struct obj *) 0;
     if (old) {
         probing_gear = TRUE;
         oldmask = old->owornmask;
         update_mon_extrinsics(mon, old, FALSE, TRUE);
         old->owornmask = 0L;
+        probing_gear = FALSE;
     }
+    rc = (obj->oclass == RING_CLASS) ? 1 : gear_prop_pref(mon, obj);
     mwep = MON_WEP(mon);
     mswap = MON_WEP2(mon);
     /* this list should match the one in find_best_armor_recurse() */
@@ -2346,9 +2364,15 @@ extra_pref(
         break;
     }
     if (old) {
+        /* put everything back as it was instead of re-applying the item:
+           that would make a cancelled wearer of an invisibility cloak
+           invisible again, and end the slowness of one in speed boots
+           that is wading through sewage */
         old->owornmask = oldmask;
-        update_mon_extrinsics(mon, old, TRUE, TRUE);
-        probing_gear = FALSE;
+        mon->mextrinsics = save_mextrinsics;
+        mon->minvis = save_minvis;
+        mon->invis_blkd = save_invis_blkd;
+        mon->mspeed = save_mspeed;
     }
     return rc;
 }
