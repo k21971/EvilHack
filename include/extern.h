@@ -3368,6 +3368,10 @@ extern void addtobill(struct obj *, boolean, boolean, boolean) NONNULLARG1;
 extern void splitbill(struct obj *, struct obj *) NONNULLARG12;
 extern void subfrombill(struct obj *, struct monst *) NONNULLARG12;
 extern void mon_returns_obj(struct obj *, coordxy, coordxy) NONNULLARG1;
+extern boolean obj_held_by_mon(struct obj *) NONNULLARG1;
+extern void set_heros_goods(struct obj *, boolean) NONNULLARG1;
+extern void bill_from_pet(struct obj *, struct monst *) NONNULLARG12;
+extern void mon_drops_heros_gold(struct obj *, coordxy, coordxy) NONNULLARG1;
 extern long stolen_value(struct obj *, coordxy, coordxy,
                          boolean, boolean) NONNULLARG1;
 extern void donate_gold(long, struct monst *, boolean) NONNULLARG2;
@@ -3586,6 +3590,7 @@ extern int steal(struct monst *, char *) NONNULLARG1;
 /* mpickobj() contains a test for NULL arg2 obj and a code path
    that leads to impossible(). Prevents NONNULLARG12. */
 extern int mpickobj(struct monst *, struct obj *) NONNULLARG1;
+extern int mtake_own_obj(struct monst *, struct obj *) NONNULLARG1;
 extern void stealamulet(struct monst *) NONNULLARG1;
 extern void maybe_absorb_item(struct monst *, struct obj *, int, int) NONNULLARG12;
 extern void mdrop_obj(struct monst *, struct obj *, boolean) NONNULLARG12;

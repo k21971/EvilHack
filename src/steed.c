@@ -620,12 +620,16 @@ use_saddle(struct obj *otmp)
 
     /* Make the attempt */
     if (rn2(100) < chance) {
+        boolean was_unpaid = otmp->unpaid;
+
         You("put the saddle on %s.", mon_nam(mtmp));
         if (otmp->owornmask)
             remove_worn_item(otmp, FALSE);
         freeinv(otmp);
         /* !can_saddle(mtmp) already eliminated above */
         put_saddle_on_mon(otmp, mtmp);
+        /* on a monster that isn't a pet it has come off the bill, unpaid */
+        set_heros_goods(otmp, !was_unpaid);
     } else
         pline("%s resists!", Monnam(mtmp));
     return ECMD_TIME;
@@ -794,12 +798,16 @@ use_barding(struct obj *otmp)
 
     /* Make the attempt */
     if (rn2(100) < chance) {
+        boolean was_unpaid = otmp->unpaid;
+
         You("fit the barding on %s.", mon_nam(mtmp));
         if (otmp->owornmask)
             remove_worn_item(otmp, FALSE);
         freeinv(otmp);
         /* !can_wear_barding(mtmp) already eliminated above */
         put_barding_on_mon(otmp, mtmp);
+        /* on a monster that isn't a pet it has come off the bill, unpaid */
+        set_heros_goods(otmp, !was_unpaid);
     } else
         pline("%s resists!", Monnam(mtmp));
     return ECMD_TIME;

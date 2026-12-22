@@ -16,6 +16,7 @@ staticfn void duplicate_unique(struct obj *, boolean,
 staticfn struct obj *addinv_core0(struct obj *, struct obj *,
                                                          boolean) NONNULLARG1;
 staticfn void pull_indestructibles(struct obj *, struct obj **) NONNULLARG12;
+staticfn boolean different_owners(struct obj *, struct obj *) NONNULLARG12;
 staticfn void noarmor(boolean);
 staticfn void invdisp_nothing(const char *, const char *);
 staticfn boolean worn_wield_only(struct obj *);
@@ -4823,6 +4824,30 @@ stackobj(struct obj *obj)
     return;
 }
 
+/* gold and globs merge whatever else differs; in a monster's pack that
+   would mix the hero's own with what came off a shop's floor, and he would
+   get the one for free or lose the other when he takes them back */
+staticfn boolean
+different_owners(struct obj *otmp, struct obj *obj)
+{
+    struct obj *top = obj_held_by_mon(otmp) ? otmp
+                      : obj_held_by_mon(obj) ? obj : (struct obj *) 0;
+
+    if (!top)
+        return FALSE;
+    if (obj->no_charge != otmp->no_charge)
+        return TRUE;
+    while (top->where == OBJ_CONTAINED)
+        top = top->ocontainer;
+    /* a coin's last spot tells whether a shopkeeper will want it back; that
+       only matters for a pet, which hands gold over, and anybody else's has
+       to stay in one stack: money_cnt() and findgold() stop at the first */
+    return (obj->oclass == COIN_CLASS && top->ocarry->mtame
+            && level_status.shkready
+            && (costly_spot(obj->ox, obj->oy)
+                != costly_spot(otmp->ox, otmp->oy)));
+}
+
 /* returns TRUE if obj & otmp can be merged; used in invent.c and mkobj.c */
 boolean
 mergable(
@@ -4835,6 +4860,10 @@ mergable(
        explicitly marked to prevent merge, or if not mergable in general */
     if (obj == otmp || obj->otyp != otmp->otyp
         || obj->nomerge || otmp->nomerge || !objects[obj->otyp].oc_merge)
+        return FALSE;
+
+    if ((obj->oclass == COIN_CLASS || obj->globby)
+        && different_owners(otmp, obj))
         return FALSE;
 
     /* coins of the same kind will always merge */

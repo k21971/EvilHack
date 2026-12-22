@@ -101,7 +101,9 @@ struct obj {
                              * boundary (including "free spot") or if moved
                              * from there to inside by wall repairs */
     Bitfield(no_charge, 1); /* if shk shouldn't charge for this; valid for
-                             * items on shop floor or in containers there;
+                             * items on shop floor or in containers there
+                             * and for the hero's own things that a monster
+                             * carries (see set_heros_goods() in shk.c);
                              * implicit for items at any other location
                              * unless carried and explicitly flagged unpaid */
     Bitfield(recharged, 3); /* number of times it's been recharged */

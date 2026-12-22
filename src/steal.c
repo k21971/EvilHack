@@ -9,6 +9,8 @@ staticfn int unstolenarm(void);
 staticfn int stealarm(void);
 staticfn void worn_item_removal(struct monst *, struct obj *);
 staticfn boolean is_stealable_item(struct obj *, struct monst *);
+staticfn int mpickobj_core(struct monst *, struct obj *,
+                           boolean) NONNULLARG1;
 
 /* proportional subset of gold; return value actually fits in an int */
 long
@@ -782,9 +784,23 @@ steal(struct monst *mtmp, char *objnambuf)
     return (gm.multi < 0) ? 0 : 1;
 }
 
-/* Returns 1 if otmp is free'd, 0 otherwise. */
+/* mtmp takes otmp into its pack; returns 1 if otmp is free'd, 0 otherwise */
 int
 mpickobj(struct monst *mtmp, struct obj *otmp)
+{
+    return mpickobj_core(mtmp, otmp, FALSE);
+}
+
+/* the same for something out of a container that mtmp already carries: it
+   doesn't change hands, so the hero's own stays the hero's */
+int
+mtake_own_obj(struct monst *mtmp, struct obj *otmp)
+{
+    return mpickobj_core(mtmp, otmp, TRUE);
+}
+
+staticfn int
+mpickobj_core(struct monst *mtmp, struct obj *otmp, boolean already_had)
 {
     int freed_otmp;
     boolean snuff_otmp = FALSE;
@@ -829,7 +845,8 @@ mpickobj(struct monst *mtmp, struct obj *otmp)
     }
     /* for hero owned object on shop floor, mtmp is taking possession
        and if it's eventually dropped in a shop, shk will claim it */
-    otmp->no_charge = 0;
+    if (!already_had)
+        otmp->no_charge = 0;
     /* some object handling is only done if mtmp isn't a pet */
     if (!mtmp->mtame) {
         /* if monst is unseen, some info hero knows about this object becomes
@@ -1079,6 +1096,7 @@ mdrop_obj(
     if (verbosely && cansee(omx, omy))
         pline_mon(mon, "%s drops %s.", Monnam(mon), obj_name);
     if (!flooreffects(obj, omx, omy, "fall")) {
+        mon_drops_heros_gold(obj, omx, omy);
         place_object(obj, omx, omy);
         stackobj(obj);
         /* do this last, after placing obj on floor; removing steed's

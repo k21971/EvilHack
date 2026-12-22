@@ -81,7 +81,9 @@ staticfn void clear_unpaid_obj(struct monst *, struct obj *);
 staticfn void clear_unpaid(struct monst *, struct obj *);
 staticfn void clear_no_charge_obj(struct monst *, struct obj *);
 staticfn void clear_no_charge(struct monst *, struct obj *);
-staticfn void clear_no_charge_pets(struct monst *);
+staticfn void bill_pet_goods(struct obj *, struct monst *, boolean, long *,
+                             long *, long *) NONNULLPTRS;
+staticfn long heros_gold(struct obj *) NONNULLARG1;
 staticfn long check_credit(long, struct monst *);
 staticfn void pay(long, struct monst *);
 staticfn void shk_racial_adjustments(short, long *, long *);
@@ -322,7 +324,6 @@ shk_leaves_level(struct monst *shkp)
     if (on_level(&eshkp->shoplevel, &u.uz)) {
         clear_no_charge(shkp, fobj);
         clear_no_charge(shkp, svl.level.buriedobjlist);
-        clear_no_charge_pets(shkp);
     }
 }
 
@@ -359,8 +360,13 @@ clear_unpaid_obj(struct monst *shkp, struct obj *otmp)
 {
     if (Has_contents(otmp))
         clear_unpaid(shkp, otmp->cobj);
-    if (onbill(otmp, shkp, TRUE))
+    if (onbill(otmp, shkp, TRUE)) {
         otmp->unpaid = 0;
+        /* covered by credit or turned into a debt, so what a pet still
+           holds is the hero's */
+        if (obj_held_by_mon(otmp))
+            otmp->no_charge = 1;
+    }
 }
 
 /* clear the unpaid bit on all of the objects in the list */
@@ -433,15 +439,29 @@ clear_no_charge(struct monst *shkp, struct obj *list)
     }
 }
 
-/* clear no_charge from objects in pets' inventories belonging to shkp */
-staticfn void
-clear_no_charge_pets(struct monst *shkp)
+/* True if a monster holds obj, loose or in something it carries */
+boolean
+obj_held_by_mon(struct obj *obj)
 {
-    struct monst *mtmp;
+    while (obj->where == OBJ_CONTAINED)
+        obj = obj->ocontainer;
+    return mcarried(obj) ? TRUE : FALSE;
+}
 
-    for (mtmp = fmon; mtmp; mtmp = mtmp->nmon)
-        if (mtmp->mtame && mtmp->minvent)
-            clear_no_charge(shkp, mtmp->minvent);
+/* set or clear the mark that obj and everything in it is the hero's own;
+   on something a monster holds, no_charge means that the hero handed it
+   over, or paid for it while the monster had it; without it, the thing
+   came off a shop's floor or is the monster's, and a shopkeeper charges
+   for it when the hero takes it back; what is on a bill isn't his yet */
+void
+set_heros_goods(struct obj *obj, boolean mark)
+{
+    struct obj *otmp;
+
+    obj->no_charge = (mark && !obj->unpaid) ? 1 : 0;
+    if (Has_contents(obj))
+        for (otmp = obj->cobj; otmp; otmp = otmp->nobj)
+            set_heros_goods(otmp, mark);
 }
 
 /* either you paid or left the shop or the shopkeeper died */
@@ -1626,7 +1646,6 @@ hot_pursuit(struct monst *shkp)
        floor of this level (including inside containers on floor), even
        those that are in other shopkeepers' shops */
     clear_no_charge((struct monst *) NULL, fobj);
-    clear_no_charge_pets(shkp);
 }
 
 /* an angry shk no longer does business normally; fold any pending
@@ -2414,11 +2433,13 @@ update_bill(
         paiditem->unpaid = 0; /* clear before maybe deallocating */
         /* one that was left on his shop floor, loose or in a box, while
            he was out of his shop is the hero's now and not stock to be
-           sold a second time */
+           sold a second time; so is one that a pet holds */
         for (otop = paiditem; otop->where == OBJ_CONTAINED; )
             otop = otop->ocontainer;
-        if (otop->where == OBJ_FLOOR && on_level(&eshkp->shoplevel, &u.uz)
-            && inside_shop(otop->ox, otop->oy) == eshkp->shoproom)
+        if (mcarried(otop)
+            || (otop->where == OBJ_FLOOR
+                && on_level(&eshkp->shoplevel, &u.uz)
+                && inside_shop(otop->ox, otop->oy) == eshkp->shoproom))
             paiditem->no_charge = 1;
         if (paiditem->where == OBJ_ONBILL) {
             obj_extract_self(paiditem);
@@ -2615,20 +2636,23 @@ buy_container(
         ++buycount;
     }
     if (buycount && sightunseen) {
+        unsigned save_nocharge = container->no_charge;
+
         /* if the container was unpaid, the hero has just purchased it;
            normally paydoname()--called by shk_names_obj()--would give
            "contents of your <container>" when it's hero-owned but we
            want it to reflect container's state before purchase;
-           since paydoname() isn't called for no_charge items, we use
-           obj->no_charge as a hack to avoid that phrasing in favor of
-           "a/an <container> and its contents"; temporarily set
-           obj->unpaid to reflect the before-purchase state too */
-        if (unpaidcontainer)
-            container->unpaid = container->no_charge = 1;
+           paydoname() avoids that phrasing in favor of "a/an <container>
+           and its contents" when no_charge and unpaid are both set, so
+           temporarily set both */
+        container->unpaid = container->no_charge = unpaidcontainer ? 1 : 0;
         shk_names_obj(shkp, container,
                       "bought %s for %ld gold piece%s.%s",
                       totalcost, "");
-        container->unpaid = container->no_charge = 0;
+        container->unpaid = 0;
+        /* one that a pet holds, or that lies on the shop's floor, stays
+           marked as the hero's */
+        container->no_charge = save_nocharge;
     }
 
     return buycount ? 0 : 2; /* we don't expect buycount to be 0 */
@@ -3593,8 +3617,9 @@ dropped_container(
         if (otmp->oclass == COIN_CLASS)
             continue;
 
-        if (!otmp->unpaid && !(sale && saleable(shkp, otmp)))
-            otmp->no_charge = 1;
+        /* what is sold becomes the shop's, whatever it was before */
+        if (!otmp->unpaid)
+            otmp->no_charge = (sale && saleable(shkp, otmp)) ? 0 : 1;
 
         if (Has_contents(otmp))
             dropped_container(otmp, shkp, sale);
@@ -3606,11 +3631,9 @@ picked_container(struct obj *obj)
 {
     struct obj *otmp;
 
-    /* the "top" container is treated in the calling fn */
+    /* the "top" container is treated in the calling fn; gold can be marked
+       too, after a pet has carried it */
     for (otmp = obj->cobj; otmp; otmp = otmp->nobj) {
-        if (otmp->oclass == COIN_CLASS)
-            continue;
-
         if (otmp->no_charge)
             otmp->no_charge = 0;
 
@@ -4335,6 +4358,121 @@ mon_returns_obj(struct obj *obj, coordxy x, coordxy y)
         unbill_for_shk(obj, shkp);
 }
 
+/* bill_from_pet()'s walk through obj and what it holds: whatever is
+   neither the hero's own nor on a bill already goes onto shkp's bill; a
+   coin is his if it came off a shop's floor, which its last spot tells */
+staticfn void
+bill_pet_goods(
+    struct obj *obj,
+    struct monst *shkp,
+    boolean stock,  /* obj is in something that came off a shop's floor */
+    long *topcost,  /* price of one of obj, if that was billed */
+    long *restcost, /* price of all that was billed inside it */
+    long *gold)     /* the shop's gold */
+{
+    struct obj *otmp;
+    long cost;
+    boolean mine = obj->no_charge != 0,
+            costly = !mine && (stock || costly_spot(obj->ox, obj->oy));
+
+    if (obj->oclass == COIN_CLASS) {
+        if (costly)
+            *gold += obj->quan;
+        return;
+    }
+    if (Has_contents(obj) && !SchroedingersBox(obj)) {
+        for (otmp = obj->cobj; otmp; otmp = otmp->nobj) {
+            cost = 0L;
+            bill_pet_goods(otmp, shkp, costly, &cost, restcost, gold);
+            *restcost += cost * otmp->quan;
+        }
+    }
+    if (mine || obj->unpaid
+        || !billable(&shkp, obj, ESHK(shkp)->shoproom, FALSE))
+        return;
+    if (ESHK(shkp)->billct == BILLSZ) {
+        You("got that for free!");
+        return;
+    }
+    add_one_tobill(obj, FALSE, shkp);
+    *topcost = get_cost(obj, shkp);
+    if (obj->globby)
+        *topcost *= get_pricing_units(obj);
+}
+
+/* the hero takes obj, already out of mon's pack, back from it; inside a
+   shop he owes for what the shop still owns, and nothing for the rest */
+void
+bill_from_pet(struct obj *obj, struct monst *mon)
+{
+    struct monst *shkp;
+    long topcost = 0L, restcost = 0L, gold = 0L, cost;
+    coordxy x = mon->mx, y = mon->my;
+
+    if (costly_spot(x, y)
+        && (shkp = shop_keeper(*in_rooms(x, y, SHOPBASE))) != 0) {
+        bill_pet_goods(obj, shkp, FALSE, &topcost, &restcost, &gold);
+        if (gold)
+            costly_gold(x, y, gold, FALSE);
+        if ((cost = topcost + restcost) != 0L) {
+            boolean spoken = !Deaf && !muteshk(shkp);
+
+            if (spoken && topcost)
+                pline("%s will cost you %ld %s%s.", The(xname(obj)), cost,
+                      currency(cost), (obj->quan > 1L) ? " each" : "");
+            else if (spoken)
+                pline_The("contents of %s will cost you %ld %s.",
+                          the(xname(obj)), cost, currency(cost));
+            else
+                pline_The("list price of %s%s%s is %ld %s%s.",
+                          !topcost ? the_contents_of : "", the(xname(obj)),
+                          (topcost && restcost) ? and_its_contents : "",
+                          cost, currency(cost),
+                          (obj->quan > 1L) ? " each" : "");
+        }
+    }
+    /* the mark means nothing on what the hero holds */
+    set_heros_goods(obj, FALSE);
+}
+
+/* how much of the hero's own gold is in obj; it stops being his */
+staticfn long
+heros_gold(struct obj *obj)
+{
+    struct obj *otmp;
+    long amount = 0L;
+
+    if (obj->oclass == COIN_CLASS) {
+        if (obj->no_charge)
+            amount = obj->quan;
+        obj->no_charge = 0;
+    } else if (Has_contents(obj)) {
+        for (otmp = obj->cobj; otmp; otmp = otmp->nobj)
+            amount += heros_gold(otmp);
+    }
+    return amount;
+}
+
+/* a monster is putting obj down at <x,y>: gold of the hero's that lands
+   in a tended shop earns him credit, as it does when he drops it */
+void
+mon_drops_heros_gold(struct obj *obj, coordxy x, coordxy y)
+{
+    struct monst *shkp;
+    long amount;
+
+    if (!costly_spot(x, y)
+        || (shkp = shop_keeper(*in_rooms(x, y, SHOPBASE))) == 0) {
+        /* off a tended shop's floor the mark means nothing; left on what
+           obj holds, it would outlast a later sale */
+        set_heros_goods(obj, FALSE);
+        return;
+    }
+    amount = heros_gold(obj);
+    if (amount && !ANGRY(shkp))
+        donate_gold(amount, shkp, TRUE);
+}
+
 staticfn long
 stolen_container(
     struct obj *obj,
@@ -4653,6 +4791,8 @@ sellobj(
             gltmp = obj->quan;
 
         donate_gold(gltmp, shkp, TRUE);
+        if (isgold)
+            obj->no_charge = 0; /* the shop's, now that it's credited */
 
         if (!offer || gs.sell_how == SELL_DONTSELL) {
             if (!isgold) {
@@ -6979,6 +7119,11 @@ globby_bill_fixup(struct obj *obj_absorber, struct obj *obj_absorbed)
         return;
     bp_absorber = onbill(obj_absorber, shkp, FALSE);
     bp = onbill(obj_absorbed, shkp, FALSE);
+    /* in a monster's pack only globs of the same owner merge, so unless
+       one is on a bill there is nothing to settle */
+    if (!bp && !bp_absorber
+        && (obj_held_by_mon(obj_absorber) || obj_held_by_mon(obj_absorbed)))
+        return;
     eshkp = ESHK(shkp);
     per_unit_cost = set_cost(obj_absorbed, shkp);
 

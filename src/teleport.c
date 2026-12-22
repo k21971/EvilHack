@@ -1993,8 +1993,9 @@ rloc_to_core(
         make_angry_shk(mtmp, oldx, oldy);
 
     /* if a monster carrying shop goods teleports out of the shop, blame
-       it on the hero; chance of an unpaid item is vanishingly small, but
-       no_charge is easily possible and needs to be cleared if not in shop;
+       it on the hero; no_charge needs to be cleared if not in shop, other
+       than for a pet, where it marks what the hero gave it; an unpaid thing
+       a pet had is the hero's too, now that he has been charged for it;
        a for-sale item is ordinary here--shk won't notice it leaving; if
        mtmp teleports from one shop into another, no_charge status sticks
        and an item on the first shk's bill stays there; not while the
@@ -2007,10 +2008,14 @@ rloc_to_core(
         boolean peaceful = !shkp || shkp->mpeaceful;
 
         for (otmp = mtmp->minvent; otmp; otmp = otmp->nobj) {
-            if (otmp->no_charge)
-                otmp->no_charge = 0;
-            else if (shkp && onshopbill(otmp, shkp, TRUE))
+            if (otmp->no_charge) {
+                if (!mtmp->mtame)
+                    otmp->no_charge = 0;
+            } else if (shkp && onshopbill(otmp, shkp, TRUE)) {
                 stolen_value(otmp, oldx, oldy, peaceful, FALSE);
+                if (mtmp->mtame)
+                    set_heros_goods(otmp, TRUE);
+            }
         }
     }
 

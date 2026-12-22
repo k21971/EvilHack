@@ -2895,11 +2895,12 @@ paydoname(struct obj *obj)
     iflags.invweight = save_invweight;
 
     if (Has_contents(obj)) {
-        /* buy_container() sets no_charge for a container that has just
-           been purchased so that when paydoname() is called by
+        /* buy_container() sets no_charge along with unpaid for a container
+           that has just been purchased so that when paydoname() is called by
            shk_names_obj(), we'll provide "a/an <container>" instead of
-           "your <container>" */
-        if (!obj->no_charge) {
+           "your <container>"; no_charge alone is on the hero's own container
+           that a pet holds */
+        if (!(obj->unpaid && obj->no_charge)) {
             if (!strncmp(p, "a ", 2))
                 p += 2;
             else if (!strncmp(p, "an ", 3))

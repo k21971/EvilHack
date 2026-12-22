@@ -1214,12 +1214,11 @@ mon_leave(struct monst *mtmp)
     struct obj *obj;
     int num_segs = 0; /* return value */
 
-    /* set minvent's obj->no_charge to 0 */
-    for (obj = mtmp->minvent; obj; obj = obj->nobj) {
-        if (Has_contents(obj))
-            picked_container(obj); /* does the right thing */
-        obj->no_charge = 0;
-    }
+    /* set minvent's obj->no_charge to 0; what the hero gave his pet stays
+       his wherever it goes */
+    if (!mtmp->mtame)
+        for (obj = mtmp->minvent; obj; obj = obj->nobj)
+            set_heros_goods(obj, FALSE);
 
     /* if this is a shopkeeper, settle an open bill, then clear the
        'resident' field of her shop; if/when she returns, it will be

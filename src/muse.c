@@ -158,7 +158,7 @@ precheck(struct monst *mon, struct obj *obj)
 
         if (container->otyp == ICE_BOX)
             removed_from_icebox(obj); /* resume rotting for corpse */
-        (void) mpickobj(mon, obj);
+        (void) mtake_own_obj(mon, obj);
         check_gear_next_turn(mon);
         return 2;
     }

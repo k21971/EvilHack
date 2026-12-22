@@ -2714,6 +2714,8 @@ exchange_objects_with_mon(struct monst *mtmp, boolean taking)
                 setnotworn(otmp); /* reset quivered, wielded, etc, status */
             freeinv(otmp);
             otmp->oreserved = 0; /* a gift is free to be worn */
+            /* and stays the hero's own if a shopkeeper asks */
+            set_heros_goods(otmp, TRUE);
             if (add_to_minv(mtmp, otmp))
                 otmp = (struct obj *) 0; /* merged with something in minvent */
             transferred++;
@@ -2786,8 +2788,7 @@ exchange_objects_with_mon(struct monst *mtmp, boolean taking)
             extract_from_minvent(mtmp, otmp,
                 !(unwornmask & (W_ARMOR | W_ACCESSORY | W_SADDLE | W_BARDING)),
                 TRUE);
-            if (costly_spot(mtmp->mx, mtmp->my))
-                addtobill(otmp, FALSE, FALSE, FALSE);
+            bill_from_pet(otmp, mtmp);
             otmp = hold_another_object(otmp, "You take, but drop, %s.",
                                        doname(otmp), "You take: ");
             transferred++;
@@ -4634,6 +4635,10 @@ tipcontainer(struct obj *box) /* or bag */
                 if (scatters)
                     otmp->cobj = hide_contents;
                 iflags.suppress_price++; /* doname formatting */
+            } else if (!srcheld) {
+                /* it might go into a bag that the hero carries, where a
+                   mark left from a pet or a shop's floor has no place */
+                set_heros_goods(otmp, FALSE);
             }
 
             /* items the destination won't accept divert to the floor */

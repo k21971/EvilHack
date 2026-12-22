@@ -3815,13 +3815,16 @@ shop_obj_sanity(struct obj *obj, const char *mesg)
             why = "%s unpaid obj inside untended shop! %s %s: %s";
         else if (!onshopbill(obj, shkp, TRUE))
             why = "%s unpaid obj not on shop bill! %s %s: %s";
+    } else if (obj->no_charge && otop->where == OBJ_MINVENT) {
+        /* on what a monster (usually a pet) carries, no_charge marks the
+           hero's own, wherever the monster has taken it */
+        if (shkp && onshopbill(obj, shkp, TRUE))
+            why = "%s no_charge obj on shop bill! %s %s: %s";
     } else if (obj->no_charge) {
         /* no_charge is only applicable for floor objects in shops, for
            objects inside floor containers in shops, and for objects buried
-           beneath the shop floor or carried by a monster (usually pet) */
-        if (otop->where != OBJ_FLOOR
-            && otop->where != OBJ_BURIED
-            && otop->where != OBJ_MINVENT)
+           beneath the shop floor */
+        if (otop->where != OBJ_FLOOR && otop->where != OBJ_BURIED)
             why = "%s no_charge obj not on floor! %s %s: %s";
         else if (!costly && !costlytoo)
             why = "%s no_charge obj not inside tended shop! %s %s: %s";
