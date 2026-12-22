@@ -1627,10 +1627,13 @@ polymon(int mntmp)
         pline_The("%s now feels soothing.", hliquid("lava"));
         reset_utrap(TRUE);
     }
+    /* a chain can't hold a form with nothing to shackle it to */
     if (amorphous(gy.youmonst.data) || is_whirly(gy.youmonst.data)
-        || unsolid(gy.youmonst.data)) {
+        || unsolid(gy.youmonst.data) || nolimbs(gy.youmonst.data)) {
         if (Punished) {
-            You("slip out of the iron chain.");
+            You("%s out of the iron chain.",
+                (nolimbs(gy.youmonst.data)
+                 && gy.youmonst.data->msize > MZ_MEDIUM) ? "break" : "slip");
             unpunish();
         } else if (u_tethered()) {
             You("slip free of the buried ball and chain.");
