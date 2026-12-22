@@ -986,8 +986,8 @@ tracker; sNNN = port session.
   monster's teleport beam moves -> he owes nothing wherever they land,
   and an unpaid thing comes off that shopkeeper's bill; goods in the
   street are free to take. Neither 5.0's nor 0.9.3's rule (ruled s406,
-  BUG-3705, commit pending). The same for goods a missile knocks down a
-  hole while a monster is acting (ruled s406, BUG-3707, commit pending).
+  BUG-3705, b90a254ac). The same for goods a missile knocks down a
+  hole while a monster is acting (ruled s406, BUG-3707, b90a254ac).
 
 ### 2.4 Text and logs
 
