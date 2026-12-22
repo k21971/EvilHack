@@ -2257,11 +2257,6 @@ extra_pref(
 
     if (!obj)
         return 0;
-    /* a ring that adds one of these to all that is worn now is worth
-       that much; any other ring is scored by its type below */
-    if (obj->oclass == RING_CLASS
-        && (rc = gear_prop_pref(mon, obj)) != 0)
-        return rc;
 
     /* Find out whether the monster already has some property.
        Temporarily strip only the item in the slot being filled - the one
@@ -2285,6 +2280,8 @@ extra_pref(
         old->owornmask = 0L;
         probing_gear = FALSE;
     }
+    /* a ring is scored by its type alone, in the switch below, so that it
+       is worth the same carried or worn */
     rc = (obj->oclass == RING_CLASS) ? 1 : gear_prop_pref(mon, obj);
     mwep = MON_WEP(mon);
     mswap = MON_WEP2(mon);
