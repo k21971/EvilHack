@@ -273,9 +273,11 @@ main(int argc, char *argv[])
                 }
             }
         }
-        if (program_state.in_self_recover) {
-            program_state.in_self_recover = FALSE;
-        }
+    }
+    /* also when the recovered file could not be restored: a new game needs
+       its checkpoints too */
+    if (program_state.in_self_recover) {
+        program_state.in_self_recover = FALSE;
     }
 
     if (!resuming) {

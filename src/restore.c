@@ -1138,8 +1138,15 @@ dorecover(NHFILE *nhfp)
 #ifdef INSURANCE
     /* first checkpoint of the restored session; every level file has been
        written and the current level has been read back in, so recover has
-       something to work with even if the player never changes level */
-    save_currentstate();
+       something to work with even if the player never changes level; the
+       flag of a game that has just been recovered would prevent it */
+    {
+        int save_self_recover = program_state.in_self_recover;
+
+        program_state.in_self_recover = 0;
+        save_currentstate();
+        program_state.in_self_recover = save_self_recover;
+    }
 #endif
 
     if (ge.early_raw_messages && !program_state.beyond_savefile_load) {

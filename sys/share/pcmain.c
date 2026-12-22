@@ -483,6 +483,11 @@ attempt_restore:
             }
         }
     }
+    /* recover_savefile() leaves this set for the restore; it would keep the
+       game from ever writing another checkpoint */
+    if (program_state.in_self_recover) {
+        program_state.in_self_recover = FALSE;
+    }
 
     if (!resuming) {
         /* new game:  start by choosing role, race, etc;
