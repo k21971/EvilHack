@@ -96,7 +96,7 @@ const
 static char fqn_filename_buffer[FQN_NUMBUF][FQN_MAX_FILENAME];
 #endif
 
-#ifdef WHEREIS_FILE
+#if defined(WHEREIS_FILE) && !defined(SFCTOOL)
 /* path template; set_whereisfile() rewrites this in place the first time,
    expanding "%n" to the player name, so it is expanded at most once */
 static char whereis_file[255] = WHEREIS_FILE;
@@ -3273,6 +3273,9 @@ recover_savefile(void)
         if (access(fq_save, F_OK) == 0) {
             close_nhfile(gnhfp);
             delete_levelfile(0);
+            /* tells the caller that there is a save file to load, the
+               same as at the end below */
+            program_state.in_self_recover = TRUE;
             return TRUE;
         } else {
             /* savefile doesn't exist, so fall through */

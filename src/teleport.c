@@ -1345,6 +1345,7 @@ level_tele(void)
         do {
             newlevel.dnum = rn2(svn.n_dgns);
         } while (newlevel.dnum == astral_level.dnum
+                 || newlevel.dnum == knox_level.dnum
                  || svd.dungeons[newlevel.dnum].flags.unconnected
                  || !svd.dungeons[newlevel.dnum].num_dunlevs);
         newlevel.dlevel = 1 + rn2(dunlevs_in_dungeon(&newlevel));

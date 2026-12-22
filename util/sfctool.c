@@ -350,7 +350,7 @@ process_savefile(const char *srcfnam, enum saveformats srcstyle,
         renidx = -2;
     }
     if ((nhfp[dstidx] = create_dstfile(dstfnam, cvtstyle)) == 0) {
-        close_nhfile(nhfp[dstidx]);
+        close_nhfile(nhfp[srcidx]);
         nh_compress(unconverted_filename);
         return 0;
     }
