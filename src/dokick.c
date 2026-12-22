@@ -951,13 +951,16 @@ really_kick_object(coordxy x, coordxy y)
         return 1;
     if (costly) {
         long gtg = 0L;
+        boolean was_unpaid = gk.kickedobj->unpaid;
 
         /* costly + landed outside shop handled above; must be inside shop */
-        if (gk.kickedobj->unpaid)
+        if (was_unpaid)
             subfrombill(gk.kickedobj, shkp);
 
-        /* if billed for contained gold during kick, get a refund now */
-        if (Has_contents(gk.kickedobj)
+        /* gold inside was charged for along with the container; get a refund
+           now that both are back, but not for merely moving one that isn't
+           on the bill about inside the shop */
+        if (was_unpaid && Has_contents(gk.kickedobj)
             && (gtg = contained_gold(gk.kickedobj, TRUE)) > 0L)
             donate_gold(gtg, shkp, FALSE);
     }
