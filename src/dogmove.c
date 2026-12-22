@@ -22,6 +22,8 @@ staticfn int dog_invent(struct monst *, struct edog *, int);
 staticfn int dog_goal(struct monst *, struct edog *, int, int, int);
 staticfn int find_friends(struct monst *, struct monst *, int);
 staticfn struct monst *best_target(struct monst *, boolean);
+staticfn boolean pet_innate_ranged(struct permonst *) NONNULLARG1;
+staticfn boolean pet_can_shoot(struct monst *, struct monst *) NONNULLARG12;
 staticfn boolean can_reach_location(struct monst *, coordxy, coordxy, coordxy,
                                   coordxy) NONNULLARG1;
 staticfn boolean mnum_leashable(int);
@@ -1534,6 +1536,38 @@ acceptable_pet_target(
           && !(resists_disint(mtmp) || defended(mtmp, AD_DISN))));
 }
 
+/* does a pet of this type have a ranged attack that needs no weapon? */
+staticfn boolean
+pet_innate_ranged(struct permonst *ptr)
+{
+    return (boolean) (attacktype(ptr, AT_BREA) || attacktype(ptr, AT_GAZE)
+                      || attacktype(ptr, AT_SPIT)
+                      || (attacktype(ptr, AT_MAGC)
+                          && BZ_VALID_ADTYP((attacktype_fordmg(ptr, AT_MAGC,
+                                                      AD_ANY))->adtyp)));
+}
+
+/* can the pet's best ranged weapon be used on mon from where they are?
+   thrwmm() draws it before it finds out: it applies no polearm to a
+   monster, needs a clear path (mfind_target() looks past boulders), and
+   shoots no farther than PET_MISSILE_RANGE2 */
+staticfn boolean
+pet_can_shoot(struct monst *mtmp, struct monst *mon)
+{
+    struct monst *saved_target = gm.mtarget;
+    struct obj *otmp;
+
+    gm.mtarget = mon; /* the reach of a tethered weapon depends on it */
+    otmp = select_rwep(mtmp);
+    gm.mtarget = saved_target;
+    /* select_rwep() has set gp.propellor to the launcher, if any */
+    return (boolean) (otmp && !is_pole(otmp)
+                      && m_lined_up(mon, mtmp, FALSE)
+                      && !(ammo_and_launcher(otmp, gp.propellor)
+                           && dist2(mtmp->mx, mtmp->my, mon->mx, mon->my)
+                              > PET_MISSILE_RANGE2));
+}
+
 /* Pet considers and maybe executes a ranged attack */
 int
 pet_ranged_attk(struct monst *mtmp, boolean forced)
@@ -1643,6 +1677,7 @@ dog_move(
     xint16 otyp;
     boolean cursemsg[9], do_eat = FALSE;
     boolean better_with_displacing = FALSE, defensive;
+    boolean ranged_tried = FALSE;
     coordxy nix, niy;      /* position mtmp is (considering) moving to */
     coordxy nx, ny; /* temporary coordinates */
     xint16 cnt, uncursedcnt, safecnt, chcnt;
@@ -1914,13 +1949,7 @@ dog_move(
                 return MMOVE_DIED; /* died */
             if (ret == 2)
                 return MMOVE_DONE; /* did something */
-        } else if ((attacktype(mtmp->data, AT_BREA)
-                    || attacktype(mtmp->data, AT_GAZE)
-                    || attacktype(mtmp->data, AT_SPIT)
-                    || (attacktype(mtmp->data, AT_MAGC)
-                        && BZ_VALID_ADTYP((attacktype_fordmg(mtmp->data,
-                                                             AT_MAGC,
-                                                             AD_ANY))->adtyp))
+        } else if ((pet_innate_ranged(mtmp->data)
                     || (attacktype(mtmp->data, AT_WEAP)
                         && select_rwep(mtmp)))
                    && mtmp->mlstmv != svm.moves) {
@@ -1928,16 +1957,32 @@ dog_move(
 
             if (mon && (mon != &gy.youmonst)
                 && acceptable_pet_target(mtmp, mon, TRUE)) {
-                int res;
+                boolean innate = pet_innate_ranged(mtmp->data);
 
-                /* the target's square, not the pet's (see above) */
-                gb.bhitpos.x = mon->mx, gb.bhitpos.y = mon->my;
-                gn.notonhead = FALSE;
-                res = mattackm(mtmp, mon);
+                ranged_tried = TRUE;
+                if (innate || pet_can_shoot(mtmp, mon)) {
+                    struct obj *oldwep = MON_WEP(mtmp);
+                    int res;
 
-                if (res & M_ATTK_AGR_DIED)
-                    return MMOVE_DIED; /* died */
-                return MMOVE_DONE; /* attacked */
+                    /* the target's square, not the pet's (see above) */
+                    gb.bhitpos.x = mon->mx, gb.bhitpos.y = mon->my;
+                    gn.notonhead = FALSE;
+                    res = mattackm(mtmp, mon);
+
+                    if (res & M_ATTK_AGR_DIED)
+                        return MMOVE_DIED; /* died */
+                    /* a shot takes the move, and so does drawing the
+                       weapon for it or holding fire at a target that runs;
+                       a breath or the like that came to nothing (it is
+                       recharging, or no use against this target) doesn't,
+                       or the pet would stand there for as long as the
+                       target is in line; a long worm lined up by its tail
+                       can be next to the pet and has been fought by hand */
+                    if (res != M_ATTK_MISS || !innate
+                        || MON_WEP(mtmp) != oldwep
+                        || monnear(mtmp, mon->mx, mon->my))
+                        return MMOVE_DONE; /* attacked */
+                }
             }
         }
     }
@@ -2220,8 +2265,10 @@ dog_move(
     /* Pet hasn't attacked anything but is considering moving -
      * now's the time for ranged attacks. Note that the pet can move
      * after it performs its ranged attack. Should this be changed?
+     * One that has tried already this move gets no second try.
      */
-    if ((i = pet_ranged_attk(mtmp, FALSE)) != MMOVE_NOTHING)
+    if (!ranged_tried
+        && (i = pet_ranged_attk(mtmp, FALSE)) != MMOVE_NOTHING)
         return i;
 
  newdogpos:
