@@ -1676,13 +1676,14 @@ select_hwep_vs(struct monst *mtmp, struct monst *mdef)
     /* only strong monsters can wield big (esp. long) weapons */
     /* big weapon is basically the same as bimanual */
     /* all monsters can wield the remaining weapons */
+    /* oselect() turns down a copy made of a hated material; the type's
+       usual material doesn't matter, an elf can use a bronze sword */
     for (i = 0; i < SIZE(hwep); i++) {
         if (hwep[i] == CORPSE && !(mtmp->misc_worn_check & W_ARMG)
             && !(resists_ston(mtmp) || defended(mtmp, AD_STON)))
             continue;
-        if (((strong && !wearing_shield) || !objects[hwep[i]].oc_bimanual
-             || is_giant(mtmp->data))
-            && !mon_hates_material(mtmp, objects[hwep[i]].oc_material))
+        if ((strong && !wearing_shield) || !objects[hwep[i]].oc_bimanual
+            || is_giant(mtmp->data))
             Oselect(hwep[i]);
     }
 
