@@ -17,7 +17,27 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-22, session 408: THE LEASH THAT
+- Phase 2 status (refreshed 2026-12-23, session 409: UNARMED ELVES
+  AND DROW, SEEN THROUGH DISGUISES, THE DEFEATED LIST, AND A BUILD
+  THAT FAILED NOW AND THEN. All three offered slices were taken.
+  (1) Elves, drow and driders draw any weapon they can touch, not
+  only types that are never iron (BUG-3717), and elven and drow
+  player monsters get the hero's racial gear in place of iron that
+  was thrown away at creation: every elven or drow Knight had been
+  unarmed (BUG-3718, kits by ruling). (2) A disguised monster's gear
+  is left out of farlook (BUG-3719), cure sickness doesn't name a
+  hidden mimic (BUG-3720), and the Double Trouble clone arrives
+  without the line that named the Wizard (BUG-3721, found by the
+  battery, ruled). (3) Bourbon and Ozzy count as vanquished, once
+  each (BUG-3722). (4) util/sftags no longer reads past a tag line,
+  so `make sfctool` stops failing at random (BUG-3723, vanilla's;
+  patch cut). Three review passes, one HIGH folded (a stack of
+  Stings); two testers, 25 legs, no paniclog line. 0.9.3 has all but
+  BUG-3721 and 3723, frozen-unfixed. BUG-3718 (07d2ab5c0), BUG-3717
+  (94a9dcd97), BUG-3719 to 3721 (96be24828), BUG-3722 (83f6f5786),
+  BUG-3723 (4aa9cf5db). Four LOW rows closed, one residue row
+  minted. NEXT: as before, pick from the LOW
+  rows - session 408, 2026-12-22: THE LEASH THAT
   THREW A PET INTO THE MAP CORNER, BILLED GOODS DOWN A HOLE, AND
   PETS THAT STOOD STILL. Began with GitHub issue #201 (0.9.3, a
   leashed dragon in Goblin Town), then one of three offered slices.
@@ -1735,8 +1755,15 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   2026-11-12;
   recounted by grep of the Phase 2 section's `- [x]` / `- [ ]`
   rows and their tag prefixes - the door-material MED row carried no
-  prefix; 89 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 88 LOW;
-  recounted 2026-12-22, session 407: no Phase 2 row closed and
+  prefix; 88 = 0 HIGH + 0 MED + 0 SWEEP + 1 untagged + 87 LOW;
+  recounted 2026-12-23, session 409: four LOW rows closed (the
+  weapon type, the disguised farlook, cure sickness, Bourbon and
+  Ozzy) and one LOW minted, the session's residue row; the residue
+  row of session 406 updated; one Upstream-reportable row and one
+  updated;
+  session 408, 2026-12-22 (counted now): no Phase 2 row closed and
+  two LOW minted; three Upstream-reportable rows;
+  session 407, the same day: no Phase 2 row closed and
   one LOW minted, the session's residue row; the residue rows of
   sessions 282 and 293 updated; no Upstream-reportable row;
   session 406, the same day: no Phase 2 row closed and
@@ -5203,9 +5230,11 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       design (type-only or default): check_map_spot()'s glyph,
       use_stone()'s ring test, get_cost() / set_cost() ratios,
       veggy_item(), loot_classify(), add_obj_info() / add_arti_info(),
-      select_hwep() (BUG-487), set_trap() / mongets() fallbacks,
-      valid_obj_material(), weight / AC ratios, set_material() resets,
-      objnam.c name-diff tests, poly_obj()'s gem backfire and
+      select_hwep() (BUG-487; NOT by design after all, removed
+      2026-12-23, session 409, BUG-3717), set_trap() / mongets()
+      fallbacks, valid_obj_material(), weight / AC ratios,
+      set_material() resets, objnam.c name-diff tests,
+      poly_obj()'s gem backfire and
       thitmonst()'s unicorn MINERAL (gems never vary). The streak
       colour keeps objects[].oc_color (master's; no material colour on
       either tree - Door-material colour row). Battery T1 / T2 / T3 all
@@ -15012,7 +15041,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       line - drop zapyourself()'s explicit "You are no longer ill.";
       make_sick()'s "You feel cured.  What a relief!" stays.
       Plannable.
-- [ ] LOW: cure sickness names a sick disguised mimic (NEW, minted
+- [x] LOW: cure sickness names a sick disguised mimic - FIXED
+      2026-12-23 (session 409, BUG-3720): no line for a target posing
+      as an object or furniture unless the hero senses it; the cure
+      and the disguise stay. Original text: (NEW, minted
       2026-10-09 by the hero spell parity B reviewer, session 201;
       record-only, master-shared). The arm's "<mon> is no longer
       ill." uses canseemon(), which ignores the disguise, and `wake`
@@ -16601,13 +16633,18 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       list, the dumplog and xlogfile's killed_uniques on POST (PRE none);
       a survived defeat counts 1 on both. A wizard-mode second ^G queen
       no longer adds one.
-- [ ] LOW: Bourbon and Ozzy are never counted as vanquished (minted
+- [x] LOW: Bourbon and Ozzy are never counted as vanquished - FIXED
+      2026-12-23 (session 409, BUG-3722): counted at the first
+      submission, once each. Original text: (minted
       2026-10-24, session 259 Plan agent; record, master the same). They
       submit instead of dying (mondead()'s arm), so a game in which the
       hero beat them lists neither.
-- [ ] LOW: farlook on a disguised monster names its real worn armor
-      (minted 2026-10-24, session 259 battery A; master the same,
-      record). A Double Trouble clone disguised as a rock troll reads
+- [x] LOW: farlook on a disguised monster names its real worn armor -
+      FIXED 2026-12-23 (session 409, BUG-3719), the weapon clause
+      with it, and the arrival line that named the Wizard before his
+      clone was disguised (BUG-3721). Original text: (minted
+      2026-10-24, session 259 battery A; master the same, record). A
+      Double Trouble clone disguised as a rock troll reads
       "a troll (rock troll, wearing some light armor)": the armor clause
       reads the Wizard's gear.
 - [x] MED: a Draugr dying in the turn they defeat the Ice Queen
@@ -42133,8 +42170,51 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
-- [ ] LOW: elves, drow and driders never draw a safe copy of a weapon
-      type whose usual material they hate (minted 2026-12-22, session
+- [ ] LOW: session 409's residue, unarmed elves and drow, disguises,
+      the defeated list and sftags (minted 2026-12-23). Record only;
+      nothing here is a regression of the session's fixes.
+      (a) Knights with a lance and a sword change between the two by
+      distance: the lance at two squares, the sword when adjacent
+      (select_rwep()'s pick within a distance squared of 5). In a
+      crowd one drow knight changed 6 times in about 7 turns, two
+      with plain swords 5 times each, each change costing the move.
+      The code is the same for every race; not measured on the old
+      build. Whether a lance is kept at all is decided at creation by
+      the same distance test.
+      (b) A pet lifts and drops odd items (a bronze axe three times
+      in 35 turns, a drow; gold) through dog_invent()'s random fetch,
+      not through the weapon pick. Both builds.
+      (c) would_prefer_hwep() doesn't ask whether the pet can touch
+      the thing, so a pet elf that already carries an iron weapon of
+      a better type never drops it. By reading.
+      (d) Wizard player monsters have no weapon in any race: the kit
+      names none.
+      (e) potionhit() names a mimic that is posing as an object in
+      its "crashes on" line and leaves it hidden after a healing
+      potion.
+      (f) No livelog line for Bourbon or Ozzy; the Ice Queen has one.
+      F at a peaceful Bourbon asks no "Really attack?".
+      (g) makemon() still draws the clone as the Wizard for a moment;
+      it can reach the screen only when the hero is busy and "You
+      stop ..." prints.
+      (h) sfctool: a save exported and imported again differs from
+      the first one in about 2,460 bytes of 95,988, the same through
+      a converter built from the old generator's output; not looked
+      into. It changes into the install directory first, so a bare
+      file name means that directory's save folder, and it ends with
+      exit code 0 when it can't open the file.
+      (i) Testers' lines, not chased: "The drow warrior's dark elven
+      spears is no longer tainted."; an unseen pet elf that switched
+      between bow and short sword 9 times in 21 turns with enemies
+      near and far (old build).
+      (j) NOT RUN: an elven or drow Convict; the kits of the endgame's
+      player monsters on the Astral Plane; a restore of the converted
+      save.
+- [x] LOW: elves, drow and driders never draw a safe copy of a weapon
+      type whose usual material they hate - FIXED 2026-12-23 (session
+      409, BUG-3717; the loop's test dropped, nothing was kept out
+      for good reason; the player monsters' iron kits, found on the
+      way, are BUG-3718). Original text: (minted 2026-12-22, session
       408, by battery P; SEEN). select_hwep_vs()'s hwep[] loop
       (weapon.c) tests mon_hates_material() on
       objects[].oc_material, the type's material, so a drider with a
@@ -42268,7 +42348,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       util/sf.tags` first. MemorySanitizer names
       parseExtensionFields(), AddressSanitizer a read outside a
       global buffer in deeol(). This is the "cause unknown" failure
-      met with the setuid drafts.
+      met with the setuid drafts. FIXED 2026-12-23 (session 409,
+      BUG-3723).
       (e) Testers' lines, not chased: after the hero's own unpaid
       dagger is drained by a disenchanter and stays on the shop
       floor, the keeper takes it and pays for it ("You relinquish a
@@ -52107,10 +52188,11 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-22 | makelevel() stocks a vault twice, so an ordinary vault holds about twice the gold it did in 3.6 (session 406; SEEN on the branch's old build: 9 vaults, two fill_special_room() calls each, piles up to 1941 at Dlvl 11 where one roll gives at most 1150; both calls are still there at 6f2edd957). Since 3d03a472f (2020-05-22) every special room is stocked by the loop at the end of makelevel(); the vault's own fill_special_room() right after add_room() stayed, and mkgold() adds to the pile that is there. Fix: drop the early call, needfill stays (BUG-3704) | fixed on the branch (2c32904a3); no patch cut |
 | 2026-12-22 | The hero pays for what a monster does to a shop's goods, three places (session 406; all SEEN on the branch's old build, the code the same at 6f2edd957): rloco()'s billing arm (a monster's teleport beam over shop goods makes the hero a thief at once, in the shop or out of it; BUG-3705); passive_obj()'s `drain_item(obj, TRUE)` for a monster's missile that a disenchanter drains on a shop floor (BUG-3706; first noted in the 2026-11-25 row); impact_drop() for goods a monster's missile knocks down a hole (BUG-3707). bhito(), cancel_item() and animate_statue() already ask svc.context.mon_moving. What happens to teleported goods is a design choice; the branch charges nothing | fixed on the branch (b90a254ac); no patch cut |
 | 2026-12-22 | svc.context.mon_moving is saved and never cleared on a restore (session 406; the flag SEEN on the branch's old build, set by gdb before the checkpoint: 1 at the first prompt after a recovery). movemon() -> deferred_goto() -> goto_level() writes the checkpoint with the flag TRUE, and so does a panic save during monster movement; the hero's first action in the recovered game is then a monster's to every test of the flag. Fix: clear it in restgamestate() (BUG-3708) | fixed on the branch (e3b6d1e76); no patch cut |
-| 2026-12-22 | util/sftags reads uninitialised memory (session 406; SEEN: 11 bad runs in 400 on one input, two binaries): parseExtensionFields() reads tag fields that were never filled (MemorySanitizer) and deeol() reads outside a global buffer (AddressSanitizer); a bad run writes sfproto.h and sfdata.c without `struct` and `union` and `make sfctool` fails to compile them, then keeps failing, since make sees fresh files. No BUG id | not fixed on the branch; no patch cut |
+| 2026-12-22 | util/sftags reads uninitialised memory (session 406; SEEN: 11 bad runs in 400 on one input, two binaries): parseExtensionFields() reads tag fields that were never filled (MemorySanitizer) and deeol() reads outside a global buffer (AddressSanitizer); a bad run writes sfproto.h and sfdata.c without `struct` and `union` and `make sfctool` fails to compile them, then keeps failing, since make sees fresh files. CAUSE, 2026-12-23 (session 409, BUG-3723): doline() copies a line with strncpy(buf, cp, strlen(cp)) and never terminates it; stripbuf is shorter than two of the lines. SEEN on unmodified upstream 6f2edd957 with its own tag file: 13 bad runs in 400, none with the patch. Their issues and pull requests were searched for sftags and sfctool: not reported | fixed on the branch (4aa9cf5db); patch cut 2026-12-23, not sent: /root/nh50-sftags-unterminated-line.patch |
 | 2026-12-22 | A leashed pet that falls behind is put at (1,0) or (1,1) when the square beside the hero is blocked (session 408; SEEN on the branch's old build, the code the same at 6f2edd957): the two fallback loops at the end of dog_move() use dirtocoord()'s directions as map squares and compare them after they have wrapped. REPORTED THERE: issue #1832 (raysuliteanu, 2026-12-21, open), which says "the pet stays out of reach" and names neither the jump, which needs floor in the map's first column, nor the m_in_out_region() call with the pet's old square, which leaves a pet pulled out of a gas cloud on its list. With a cursed leash the next step chokes the pet. Fix: BUG-3712 | fixed on the branch (a8d34ba73); no patch cut; read issue #1832 first |
 | 2026-12-22 | Goods on a bill leave the level still marked unpaid (session 408; SEEN on the branch's old build; by reading at 6f2edd957): impact_drop() settles only with the shopkeeper of the square, so goods at his door, goods on another shop's bill and all goods while he is out raise "unpaid object migrating to another level?" and stay marked below; the wrong shopkeeper of two charges for them (BUG-3713). moverock_core()'s LEVEL_TELEP arm does the same with a boulder billed at the door (BUG-3714). The branch's bill stays open while the keeper is out (its row of 2026-11-21); check what vanilla does there first | fixed on the branch (f606530d9); no patch cut |
 | 2026-12-22 | stolen_value() and stolen_container() charge bp->bquan units while sub_one_frombill() leaves the used ones on the bill (session 408; SEEN on the branch's old build, 1500 for 900 worth of scrolls; the lines the same at 6f2edd957): take 3, use 2, throw the last one out of the shop. Fix: min(bquan, quan) in both (BUG-3715) | fixed on the branch (f606530d9); no patch cut |
+| 2026-12-23 | The Wizard's Double Trouble clone gives itself away (session 409; SEEN on the branch's old build, the same code at 6f2edd957): clonewiz() calls makemon(), which prints "The Wizard of Yendor suddenly appears next to you!", and sets m_ap_type and mappearance only afterwards. nasty() passes MM_NOMSG when a monster is the summoner. Fix: MM_NOMSG here too (BUG-3721), or disguise first and makemon_appear_msg()-style text after it, which upstream may prefer | fixed on the branch (96be24828); no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -52909,6 +52991,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-22 | Double vault gold, and shop charges for what a monster did (Phase 2 session 406, "resume phase 2"; AskUserQuestion x3; one plan, approved). (0) START: tree clean and pushed at 3facd4126, CI run 50946042739 green on all nine, installed binary 581fcab7, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK (one multiSelect, four slices): VAULT GOLD, SHOP BLAME (recommended). Not taken: resizing a curses terminal; interrupted dressing and lost bones; text slips and small leftovers. (2) GOODS A MONSTER'S TELEPORT BEAM MOVES: ANYWHERE, NO CHARGE, against the recommendation (they stay in the shop); not taken: 0.9.3's rule (on the bill, or theft from outside), 5.0's (theft at once). The option named the free route it leaves, a row of stock thrown into the street and a pet with the wand; it is accepted and not a fault to report. (3) TWO FINDS OF THE REVIEWER outside the diff, both FIXED HERE (recommended): goods a monster's missile knocks down a hole; the monsters-are-moving flag after a restore. Session calls, plan-approved: an unpaid thing the beam moves comes off that shopkeeper's bill wherever it lands. Session call, not asked: a hero who is himself on the hole, or dug it, still pays when a monster sent him there, since taking goods along would be a way out of the shop. WRONG IN MY QUESTIONS AND PLAN: the pick offered a shop figurine brought to life by a monster's beam, which cannot happen (corrected in the next question); the plan promised a frozen-unfixed entry for 0.9.3's sealed Quest expulsion, which nothing has called since 2019 (no entry). BUG-3704 to 3708; three code commits (2c32904a3, b90a254ac, e3b6d1e76) and the tracker's (963563008). |
 | 2026-12-22 | Monsters that swapped armor forever, and gear in closed containers (Phase 2 session 407, "resume phase 2"; AskUserQuestion x1; one plan, approved). (0) START: tree clean and pushed at a065bff6e, CI run 50980006708 green on all nine, installed binary 6aea67ee, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK (one multiSelect, four slices): ENDLESS ARMOR SWAPPING, with the closed containers named as its sibling (recommended). Not taken: resizing a curses terminal; state lost at a bad moment (a hangup while dressing, the Windows recovery flag, a panic with the ball in the air); text slips. (2) Plan-approved, no question: 0.9.3's property values are kept, so a monster settles on the magical piece whatever its AC; rings keep their scores; the hero's side of the pet's test is left; a monster no longer throws or slings out of a container it can't open. Session call: none of the reviewer's seven LOWs was folded, all are in the residue row. WRONG IN MY QUESTION AND PLAN: both said two cloaks are traded for good and that a cloak swap costs two turns; cloaks have no delay and only boots and suits loop (corrected to the maintainer as soon as the old build's battery showed it). PULL REQUEST #202 (marcwan, opened 2026-12-17: the same fault, found in play on 0.9.3 with a pet titan and a pet djinni, and the same fix) was open all along and not looked at before the pick; read after the commits landed, on the maintainer's question. Same scores for all armor and the same saved fields; it leaves closed containers alone, and it scored a carried ring of levitation 20 like a worn one, where the branch had kept 0.9.3's 15. RULED the same day: the PULL REQUEST'S score (recommended), so monsters pick levitation over teleportation and small bonus rings a little more often than on 0.9.3 (BUG-3711, commit "Fix: a ring of levitation was worth less off than on.", the one before this row's update; delta review PASS, six legs on both builds). LESSON: list the open pull requests at the session's start. BUG-3709 and 3710; two code commits (2b371be6c, 9ab1a4ed7) and the tracker's (37622fa15). |
 | 2026-12-22 | The leash that threw a pet into the map corner, billed goods down a hole, and pets that stood still (Phase 2 session 408, "resume phase 2"; AskUserQuestion x3 with four questions, all as recommended; two plans, both approved). (0) START: tree clean and pushed at 91cfcd7de, installed binary d6de4459, var/save empty; CI run 51105737118 (dbf015364) reads "failure" only because its macOS job was cancelled in the queue, the other eight build jobs green; run 51163899912 (91cfcd7de) eight green, macOS queued; upstream fetched: 6f2edd957, unchanged; pull request #202 no longer open, #186 and issue #201 are. (1) ISSUE #201 first, as agreed the day before. RULED: the pull ignores walls and bars between hero and pet, as it did when the first square was free. (2) THE PICK (one multiSelect): SHOP GOODS DOWN A HOLE (recommended). Not taken: disguises and the defeated list (farlook shows a disguised Wizard clone's real gear, cure sickness names a hiding mimic, Bourbon and Ozzy never count as defeated); state lost at a bad moment (the third time). (3) RULED after the first review: stolen_value()'s double charge for a partly used stack is fixed here. (4) RULED after the leash battery: the pet that stands still is fixed now, with its own plan. WRONG IN MY PLANS: the first said that stolen_value() leaves the sum owed unchanged (it priced the hero's own sack and charged used units twice; the bill's own prices are used instead); the second let every miss go on, which would have had a pet swap a polearm and a sword for good. WRONG IN MY BRIEFS: a "tame soldier" (human monsters can't be tamed), a polearm is picked only with the hero within two squares, and a leash held at any speed (a fast hero snaps it on both builds, with no enemy about; shown by a control). LESSON: chase a run that a tester throws out: the best find of the session was one. BUG-3712 to 3716; three code commits (a8d34ba73, 740f707b6, f606530d9), then the tracker's. |
+| 2026-12-23 | Unarmed elves and drow, disguises, the defeated list, sftags (Phase 2 session 409, "resume phase 2"; AskUserQuestion x3 with four questions; one plan, approved). (0) START: tree clean and pushed at 7519a2269, installed binary 92d0e60f, var/save empty; upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only; CI: eight build jobs green, macOS cancelled for the third run in a row ("not acquired by Runner", GitHub's capacity), last built at 37622fa15. (1) THE PICK (one multiSelect): ALL THREE offered slices. (2) KITS of elven and drow player monsters: THE HERO'S RACIAL GEAR, against the recommendation (the same item in a safe material); not taken: leave the kits alone. The option named the price, adamantine gear left behind by drow ones. Plan-approved: magic cloaks are not swapped; other races keep their kits; the re-roll of a hated material covers every race. (3) THE CLONE'S ARRIVAL, asked twice: first "name the disguise" (recommended), on my statement that every other summoned monster gets a line of its own; summon nasties turns those lines off, so it was asked again with the facts: NO ARRIVAL LINE, as 0.9.3 (recommended then). Session calls: a Bourbon or Ozzy beaten again is not counted twice; no livelog line for them; the lance and sword changes of crowded knights are recorded only. WRONG IN MY QUESTIONS AND PLAN: a lance is steel by type, not iron; unused gear is deleted at creation, not carried; the sftags record is cleared, the fault is a missing terminator; the fixed generator's output is not byte-identical to the old one's (six table entries had always been missing); a blind telepath can't be the mimic control. LESSON: a note that says "kept by design" is worth the entry it cites - BUG-487 was a repair of a stale pointer, not a design. BUG-3717 to 3723; five code commits (07d2ab5c0, 94a9dcd97, 96be24828, 83f6f5786, 4aa9cf5db), then the tracker's. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
