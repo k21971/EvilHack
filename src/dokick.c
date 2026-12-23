@@ -597,22 +597,22 @@ container_impact_dmg(
             }
             You_hear("a muffled %s.", result);
             if (costly) {
-                if (frominv && !otmp->unpaid)
-                    otmp->no_charge = 1;
-                /* only one of a stack breaks, but stolen_value() prices
-                   a shop's whole stack, so bill it as a stack of one; an
-                   unpaid stack is settled from the bill as a whole */
-                if (otmp->quan > 1L && !otmp->unpaid) {
-                    long save_quan = otmp->quan;
+                /* asked first: with a full bill splitobj() leaves what it
+                   splits off a billed stack without 'unpaid' */
+                boolean hers = (frominv && !otmp->unpaid);
 
-                    otmp->quan = 1L;
-                    loss += stolen_value(otmp, x, y,
-                                         (boolean) shkp->mpeaceful, TRUE);
-                    otmp->quan = save_quan;
-                } else {
-                    loss += stolen_value(otmp, x, y,
-                                         (boolean) shkp->mpeaceful, TRUE);
-                }
+                /* only one of a stack breaks, but stolen_value() prices
+                   the whole stack and takes the hero's mark off it; split
+                   the one off, which also splits the bill if the stack is
+                   on it (splitbill() asks the shopkeeper tested here) */
+                if (otmp->quan > 1L
+                    && (!otmp->unpaid
+                        || onshopbill(otmp, shop_keeper(*u.ushops), TRUE)))
+                    otmp = splitobj(otmp, 1L);
+                if (hers)
+                    otmp->no_charge = 1;
+                loss += stolen_value(otmp, x, y, (boolean) shkp->mpeaceful,
+                                     TRUE);
             }
             if (otmp->quan > 1L) {
                 useup(otmp);
@@ -1847,7 +1847,7 @@ impact_drop(
     struct obj *obj, *obj2;
     struct monst *shkp, *owner, *creditor = (struct monst *) 0;
     long oct, dct, price, debit, robbed, lost, owed = 0L;
-    boolean angry, costly, isrock, by_mon;
+    boolean angry, costly, isrock, by_mon, inshop;
     coord cc;
 
     if (!OBJ_AT(x, y))
@@ -1915,26 +1915,24 @@ impact_drop(
            the level; when he isn't the one minding this square (he is out
            of his shop, or the goods lie at his door or in another shop),
            the hero owes him what it was billed at, or nothing when a
-           monster did it */
-        owner = obj_billed_by(obj, TRUE);
-        if (owner && (!costly || owner != shkp)) {
+           monster did it; a container can hold goods from several bills */
+        while ((owner = obj_billed_elsewhere(obj, shkp)) != 0) {
             if (creditor && owner != creditor) {
                 owe_for_goods_lost(creditor, owed);
                 owed = 0L;
             }
             creditor = owner;
-            lost = unbill_for_shk(obj, owner);
+            lost = pay_off_bill(obj, owner);
             if (!by_mon)
                 owed += lost;
-        } else if (costly) {
-            if (!by_mon)
-                price += stolen_value(obj, x, y,
-                                      (costly_spot(u.ux, u.uy)
-                                       && strchr(u.urooms,
-                                                *in_rooms(x, y, SHOPBASE))),
-                                      TRUE);
-            else if (shkp)
+        }
+        if (costly && by_mon) {
+            if (shkp)
                 (void) unbill_for_shk(obj, shkp);
+        } else if (costly) {
+            inshop = (costly_spot(u.ux, u.uy)
+                      && strchr(u.urooms, *in_rooms(x, y, SHOPBASE)));
+            price += stolen_value(obj, x, y, inshop, TRUE);
         }
         /* set obj->no_charge to 0 */
         if (Has_contents(obj))
@@ -2054,7 +2052,9 @@ ship_object(struct obj *otmp, coordxy x, coordxy y, boolean shop_floor_obj)
     }
 
     if (unpaid || shop_floor_obj) {
-        if (unpaid) {
+        if (unpaid && !shop_floor_obj) {
+            (void) stolen_unpaid_value(otmp, u.ux, u.uy, TRUE, FALSE);
+        } else if (unpaid) {
             (void) stolen_value(otmp, u.ux, u.uy, TRUE, FALSE);
         } else {
             ox = otmp->ox;

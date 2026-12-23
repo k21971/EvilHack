@@ -7807,7 +7807,10 @@ chest_blast(
        isn't charged for */
     if (has_indestructible_contents(box))
         spare_indestructible_contents(box, 0, 0);
-    if (shkp)
+    if (shkp && carried(box))
+        *lossp += stolen_unpaid_value(box, ox, oy, (boolean) shkp->mpeaceful,
+                                      TRUE);
+    else if (shkp)
         *lossp += stolen_value(box, ox, oy, (boolean) shkp->mpeaceful, TRUE);
     delete_contents(box);
     /* unpunish() in advance if either ball or chain (or both)

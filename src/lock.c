@@ -267,22 +267,39 @@ breakchestlock(struct obj *box, boolean destroyit)
                     continue;
                 }
                 /* only one of the stack is destroyed, but stolen_value()
-                   prices the whole stack, so bill it as a stack of one */
-                if (costly) {
-                    long save_quan = otmp->quan;
+                   prices the whole stack and takes the hero's mark off it;
+                   split the one off, which also splits the bill if the
+                   stack is on it */
+                if (costly
+                    && (!otmp->unpaid || onshopbill(otmp, shkp, TRUE))) {
+                    struct obj *broken = splitobj(otmp, 1L);
 
-                    otmp->quan = 1L;
-                    loss += stolen_value(otmp, u.ux, u.uy, peaceful_shk,
+                    otmp->nobj = (struct obj *) 0; /* not in any list */
+                    loss += stolen_value(broken, u.ux, u.uy, peaceful_shk,
                                          TRUE);
-                    otmp->quan = save_quan;
+                    obfree(broken, (struct obj *) 0);
+                } else {
+                    /* on some other bill; price it as a stack of one */
+                    if (costly) {
+                        long save_quan = otmp->quan;
+
+                        otmp->quan = 1L;
+                        loss += stolen_value(otmp, u.ux, u.uy, peaceful_shk,
+                                             TRUE);
+                        otmp->quan = save_quan;
+                    }
+                    /* this works because we're sure to have at least 1
+                       left; otherwise it would fail since otmp is not in
+                       inventory */
+                    useup(otmp);
                 }
-                /* this works because we're sure to have at least 1 left;
-                   otherwise it would fail since otmp is not in inventory */
-                useup(otmp);
             }
             /* thaw it, as taking it out of the box does */
             if (box->otyp == ICE_BOX)
                 removed_from_icebox(otmp);
+            /* unpaid goods are back on the shop's floor, as if dropped */
+            if (costly)
+                (void) unbill_for_shk(otmp, shkp);
             place_object(otmp, u.ux, u.uy);
             stackobj(otmp);
         }

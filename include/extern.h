@@ -3349,6 +3349,8 @@ extern boolean tended_shop(struct mkroom *) NONNULLARG1;
 extern boolean onshopbill(struct obj *, struct monst *, boolean) NONNULLARG1;
 extern boolean is_unpaid(struct obj *) NONNULLARG1;
 extern struct monst *obj_billed_by(struct obj *, boolean) NONNULLARG1;
+extern struct monst *obj_billed_elsewhere(struct obj *,
+                                          struct monst *) NONNULLARG1;
 extern void delete_contents(struct obj *) NONNULLARG1;
 extern void obfree(struct obj *, struct obj *) NONNULLARG1;
 extern void make_happy_shk(struct monst *, boolean) NONNULLARG1;
@@ -3372,12 +3374,15 @@ extern void addtobill(struct obj *, boolean, boolean, boolean) NONNULLARG1;
 extern void splitbill(struct obj *, struct obj *) NONNULLARG12;
 extern void subfrombill(struct obj *, struct monst *) NONNULLARG12;
 extern long unbill_for_shk(struct obj *, struct monst *) NONNULLARG12;
+extern long pay_off_bill(struct obj *, struct monst *) NONNULLARG12;
 extern void owe_for_goods_lost(struct monst *, long) NONNULLARG1;
 extern void mon_returns_obj(struct obj *, coordxy, coordxy) NONNULLARG1;
 extern boolean obj_held_by_mon(struct obj *) NONNULLARG1;
 extern void set_heros_goods(struct obj *, boolean) NONNULLARG1;
 extern void bill_from_pet(struct obj *, struct monst *) NONNULLARG12;
 extern void mon_drops_heros_gold(struct obj *, coordxy, coordxy) NONNULLARG1;
+extern long stolen_unpaid_value(struct obj *, coordxy, coordxy, boolean,
+                                boolean) NONNULLARG1;
 extern long stolen_value(struct obj *, coordxy, coordxy,
                          boolean, boolean) NONNULLARG1;
 extern void donate_gold(long, struct monst *, boolean) NONNULLARG2;

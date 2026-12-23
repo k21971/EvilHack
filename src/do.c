@@ -1012,7 +1012,7 @@ dropz(struct obj *obj, boolean with_impact)
         if (obj != uball) { /* mon doesn't pick up ball */
             /* moving shop item into engulfer's inventory treated as theft */
             if (is_unpaid(obj))
-                (void) stolen_value(obj, u.ux, u.uy, TRUE, FALSE);
+                (void) stolen_unpaid_value(obj, u.ux, u.uy, TRUE, FALSE);
             /* add to engulfer's inventory if not immediately eaten;
                mpickobj() frees obj when it merges into a carried stack */
             if (engulfer_digests_food(obj) || mpickobj(u.ustuck, obj))

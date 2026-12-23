@@ -1582,8 +1582,8 @@ check_shop_obj(struct obj *obj, coordxy x, coordxy y, boolean broken)
     if (broken || !costly_xy || *in_rooms(x, y, SHOPBASE) != *u.ushops) {
         /* thrown out of a shop or into a different shop */
         if (is_unpaid(obj))
-            (void) stolen_value(obj, u.ux, u.uy, (boolean) shkp->mpeaceful,
-                                FALSE);
+            (void) stolen_unpaid_value(obj, u.ux, u.uy,
+                                       (boolean) shkp->mpeaceful, FALSE);
         if (broken)
             obj->no_charge = 1;
     } else if (costly_xy) {

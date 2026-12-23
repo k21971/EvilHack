@@ -110,7 +110,10 @@ staticfn int buy_container(struct monst *, int, int, Bill *) NONNULLPTRS;
 staticfn void reject_purchase(struct monst *, struct obj *, long) NONNULLPTRS;
 staticfn boolean insufficient_funds(struct monst *, struct obj *, long)
                                                                   NONNULLPTRS;
+staticfn boolean any_on_bill(struct obj *, struct monst *) NONNULLARG12;
 staticfn long stolen_container(struct obj *, struct monst *, long, boolean);
+staticfn long stolen_value_core(struct obj *, coordxy, coordxy, boolean,
+                                boolean, boolean) NONNULLARG1;
 staticfn long corpsenm_price_adj(struct obj *);
 staticfn long getprice(struct obj *, boolean);
 staticfn void shk_names_obj(struct monst *, struct obj *, const char *, long,
@@ -1386,6 +1389,35 @@ obj_billed_by(struct obj *obj, boolean contents_too)
         for (otmp = obj->cobj; otmp; otmp = otmp->nobj)
             if ((shkp = obj_billed_by(otmp, TRUE)) != 0)
                 return shkp;
+    return (struct monst *) 0;
+}
+
+/* is obj, or something inside it, on shkp's bill? */
+staticfn boolean
+any_on_bill(struct obj *obj, struct monst *shkp)
+{
+    struct obj *otmp;
+
+    if (obj->unpaid && onbill(obj, shkp, TRUE))
+        return TRUE;
+    if (Has_contents(obj))
+        for (otmp = obj->cobj; otmp; otmp = otmp->nobj)
+            if (any_on_bill(otmp, shkp))
+                return TRUE;
+    return FALSE;
+}
+
+/* a living shopkeeper on this level, other than shkp (may be Null), whose
+   bill holds obj or something inside it; else Null */
+struct monst *
+obj_billed_elsewhere(struct obj *obj, struct monst *shkp)
+{
+    struct monst *mtmp;
+
+    for (mtmp = fmon; mtmp; mtmp = mtmp->nmon)
+        if (mtmp != shkp && !DEADMONSTER(mtmp) && mtmp->isshk
+            && any_on_bill(obj, mtmp))
+            return mtmp;
     return (struct monst *) 0;
 }
 
@@ -4396,6 +4428,25 @@ unbill_for_shk(struct obj *obj, struct monst *shkp)
     return value;
 }
 
+/* unbill_for_shk() for goods in another shopkeeper's shop, which the hero
+   owes shkp for from now on: mark them as the hero's own, so that the other
+   one doesn't take them for stock */
+long
+pay_off_bill(struct obj *obj, struct monst *shkp)
+{
+    struct obj *otmp;
+    long value = 0L;
+
+    if (Has_contents(obj))
+        for (otmp = obj->cobj; otmp; otmp = otmp->nobj)
+            value += pay_off_bill(otmp, shkp);
+    if (obj->unpaid && onbill(obj, shkp, TRUE)) {
+        value += unbill_for_shk(obj, shkp);
+        obj->no_charge = 1;
+    }
+    return value;
+}
+
 /* goods that were on shkp's bill are gone from the level: what
    unbill_for_shk() took off it is a debt now, less the hero's credit */
 void
@@ -4595,11 +4646,38 @@ stolen_value(
     boolean peaceful,
     boolean silent)
 {
+    return stolen_value_core(obj, x, y, peaceful, silent, FALSE);
+}
+
+/* stolen_value() for something the hero carried, threw or dropped: there
+   only what is on a bill is the shop's, where in a container that lay in a
+   shop everything is that isn't marked as the hero's. What a pet lets go of
+   is charged for too: it stays the hero's debt as long as the pet has it */
+long
+stolen_unpaid_value(
+    struct obj *obj,
+    coordxy x,
+    coordxy y,
+    boolean peaceful,
+    boolean silent)
+{
+    return stolen_value_core(obj, x, y, peaceful, silent, TRUE);
+}
+
+staticfn long
+stolen_value_core(
+    struct obj *obj,
+    coordxy x,
+    coordxy y,
+    boolean peaceful,
+    boolean silent,
+    boolean heros) /* what isn't on a bill is the hero's own */
+{
     long value = 0L, gvalue = 0L, billamt = 0L;
     char roomno;
     struct bill_x *bp;
-    struct monst *shkp, *owner;
-    boolean was_unpaid;
+    struct monst *shkp, *owner, *other;
+    boolean was_unpaid, paid_off = FALSE, obj_too = FALSE;
     long c_count = 0L, u_count = 0L;
 
     if ((owner = find_objowner(obj, x, y)) != (struct monst *) 0) {
@@ -4607,6 +4685,13 @@ stolen_value(
     } else {
         roomno = *in_rooms(x, y, SHOPBASE);
     }
+
+    /* settle what is on the bill of any other shopkeeper with that one */
+    if (is_unpaid(obj))
+        while ((other = obj_billed_elsewhere(obj, owner)) != 0) {
+            owe_for_goods_lost(other, pay_off_bill(obj, other));
+            paid_off = TRUE;
+        }
 
     /* gather information for message(s) prior to manipulating bill */
     was_unpaid = obj->unpaid ? TRUE : FALSE;
@@ -4631,8 +4716,11 @@ stolen_value(
             sub_one_frombill(obj, shkp);
         }
         /* with no shopkeeper there is nobody to owe */
-        if (!shkp || (!bp && !u_count))
+        if (!shkp || (!bp && !u_count)) {
+            if (paid_off)
+                set_heros_goods(obj, FALSE);
             return 0L;
+        }
     }
 
     if (obj->oclass == COIN_CLASS) {
@@ -4640,18 +4728,23 @@ stolen_value(
     } else {
         if (billamt)
             value += billamt;
-        else if (!obj->no_charge)
+        else if (!obj->no_charge && (was_unpaid || !heros))
             value += get_pricing_units(obj) * get_cost(obj, shkp);
+        obj_too = (value > 0L); /* not just for what is inside it */
 
         if (Has_contents(obj)) {
-            boolean ininv =
-                (obj->where == OBJ_INVENT || obj->where == OBJ_FREE);
+            /* what the hero carried can be on the floor already (flung out
+               of a bag that blew up) */
+            boolean ininv = (heros || obj->where == OBJ_INVENT
+                             || obj->where == OBJ_FREE);
 
             value += stolen_container(obj, shkp, 0L, ininv);
             if (!ininv)
                 gvalue += contained_gold(obj, TRUE);
         }
     }
+    if (paid_off) /* the marks have served their purpose */
+        set_heros_goods(obj, FALSE);
 
     if (gvalue + value == 0L)
         return 0L;
@@ -4689,8 +4782,10 @@ stolen_value(
                     value, currency(value));
             if (u_count) /* u_count > 0 implies Has_contents(obj) */
                 Sprintf(eos(buf), " for %s%sits contents",
-                        was_unpaid ? "it and " : "",
+                        obj_too ? "it and " : "",
                         (c_count > u_count) ? "some of " : "");
+            else if (Has_contents(obj) && !obj_too)
+                Strcat(buf, " for its contents");
             else if (obj->oclass != COIN_CLASS)
                 Sprintf(eos(buf), " for %s",
                         (obj->quan > 1L) ? "them" : "it");

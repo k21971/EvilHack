@@ -897,8 +897,11 @@ flung_obj_lands(
         /* with the shopkeeper out of his shop, what comes down on his
            shop floor again stays on his bill, as a dropped item does */
         else if (inhishop(shkp) || !shk_owns_spot(shkp, x, y))
-            (void) stolen_value(obj, u.ux, u.uy, (boolean) shkp->mpeaceful,
-                                FALSE);
+            (void) ((scflags & HERO_OWNS) != 0
+                    ? stolen_unpaid_value(obj, u.ux, u.uy,
+                                          (boolean) shkp->mpeaceful, FALSE)
+                    : stolen_value(obj, u.ux, u.uy,
+                                   (boolean) shkp->mpeaceful, FALSE));
     }
     /* an angry shopkeeper keeps gold that lands in his shop, as when it
        is dropped there */
