@@ -158,6 +158,24 @@ enum saveformats convertstyle = exportascii;
 boolean chosen_unconvert = FALSE, explicit_option = FALSE;
 const char *thisdatamodel;
 static char srclogfilenm[BUFSZ], dstlogfilenm[BUFSZ];
+/* the file being written, until it is complete */
+static const char *unfinished_filename = (const char *) 0;
+static NHFILE *unfinished_nhfp = (NHFILE *) 0;
+
+/* called at exit; don't leave part of a save behind under a name the game
+   would take for a whole one */
+static void
+remove_unfinished_file(void)
+{
+    if (!unfinished_filename)
+        return;
+    /* some systems don't delete a file that is open */
+    if (unfinished_nhfp->fpdef)
+        (void) fclose(unfinished_nhfp->fpdef);
+    else if (unfinished_nhfp->fd >= 0)
+        (void) close(unfinished_nhfp->fd);
+    (void) unlink(unfinished_filename);
+}
 
 /*********
  * main  *
@@ -166,7 +184,7 @@ static char srclogfilenm[BUFSZ], dstlogfilenm[BUFSZ];
 int
 main(int argc, char *argv[])
 {
-    int arg;
+    int arg, ok;
     char folderbuf[5000];
     const char *suffix = (convertstyle == exportascii) ? ".exportascii" : "";
     boolean add_folder = TRUE, add_extension = FALSE;
@@ -282,12 +300,15 @@ main(int argc, char *argv[])
 
     my_sf_init();
     if (chosen_unconvert) {
-        process_savefile(converted_filename, convertstyle,
-                         unconverted_filename, historical, chosen_unconvert);
+        ok = process_savefile(converted_filename, convertstyle,
+                              unconverted_filename, historical,
+                              chosen_unconvert);
     } else {
-        process_savefile(unconverted_filename, historical, converted_filename,
-                         convertstyle, chosen_unconvert);
+        ok = process_savefile(unconverted_filename, historical,
+                              converted_filename, convertstyle,
+                              chosen_unconvert);
     }
+    return ok ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 /* ======================================================================== */
@@ -354,6 +375,9 @@ process_savefile(const char *srcfnam, enum saveformats srcstyle,
         nh_compress(unconverted_filename);
         return 0;
     }
+    unfinished_filename = dstfnam;
+    unfinished_nhfp = nhfp[dstidx];
+    (void) atexit(remove_unfinished_file);
     if (unconvert) {
         nhfp[srcidx]->nhfpconvert = nhfp[UNCONVERTED];
     } else {
@@ -371,6 +395,9 @@ process_savefile(const char *srcfnam, enum saveformats srcstyle,
                 thisdatamodel,
                 briefname((const char *) unconverted_filename),
                 style_to_text(cvtstyle));
+    /* nh_compress() forks; what is still in the buffer would be printed by
+       each child as well */
+    (void) fflush(stdout);
 
     rewind_nhfile(nhfp[srcidx]);
 #ifdef SAVEFILE_DEBUGGING
@@ -453,6 +480,7 @@ process_savefile(const char *srcfnam, enum saveformats srcstyle,
     nhfp[srcidx]->nhfpconvert = (NHFILE *) 0;
     close_nhfile(nhfp[srcidx]);
     close_nhfile(nhfp[dstidx]);
+    unfinished_filename = (const char *) 0;
     nh_compress(dstfnam);
     nh_compress(srcfnam);
     return 1;

@@ -883,11 +883,10 @@ exportascii_sfi_uint64(NHFILE *nhfp, uint64 *d_uint64, const char *myname UNUSED
 {
     char *rstr;
     uint64 tmp;
-    long long lltmp;
 
     rstr = get_savefield(nhfp, linebuf, BUFSZ);
-    lltmp = atoll(rstr);
-    tmp = (uint64) lltmp;
+    /* atoll() would cut a value in the upper half of the range */
+    tmp = (uint64) strtoull(rstr, (char **) 0, 10);
 #ifdef SAVEFILE_DEBUGGING
     if (nhfp->structlevel && tmp != *d_uint)
         report_problem_ascii(nhfp, myparent, myname, parent);
@@ -920,12 +919,11 @@ void
 exportascii_sfi_ulong(NHFILE *nhfp, unsigned long *d_ulong, const char *myname UNUSED)
 {
     unsigned long tmp;
-    long long lltmp;
     char *rstr;
 
     rstr = get_savefield(nhfp, linebuf, BUFSZ);
-    lltmp = atoll(rstr);
-    tmp = (unsigned long) lltmp;
+    /* atoll() would cut a value in the upper half of the range */
+    tmp = (unsigned long) strtoull(rstr, (char **) 0, 10);
 #ifdef SAVEFILE_DEBUGGING
     if (nhfp->structlevel && tmp != *d_ulong)
         report_problem_ascii(nhfp, myparent, myname, parent);
@@ -1114,6 +1112,11 @@ get_savefield(NHFILE *nhfp, char *inbuf, size_t inbufsz)
 
         return sep;
     }
+    /* the end of the file is expected only where the next level would start,
+       which process_savefile() tells by this flag, as for mread() */
+    if (restoreinfo.mread_flags != 1)
+        error("Unexpected end of file; conversion stopped.\n");
+    restoreinfo.mread_flags = -1;
     inbuf[0] = '\0';
     nhfp->eof = TRUE;
     return inbuf;

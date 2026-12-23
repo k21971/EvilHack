@@ -606,7 +606,10 @@ mread(int fd, genericptr_t buf, unsigned len)
             }
             panic("Error reading level file.");
 #else
-            printf("Read %d instead of %u bytes.\n", (int) rlen, len);
+            /* going on would convert whatever the buffer holds, and a loop
+               that waits for an end marker might never see one */
+            error("Read %d instead of %u bytes; conversion stopped.\n",
+                  (int) rlen, len);
 #endif
         }
     }
