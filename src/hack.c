@@ -3749,11 +3749,8 @@ domove_core(void)
 
     /* delay next move because of ball dragging */
     /* must come after we finished picking up, in spoteffects() */
-    if (cause_delay) {
-        nomul(-2);
-        gm.multi_reason = "dragging an iron ball";
-        gn.nomovemsg = "";
-    }
+    if (cause_delay)
+        brief_nomul(-2, "dragging an iron ball");
 
     runmode_delay_output();
 }
@@ -5342,6 +5339,26 @@ nomul(int nval)
         gm.multi_reason = NULL, gm.multireasonbuf[0] = '\0';
     end_running(TRUE);
     cmdq_clear(CQ_CANNED);
+}
+
+/* nomul() for a moment that ends without a message (a flight, a stumble, a
+   jerk of the ball); 'nval' is negative. A hero who is helpless already
+   (asleep, dressing, just saved from death) still gets the message that ends
+   that, and it stays the reason too unless this lasts longer. If it does and
+   ga.afternmv is pending, the message goes as well: settle_don() and
+   leave_shell() may drop a delayed action once it has lost its reason, and
+   "You finish ..." would be false */
+void
+brief_nomul(int nval, const char *reason)
+{
+    boolean helpless = (gm.multi < 0),
+            outlasts = (helpless && gm.multi <= nval);
+
+    nomul(nval);
+    if (!outlasts)
+        gm.multi_reason = reason;
+    if (!helpless || (!outlasts && ga.afternmv))
+        gn.nomovemsg = ""; /* it just happens */
 }
 
 /* called when a non-movement, multi-turn action has completed */

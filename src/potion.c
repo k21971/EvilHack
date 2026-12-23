@@ -2054,6 +2054,11 @@ potionhit(struct monst *mon, struct obj *obj, int how)
                KILLED_BY_AN);
     } else {
         tx = mon->mx, ty = mon->my;
+        /* a hit gives a mimic away, even with a potion that doesn't anger
+           it; as in wakeup(), a monster posing as another keeps that up */
+        if (M_AP_TYPE(mon) == M_AP_FURNITURE
+            || M_AP_TYPE(mon) == M_AP_OBJECT)
+            seemimic(mon);
         /* sometimes it hits the saddle */
         if (((mon->misc_worn_check & W_SADDLE)
              && (saddle = which_armor(mon, W_SADDLE)))

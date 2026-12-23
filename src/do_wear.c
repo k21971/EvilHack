@@ -4607,7 +4607,10 @@ doddoremarm(void)
 {
     int result = 0;
 
-    if (svc.context.takeoff.what || svc.context.takeoff.mask) {
+    /* an interrupted 'A' waits while the hero is in a state that refuses a
+       new one (below) */
+    if ((svc.context.takeoff.what || svc.context.takeoff.mask)
+        && !Hidinshell && !druid_form && !vampire_form) {
         You("continue %s.", svc.context.takeoff.disrobing);
         set_occupation(take_off, svc.context.takeoff.disrobing, 0);
         return ECMD_OK;

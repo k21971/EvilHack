@@ -1393,9 +1393,7 @@ hurtle_core(
     if (!range || (!dx && !dy) || u.ustuck)
         return; /* paranoia */
 
-    nomul(-range);
-    gm.multi_reason = "moving through the air";
-    gn.nomovemsg = ""; /* it just happens */
+    brief_nomul(-range, "moving through the air");
     if (verbose)
         You("%s in the opposite direction.",
             (range > 1 || !(Flying || Levitation)) ? "hurtle" : "float");

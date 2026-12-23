@@ -2481,9 +2481,7 @@ jump(int magic) /* 0=Physical, otherwise skill level */
          */
         teleds(cc.x, cc.y, TELEDS_NO_FLAGS);
         sokoban_guilt();
-        nomul(-1);
-        gm.multi_reason = "jumping around";
-        gn.nomovemsg = "";
+        brief_nomul(-1, "jumping around");
         /* Knights get it for cheaper */
         morehungry(rnd(Role_if(PM_KNIGHT) ? 10 : 25));
         return ECMD_TIME;

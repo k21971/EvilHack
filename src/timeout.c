@@ -1108,9 +1108,7 @@ nh_timeout(void)
                 /* otherwise handle fumbling msgs locally. */
                 if (u.umoved && !(Levitation || Flying)) {
                     slip_or_trip();
-                    nomul(-2);
-                    gm.multi_reason = "fumbling";
-                    gn.nomovemsg = "";
+                    brief_nomul(-2, "fumbling");
                     /* The more you are carrying the more likely you
                      * are to make noise when you fumble.  Adjustments
                      * to this number must be thoroughly play tested.

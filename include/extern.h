@@ -1411,6 +1411,7 @@ extern boolean crawl_destination(coordxy, coordxy);
 extern int monster_nearby(void);
 extern void end_running(boolean);
 extern void nomul(int);
+extern void brief_nomul(int, const char *) NONNULLARG2;
 extern void unmul(const char *);
 extern void showdamage(int);
 extern void showmondamage(struct monst *, int) NONNULLARG1;

@@ -2366,9 +2366,7 @@ Mb_hit(struct monst *magr, /* attacker */
             if (Antimagic) {
                 resisted = TRUE;
             } else {
-                nomul(-3);
-                gm.multi_reason = "being scared stiff";
-                gn.nomovemsg = "";
+                brief_nomul(-3, "being scared stiff");
                 if (magr && magr == u.ustuck && sticks(gy.youmonst.data)) {
                     set_ustuck((struct monst *) 0);
                     You("release %s!", mon_nam(magr));
