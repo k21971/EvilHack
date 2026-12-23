@@ -417,8 +417,18 @@ moveloop_core(void)
     gu.uasmon_top_of_moveloop = gu.uasmon_generation;
 
 #ifdef SAFERHANGUP
-    if (program_state.done_hup)
+    if (program_state.done_hup) {
+        /* what the hero is in the middle of isn't saved: a piece of armor
+           would come back worn without its effects, and a prayer or a
+           theft would be forgotten. Finish it now, but let no turns go by:
+           the monsters, who have stopped moving, would save them up */
+        if (gm.multi < 0 && ga.afternmv) {
+            unmul((char *) 0);
+            if (u.utotype)
+                deferred_goto();
+        }
         end_of_input();
+    }
 #endif
     get_nh_event();
 #ifdef POSITIONBAR

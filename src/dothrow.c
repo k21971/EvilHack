@@ -24,6 +24,7 @@ staticfn void thrown_caitiff(struct monst *, int) NONNULLARG1;
 staticfn int throw_gold(struct obj *);
 staticfn void check_shop_obj(struct obj *, coordxy, coordxy, boolean);
 staticfn void breakmsg(struct obj *, boolean);
+staticfn void can_move_again(void);
 staticfn void hurtle_core(int, int, int, boolean, boolean);
 staticfn boolean mhurtle_step(genericptr_t, coordxy, coordxy);
 staticfn boolean steed_held_in_place(struct monst *) NONNULLARG1;
@@ -852,6 +853,18 @@ hurtle_jump(genericptr_t arg, coordxy x, coordxy y)
     return res;
 }
 
+/* a flight or a slip has ended in water and the hero can act again; what
+   the hero was busy with before it (armor going on or coming off, say) is
+   finished, or it would wait for the end of some other helplessness */
+staticfn void
+can_move_again(void)
+{
+    if (ga.afternmv)
+        unmul((char *) 0);
+    else
+        gm.multi = 0;
+}
+
 /*
  * Single step for the hero flying through the air from jumping, flying,
  * etc.  Called from hurtle() and jump() via walk_path().  We expect the
@@ -1079,8 +1092,12 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
         if (is_waterwall(x, y)) {
             /* couldn't move while hurtling; allow movement now so that
                drown() will give a chance to crawl out of pool and survive */
-            gm.multi = 0;
-            (void) drown();
+            can_move_again();
+            /* boots that finish coming off there, or a prayer that ends a
+               polymorph, can have dealt with the water already */
+            if (!u.utotype && u_at(x, y) && is_waterwall(x, y)
+                && !u.uinwater)
+                (void) drown();
             flight_end = FLIGHT_LANDED;
             return FALSE;
         } else if (!Is_waterlevel(&u.uz) && !stopping_short
@@ -1432,7 +1449,7 @@ hurtle_core(
            crawl out; one sent flying is still helpless and gets none */
         if (slipped && is_pool(u.ux, u.uy) && !u.uinwater
             && !(Levitation || Flying || Wwalking))
-            gm.multi = 0;
+            can_move_again();
         /* the flight has no square before this one: a landing that
            looked back at the square the hero last walked from would
            repeat a shopkeeper's warning at his door */
