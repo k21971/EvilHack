@@ -4118,6 +4118,7 @@ pooleffects(
             } else if (u.usteed) {
                 coordxy sx = u.ux, sy = u.uy;
                 boolean tethered = u_tethered();
+                enum hero_landing was_pending = gp.pending_landing;
 
                 /* steed enters pool, or a hold pulls the hero off one
                    that stays up; a buried ball's chain sets the hero down
@@ -4153,6 +4154,9 @@ pooleffects(
                         check_special_room(FALSE); /* spoteffects */
                     return TRUE;
                 }
+                /* met here and now, so float_down() need not have it met
+                   once more later */
+                gp.pending_landing = was_pending;
             }
             /* not mounted */
 

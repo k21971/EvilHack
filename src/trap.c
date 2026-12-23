@@ -4831,6 +4831,12 @@ float_down_core(
                                   ? "entangling vegetation"
                                   : "ground"); /* TT_INFLOOR */
         encumber_msg(); /* carrying capacity might have changed */
+        /* a hero left in a wall of water or lava by a steed that died, or
+           that went on without them, has still to meet it; this can be in
+           the middle of a monster's attack, so not here */
+        if ((emask & W_SADDLE) != 0L && (BLevitation & FROMOUTSIDE) != 0L
+            && !u.uinwater && !u.uswallow && is_pool_or_lava(u.ux, u.uy))
+            defer_landing(LANDING_SPOT);
         return 0;
     }
     disp.botl = TRUE;

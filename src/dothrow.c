@@ -1093,6 +1093,9 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
         /* a pool or a moat is flown over, to be met only if the flight
            ends there (hurtle()); a wall of water is flown into */
         if (is_waterwall(x, y)) {
+            /* this is the landing a deferred one was waiting for (a steed
+               lost in the wall earlier this move) */
+            gp.pending_landing = LANDING_NONE;
             /* couldn't move while hurtling; allow movement now so that
                drown() will give a chance to crawl out of pool and survive */
             can_move_again();
@@ -1582,11 +1585,11 @@ mhurtle(struct monst *mon, int dx, int dy, int range)
         (void) mintrap(mon, FORCEBUNGLE);
     if (!DEADMONSTER(mon))
         (void) minliquid(mon);
-    /* a wall of water or lava that took the steed has the rider next, whom
-       dismount_steed() leaves standing in it: its float_down() does nothing
-       where the terrain blocks levitation */
-    if (ridden && !u.usteed && !u.uinwater
-        && (BLevitation & FROMOUTSIDE) != 0L && is_pool_or_lava(u.ux, u.uy))
+    /* water or lava that the steed has survived is met by the pair of them
+       now, as when they ride into it; dismount_steed() has seen to a hero
+       whose steed died in it */
+    if (ridden && u.usteed == mon && !u.uinwater && !u.utotype
+        && is_pool_or_lava(u.ux, u.uy))
         (void) pooleffects(FALSE);
     return;
 }
