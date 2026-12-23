@@ -413,6 +413,9 @@ static const struct instance_globals_h g_init_h = {
     /* mhitu.c */
     0U, /* hitmsg_mid */
     NULL, /* hitmsg_prev */
+    /* pline.c */
+    UNDEFINED_VALUES, /* hup_lines */
+    0, /* hup_line_count */
     /* save.c */
     TRUE, /* havestate*/
 };

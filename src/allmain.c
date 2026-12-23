@@ -421,11 +421,16 @@ moveloop_core(void)
         /* what the hero is in the middle of isn't saved: a piece of armor
            would come back worn without its effects, and a prayer or a
            theft would be forgotten. Finish it now, but let no turns go by:
-           the monsters, who have stopped moving, would save them up */
+           the monsters, who have stopped moving, would save them up. The
+           messages are kept for the restore (tell_hup_lines()); just being
+           able to move again isn't worth one */
         if (gm.multi < 0 && ga.afternmv) {
-            unmul((char *) 0);
+            program_state.hup_finishing = 1;
+            unmul((!gn.nomovemsg || gn.nomovemsg == You_can_move_again)
+                  ? "" : (char *) 0);
             if (u.utotype)
                 deferred_goto();
+            program_state.hup_finishing = 0;
         }
         end_of_input();
     }

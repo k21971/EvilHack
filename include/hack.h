@@ -872,6 +872,8 @@ struct sinfo {
 #ifdef HANGUPHANDLING
     volatile int done_hup;      /* SIGHUP or moral equivalent received
                                  * -- no more screen output */
+    int hup_finishing;          /* finishing what the hero was doing before
+                                 * the hangup save; messages are kept */
     int preserve_locks;         /* don't remove level files prior to exit */
 #endif
     int something_worth_saving; /* in case of panic */

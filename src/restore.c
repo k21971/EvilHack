@@ -39,6 +39,7 @@ staticfn boolean restgamestate(NHFILE *);
 staticfn void rest_bubbles(NHFILE *);
 staticfn void restore_gamelog(NHFILE *);
 staticfn void restore_msghistory(NHFILE *);
+staticfn void restore_hup_lines(NHFILE *);
 #endif
 
 /*
@@ -897,6 +898,7 @@ restgamestate(NHFILE *nhfp)
 
     restnames(nhfp);
     restore_msghistory(nhfp);
+    restore_hup_lines(nhfp);
     restore_gamelog(nhfp);
     restore_luadata(nhfp);
 #ifndef SFCTOOL
@@ -1172,6 +1174,7 @@ dorecover(NHFILE *nhfp)
 
     /* Success! */
     welcome(FALSE);
+    tell_hup_lines();
     check_special_room(FALSE);
     /* a defeated Ice Queen kept dead by an idle checkpoint waited
        through the restore (dmonsfree()); she revives now, before the
@@ -1805,6 +1808,30 @@ restore_msghistory(NHFILE *nhfp)
         putmsghistory((char *) 0, TRUE);
     debugpline1("Read %d messages from savefile.", msgcount);
 #endif  /* !SFCTOOL */
+}
+
+/* messages from before a hangup save; dorecover() tells them */
+#ifndef SFCTOOL
+staticfn
+#endif
+void
+restore_hup_lines(NHFILE *nhfp)
+{
+    int msgsize = 0;
+    char msg[BUFSZ];
+
+    while (1) {
+        Sfi_int(nhfp, &msgsize, "hup_line-length");
+        if (msgsize == -1)
+            break;
+        if (msgsize < 0 || msgsize > BUFSZ - 1)
+            panic("restore_hup_lines: bad msg length (%d)", msgsize);
+        Sfi_char(nhfp, msg, "hup_line-msg", msgsize);
+        msg[msgsize] = '\0';
+#ifndef SFCTOOL
+        add_hup_line(msg);
+#endif
+    }
 }
 
 #ifndef SFCTOOL

@@ -32,6 +32,7 @@ staticfn void savemontemplate(NHFILE *, int);
 staticfn void savegamestate(NHFILE *);
 staticfn void savelev_core(NHFILE *, xint8);
 staticfn void save_msghistory(NHFILE *);
+staticfn void save_hup_lines(NHFILE *);
 staticfn void save_adjust_levelflags(long);
 #if defined(HANGUPHANDLING)
 #define HUP if (!program_state.done_hup)
@@ -394,6 +395,7 @@ savegamestate(NHFILE *nhfp)
     savemontemplate(nhfp, PM_CHARON);
     savenames(nhfp);
     save_msghistory(nhfp);
+    save_hup_lines(nhfp);
     save_gamelog(nhfp);
     save_luadata(nhfp);
     if (nhfp->structlevel)
@@ -1232,6 +1234,23 @@ save_msghistory(NHFILE *nhfp)
     /* note: we don't attempt to handle release_data() here */
 }
 
+/* messages the player couldn't see because of the hangup that is making
+   this save; in the same format as the message history */
+staticfn void
+save_hup_lines(NHFILE *nhfp)
+{
+    int i, msglen, minusone = -1;
+
+    if (update_file(nhfp)) {
+        for (i = 0; i < gh.hup_line_count; ++i) {
+            msglen = (int) Strlen(gh.hup_lines[i]);
+            Sfo_int(nhfp, &msglen, "hup_line-length");
+            Sfo_char(nhfp, gh.hup_lines[i], "hup_line-msg", msglen);
+        }
+        Sfo_int(nhfp, &minusone, "hup_line-length");
+    }
+}
+
 /* also called by prscore(); this probably belongs in dungeon.c... */
 void
 free_dungeons(void)
@@ -1261,6 +1280,7 @@ freedynamicdata(void)
     free_menu_coloring();
     free_invbuf();           /* let_to_name (invent.c) */
     free_youbuf();           /* You_buf,&c (pline.c) */
+    free_hup_lines();        /* told by now or in the save file (pline.c) */
     msgtype_free();
     savedsym_free();
     tmp_at(DISP_FREEMEM, 0); /* temporary display effects */

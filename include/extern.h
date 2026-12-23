@@ -2841,6 +2841,9 @@ extern boolean u_safe_from_fatal_corpse(struct obj *obj, int) NONNULLARG1;
 extern void dumplogmsg(const char *);
 extern void dumplogfreemessages(void);
 #endif
+extern void add_hup_line(const char *) NONNULLARG1;
+extern void free_hup_lines(void);
+extern void tell_hup_lines(void);
 extern void pline(const char *, ...) PRINTF_F(1, 2);
 extern void pline_dir(int, const char *, ...) PRINTF_F(2, 3);
 extern void pline_xy(coordxy, coordxy, const char *, ...) PRINTF_F(3, 4);
@@ -3153,6 +3156,7 @@ void rest_bubbles(NHFILE *);
 void restore_gamelog(NHFILE *);
 boolean restgamestate(NHFILE *);
 void restore_msghistory(NHFILE *);
+void restore_hup_lines(NHFILE *);
 #endif
 extern void rest_adjust_levelflags(long, boolean);
 extern void moves_to_relative_time(long *);

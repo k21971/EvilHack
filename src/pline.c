@@ -60,6 +60,39 @@ dumplogfreemessages(void)
 }
 #endif
 
+/* keep a message for the player to read when the game is restored */
+void
+add_hup_line(const char *line)
+{
+    if (gh.hup_line_count < HUP_LINES_MAX)
+        gh.hup_lines[gh.hup_line_count++] = dupstr(line);
+}
+
+void
+free_hup_lines(void)
+{
+    while (gh.hup_line_count > 0) {
+        --gh.hup_line_count;
+        free((genericptr_t) gh.hup_lines[gh.hup_line_count]);
+        gh.hup_lines[gh.hup_line_count] = 0;
+    }
+}
+
+/* the game was saved by a hangup, and what the hero was in the middle of
+   was finished first (moveloop_core()): tell how that went */
+void
+tell_hup_lines(void)
+{
+    int i;
+
+    if (!gh.hup_line_count)
+        return;
+    pline("Before the game was saved, you finished what you were doing:");
+    for (i = 0; i < gh.hup_line_count; ++i)
+        pline1(gh.hup_lines[i]);
+    free_hup_lines();
+}
+
 /* keeps windowprocs usage out of pline() */
 staticfn void
 putmesg(const char *line)
@@ -166,7 +199,7 @@ vpline(const char *line, va_list the_args)
     if (!line || !*line)
         return;
 #ifdef HANGUPHANDLING
-    if (program_state.done_hup)
+    if (program_state.done_hup && !program_state.hup_finishing)
         return;
 #endif
     if (program_state.wizkit_wishing)
@@ -239,6 +272,16 @@ vpline(const char *line, va_list the_args)
      */
     if ((gp.pline_flags & SUPPRESS_HISTORY) == 0)
         dumplogmsg(line);
+#endif
+#ifdef HANGUPHANDLING
+    /* nobody is there to read it now (not done_hup: a hangup can come
+       between the test at the top and this one) */
+    if (program_state.hup_finishing) {
+        if ((gp.pline_flags & SUPPRESS_HISTORY) == 0)
+            add_hup_line(line);
+        gp.pline_flags &= ~PLINE_SPEECH;
+        return;
+    }
 #endif
     /* use raw_print() if we're called too early (or perhaps too late
        during shutdown) or if we're being called recursively (probably

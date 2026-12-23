@@ -481,6 +481,13 @@ struct instance_globals_h {
     unsigned hitmsg_mid;
     struct attack *hitmsg_prev;
 
+    /* pline.c */
+#define HUP_LINES_MAX 20
+    /* messages from finishing what the hero was doing when a hangup came;
+       saved with the game and told when it is restored */
+    char *hup_lines[HUP_LINES_MAX];
+    int hup_line_count;
+
     boolean havestate;
 };
 
