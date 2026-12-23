@@ -6093,6 +6093,10 @@ mondead(struct monst *mtmp)
             pline("%s has been forced to submit, and %s is no longer hostile.",
                   Monnam(mtmp), mhe(mtmp));
         }
+        /* a beaten dog counts as vanquished, like the Ice Queen, but
+           only once however often it is provoked and beaten again */
+        if (!svm.mvitals[monsndx(mtmp->data)].died)
+            svm.mvitals[monsndx(mtmp->data)].died = 1;
         mtmp->mcanmove = 1;
         mtmp->mfrozen = 0;
         mtmp->mstone = 0;
