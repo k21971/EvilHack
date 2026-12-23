@@ -196,6 +196,10 @@ tracker; sNNN = port session.
   chaotic black, as 0.9.3 draws them everywhere. The two server
   hints files still pass the flag, as vanilla's do; config.h's
   define is inside `#ifndef` (ruled s404, BUG-3681, 71427ff28).
+- [x] **#saveoptions**: compiled out in every build, as upstream does
+  since 5.0.1 (SAVECONFIG in include/config.h, off). The code and the
+  branch's own fixes to it stay; defining SAVECONFIG brings it back
+  (ruled s414, the 5.0.1 merge).
 
 ### 2.2 Monster AI
 
