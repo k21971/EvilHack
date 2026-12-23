@@ -13,6 +13,7 @@ staticfn const char *breathwep_name(int);
 staticfn boolean drop_throw(struct obj *, boolean, coordxy, coordxy);
 staticfn boolean blocking_terrain(coordxy, coordxy);
 staticfn void return_from_mtoss(struct monst *, struct obj *, boolean);
+staticfn boolean prefers_launcher(struct monst *) NONNULLARG1;
 
 #define URETREATING(x, y) \
     (distmin(u.ux, u.uy, x, y) > distmin(u.ux0, u.uy0, x, y))
@@ -1481,7 +1482,8 @@ thrwmm(struct monst *mtmp, struct monst *mtarg)
 
     /* set the target first: select_rwep(), here and inside
        mon_wield_item(), measures a throw-and-return weapon's reach to
-       it, so a target beyond the tether gets the other missiles */
+       it, so a target beyond the tether gets the other missiles, and
+       leaves polearms out */
     gm.mtarget = mtarg;
 
     /* Polearms won't be applied by monsters against other monsters */
@@ -1834,6 +1836,19 @@ m_useup(struct monst *mon, struct obj *obj)
     }
 }
 
+/* is the hero out of reach of the polearm in the monster's hands while it
+   has a launcher and something to shoot? Without the launcher in hand it
+   would throw its arrows */
+staticfn boolean
+prefers_launcher(struct monst *mtmp)
+{
+    if (dist2(mtmp->mx, mtmp->my, mtmp->mux, mtmp->muy) <= MON_POLE_DIST)
+        return FALSE;
+    /* select_rwep() sets gp.propellor for the ammunition it picks */
+    return (boolean) (select_rwep(mtmp) != 0 && gp.propellor
+                      && is_launcher(gp.propellor));
+}
+
 /* monster attempts ranged weapon attack against player;
    returns TRUE if it did something, FALSE if it decided not to attack */
 boolean
@@ -1848,15 +1863,33 @@ thrwmu(struct monst *mtmp)
 
     /* Rearranged beginning so monsters can use polearms not in a line;
        skip re-wielding when already holding a polearm so the monster
-       cannot oscillate between it and another weapon */
+       cannot oscillate between it and another weapon, unless it needs
+       its hands for a bow */
     if ((mtmp->weapon_check == NEED_WEAPON
-         && MON_WEP(mtmp) && !is_pole(MON_WEP(mtmp)))
+         && MON_WEP(mtmp) && (!is_pole(MON_WEP(mtmp))
+                              || prefers_launcher(mtmp)))
         || !MON_WEP(mtmp)) {
+        boolean adjacent = (dist2(mtmp->mx, mtmp->my,
+                                  mtmp->mux, mtmp->muy) <= 3),
+                /* a monster that can step up to the hero would have to put
+                   a polearm away again there; if it has a hand-to-hand
+                   weapon, it draws the polearm only when the way is
+                   blocked or the hero is walking off, whom it might
+                   never catch */
+                closing_in = (!adjacent
+                              && !(u.umoved
+                                   && URETREATING(mtmp->mx, mtmp->my))
+                              && (otmp = select_rwep(mtmp)) != 0
+                              && is_pole(otmp) && select_hwep(mtmp) != 0
+                              && m_can_close_in(mtmp));
+
         /* prefer a hand-to-hand weapon when already close */
-        if (dist2(mtmp->mx, mtmp->my, mtmp->mux, mtmp->muy) <= 3) {
+        if (adjacent || closing_in) {
             mtmp->weapon_check = NEED_HTH_WEAPON;
             if (mon_wield_item(mtmp) != 0)
                 return TRUE;
+            if (closing_in)
+                return FALSE;
         }
         mtmp->weapon_check = NEED_RANGED_WEAPON;
         /* mon_wield_item resets weapon_check as appropriate */

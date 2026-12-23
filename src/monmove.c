@@ -1108,6 +1108,33 @@ mon_slowed_by_sewage(struct monst *mtmp)
     return TRUE;
 }
 
+/* could mtmp step from where it is to a square next to where it thinks the
+   hero is, with nobody in the way? */
+boolean
+m_can_close_in(struct monst *mtmp)
+{
+    struct mfndposdata mfp;
+    coordxy mux = mtmp->mux, muy = mtmp->muy;
+    int i, cnt;
+
+    if (mtmp->mtrapped || mtmp->mentangled || mtmp->mflee
+        || mtmp->ridden_by || is_stationary(mtmp->data))
+        return FALSE;
+    /* m_move() doesn't head for the hero with one of these */
+    if (mtmp->mconf || !mtmp->mcansee || (mtmp->mpeaceful && !mtmp->isshk))
+        return FALSE;
+
+    cnt = mfndpos(mtmp, &mfp, mon_allowflags(mtmp));
+    /* mfndpos() gives a displaced hero away to a monster next to them;
+       just asking mustn't */
+    mtmp->mux = mux, mtmp->muy = muy;
+    for (i = 0; i < cnt; i++)
+        if (!(mfp.info[i] & (ALLOW_U | ALLOW_M | ALLOW_MDISP))
+            && dist2(mfp.poss[i].x, mfp.poss[i].y, mux, muy) < 3)
+            return TRUE;
+    return FALSE;
+}
+
 /* returns 1 if monster died moving, 0 otherwise */
 /* The whole dochugw/m_move/distfleeck/mfndpos section is serious spaghetti
  * code. --KAA
@@ -1507,7 +1534,9 @@ dochug(struct monst *mtmp)
                       && (attacktype_fordmg(mdat, AT_MAGC, AD_ANY)->adtyp
                           <= AD_LOUD)))
                  && !mtmp->mspec_used))
-            || (attacktype(mdat, AT_WEAP) && select_rwep(mtmp) != 0)
+            /* a polearm doesn't count: the hero is too close for this scan
+               when one is in reach, and it never works on a monster */
+            || (attacktype(mdat, AT_WEAP) && select_missile(mtmp) != 0)
             || find_offensive(mtmp))
         && mtmp->mlstmv != svm.moves) {
         struct monst *mtmp2 = mfind_target(mtmp);

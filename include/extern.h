@@ -2253,6 +2253,7 @@ extern void monflee(struct monst *, int, boolean, boolean) NONNULLARG1;
 extern void mon_yells(struct monst *, const char *) NONNULLARG12;
 extern boolean m_can_break_boulder(struct monst *) NONNULLARG1;
 extern void m_break_boulder(struct monst *, coordxy, coordxy) NONNULLARG1;
+extern boolean m_can_close_in(struct monst *) NONNULLARG1;
 extern int dochug(struct monst *) NONNULLARG1;
 extern boolean m_digweapon_check(struct monst *, coordxy, coordxy) NONNULLARG1;
 extern boolean m_avoid_kicked_loc(struct monst *, coordxy, coordxy) NONNULLARG1;
@@ -4271,7 +4272,9 @@ extern int special_dmgval(struct monst *, struct monst *, long,
                           struct obj **) NONNULLARG12;
 extern void searmsg(struct monst *, struct monst *, struct obj *,
                     boolean) NONNULLARG2;
+extern struct obj *select_polearm(struct monst *) NONNULLARG1;
 extern struct obj *select_rwep(struct monst *) NONNULLARG1;
+extern struct obj *select_missile(struct monst *) NONNULLARG1;
 extern boolean monmightthrowwep(struct obj *) NONNULLARG1;
 extern struct obj *select_hwep(struct monst *) NONNULLARG1;
 extern boolean better_wielded_copy(struct monst *, struct obj *,

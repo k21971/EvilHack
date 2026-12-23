@@ -5263,7 +5263,7 @@ m_stash_items(struct monst *mon, boolean creation)
     struct obj *obj, *nobj, *bag = (struct obj *) 0;
     struct obj *wep = (struct obj *) 0, *hwep = (struct obj *) 0;
     struct obj *rwep = (struct obj *) 0, *proj = (struct obj *) 0;
-    struct obj *offwep = (struct obj *) 0;
+    struct obj *offwep = (struct obj *) 0, *pole = (struct obj *) 0;
 
     /* hard to use a bag without hands */
     if (nohands(mon->data))
@@ -5305,8 +5305,13 @@ m_stash_items(struct monst *mon, boolean creation)
     if (attacktype(mon->data, AT_WEAP)) {
         wep = MON_WEP(mon);
         hwep = select_hwep(mon);
-        proj = select_rwep(mon);
+        /* keep a polearm and what it throws or shoots, whichever of them
+           select_rwep() would name right now: that takes a polearm only
+           with the hero in reach, and a new monster doesn't know yet where
+           the hero is */
+        proj = select_missile(mon);
         rwep = gp.propellor;
+        pole = select_polearm(mon);
         /* keep what would go in an empty off hand; a copy of the
            wielded type pulled out of the bag for that hand would
            otherwise go straight back in */
@@ -5320,7 +5325,7 @@ m_stash_items(struct monst *mon, boolean creation)
         if (obj == bag
             || obj->owornmask
             || obj == wep || obj == hwep || obj == rwep || obj == proj
-            || obj == offwep
+            || obj == offwep || obj == pole
             /* a copy of the wielded type that mon_wield_item() would
                swap in; hwep is a random pick among such copies, so
                without this, a copy taken out of the bag to be wielded

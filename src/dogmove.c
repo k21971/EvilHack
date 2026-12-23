@@ -346,9 +346,10 @@ droppables(struct monst *mon)
     wep = MON_WEP(mon);
     hwep = attacktype(mon->data, AT_WEAP) ? select_hwep(mon)
                                           : (struct obj *) 0;
-    proj = attacktype(mon->data, AT_WEAP) ? select_rwep(mon)
+    /* would_prefer_rwep() speaks for a polearm */
+    proj = attacktype(mon->data, AT_WEAP) ? select_missile(mon)
                                           : (struct obj *) 0;
-    /* after select_rwep(), gp.propellor is the launcher the monster
+    /* after select_missile(), gp.propellor is the launcher the monster
        wants to use, the hands pseudo-object if none is needed, or Null
        if it needs one but has none */
     rwep = attacktype(mon->data, AT_WEAP) ? gp.propellor

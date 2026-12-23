@@ -944,6 +944,7 @@ staticfn struct obj *find_silver_recurse(struct monst *, struct obj *,
                                          struct monst *, boolean, boolean);
 staticfn struct obj *find_gem_recurse(struct monst *, struct obj *);
 staticfn boolean silver_foe(struct monst *);
+staticfn struct obj *select_rwep_core(struct monst *, boolean);
 staticfn struct monst *mon_melee_target(struct monst *);
 staticfn struct monst *hwep_target(struct monst *);
 staticfn struct obj *select_hwep_vs(struct monst *, struct monst *);
@@ -1325,9 +1326,53 @@ mon_wants_ammo(struct monst *mtmp, struct obj *obj)
     return FALSE;
 }
 
-/* select a ranged weapon for the monster */
+/* the polearm or lance that the monster would use against a target within
+   its reach; the caller checks whether there is one */
+struct obj *
+select_polearm(struct monst *mtmp)
+{
+    struct obj *otmp, *mwep = MON_WEP(mtmp);
+    /* NO_WEAPON_WANTED means we already tried to wield and failed */
+    boolean mweponly = (mwelded(mwep) && mtmp->data != &mons[PM_INFIDEL]
+                        && mtmp->weapon_check == NO_WEAPON_WANTED);
+    int i;
+
+    for (i = 0; i < SIZE(pwep); i++) {
+        /* Only strong monsters can wield big (esp. long) weapons.
+         * Big weapon is basically the same as bimanual.
+         * All monsters can wield the remaining weapons.
+         * Hated instance materials are rejected by oselect().
+         */
+        if ((strongmonst(mtmp->data)
+             && (mtmp->misc_worn_check & W_ARMS) == 0)
+            || !objects[pwep[i]].oc_bimanual) {
+            if ((otmp = oselect(mtmp, pwep[i])) != 0
+                && (otmp == mwep || !mweponly))
+                return otmp;
+        }
+    }
+    return (struct obj *) 0;
+}
+
+/* select a ranged weapon for the monster; polearms aren't any use while
+   thrwmm() aims at another monster */
 struct obj *
 select_rwep(struct monst *mtmp)
+{
+    return select_rwep_core(mtmp, !gm.mtarget);
+}
+
+/* select_rwep() without the polearm, which with the hero close by comes
+   ahead of anything to throw or shoot; for deciding what to hold on to */
+struct obj *
+select_missile(struct monst *mtmp)
+{
+    return select_rwep_core(mtmp, FALSE);
+}
+
+/* the body of select_rwep() and select_missile() */
+staticfn struct obj *
+select_rwep_core(struct monst *mtmp, boolean polearm_ok)
 {
     struct obj *otmp;
     struct obj *mwep;
@@ -1355,28 +1400,17 @@ select_rwep(struct monst *mtmp)
     /* NO_WEAPON_WANTED means we already tried to wield and failed */
     mweponly = (mwelded(mwep) && mtmp->data != &mons[PM_INFIDEL]
                 && mtmp->weapon_check == NO_WEAPON_WANTED);
-    if (dist2(mtmp->mx, mtmp->my, mtmp->mux, mtmp->muy) <= 5
+    if (polearm_ok
+        && dist2(mtmp->mx, mtmp->my, mtmp->mux, mtmp->muy) <= 5
         && couldsee(mtmp->mx, mtmp->my)) {
         if (is_art(mwep, ART_SNICKERSNEE)) {
             gp.propellor = mwep;
             return mwep;
         }
 
-        for (i = 0; i < SIZE(pwep); i++) {
-            /* Only strong monsters can wield big (esp. long) weapons.
-             * Big weapon is basically the same as bimanual.
-             * All monsters can wield the remaining weapons.
-             * Hated instance materials are rejected by oselect().
-             */
-            if ((strongmonst(mtmp->data)
-                 && (mtmp->misc_worn_check & W_ARMS) == 0)
-                || !objects[pwep[i]].oc_bimanual) {
-                if ((otmp = oselect(mtmp, pwep[i])) != 0
-                    && (otmp == mwep || !mweponly)) {
-                    gp.propellor = otmp; /* force the monster to wield it */
-                    return otmp;
-                }
-            }
+        if ((otmp = select_polearm(mtmp)) != 0) {
+            gp.propellor = otmp; /* force the monster to wield it */
+            return otmp;
         }
     }
     /* Next, try to select a throw-and-return weapon, since they are
