@@ -5280,9 +5280,10 @@ m_stash_items(struct monst *mon, boolean creation)
             || obj->otyp == BAG_OF_TRICKS
             || obj->otyp == BAG_OF_TREASURE
             || obj->otyp == BAG_OF_DEVOURING
-            || obj->olocked)
+            /* what goes into one of these never comes out again */
+            || mon_container_shut(obj))
             continue;
-        if (obj->otyp == BAG_OF_HOLDING && !obj->cursed) {
+        if (obj->otyp == BAG_OF_HOLDING) {
             bag = obj;
             break;
         } else if (!bag

@@ -1170,6 +1170,10 @@ would_prefer_rwep(struct monst *mtmp, struct obj *otmp)
     struct monst *mdef;
     int i = 0;
 
+    /* oselect() would never pick it */
+    if (!can_touch_safely(mtmp, otmp))
+        return FALSE;
+
     /* score against the pet's actual hostile target when available,
        otherwise default to the player; mirrors would_prefer_hwep */
     mdef = hwep_target(mtmp);
@@ -1581,7 +1585,8 @@ would_prefer_hwep(struct monst *mtmp, struct obj *otmp)
     boolean strong = strongmonst(mtmp->data);
     boolean wearing_shield = (mtmp->misc_worn_check & W_ARMS) != 0;
 
-    if (!otmp)
+    /* oselect() would never pick one it can't touch */
+    if (!otmp || !can_touch_safely(mtmp, otmp))
         return FALSE;
 
     wep = select_hwep(mtmp);

@@ -2265,9 +2265,10 @@ dog_move(
     /* Pet hasn't attacked anything but is considering moving -
      * now's the time for ranged attacks. Note that the pet can move
      * after it performs its ranged attack. Should this be changed?
-     * One that has tried already this move gets no second try.
+     * One that has tried already this move gets no second try, and one
+     * that is ordered to come doesn't stop to shoot.
      */
-    if (!ranged_tried
+    if (!ranged_tried && !(edog && (edog->petstrat & PETSTRAT_COME))
         && (i = pet_ranged_attk(mtmp, FALSE)) != MMOVE_NOTHING)
         return i;
 
