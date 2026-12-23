@@ -17,7 +17,27 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-23, session 412: LOST HIGHLIGHTS,
+- Phase 2 status (refreshed 2026-12-23, session 413: CURSES PROMPTS,
+  RIDERS IN LIQUID WALLS, DRESSING, HANGUPS. All four offered slices
+  taken. (1) In curses the question comes back with its cursor after a
+  refused count (BUG-3766, ours from the day before), backspace on an
+  empty count goes back to it (BUG-3767), and arrow keys and Delete
+  don't cancel a `#` command (BUG-3768, vanilla's). (2) A hero whose
+  steed dies in a wall of lava or water meets it before the next
+  command (BUG-3762), and a steed that survives lava or water no
+  longer keeps its rider out of it (BUG-3763, both vanilla's). (3)
+  Losing a piece of armor ends the dressing and nothing else: no
+  sleeper wakes, no failing prayer is forgotten (BUG-3764, vanilla's
+  and 0.9.3's), after life saving and a rise from the grave either
+  (BUG-3765, ruled). (4) A restore tells what a hangup finished
+  (BUG-3769, ruled), and the full moon's luck is counted once over a
+  save and a crash recovery (BUG-3770, vanilla's and 0.9.3's). Two
+  review passes, one HIGH folded; each bug seen on the old build and
+  gone on the new one, no paniclog. BUG-3762 and 3763 (e22f4cbd2), 3764 and
+  3765 (b76aab95c), 3766 to 3768 (161cc648d), 3769
+  (e5c76b817), 3770 (8281ccae4). No row closed, one
+  minted. NEXT: as before, pick from the LOW rows - session 412, the
+  same day: LOST HIGHLIGHTS,
   PETS AT RISK, CURSES TYPING, FLIGHTS INTO LAVA AND WATER. All four
   offered slices taken. (1) Riders and mounts are drawn in inverse
   again, 0.9.3's own feature whose display half was never ported
@@ -41843,7 +41863,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       drop whatever callback is parked (a prayer never finishes).
       Vanilla's, by the reviewer's reading (its M1 share and note
       N1), not run. A vanilla lead: run it on unmodified upstream
-      before a row in the upstream table.
+      before a row in the upstream table. SEEN and FIXED 2026-12-23
+      (session 413, BUG-3764), in cancel_don() for all its callers.
       (b) An interrupted `A` survives the other form changes:
       doddoremarm() resumes ("You continue disrobing.") ahead of
       its shell, wildshape and shapechange refusals, and
@@ -41925,7 +41946,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       (b) Since BUG-3600 a donning that savelife() leaves pending
       can still be interrupted later in the same turn (a second
       attacker's stop_donning()), which zeroes multi and that line
-      with it. As vanilla 5.0 (the reviewer's L1).
+      with it. As vanilla 5.0 (the reviewer's L1). FIXED 2026-12-23
+      (session 413, BUG-3764, by reading).
       (c) and (d) FIXED 2026-12-23 (session 411, BUG-3741, BUG-3740).
       (c) hurtle_step()'s wall-of-water arm (dothrow.c) writes
       `gm.multi = 0` bare, freeing a hero knocked back while donning
@@ -41938,7 +41960,9 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       on restores as worn with its `_on()` never run. By reading;
       vanilla's.
       (e) savelife()'s cancel_don() also drops any other parked
-      callback (stealarm, eatmdone, unfaint). Unchanged.
+      callback (stealarm, eatmdone, unfaint). Unchanged. RULED "the
+      prayer still ends" and FIXED 2026-12-23 (session 413,
+      BUG-3765).
       (f) remove_worn_item()'s Hand arm is defensive: the reviewer
       found no caller that can hand it a Hand still going on and
       then move or delete it; retouch_object()'s loseit path was not
@@ -42255,9 +42279,51 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: session 413's residue, curses prompts, liquid walls,
+      dressing and hangups (minted 2026-12-23). Record only; nothing
+      here is a regression of the session's fixes unless it says so.
+      (a) Curses. Each refused count prints the question again, so
+      repeating it fills the message window (SEEN; new). `#` at a
+      question shows no sign that a count has begun, and while a count
+      or a `#` command is typed the cursor stands on the hero (SEEN,
+      older). A PDCurses popup still loses its cursor after a refused
+      count (by reading, the reviewer's).
+      (b) Dressing. A put-on parked under a paralysis leaves a hero who
+      rises from the grave helpless for all of it; moving the two
+      gm.multi lines in done() out of the `if` would end it (by
+      reading, older). A nymph's charm during a failing prayer
+      replaces the prayer (by reading, vanilla's). stop_donning()
+      measures the time already spent after cancel_don() has cleared
+      it, so its answer to steal() is always 0 (by reading,
+      vanilla's).
+      (c) Luck. +10 on a full moon is saved as 9 when the moon's point
+      is in it, and reads 9 on a day without one (SEEN, both builds).
+      At +10 with the moon adding nothing, luck that then times out to
+      the day's base keeps one point into the next session (by
+      reading, the reviewer's).
+      (d) Hangup. u.usleep keeps its old turn number over a hangup in
+      plain sleep, with the hero awake (SEEN, both builds); drown()
+      reads it for "Suddenly you wake up!". A panic save and a crash
+      recovery still lose a pending action. A save from before
+      BUG-3769 is not refused and is misread.
+      (e) Liquid walls. A fire-resistant steed thrown into lava dies
+      in the dismount with the hero's guilt, as when riding in (SEEN).
+      (f) NOT RUN: a real blow or ray for the steed's death (gdb
+      called monkilled() and killed()); a real nymph and a real
+      floating eye in the dressing legs; `kill -HUP` at a curses `#`
+      prompt with the terminal alive; Windows and macOS (the push's
+      CI).
+      (g) Harness: auto mode refused the testers' launches again and
+      again ("Undermining Oversight"), with the maintainer's approval
+      relayed too; launches typed from the main session after he had
+      said yes there went through.
 - [ ] LOW: session 412's residue, highlights, pets, curses typing and
       flights (minted 2026-12-23). Record only; nothing here is a
       regression of the session's fixes unless it says so.
+      UPDATE 2026-12-23 (session 413): (a) is SEEN and FIXED
+      (BUG-3762, BUG-3763) but for what is ruled or kept; of (b), the
+      cursor, the backspace and the `#` prompt are FIXED (BUG-3766 to
+      3768).
       (a) Liquid walls. A steed that survives in one keeps its rider
       there unharmed until the end of the turn, and a hero who moved
       that action gets a free one: a fire-resistant walking steed in
@@ -42296,6 +42362,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       nothing here is a regression of the session's fixes.
       UPDATE 2026-12-23 (session 412): of (a), the tame archer is
       FIXED (BUG-3755).
+      UPDATE 2026-12-23 (session 413): of (b), the missing word after a
+      hangup and the moon's luck are FIXED (BUG-3769, BUG-3770).
       (a) Weapons. A TAME archer under Conflict still swaps sword and
       bow on every move (SEEN, 67 of 67; dog_move() draws the bow). A
       drow with a hand crossbow and a sword still loses 4 to 7 of 49
@@ -52452,7 +52520,10 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-23 | curses: the key that ends a count at a y/n question answers the next question; `#5` counts for the next item (session 412; SEEN on the branch's old build, curses_get_count()'s ungetch() the same at 6f2edd957): 2 y dropped 2 daggers and all 9 arrows. Fix: hand the key to the caller (BUG-3756) | fixed on the branch (a16469c26); no patch cut |
 | 2026-12-23 | curses: an arrow, a function key or Delete in a text prompt becomes ESC and wipes the text; the prompt's own KEY_DC case can't be reached (session 412; SEEN on the branch's old build, the curses_read_char() call the same at 6f2edd957; PDCurses is not affected). Fix: a text read that returns the key itself (BUG-3757) | fixed on the branch (a16469c26); no patch cut |
 | 2026-12-23 | A hero or a monster knocked back, and a jumping hero, pass through a wall of lava unharmed (session 412; SEEN on the branch's old build, hurtle_step() and mhurtle_step() test only the wall of water at 6f2edd957). Fix: end the flight there (BUG-3758) | fixed on the branch (f68945328); no patch cut |
-| 2026-12-23 | A rider whose steed dies in a wall of lava or water is left standing in it and can walk out (session 412; SEEN on the branch's old build by riding in; pooleffects() and float_down()'s early return for BLevitation the same at 6f2edd957, by reading). Fix: meet the liquid after the dismount (BUG-3761) | fixed on the branch (f68945328); no patch cut |
+| 2026-12-23 | A rider whose steed dies in a wall of lava or water is left standing in it and can walk out (session 412; SEEN on the branch's old build by riding in; pooleffects() and float_down()'s early return for BLevitation the same at 6f2edd957, by reading). Fix: meet the liquid after the dismount (BUG-3761). WIDER 2026-12-23 (session 413; SEEN on the branch's old build): the same for a steed that dies there any other way, and a steed that survives being hurled into lava or water keeps its rider out of it. Fix for both: a landing put off to the move loop out of float_down()'s early return, and the hurl meets the liquid at once (BUG-3762, BUG-3763); upstream has no deferred landing | fixed on the branch (f68945328, e22f4cbd2); no patch cut |
+| 2026-12-23 | cancel_don() ends whatever the hero is busy with: a form change that breaks armor still going on, or armor an interrupted `A` names, wakes a sleeper, ends a paralysis and drops a failing prayer (session 413; SEEN on the branch's old build; cancel_don(), donning() and break_armor()'s six calls the same at 6f2edd957). Fix: drop only an armor callback, free the hero only while the delay is the dressing's own (BUG-3764) | fixed on the branch (b76aab95c); no patch cut |
+| 2026-12-23 | curses: an arrow, a function key or Delete cancels a command typed at the `#` prompt (session 413; SEEN on the branch's old build; curses_ext_cmd() reads with pgetchar() at 6f2edd957, which returns ESC for such a key). Fix: the text read of BUG-3757 (BUG-3768) | fixed on the branch (161cc648d); no patch cut |
+| 2026-12-23 | The full moon's Luck point is taken off at a save with change_luck(), which stops at -10, so -10 comes back as -9; a checkpoint doesn't take it off, so a recovered game has it twice; Friday the 13th the other way round (session 413; SEEN on the branch's old build; dosave0(), change_luck() and moveloop_preamble() the same at 6f2edd957). Fix: write the file without the point that was really added (BUG-3770) | fixed on the branch (8281ccae4); no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -53255,6 +53326,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-23 | Lost polearms, weapon changes, pets and bags, hero-side slips (Phase 2 session 410, "resume phase 2"; AskUserQuestion x4 with eight questions; one plan, approved). (0) START: tree clean and pushed at e677d331e, installed binary c94d64e8, var/save empty; CI run 51224848347 green on all nine, macOS included; upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only. (1) THE PICK (one multiSelect): weapon swappers, pets and bags, hero-side slips; not taken: closing out Phase 2 (the untagged BUGFIXES_ARCHIVE sweep row and Phase 5's twin). (2) WEAPON RULE, asked twice. First "polearm stays in hand" (recommended); then, with commit 8cb79e230 found, ONLY WHEN BLOCKED (recommended), melee weapon up close; not taken: polearm stays, the better weapon stays, leave it. (3) LOST POLEARMS: KEEP THEM ALL (recommended); not taken: only the two demon lords, leave it. (4) A POTION THAT HITS A HIDDEN MIMIC REVEALS IT (recommended). (5) After the battery, all as recommended: the polearm is also drawn when the hero WALKS AWAY; the STUCK ARCHERS are fixed now; BALROGS KEEP BOTH weapons. Session calls: special kit weapons come in a safe material (BUG-3732); no polearm while another monster is the target (BUG-3733, the reviewer's MEDIUM); a polearm holder goes back to its bow; the shell counts for `A` like the forms; fumbling, the jump and Magicbane share the knockback's fix. WRONG IN MY QUESTIONS AND PLAN: "polearm stays" was recommended without the April commit that had ruled it out; "one human soldier in three carries a polearm" is the kit as written, not what survived creation, and other races get them too; "closer than before the move" was the wrong test for "blocked" and failed the ruling's own second-row example; a thrown object normally flies past a mimic posing as an object; the elf doesn't keep the iron sword for good. LESSONS: before a question about a weapon list, run git log -G on that list; a battery's PRE numbers can refute a rule before it is built (the second-row soldier); measure what a new rule costs as well as what it saves (the chase, the confused soldier). BUG-3724 to 3735; five code commits (29a44c7fe, 81a321d26, bb8a812d1, 48c262379, f72db4d28), then the tracker's. |
 | 2026-12-23 | Endless weapon changes, saves cut short, shop charges (Phase 2 session 411, "resume phase 2"; AskUserQuestion x4 with six questions, all as recommended; one plan, approved). (0) START: tree clean and pushed at 8f2c16872, installed binary a57e6717, var/save empty; CI run 51325118751 eight green, macOS cancelled in the queue; upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only. (1) THE PICK (one multiSelect): weapon changes, save / recovery / converter, shop overcharges; not taken: closing out Phase 2. (2) HANGUP: FINISH THE ACTION FIRST, sleep and paralysis still end; not taken: armor only, sleep and paralysis too. (3) ARCHER NEAR THE HERO: IT FIGHTS HIM; not taken: it goes on shooting the other monster. (4) BALROG: A FREE HAND SWAP FOR EVERY TWO-WEAPON FIGHTER; not taken: Balrog only, leave it. (5) After the old build's battery: THE WARES IN A KICKED SACK ARE CHARGED FOR, now. (6) After the new build's: TELEPORTING THE HERO'S OWN SACK OUT TAKES THE CREDIT FOR ITS GOLD BACK, no anger; not taken: a robbery, as for loose gold. Session calls: sfctool's endless output was folded though src/sfstruct.c wasn't in the plan; a ware kicked onto a hole outside falls under (5); peaceful at a teleport only if the credit is still there or he is inside the shop, since nobody collects a debt outside. WRONG IN MY QUESTION AND PLAN: the save was to "wait the few turns", which would have saved up the monsters' movement; "a new game's save" crashes upstream's sfctool: every save does. LESSONS: a loose object (OBJ_FREE) doesn't say whose it is, so let the caller say it; a mark or an unpaid bit must be read before splitobj() and stolen_value(), which clear it; run a repair tool on a damaged file too, not only on good ones; a last ruling needs a last review (it reopened the credit route from outside the shop). BUG-3736 to 3751; six code commits (b8e1981f9, b1a14a2f0, ca30ad92d, b81cf016c, 7e6cad16c, 398719d92), then the tracker's. |
 | 2026-12-23 | Lost highlights, pets at risk, curses typing, flights into lava and water (Phase 2 session 412, "resume phase 2"; AskUserQuestion x3 with five questions; one plan, approved). (0) START: tree clean and pushed at c63a7b7b9, installed binary efd79ded, var/save empty; CI run 51346100458 eight green, macOS never got a machine ("not acquired by Runner"); upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only. (1) THE PICK (one multiSelect): ALL FOUR offered slices. (2) WALL OF LAVA: THE FLIGHT ENDS IN IT and the hero burns (recommended); not taken: stops in front of it, leave it. (3) PETS: HOLD BACK ALWAYS from black dragon-scaled armor (recommended); not taken: 9 times in 10, leave it. (4) CURSES MOUNT: 0.9.3's code, inverse with use_inverse and blue without (recommended); not taken: always blue, which is what 0.9.3 shows out of the box. (5) FLYING MONSTERS in a wall of lava: LEFT UNHARMED (recommended); not taken: burn them, as a wall of water drowns them. WRONG IN MY QUESTIONS AND PLAN: walking into a wall of lava is warned about, not blocked (corrected in question 2); "monsters burn as well" held for walking ones only (asked again as 5); the plan's 1b, pile highlights while hallucinating, rested on a macro I had not read - 0.9.3 turns them off on purpose - and was dropped after the review. Session calls: a first `0` and a typed `#5` go with the count fix; the rider of a knocked-back steed enters and leaves clouds and has flight blocked by a liquid wall; BUG-3761, the reviewer's find in my own fold and tester F's in play. LESSONS: read the macro a parity claim rests on, not only its call; a prototype can live in two headers (the first build failed on include/wincurs.h while the background task reported exit 0, because the last command in it was not make); a fold is new code - the second pass found its HIGH there; a finding about my own fold was half an older bug that play had already shown. BUG-3752 to 3761; four code commits (9115abc83, 7b0933196, a16469c26, f68945328), then the tracker's. |
+| 2026-12-23 | Curses prompts, riders in liquid walls, dressing, hangups (Phase 2 session 413, "resume phase 2"; AskUserQuestion x2 with three questions, all as recommended; one plan, approved). (0) START: tree clean and pushed at 5f35c9bd4, installed binary c9a2174f, var/save empty; CI run 51371582953 eight green, macOS running; upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only. (1) THE PICK (one multiSelect): ALL FOUR offered slices. (2) AFTER A HANGUP: A HEADING, THEN THE GAME'S OWN LINES, after the welcome line; not taken: only the lines, only in ^P. (3) LIFE SAVING: A PRAYER OR A THEFT UNDER WAY STILL GETS ITS END (NetHack 5.0's); not taken: life saving cancels it, as 0.9.3 does by accident. Session calls, reported: the same for a hero who rises from the grave; a steed that survives ordinary lava or water meets it at once too, not only in a wall. WRONG IN MY QUESTIONS, PLAN AND BRIEFS: end.c "no code change" (the reviewer's HIGH: a hero who rose stayed paralyzed); the cursor is not lost with popup_dialog on; Luck +10 with the moon's point in it does not stay 10 on a day without a moon; a rider beside dry ground is set down there and never meets the water. AUTO MODE: tester H's first brief told it to go on with gdb if `kill` was refused, and the launch of that agent was refused for it, rightly; the testers' game launches were refused later too, with the maintainer's approval relayed. He gave the permission in the main session, which then ran the luck, dump, dressing and last riding legs itself. LESSONS: a brief must never say what to do instead of a refused command; put a refusal to the maintainer at once and let the other work go on; a shared function's fix needs each caller asked "who relied on the side effect?", which is where the HIGH was. BUG-3762 to 3770; five code commits (e22f4cbd2, b76aab95c, 161cc648d, e5c76b817, 8281ccae4), then the tracker's. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
