@@ -17,8 +17,31 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-23, session 411: ENDLESS WEAPON
-  CHANGES, SAVES CUT SHORT, SHOP CHARGES AND A THEFT ROUTE. All three
+- Phase 2 status (refreshed 2026-12-23, session 412: LOST HIGHLIGHTS,
+  PETS AT RISK, CURSES TYPING, FLIGHTS INTO LAVA AND WATER. All four
+  offered slices taken. (1) Riders and mounts are drawn in inverse
+  again, 0.9.3's own feature whose display half was never ported
+  (BUG-3752), and toggling customcolors or customsymbols no longer
+  shuffles the other one twice (BUG-3753, vanilla's). (2) Pets don't
+  bite black dragon-scaled armor (BUG-3754, ruled), and a tame archer
+  beside the hero under Conflict fights instead of changing weapons
+  for ever (BUG-3755). (3) In curses the key that ends a count no
+  longer answers the next question (BUG-3756), and arrow keys and
+  Delete don't wipe a text prompt (BUG-3757, both vanilla's). (4) A
+  flight ends in a wall of lava and burns (BUG-3758, ruled; flying
+  monsters stay unharmed, ruled), gas clouds behind a wall are not
+  entered (BUG-3759), a tiny hero crawls out of a puddle after a slip
+  (BUG-3760), and a rider whose steed is taken by a wall of lava or
+  water is next (BUG-3761). A fifth item, pile highlights while
+  hallucinating, was in the plan on a misreading of 0.9.3 and was
+  dropped. Three review passes, two HIGHs folded; two testers, each on
+  the old build and the new one, no paniclog line but staging. 0.9.3
+  has 3754, 3755, 3756 and 3759, by reading, frozen-unfixed.
+  BUG-3752 and 3753 (9115abc83), 3754 and 3755
+  (7b0933196), 3756 and 3757 (a16469c26), 3758 to 3761
+  (f68945328). No row closed, one minted. NEXT: as
+  before, pick from the LOW rows - session 411, the same day: ENDLESS
+  WEAPON CHANGES, SAVES CUT SHORT, SHOP CHARGES AND A THEFT ROUTE. All three
   offered slices taken. (1) An archer that aims at another monster
   fights the hero while he is in reach (BUG-3736, ruled), a monster
   with only a wand no longer stands still for one (BUG-3737), bagged
@@ -41131,7 +41154,9 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       ruling), /root/nh50-toggle-space-binding.patch, cut against
       436c447ef; not sent.
 - [ ] LOW, record: session 363 residue (minted 2026-12-02, the hero
-      knocked over water: what was seen and NOT changed). (a) The
+      knocked over water: what was seen and NOT changed).
+      UPDATE 2026-12-23 (session 412): (b) and (h) are FIXED
+      (BUG-3758, BUG-3760), both SEEN first. (a) The
       last square of a flight reads twice, as on 0.9.3: "You pass
       right over a bear trap." and then it closes; "You move over a
       pool." and then the fall. (b) A wall of lava is flown through
@@ -41268,6 +41293,10 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
 - [ ] LOW: session 389's residue, the themed and material colors
       slice (minted 2026-12-11). Record only unless a line says
       otherwise; none is a regression of the slice.
+      UPDATE 2026-12-23 (session 412): of (g), the steed's highlight
+      is FIXED (BUG-3752); the pile under hallucination is NOT A BUG:
+      0.9.3's is_objpile() starts with !Hallucination, on purpose
+      (5503c5e1e).
       (a) curses' permanent inventory: 0.9.3 shows each line's
       glyph in its material's color; 5.0's sidebar shows no glyph at
       all (cursmain.c curs_add_invt()), so that part of 0.9.3's
@@ -41405,7 +41434,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       resize_tty().
       (d) curses, before and after alike: an arrow key in a text
       prompt clears what was typed (it behaves as ESC does there;
-      not traced).
+      not traced). FIXED 2026-12-23 (session 412, BUG-3757).
       (e) tty's text prompt takes 80 characters, so the wizard-mode
       Lua loaders' "That file name is too long." cannot be reached
       there; that arm was read, not played. A failed #wizloaddes
@@ -42090,7 +42119,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       wearer (its gear at 1 in 12, itself at 1 in 40 per answer,
       through passivemm()). Not new; the same on 0.9.3.
       touch_disintegrates() is static to uhitm.c. A ruling if
-      pets are to be held back too.
+      pets are to be held back too. RULED "hold back always" and
+      FIXED 2026-12-23 (session 412, BUG-3754).
       (c) In passivemm() the landed-blow test for Dragonbane is
       mattackm()'s `strike`, which is also true for a spell that
       went off beside the wearer and for an engulf that
@@ -42225,9 +42255,47 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: session 412's residue, highlights, pets, curses typing and
+      flights (minted 2026-12-23). Record only; nothing here is a
+      regression of the session's fixes unless it says so.
+      (a) Liquid walls. A steed that survives in one keeps its rider
+      there unharmed until the end of the turn, and a hero who moved
+      that action gets a free one: a fire-resistant walking steed in
+      lava where teleporting is refused, a swimmer in water (both by
+      reading). A steed that dies there outside a landing (a monster's
+      blow, a ray, or its own next move: a wall of water drowns a
+      FLYING steed then) leaves the hero standing on foot the same
+      way; float_down() stops early where the terrain blocks
+      levitation. One place for all: a deferred landing out of that
+      early return (not traced; drown() dismounts too). A flying
+      steed keeps its rider safe in a wall of lava (SEEN, as riding
+      in). RULED: flying monsters stay unharmed in one; burning them
+      would need goodpos() to refuse such squares.
+      (b) Curses. After a refused count the question waits with the
+      cursor hidden (SEEN; new with BUG-3756). ESC after a count ends
+      the whole command, tty goes back to the question (SEEN; kept).
+      `#`, Backspace, `y` means no, in tty yes (by reading). Arrows,
+      function keys and Delete still cancel a command typed at the
+      `#` prompt (SEEN), and Tab completes nothing there. A resize
+      still counts as ESC in a text prompt (kept).
+      (c) Custom looks. Picking a roguesymset in the main dungeon
+      clears the primary set's custom colors (do_symset(), by
+      reading, vanilla's); a rogue set with customizations of its own
+      loses them to a toggle on the Rogue level (contrived).
+      (d) A hallucinating hero sees no pile highlight, on 0.9.3 by
+      design; the plan had it as a lost feature.
+      (e) X11, Qt and the Windows GUI draw no mount highlight, as on
+      0.9.3. Not looked at: an HTML dump with use_inverse off.
+      (f) Harness: `--no-evilhackrc` ignores EVILHACKOPTIONS=@file;
+      the installed sysconf turns hilite_pet and hilite_pile on; a
+      `^G` Uruk-hai can arrive riding a warg; more than CHA/3 pets go
+      wild at once; a gas cloud taken away by clear_regions() leaves
+      vision blocked.
 - [ ] LOW: session 411's residue, weapon changes, hangup saves,
       sfctool and shop charges (minted 2026-12-23). Record only;
       nothing here is a regression of the session's fixes.
+      UPDATE 2026-12-23 (session 412): of (a), the tame archer is
+      FIXED (BUG-3755).
       (a) Weapons. A TAME archer under Conflict still swaps sword and
       bow on every move (SEEN, 67 of 67; dog_move() draws the bow). A
       drow with a hand crossbow and a sword still loses 4 to 7 of 49
@@ -42770,6 +42838,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
 - [ ] LOW: session 400's residue, the door frame rule and two
       upstream fixes taken by hand (minted 2026-12-19). Record only;
       nothing here is a regression of the session's fixes.
+      UPDATE 2026-12-23 (session 412): (a) is SEEN and FIXED
+      (BUG-3759).
       (a) hurtle_step() runs in_out_region() for the square ahead
       before any obstacle is tested, so a hero stopped on the first
       step by a frame, a wall or a monster is flagged inside (or
@@ -43235,7 +43305,9 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       reset_customcolors() or reset_customsymbols() permutes slots
       that are already shuffled, so toggling `customcolors` in a
       game can put custom symbols on the wrong looks within a
-      shuffled class.
+      shuffled class. The second half is SEEN and FIXED 2026-12-23
+      (session 412, BUG-3753); the lines lost to a symset change
+      stand.
       (c) The saved-game menu (askname() with `selectsaved`),
       before and after alike: listing uncompresses and compresses
       every save again (new mtime and gzip bytes, same content);
@@ -43827,7 +43899,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       than one option may be; the next start then says "Option too long"
       (vanilla 5.0 too). (e) Under curses a count's closing key is
       pushed back and answers the NEXT prompt: `2` then `n` at one stack
-      drops 2 of it and says no to the next item (vanilla curses). (f)
+      drops 2 of it and says no to the next item (vanilla curses);
+      FIXED 2026-12-23 (session 412, BUG-3756). (f)
       fall_through()'s Mines cut sets the level only; every writer of a
       hole's destination keeps it in the level's own dungeon, so it is
       right today (reviewer). (g) Two more places charge the hero for a
@@ -50079,9 +50152,10 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       mg_hl_attr() maps MG_PEACEFUL to HL_ULINE and MG_STAIRS to
       HL_INVERSE, dump_map() carries the buffered peaceful flag, and
       NHdump.css has master's u {} thickness rule. Still open from
-      fe90af7aa: master's MG_RIDDEN -> HL_INVERSE arm (5.0's tty draws
-      no ridden highlight either - decide together) and the
-      extended-color inverse spans (extcolor_256_rgb()).
+      fe90af7aa: the extended-color inverse spans
+      (extcolor_256_rgb()). Master's MG_RIDDEN -> HL_INVERSE arm
+      LANDED 2026-12-23 with tty's and curses' (session 412,
+      BUG-3752); the hero's own square keeps its green background.
       ESCAPING LANDED 2026-11-12 (session 327, BUG-3078,
       409db59b1): html_print_glyph() wrote the map hover text with a
       raw %s, and dump_headers() the player name into the title and
@@ -52341,7 +52415,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-19 | priestname() names every unchanged high priest "high high priest(ess) of <deity>" since 33976d364 (2026-12-17, the fix for #1798) (session 400; found reading the hand-port, then SEEN on unmodified upstream 6f2edd957, a scratch linux.501 build: farlook in Moloch's Sanctum "peaceful high high priestess of Moloch", twice, byte-checked). The new line gives mon_pmname() to every ispriest monster that is not an aligned cleric; a high priest's own name is "high priest" / "high priestess" and "high " is put in front again further down. Never on the branch: its hand-port keeps both priest types on the old words | not on the branch (BUG-3649; the branch's narrower form of the fix is BUG-3648, 12eac852b); patch cut 2026-12-19 against 6f2edd957, /root/nh50-high-priest-name.patch (cutpatch.sh; the patched build not played); upstream searched the same day - head unchanged, nothing later touches priest.c, no issue or PR; not sent |
 | 2026-12-19 | show_map_spot(): cd1f15cb9 (the fix for #1750) removes a stale remembered 'I' AFTER the remap, and unmap_object() ends by turning a remembered unlit room square into S_stone, so with dark_room on the square is left blank among its mapped neighbours until the hero sees it (session 400; the code reviewer's find, by reading on 6f2edd957; not run on upstream). Done ahead of the remap, magic_map_background() finds a map-symbol glyph and redraws the dark floor - shown on the branch, the square 2244 -> 5701 like its neighbours | fixed on the branch inside the hand-port (BUG-3647, dc596cbc9: the removal moved ahead of the remap); not sent; no patch cut; run it on unmodified upstream first |
 | 2026-12-19 | Flung monsters and five placements of the hero cross a door's frame diagonally where a step cannot (session 400; shown on the branch's old build, by reading on upstream): mhurtle_step() has no door test at all; drag_ball()'s jerk-back, float_down_core()'s pull to the ball, landing_spot()'s enexto() fallback and mattacku()'s ceiling-hider drop put the hero on a diagonal neighbour through a frame; hurtle_step()'s way-in test looks for D_ISOPEN only, so on the Rogue level, whose doorways test_move() and mfndpos() treat as framed, a flung hero enters one diagonally. The hero's way out is the 2026-11-15 row | fixed on the branch by ruling (BUG-3650 to 3653, ff0679097); not sent; no patch cut (a design ruling); triage pending |
-| 2026-12-19 | hurtle_step() calls in_out_region() for the square ahead before it tests for a wall, a door or a monster there, so a hero stopped on the first step has had a gas cloud's enter or leave callback run for a square he never reached, and hurtle_core() resyncs only when he moved (session 400; the code reviewer's find, by reading; the same order in Official_nh50) | open (vanilla's own; session 400's residue row (a)); not sent; no patch cut; needs a repro on unmodified upstream |
+| 2026-12-19 | hurtle_step() calls in_out_region() for the square ahead before it tests for a wall, a door or a monster there, so a hero stopped on the first step has had a gas cloud's enter or leave callback run for a square he never reached, and hurtle_core() resyncs only when he moved (session 400; the code reviewer's find, by reading; the same order in Official_nh50; SEEN 2026-12-23 on the branch's old build: two turns of damage outside the cloud) (BUG-3759) | fixed on the branch (f68945328); not sent; no patch cut; needs a repro on unmodified upstream |
 | 2026-12-20 | Kills inside a callee of the hero's blow find the target unangered, an extension of the 2026-10-12 row (session 402; SEEN on the branch's old build for the potion, by reading on Official_nh50, whose code is the same at each site): hmon_hitmon_potion() -> potionhit() -> killed(mon) for a WIELDED potion of acid or holy water, where the survivor's `if (angermon) wakeup(mon, TRUE)` comes after; the thrown pyrolisk egg's `explode(mon->mx, mon->my, -11, ...)`, a monster-typed blast whose zap_over_floor() angers nobody and whose kill arm runs xkilled() on a peaceful; and Mb_hit()'s cancel_monst() on a shapeshifter that dies of reverting. Each is scored as a peaceful kill (murder) where a two-blow kill is a hostile one. Fix on the branch: setmangry(mon, TRUE) before potionhit()'s killed() lines for POTHIT_HERO_BASH, before the egg's explode(), and before Magicbane's cancel_monst() (BUG-3656, 3657, 3658). wakeup() cannot be used early on a target that may live: it would fire a temple priest's ghod_hitsu() before the effect. | WITHDRAWN 2026-12-20 (session 403, by ruling): a kill inside the blow is rightly a murder, so vanilla's scoring here is no bug, and the branch's anger calls are gone again (BUG-3664). Nothing to send; the Elbereth and witness half is in the 2026-10-12 row |
 | 2026-12-21 | After wakeup(mon, TRUE) the hero's attack code goes on with a temple priest whom his god's bolt has just killed (session 404; by reading on Official_nh50 at 332f0fd13, whose code is the same at each site; on the branch SEEN fixed through a gdb lever that kills the priest inside ghod_hitsu()): wakeup() calls ghod_hitsu() for a peaceful priest in his temple, the bolt can pass over him or bounce back from a reflecting hero, and zhitm() adds destroy_items() damage even when he resists the lightning (a polymorphed priest resists nothing). hmon_hitmon()'s tail then calls mhitm_knockback() and returns "survived", so hmon() and known_hitum() treat him as alive, and its early-return branch does the same; attack_checks() returns FALSE after waking a sensed hider; mhurtle() stuns and flings him; openfallingtrap() calls mintrap() on him (down the trap door, with the wand learned); bhitm()'s tail calls m_respond(); use_grapple()'s two monster arms ignore attack_checks() and go on to rloc_to() or thitmonst(), a second kill; vanilla's hmonas() also wakes ahead of each natural attack and attacks on. Fix on the branch: a DEADMONSTER() test after each of those wakeups (BUG-3674). | no patch cut; by reading only - a repro on unmodified upstream (a priest carrying a wand or ring to blow up, few hit points, the bolt's line over him) comes first |
 | 2026-12-21 | A restore and a new game draw the map before the player's glyph customizations are shuffled onto the game's object looks (session 404; SEEN on the branch's build before the fix in tty and curses, by reading on upstream's head 6f2edd957, whose only maybe_shuffle_customizations() call is the one in moveloop_core()): dorecover() calls docrt() and then welcome() and wizard mode's "keep the save file?" question, newgame() calls docrt() and then the reroll menu and com_pager("legacy"), and maybe_do_tutorial() draws before the first turn as well. With `OPTIONS=symset:Enhanced1` and `OPTIONS=glyph:G_fluorite:U+25C6`, in a game where fluorite borrowed another gem's look, the fluorite is drawn as U+25C6 under those prompts and as `*` once play resumes; it is also the window in which curses' per-cell copy of a glyph pointer outlives the shuffle's free. Fix on the branch: maybe_shuffle_customizations() right before the first docrt() in dorecover() and in newgame(), the moveloop_core() call kept (BUG-3675). | no patch cut; run the two captures on unmodified upstream first |
@@ -52374,6 +52448,11 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-23 | The hero pays for his own trapped chest that explodes in his hands in a shop (session 411; SEEN on the branch's old build, chest_trap() the same at 6f2edd957) (BUG-3749) | fixed on the branch (7e6cad16c); no patch cut |
 | 2026-12-23 | The wares in a shop's sack are free when it is kicked out of the door or knocked down a hole (session 411; SEEN on the branch's old build, 4 zm for a sack with 199 zm in it; `ininv` counts OBJ_FREE at 6f2edd957 too). Fix: go by who had the container (BUG-3750); mind the hero's own gold and a teleport | fixed on the branch (398719d92); no patch cut |
 | 2026-12-23 | What is kicked out of a shop onto a hole or stairs outside is free (session 411; SEEN on the branch's old build, the ship_object() call in bhit() the same at 6f2edd957): it asks costly_spot() of the hole. Fix: of obj->ox, obj->oy (BUG-3751) | fixed on the branch (398719d92); no patch cut |
+| 2026-12-23 | Toggling customcolors or customsymbols in a game shuffles the other property a second time, so custom potion looks lose it or show another look's (session 412; SEEN on the branch's old build, reset_customcolors() and reset_customsymbols() the same at 6f2edd957). Fix: clear and apply both (BUG-3753) | fixed on the branch (9115abc83); no patch cut |
+| 2026-12-23 | curses: the key that ends a count at a y/n question answers the next question; `#5` counts for the next item (session 412; SEEN on the branch's old build, curses_get_count()'s ungetch() the same at 6f2edd957): 2 y dropped 2 daggers and all 9 arrows. Fix: hand the key to the caller (BUG-3756) | fixed on the branch (a16469c26); no patch cut |
+| 2026-12-23 | curses: an arrow, a function key or Delete in a text prompt becomes ESC and wipes the text; the prompt's own KEY_DC case can't be reached (session 412; SEEN on the branch's old build, the curses_read_char() call the same at 6f2edd957; PDCurses is not affected). Fix: a text read that returns the key itself (BUG-3757) | fixed on the branch (a16469c26); no patch cut |
+| 2026-12-23 | A hero or a monster knocked back, and a jumping hero, pass through a wall of lava unharmed (session 412; SEEN on the branch's old build, hurtle_step() and mhurtle_step() test only the wall of water at 6f2edd957). Fix: end the flight there (BUG-3758) | fixed on the branch (f68945328); no patch cut |
+| 2026-12-23 | A rider whose steed dies in a wall of lava or water is left standing in it and can walk out (session 412; SEEN on the branch's old build by riding in; pooleffects() and float_down()'s early return for BLevitation the same at 6f2edd957, by reading). Fix: meet the liquid after the dismount (BUG-3761) | fixed on the branch (f68945328); no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -53175,6 +53254,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-23 | Unarmed elves and drow, disguises, the defeated list, sftags (Phase 2 session 409, "resume phase 2"; AskUserQuestion x3 with four questions; one plan, approved). (0) START: tree clean and pushed at 7519a2269, installed binary 92d0e60f, var/save empty; upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only; CI: eight build jobs green, macOS cancelled for the third run in a row ("not acquired by Runner", GitHub's capacity), last built at 37622fa15. (1) THE PICK (one multiSelect): ALL THREE offered slices. (2) KITS of elven and drow player monsters: THE HERO'S RACIAL GEAR, against the recommendation (the same item in a safe material); not taken: leave the kits alone. The option named the price, adamantine gear left behind by drow ones. Plan-approved: magic cloaks are not swapped; other races keep their kits; the re-roll of a hated material covers every race. (3) THE CLONE'S ARRIVAL, asked twice: first "name the disguise" (recommended), on my statement that every other summoned monster gets a line of its own; summon nasties turns those lines off, so it was asked again with the facts: NO ARRIVAL LINE, as 0.9.3 (recommended then). Session calls: a Bourbon or Ozzy beaten again is not counted twice; no livelog line for them; the lance and sword changes of crowded knights are recorded only. WRONG IN MY QUESTIONS AND PLAN: a lance is steel by type, not iron; unused gear is deleted at creation, not carried; the sftags record is cleared, the fault is a missing terminator; the fixed generator's output is not byte-identical to the old one's (six table entries had always been missing); a blind telepath can't be the mimic control. LESSON: a note that says "kept by design" is worth the entry it cites - BUG-487 was a repair of a stale pointer, not a design. BUG-3717 to 3723; five code commits (07d2ab5c0, 94a9dcd97, 96be24828, 83f6f5786, 4aa9cf5db), then the tracker's. |
 | 2026-12-23 | Lost polearms, weapon changes, pets and bags, hero-side slips (Phase 2 session 410, "resume phase 2"; AskUserQuestion x4 with eight questions; one plan, approved). (0) START: tree clean and pushed at e677d331e, installed binary c94d64e8, var/save empty; CI run 51224848347 green on all nine, macOS included; upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only. (1) THE PICK (one multiSelect): weapon swappers, pets and bags, hero-side slips; not taken: closing out Phase 2 (the untagged BUGFIXES_ARCHIVE sweep row and Phase 5's twin). (2) WEAPON RULE, asked twice. First "polearm stays in hand" (recommended); then, with commit 8cb79e230 found, ONLY WHEN BLOCKED (recommended), melee weapon up close; not taken: polearm stays, the better weapon stays, leave it. (3) LOST POLEARMS: KEEP THEM ALL (recommended); not taken: only the two demon lords, leave it. (4) A POTION THAT HITS A HIDDEN MIMIC REVEALS IT (recommended). (5) After the battery, all as recommended: the polearm is also drawn when the hero WALKS AWAY; the STUCK ARCHERS are fixed now; BALROGS KEEP BOTH weapons. Session calls: special kit weapons come in a safe material (BUG-3732); no polearm while another monster is the target (BUG-3733, the reviewer's MEDIUM); a polearm holder goes back to its bow; the shell counts for `A` like the forms; fumbling, the jump and Magicbane share the knockback's fix. WRONG IN MY QUESTIONS AND PLAN: "polearm stays" was recommended without the April commit that had ruled it out; "one human soldier in three carries a polearm" is the kit as written, not what survived creation, and other races get them too; "closer than before the move" was the wrong test for "blocked" and failed the ruling's own second-row example; a thrown object normally flies past a mimic posing as an object; the elf doesn't keep the iron sword for good. LESSONS: before a question about a weapon list, run git log -G on that list; a battery's PRE numbers can refute a rule before it is built (the second-row soldier); measure what a new rule costs as well as what it saves (the chase, the confused soldier). BUG-3724 to 3735; five code commits (29a44c7fe, 81a321d26, bb8a812d1, 48c262379, f72db4d28), then the tracker's. |
 | 2026-12-23 | Endless weapon changes, saves cut short, shop charges (Phase 2 session 411, "resume phase 2"; AskUserQuestion x4 with six questions, all as recommended; one plan, approved). (0) START: tree clean and pushed at 8f2c16872, installed binary a57e6717, var/save empty; CI run 51325118751 eight green, macOS cancelled in the queue; upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only. (1) THE PICK (one multiSelect): weapon changes, save / recovery / converter, shop overcharges; not taken: closing out Phase 2. (2) HANGUP: FINISH THE ACTION FIRST, sleep and paralysis still end; not taken: armor only, sleep and paralysis too. (3) ARCHER NEAR THE HERO: IT FIGHTS HIM; not taken: it goes on shooting the other monster. (4) BALROG: A FREE HAND SWAP FOR EVERY TWO-WEAPON FIGHTER; not taken: Balrog only, leave it. (5) After the old build's battery: THE WARES IN A KICKED SACK ARE CHARGED FOR, now. (6) After the new build's: TELEPORTING THE HERO'S OWN SACK OUT TAKES THE CREDIT FOR ITS GOLD BACK, no anger; not taken: a robbery, as for loose gold. Session calls: sfctool's endless output was folded though src/sfstruct.c wasn't in the plan; a ware kicked onto a hole outside falls under (5); peaceful at a teleport only if the credit is still there or he is inside the shop, since nobody collects a debt outside. WRONG IN MY QUESTION AND PLAN: the save was to "wait the few turns", which would have saved up the monsters' movement; "a new game's save" crashes upstream's sfctool: every save does. LESSONS: a loose object (OBJ_FREE) doesn't say whose it is, so let the caller say it; a mark or an unpaid bit must be read before splitobj() and stolen_value(), which clear it; run a repair tool on a damaged file too, not only on good ones; a last ruling needs a last review (it reopened the credit route from outside the shop). BUG-3736 to 3751; six code commits (b8e1981f9, b1a14a2f0, ca30ad92d, b81cf016c, 7e6cad16c, 398719d92), then the tracker's. |
+| 2026-12-23 | Lost highlights, pets at risk, curses typing, flights into lava and water (Phase 2 session 412, "resume phase 2"; AskUserQuestion x3 with five questions; one plan, approved). (0) START: tree clean and pushed at c63a7b7b9, installed binary efd79ded, var/save empty; CI run 51346100458 eight green, macOS never got a machine ("not acquired by Runner"); upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only. (1) THE PICK (one multiSelect): ALL FOUR offered slices. (2) WALL OF LAVA: THE FLIGHT ENDS IN IT and the hero burns (recommended); not taken: stops in front of it, leave it. (3) PETS: HOLD BACK ALWAYS from black dragon-scaled armor (recommended); not taken: 9 times in 10, leave it. (4) CURSES MOUNT: 0.9.3's code, inverse with use_inverse and blue without (recommended); not taken: always blue, which is what 0.9.3 shows out of the box. (5) FLYING MONSTERS in a wall of lava: LEFT UNHARMED (recommended); not taken: burn them, as a wall of water drowns them. WRONG IN MY QUESTIONS AND PLAN: walking into a wall of lava is warned about, not blocked (corrected in question 2); "monsters burn as well" held for walking ones only (asked again as 5); the plan's 1b, pile highlights while hallucinating, rested on a macro I had not read - 0.9.3 turns them off on purpose - and was dropped after the review. Session calls: a first `0` and a typed `#5` go with the count fix; the rider of a knocked-back steed enters and leaves clouds and has flight blocked by a liquid wall; BUG-3761, the reviewer's find in my own fold and tester F's in play. LESSONS: read the macro a parity claim rests on, not only its call; a prototype can live in two headers (the first build failed on include/wincurs.h while the background task reported exit 0, because the last command in it was not make); a fold is new code - the second pass found its HIGH there; a finding about my own fold was half an older bug that play had already shown. BUG-3752 to 3761; four code commits (9115abc83, 7b0933196, a16469c26, f68945328), then the tracker's. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
