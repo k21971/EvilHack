@@ -48,6 +48,7 @@ static void dummy_update_position_bar(char *);
 static void curses_change_color(int, long, int);
 static char *curses_get_color_string(void);
 #endif
+static int nhgetch_core(boolean);
 
 /* Public functions for curses NetHack interface */
 
@@ -1082,6 +1083,20 @@ int nhgetch()   -- Returns a single character input from the user.
 int
 curses_nhgetch(void)
 {
+    return nhgetch_core(FALSE);
+}
+
+/* curses_nhgetch() for a line of text: an arrow, a function key and the like
+   comes back as its own KEY_xxx code instead of ESC */
+int
+curses_nhgetch_text(void)
+{
+    return nhgetch_core(TRUE);
+}
+
+static int
+nhgetch_core(boolean for_text)
+{
     int ch;
 
     /* curses_prehousekeeping() assumes that the map window is active;
@@ -1089,7 +1104,7 @@ curses_nhgetch(void)
     if (!activemenu)
         curses_prehousekeeping();
 
-    ch = curses_read_char();
+    ch = for_text ? curses_read_text_char() : curses_read_char();
 
     if (!activemenu)
         curses_posthousekeeping();

@@ -5302,19 +5302,23 @@ get_count(
     char inkey,          /* if caller already got first digit, this is it */
     long maxcount,       /* if user tries to enter a bigger count, use this */
     cmdcount_nht *count, /* primary output */
-    unsigned gc_flags)   /* control flags: GC_SAVEHIST, GC_ECHOFIRST */
+    unsigned gc_flags)   /* control flags: GC_SAVEHIST, GC_ECHOFIRST, &c */
 {
     char qbuf[QBUFSZ];
     int key, save_input_state = program_state.input_state;
     long cnt = 0L, first = inkey ? (long) (inkey - '0') : 0L;
     boolean backspaced = FALSE, showzero = TRUE,
+            /* are there any digits left to take away? */
+            digits_left = FALSE,
             /* should "Count: 123" go into message history? */
             historicmsg = (gc_flags & GC_SAVEHIST) != 0,
             /* put "Count: N" into mesg hist unless N is the same as the
                [first digit] value passed in via 'inkey' */
             conditionalmsg = (gc_flags & GC_CONDHIST) != 0,
             /* normally "Count: 12" isn't echoed until the second digit */
-            echoalways = (gc_flags & GC_ECHOFIRST) != 0;
+            echoalways = (gc_flags & GC_ECHOFIRST) != 0,
+            /* backspace with no digits left gives the count up */
+            backout = (gc_flags & GC_BACKOUT) != 0;
     /* this should be done in port code so that we have erase_char
        and kill_char available; we can at least fake erase_char */
 #define STANDBY_erase_char '\177'
@@ -5342,11 +5346,14 @@ get_count(
                 cnt = maxcount;
             /* if we've backed up to nothing, then typed 0, show that 0 */
             showzero = (key == '0');
+            digits_left = TRUE;
         } else if (key == '\b' || key == STANDBY_erase_char) {
-            if (!cnt && !echoalways)
+            if (!cnt && (!echoalways || (backout && !digits_left)))
                 break;
             showzero = FALSE;
             cnt = cnt / 10L;
+            if (!cnt)
+                digits_left = FALSE;
             backspaced = TRUE;
         } else if (key == gc.Cmd.spkeys[NHKF_ESC]) {
             break;

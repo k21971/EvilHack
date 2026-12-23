@@ -316,9 +316,6 @@ curses_character_input_dialog(const char *prompt, const char *choices,
     }
 
     /*curses_stupid_hack = 0; */
-#ifndef PDCURSES
-    curs_set(1);
-#endif
     while (1) {
 #ifdef PDCURSES
         if (WIN_MESSAGE != WIN_ERR)
@@ -326,6 +323,7 @@ curses_character_input_dialog(const char *prompt, const char *choices,
         else
             answer = wgetch(askwin);
 #else
+        curs_set(1); /* here because reading a count hides it */
         answer = curses_read_char();
 #endif
         if (answer == ERR) {
@@ -378,11 +376,17 @@ curses_character_input_dialog(const char *prompt, const char *choices,
             }
             /* the key that ended the count belongs to it and isn't an
                answer to whatever gets asked next; as in tty, one that
-               doesn't accept the count drops it (0 is a mouse click) */
+               doesn't accept the count drops it (0 is a mouse click; a
+               backspace has taken the whole count back) and the question
+               is asked again */
             if (!endkey || (lowc((char) endkey) != 'y'
                             && !strchr(" \r\n", (char) endkey))) {
-                curses_nhbell();
+                if (endkey != '\b' && endkey != '\177')
+                    curses_nhbell();
                 yn_number = 0L;
+                /* a popup is still there; the message window has moved on */
+                if (!iflags.wc_popup_dialog)
+                    custompline(OVERRIDE_MSGTYPE, "%s", askstr);
                 continue;
             }
             answer = '#';
@@ -487,8 +491,13 @@ curses_ext_cmd(void)
 
         curs_set(1);
         wrefresh(extwin);
-        /* not pgetchar(): its char result can turn byte 0xFF into ERR */
-        letter = nhgetch();
+        /* not pgetchar(): its char result can turn byte 0xFF into ERR; not
+           nhgetch(): it turns arrows and the like into ESC */
+        letter = curses_nhgetch_text();
+#ifdef HANGUPHANDLING
+        if (program_state.done_hup) /* as nhgetch() would answer from now on */
+            letter = '\033';
+#endif
         curs_set(0);
         prompt_width = (int) strlen(cur_choice);
 
@@ -511,7 +520,7 @@ curses_ext_cmd(void)
             break;
         }
 
-        if (letter == '\177') /* DEL/Rubout */
+        if (letter == '\177' || letter == KEY_DC) /* DEL/Rubout, delete */
             letter = '\b';
         if (letter == '\b' || letter == KEY_BACKSPACE
             || (erase_char && letter == (int) (uchar) erase_char)) {
@@ -531,6 +540,10 @@ curses_ext_cmd(void)
             cur_choice[0] = '\0';
             letter = '*';
             prompt_width = 0;
+
+        /* a control character, an arrow or a function key isn't text */
+        } else if (letter < ' ' || letter > 0xff) {
+            letter = '*';
         }
 
         if (letter != '*' && prompt_width < maxlen) {

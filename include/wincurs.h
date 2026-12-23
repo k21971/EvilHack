@@ -104,6 +104,7 @@ extern void curses_print_glyph(winid wid, coordxy x, coordxy y,
 extern void curses_raw_print(const char *str);
 extern void curses_raw_print_bold(const char *str);
 extern int curses_nhgetch(void);
+extern int curses_nhgetch_text(void);
 extern int curses_nh_poskey(coordxy *x, coordxy *y, int *mod);
 extern void curses_nhbell(void);
 extern int curses_doprev_message(void);

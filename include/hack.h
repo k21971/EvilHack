@@ -1543,6 +1543,8 @@ typedef uint32_t mmflags_nht;     /* makemon MM_ flags */
 #define GC_CONDHIST  2 /* save "Count: N" in message history unless the
                         * first digit is passed in and N matches it */
 #define GC_ECHOFIRST 4 /* echo "Count: 1" even when there's only one digit */
+#define GC_BACKOUT   8 /* with GC_ECHOFIRST: backspace ends the count once
+                        * there are no digits left to take away */
 
 /* rloc() flags */
 #define RLOC_NONE    0x00

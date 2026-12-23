@@ -792,7 +792,8 @@ curses_rtrim(char *str)
 /* Read numbers until non-digit is encountered, and return number
 in int form.  The key that ended it goes into *lastkey, or is pushed back
 for the next read if lastkey is Null (a menu, where it selects what the
-count is for); ESC, which cancels the count, is always pushed back. */
+count is for); ESC, which cancels the count, is always pushed back. With
+lastkey, a backspace that finds no digits left ends the count too */
 
 long
 curses_get_count(int first_digit, int *lastkey)
@@ -809,7 +810,7 @@ curses_get_count(int first_digit, int *lastkey)
                              0L, &current_count,
                              /* don't put into message history, echo full
                               * number rather than waiting until 2nd digit */
-                             GC_ECHOFIRST);
+                             GC_ECHOFIRST | (lastkey ? GC_BACKOUT : 0));
 
     /* push the key back as a byte: get_count() returns a char, and
        0xFF pushed back as -1 would be read as ERR */
