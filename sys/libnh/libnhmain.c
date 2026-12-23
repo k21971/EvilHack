@@ -469,10 +469,11 @@ chdirx(const char *dir, boolean wr)
 #endif
         ) {
 #ifdef SECURE
-        /* Ron Wessels */
-        if (setgid(getgid()) == -1 || setuid(getuid()) == -1) {
-            perror("Failed to drop privileges");
-            nh_terminate(EXIT_FAILURE);
+        if (setgid(getgid()) == -1) {
+            _exit(EXIT_FAILURE);
+        }
+        if (setuid(getuid()) == -1) {
+            _exit(EXIT_FAILURE);
         }
 #endif
     } else {

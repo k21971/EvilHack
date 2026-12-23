@@ -345,7 +345,7 @@ dosh(void)
         else
             (void) execl("/bin/sh", "sh", (char *) 0);
         raw_print("sh: cannot execute.");
-        exit(EXIT_FAILURE);
+        _exit(EXIT_FAILURE); /* forked child */
     }
     return 0;
 }
@@ -368,9 +368,8 @@ child(int wt)
 #ifdef CHDIR
         const char *home = getenv("HOME");
 #endif
-        if (setgid(getgid()) == -1 || setuid(getuid()) == -1) {
-            perror("Failed to drop privileges");
-            nh_terminate(EXIT_FAILURE);
+        if (!nh_surrender_privs()) {
+            _exit(EXIT_FAILURE);  /* no atexit/window-port teardown */
         }
 #ifdef CHDIR
         if (home && chdir(home) == -1) {

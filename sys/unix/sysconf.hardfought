@@ -166,6 +166,13 @@ DUMPLOGFILE=/dgldir/userdata/%N/%n/evilhack/dumplog/%t.evil.txt
 # End of game HTML dump.
 # Only available if NetHack was compiled with DUMPHTML
 # Allows placeholders as above.
+#
+# Both dumps are written using the permissions of the user running the game
+# (not the game's own permissions), so if you are writing them to a shared
+# directory you should set the permissions on it accordingly (world-writable
+# + sticky bit).  An existing file will only be replaced if it is an ordinary
+# file (not a link) which belongs to that user.  Failure to create a dump is
+# noted in paniclog.
 DUMPHTMLFILE=/dgldir/userdata/%N/%n/evilhack/dumplog/%t.evil.html
 
 # Number of bones file pools.

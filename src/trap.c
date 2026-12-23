@@ -7877,6 +7877,7 @@ chest_trap(
         case 22:
         case 21: {
             struct monst *shkp = 0;
+            const char *kbuf;
             long loss = 0L;
             boolean costly, insider, chestgone;
             coordxy ox = obj->ox, oy = obj->oy;
@@ -7889,7 +7890,17 @@ chest_trap(
                        && *in_rooms(ox, oy, SHOPBASE) == *u.ushops);
 
             pline("%s!", Tobjnam(obj, "explode"));
-            Snprintf(buf, sizeof buf, "exploding %s", xname(obj));
+            /* suppress user-supplied name(s) here in case the explosion
+               turns out to be fatal; 'buf' is passed to losehp() below
+               where we'll need to avoid KILLED_BY_AN;
+               killer_xname() starts with an article of its own, "a chest"
+               or "an iron chest" */
+            kbuf = killer_xname(obj);
+            if (!strncmp(kbuf, "an ", 3))
+                kbuf += 3;
+            else if (!strncmp(kbuf, "a ", 2))
+                kbuf += 2;
+            Snprintf(buf, sizeof buf, "an exploding %s", kbuf);
 
             /*
              * Note: the explosion is taking place at the chest's
@@ -7901,8 +7912,7 @@ chest_trap(
                                     costly ? shkp : (struct monst *) 0,
                                     &loss);
             wake_nearby(FALSE);
-            losehp(Maybe_Adjust_Phys(d(6, 6), STRANGE_OBJECT), buf,
-                   KILLED_BY_AN);
+            losehp(Maybe_Adjust_Phys(d(6, 6), STRANGE_OBJECT), buf, KILLED_BY);
             exercise(A_STR, FALSE);
             if (costly && loss) {
                 if (insider) {

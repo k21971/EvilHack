@@ -64,8 +64,8 @@ moveloop_preamble(boolean resuming)
     refresh_inventory = (iflags.perm_invent
 #if defined(QT_GRAPHICS)
         /* Qt needs this update_inventory, regardless of iflags.perm_invent,
-	 * to first populate its paperdoll */
-	                || WINDOWPORT(Qt)
+         * to first populate its paperdoll */
+                    || WINDOWPORT(Qt)
 #endif
                         );
 
@@ -1673,6 +1673,7 @@ newgame(void)
     /* a player's glyph customizations follow this game's shuffled
        looks; settle that before the map is first drawn */
     maybe_shuffle_customizations();
+    program_state.in_newgame = 1; /* bot() may show the hero now */
     docrt();
     flush_screen(1);
     bot();
@@ -1761,6 +1762,7 @@ newgame(void)
     urealtime.realtime = 0L;
     urealtime.start_timing = getnow();
     program_state.something_worth_saving++; /* useful data now exists */
+    program_state.in_newgame = 0;
 #ifdef INSURANCE
     save_currentstate();
 #endif

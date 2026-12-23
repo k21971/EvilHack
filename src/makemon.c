@@ -3985,6 +3985,7 @@ align_shift(struct permonst *ptr)
 {
     static NEARDATA long oldmoves = 0L; /* != 1, starting value of moves */
     static NEARDATA s_level *lev;
+    static d_level old_uz = {0, 0};
     int alshift;
     /* A_NONE is an out-of-band sentinel, not a point on the alignment
        scale, so feeding it to the arithmetic below yields a wildly
@@ -3995,9 +3996,11 @@ align_shift(struct permonst *ptr)
        being confined to Gehennom, which is unaligned */
     aligntyp ma = (ptr->maligntyp == A_NONE) ? -3 : ptr->maligntyp;
 
-    if (oldmoves != svm.moves) {
+    if (oldmoves != svm.moves
+        || u.uz.dnum != old_uz.dnum || u.uz.dlevel != old_uz.dlevel) {
         lev = Is_special(&u.uz);
         oldmoves = svm.moves;
+        old_uz = u.uz;
     }
     switch ((lev) ? lev->flags.align : svd.dungeons[u.uz.dnum].flags.align) {
     default: /* just in case */

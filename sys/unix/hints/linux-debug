@@ -687,20 +687,25 @@ include/nhgitsha.h: FORCE
 	@echo "#endif  /* NHGITSHA_H */" >>$@
 
 tarball: archives
+
+ifndef ARCHIVE_BRANCH
+ARCHIVE_BRANCH=HEAD
+endif
+
 archives: include/nhgitsha.h evilhack-100-src.tar.gz evilhack-100-src.zip
 evilhack-100-src.tar.gz: include/nhgitsha.h
 	git archive --format=tar.gz \
 		    --prefix=EvilHack-1.0.0/include/ \
 		    --add-file=include/nhgitsha.h \
 		    --prefix=EvilHack-1.0.0/ \
-		    HEAD >$@
+		    $(ARCHIVE_BRANCH) >$@
 
 evilhack-100-src.zip: include/nhgitsha.h
 	git archive --format=zip \
 		    --prefix=EvilHack-1.0.0/include/ \
 		    --add-file=include/nhgitsha.h \
 		    --prefix=EvilHack-1.0.0/ \
-		    HEAD >$@
+		    $(ARCHIVE_BRANCH) >$@
 FORCE:
 
 endif  # GIT_BRANCH

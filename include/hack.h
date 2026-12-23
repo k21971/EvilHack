@@ -768,6 +768,15 @@ enum nhcb_calls {
     NUM_NHCB
 };
 
+/* NetHack's own permissions while the player's are temporarily in use */
+struct nh_privs {
+    boolean dropped; /* TRUE if there is something to regain */
+#ifdef UNIX
+    uid_t uid;
+    gid_t gid;
+#endif
+};
+
 #define NHUUIDSZ 37
 
 struct plinemsg_type {
@@ -877,6 +886,8 @@ struct sinfo {
     int preserve_locks;         /* don't remove level files prior to exit */
 #endif
     int something_worth_saving; /* in case of panic */
+    int in_newgame;             /* newgame() has set the hero up and is
+                                 * showing the opening screen */
     int panicking;              /* `panic' is in progress */
     int exiting;                /* an exit handler is executing */
     int saving;                 /* creating a save file */

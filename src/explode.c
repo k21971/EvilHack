@@ -601,7 +601,8 @@ explode(
                         /* inside_engulfer: <xx,yy> == <u.ux,u.uy> */
                         if (cansee(xx, yy) || inside_engulfer)
                             pline("%s resists the %s%s!", Monnam(mtmp),
-                                  unmorphed_str ? s_suffix(unmorphed_str) : str,
+                                  unmorphed_str ? s_suffix(unmorphed_str)
+                                                : str,
                                   unmorphed_str ? " explosion" : "");
                         mdam = (dam + 1) / 2;
                     }

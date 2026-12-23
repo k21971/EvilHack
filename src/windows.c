@@ -7,6 +7,9 @@
 #include <sys/stat.h>
 #endif
 #include "dlb.h"
+#if defined(DUMPLOG) || defined(DUMPHTML)
+#include <errno.h>
+#endif
 #ifdef TTY_GRAPHICS
 #include "wintty.h"
 #endif
@@ -72,6 +75,7 @@ staticfn void def_wait_synch(void);
 staticfn boolean get_menu_coloring(const char *, int *, int *) NONNULLPTRS;
 
 #if defined(DUMPLOG) || defined(DUMPHTML)
+staticfn FILE *dump_create_file(const char *) NONNULLARG1;
 staticfn winid dump_create_nhwindow(int);
 staticfn void dump_clear_nhwindow(winid);
 staticfn void dump_display_nhwindow(winid, boolean);
@@ -2107,6 +2111,32 @@ dump_outrip(
 
 /** Dump file handling **/
 
+#if defined(DUMPLOG) || defined(DUMPHTML)
+/* create a text or HTML dumplog; returns Null if that isn't possible */
+staticfn FILE *
+dump_create_file(const char *fname)
+{
+    FILE *fp;
+
+    /* must be fcreate_userfile because it is semi-common to write the dumplog
+       to /tmp, and in that case, if not for the _userfile, a user could place
+       a symlink at the location the dumplog is about to be written to in
+       order to trick NetHack into overwriting arbitrary files with a
+       dumplog; or if opened with "w", trick it into overwriting one of the
+       current player's files */
+    fp = fcreate_userfile(fname);
+    if (!fp) {
+        char reason[BUFSZ + QBUFSZ];
+
+        /* only the administrator can do anything about this */
+        Snprintf(reason, sizeof reason, "can't create \"%s\": %s", fname,
+                 strerror(errno));
+        paniclog("dumplog", reason);
+    }
+    return fp;
+}
+#endif /* DUMPLOG || DUMPHTML */
+
 void
 dump_open_log(time_t now)
 {
@@ -2127,14 +2157,14 @@ dump_open_log(time_t now)
     if (DUMPLOG_FILE) {
         fname = dump_fmtstr(DUMPLOG_FILE, buf, TRUE);
         if (fname)
-            dumplog_file = fopen(fname, "w");
+            dumplog_file = dump_create_file(fname);
     }
 #endif
 #ifdef DUMPHTML
     if (DUMPHTML_FILE) {
         fname = dump_fmtstr(DUMPHTML_FILE, buf, TRUE);
         if (fname)
-            dumphtml_file = fopen(fname, "w");
+            dumphtml_file = dump_create_file(fname);
     }
 #endif
     if (dumplog_file || dumphtml_file) {

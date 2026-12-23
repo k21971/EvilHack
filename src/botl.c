@@ -270,7 +270,12 @@ do_statusline2(void)
 void
 bot(void)
 {
-    if (gb.bot_disabled)
+    /* nothing to show until the hero has been set up; newgame() draws
+       the status under its opening text before the game counts as
+       started, and the end of game dump draws it after that is over */
+    if (gb.bot_disabled
+        || (!program_state.something_worth_saving
+            && !program_state.in_newgame && !program_state.gameover))
         return;
     /* dosave() flags completion by setting u.uhp to -1; suppress_map_output()
        covers program_state.restoring and is used for status as well as map */
