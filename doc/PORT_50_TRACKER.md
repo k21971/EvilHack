@@ -17,7 +17,31 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-23, session 410: LOST POLEARMS,
+- Phase 2 status (refreshed 2026-12-23, session 411: ENDLESS WEAPON
+  CHANGES, SAVES CUT SHORT, SHOP CHARGES AND A THEFT ROUTE. All three
+  offered slices taken. (1) An archer that aims at another monster
+  fights the hero while he is in reach (BUG-3736, ruled), a monster
+  with only a wand no longer stands still for one (BUG-3737), bagged
+  arrows count and an empty bow is left alone (BUG-3738), and
+  changing hands is free, so throw-and-wield no longer holds a Balrog
+  (BUG-3739, ruled). (2) A hangup finishes what the hero was doing
+  before it saves: a bad prayer, a nymph's theft, armor half on
+  (BUG-3740, ruled; vanilla's), and a flight into a wall of water
+  does too (BUG-3741); a panic with the ball in the air leaves its
+  save (BUG-3742); Windows keeps its checkpoints (BUG-3743); sfctool
+  stops at a cut save instead of filling the disk (BUG-3744, 3745).
+  (3) The hero no longer pays for his own sack, for potions that
+  didn't break, for one shop's goods at the other or for his own
+  chest (BUG-3746 to 3749), and now pays for the wares in a shop's
+  sack that he kicks out, and for what he kicks onto a hole outside
+  (BUG-3750, ruled, and 3751; both vanilla's). Five review passes,
+  three HIGHs folded; two testers, each on the old build and new
+  ones; no paniclog line but the staged panics. 0.9.3 has all but
+  3743 to 3745, frozen-unfixed. BUG-3736 to 3739 (b8e1981f9), 3740 and 3741
+  (b1a14a2f0), 3742 and 3743 (ca30ad92d), 3744 and 3745 (b81cf016c), 3746 to 3749
+  (7e6cad16c), 3750 and 3751 (398719d92). One row closed, one minted. NEXT: as
+  before, pick from the LOW rows - session 410, the same day: LOST
+  POLEARMS,
   WASTED WEAPON CHANGES, PETS AND BAGS, HERO-SIDE SLIPS. Three
   offered slices taken; reading the first turned up the biggest one.
   (1) New monsters threw their polearm away unless they were made
@@ -41873,6 +41897,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       can still be interrupted later in the same turn (a second
       attacker's stop_donning()), which zeroes multi and that line
       with it. As vanilla 5.0 (the reviewer's L1).
+      (c) and (d) FIXED 2026-12-23 (session 411, BUG-3741, BUG-3740).
       (c) hurtle_step()'s wall-of-water arm (dothrow.c) writes
       `gm.multi = 0` bare, freeing a hero knocked back while donning
       with `ga.afternmv` still parked; the next `W`, prayer or meal
@@ -42200,8 +42225,49 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
-- [ ] LOW: an archer with a melee weapon swaps the two on every move
-      while it aims at ANOTHER monster and could reach the hero
+- [ ] LOW: session 411's residue, weapon changes, hangup saves,
+      sfctool and shop charges (minted 2026-12-23). Record only;
+      nothing here is a regression of the session's fixes.
+      (a) Weapons. A TAME archer under Conflict still swaps sword and
+      bow on every move (SEEN, 67 of 67; dog_move() draws the bow). A
+      drow with a hand crossbow and a sword still loses 4 to 7 of 49
+      moves (48 before) and can change twice in one move without an
+      attack (SEEN). Arrows are shot straight out of a bag, no move
+      spent on taking them out (SEEN; older). An archer next to an
+      engulfer that holds the hero keeps its sword and leaves its
+      other targets alone (by reading).
+      (b) Hangup. After the restore nothing tells the player what was
+      finished while he was gone, nor does the message history
+      (SEEN). A panic save and a crash recovery still lose a pending
+      action. Luck -10 under a full moon comes back as -9 after a
+      save (SEEN).
+      (c) A swimmer in water walking boots plunges into a wall of
+      water twice in one go, on both builds (SEEN).
+      (d) sfctool: a save cut exactly between two levels looks whole
+      (svl.level_info[].flags & LFILE_EXISTS would tell); a panic in
+      it (a bad count) aborts and leaves the unfinished file. The 146
+      bytes a recovery adds to 0wizard.0 (session 405 (d)) are three
+      lines of message history; it stops at 128 lines.
+      (e) Shops. A shop's bag of holding that blows up on the shop
+      floor with unpaid goods in it charges for those twice; marks on
+      a bag inside a bag outlast a kick or a teleport out of the shop
+      (both by reading, older). "You kick a bag (unpaid, 225
+      zorkmids)" counts the hero's own things in it (SEEN, both
+      builds). Gold that falls down a hole is plain debt, gold that
+      lands outside a loan; the sum is the same. A pet that throws
+      unpaid goods out has the hero pay, unlike other monsters: it is
+      his debt while the pet has them. Dropping a sack with ANOTHER
+      shop's unpaid goods in it muddles that shop's bill ("onbill:
+      unpaid obj not on shk's bill?"), and the shop it lies in then
+      charges for them (SEEN on both builds, staged by gdb; whether
+      play gets there is not known).
+      (f) NOT RUN: Windows (CI builds it), the bag of holding blast
+      with a sack in it, a full bill of 200 entries, the usual
+      scatter of kicked gold.
+- [x] LOW: an archer with a melee weapon swaps the two on every move
+      while it aims at ANOTHER monster and could reach the hero -
+      FIXED 2026-12-23 (session 411, BUG-3736, ruled "it fights the
+      hero"; the arrows in a bag are BUG-3738). Original text:
       (minted 2026-12-23, session 410, reviewer; SEEN, tester W's R7:
       120 swaps in 120 moves next to the hero, 122 in 122 two squares
       off, no attack; the same after BUG-3734). dochug()'s "has to
@@ -42217,6 +42283,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
 - [ ] LOW: session 410's residue, lost polearms, weapon changes, pets
       and bags, hero-side slips (minted 2026-12-23). Record only
       unless a line says otherwise.
+      UPDATE 2026-12-23 (session 411): (a) is FIXED (BUG-3739).
       (a) Balrog: a hero who throws the wielded weapon and wields the
       next one, turn about, keeps it changing between whip and sword:
       1 attack in 18 moves (SEEN). Any Balrog with both weapons could
@@ -42262,6 +42329,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       nothing here is a regression of the session's fixes.
       UPDATE 2026-12-23 (session 410): (a), (c) and (e) are FIXED
       (BUG-3725, BUG-3728, BUG-3731).
+      UPDATE 2026-12-23 (session 411): (h) is explained and FIXED
+      (BUG-3744, BUG-3745); the bytes were harmless.
       (a) Knights with a lance and a sword change between the two by
       distance: the lance at two squares, the sword when adjacent
       (select_rwep()'s pick within a distance squared of 5). In a
@@ -42319,6 +42388,9 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       and pets that stood still (minted 2026-12-22). Record only;
       nothing here is a regression of the session's fixes. 0.9.3 the
       same for (a) to (d), by reading.
+      UPDATE 2026-12-23 (session 411): of (a), the two bills, the
+      hero's own container and the broken stack are FIXED (BUG-3746
+      to 3748).
       (a) Shops: a sack that holds goods from two shopkeepers' bills
       is settled with one of them only, and B's own stock container
       with a thing from A's bill in it falls free of charge; it takes
@@ -42488,7 +42560,9 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       support screen's first line is 81 columns with the server's
       SUPPORT text (sysconf's own, both builds). #version does not
       print mdlib.c's "EvilHack version" line (vanilla skips it).
-      (d) Recovery. windmain.c still clears in_self_recover inside
+      (d) UPDATE 2026-12-23 (session 411): FIXED (BUG-3743, 3744) but
+      for the prompt; the 146 bytes are message history.
+      Recovery. windmain.c still clears in_self_recover inside
       its restore block, so a recovered file that fails to load
       leaves a Windows game without checkpoints until it is
       restarted. 0wizard.0 grows by 146 bytes with each recovery in
@@ -43266,7 +43340,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       slip arm in hurtle(): a pending afternmv of any kind (armor,
       the shell toggle) survives with the hero free and fires at the
       next unrelated unmul(); leave_shell() clears it only at a form
-      change. (e) savelife() sets u.uhp to its revival value even
+      change - FIXED 2026-12-23 (session 411, BUG-3741). (e) savelife() sets u.uhp to its revival value even
       for a polymorphed hero whose own hit points were untouched
       (218 -> 150 seen at a declined death in sea tortle form), and
       "You survived that attempt on your life." stays in
@@ -43738,7 +43812,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       panic while the ball is in flight loses the emergency save:
       done_object_cleanup() -> lift_covet_and_placebc() ->
       placebc_core() -> flooreffects() panics again ("flooreffects: obj
-      not free") and the game aborts with no save and no paniclog line.
+      not free") and the game aborts with no save and no paniclog line -
+      FIXED 2026-12-23 (session 411, BUG-3742).
       Seen on the build before BUG-3291; that panic is gone, any other
       one at that moment takes the same path. (c) After a fatal signal
       the panictrace handler can fault inside backtrace() and loop
@@ -52218,7 +52293,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-05 | Two paging faults of the GEM message window (win/gem/wingem1.c, vanilla's text at fbe8484a1; SEEN on a branch build that put text into the window before its first display - session 375, the first build of BUG-3545; vanilla itself always opens the window empty, so (1) is latent there and (2) needs a burst in play). (1) mar_display_nhwindow()'s NHW_MESSAGE case computes its redraw area once with `ob_pos(zz_oblist[MSGWIN], MSGLINES, &area)`, measured from an object tree that only mar_draw_window() positions, when a redraw is drawn. On the call that opens the window the tree is not in place, every `redraw_window(..., &area)` of that call misses, and the screen changes only when a More dialog closes: with 11 lines the first page stood under two More boxes and the last page under none. (2) mar_add_message() forces a display when `messages_per_move` reaches the history size (20 by default); the 20th line scrolls the history with `msg_pos` pinned at 0, so the first line of the burst lands in slot 0, which draw_msgline() never draws: with 34 lines the first was never shown and, with (1), four more were skipped | (1) fixed on the branch 2026-12-05 (BUG-3545, d196c9719): the tree's ob_x / ob_y are set from the window's work rectangle before `ob_pos()`. (2) avoided, not fixed: the branch's flush pages before the history size is reached; mar_add_message() is unchanged, so a 20-line burst in play, or one message longer than 20 window lines, still loses its first line. Not sent; no patch cut |
 | 2026-12-05 | Lesser candidates from the BUG-3545 batteries (session 375), vanilla text unless said, seen in Hatari on the branch's build: (1) the core, every port: a config line `OPTIONS=nosuchoption` is reported as `Unknown option 'suchoption'` - parseoptions() (src/options.c) strips a leading "no" or "!" as a negation before it reports the name; (2) the alert for `raw_printf("\nUnknown switch: %s")` (sys/share/pcmain.c) shows a bell glyph for the leading newline, the same family as the panic alert's CR LF glyphs; (3) after the GEM session closes the game's menu bar pixels stay on screen, inert, beside console text, and after a start that showed no alert the busy pointer stays up; (4) a message window dragged and dropped where the map window covers it cannot be brought back - neither a new message nor Ctrl-P shows it (seen once, not traced; dragging is press, release, move, click); (5) the More box sits over the first two or three characters of the message window's bottom line, and the last visible line has its bottom pixels cut off; (6) the Ctrl-P history starts with an empty line; (7) every console newline goes out as CR CR LF; (8) the More box title is clipped to "EvilHac" - the branch's own, its name is one letter longer than the slot | not changed on the branch; no patch cut; LOW |
 | 2026-12-06 | NOTE, nothing to send: upstream 73e1214e4 ("shouldn't have iron shoe spike protection while riding", src/trap.c trapeffect_pit(): the boots line and its relevant_spikes reset gain `!u.usteed &&`) was HAND-PORTED with upstream's text unchanged (BUG-3546; session 376, held merge, upstream head d811e8f36, 14 past the base fbe8484a1). At the catch-up merge it should merge clean (NOT ANY MORE, 2026-12-07: planned removal 1.2 deleted the boots line in session 381, so the hunk now CONFLICTS in trapeffect_pit() - keep the branch's side). Its doc/fixes5-0-1.txt line (d811e8f36) was NOT taken and arrives with the merge. Also not taken, all arriving with the merge: 5c510cab0 (README), 814067324 and b10d74c12 (a rewrite of sys/windows/Makefile.nmake, which conflicts with the branch's EvilHack names - a trial at d811e8f36 shows five conflicted files: Files, src/options.c, sys/windows/Makefile.nmake, sys/windows/vs/NetHack/afternethack.proj, util/sfctool.c), 77063dc17 (the row below), b61533511 (build-nmake.txt), and the seven that were already waiting on 2026-12-05 (the menu-key rewrite 881a9f291 with db4edc4f3 and 4d83b18f6, 877133dd0, d418ff5ff, 1ba132eef, ef168375c). Lesser candidates beside the fix, read on the branch and by the reviewer in upstream at 73e1214e4, not run: the same rider question stands at trapeffect_poly_trap() (a rider's metal boots absorb the trap, which is deleted before steedintrap() is reached, so the steed is spared as well), trapeffect_anti_magic() (the rider's boots take the drain) and trapeffect_landmine() (the rider's boots quarter the rider's damage; the steed's own rnd(16) is not reduced) | branch: the pit line fixed (cb6afb765); the three sibling arms not changed - planned removal 1.2 deletes the whole iron-footwear package; nothing to send. 2026-12-07 (session 381): removal 1.2 landed (BUG-3565, 503fdad97) - the pit line and the three sibling arms are gone from the branch |
-| 2026-12-06 | util/sfctool.c at upstream d811e8f36 (77063dc17, "Windows: util build fix") calls `get_plname_from_file(nhfp[srcidx], plname, TRUE, TRUE)`: the third parameter is `size_t bufsz` since 4406d4965 / 3cb4992e9, and get_plname_from_file() (src/restore.c) starts with `if (bufsz != PL_NSIZ_PLUS) return -1;`, before it reads anything. TRUE is 1, so the call returns -1 without consuming the plname-size int and the name bytes, sfctool ignores the result, and the getlev() that follows reads from the wrong place in the save file: by reading, no conversion can get past the header. Before 77063dc17 the call had three arguments and the tool did not compile. Read at d811e8f36, not run (the branch never built vanilla's sfctool at that head) | branch unaffected: its call passes `sizeof plname` and aborts on a negative result (catch-up 3's fix). KEEP THE BRANCH'S CALL at the merge - util/sfctool.c conflicts there. Not sent; a one-line patch (`sizeof plname`) is the candidate |
+| 2026-12-06 | util/sfctool.c at upstream d811e8f36 (77063dc17, "Windows: util build fix") calls `get_plname_from_file(nhfp[srcidx], plname, TRUE, TRUE)`: the third parameter is `size_t bufsz` since 4406d4965 / 3cb4992e9, and get_plname_from_file() (src/restore.c) starts with `if (bufsz != PL_NSIZ_PLUS) return -1;`, before it reads anything. TRUE is 1, so the call returns -1 without consuming the plname-size int and the name bytes, sfctool ignores the result, and the getlev() that follows reads from the wrong place in the save file: by reading, no conversion can get past the header. Before 77063dc17 the call had three arguments and the tool did not compile. Read at d811e8f36, not run (the branch never built vanilla's sfctool at that head) | branch unaffected: its call passes `sizeof plname` and aborts on a negative result (catch-up 3's fix). KEEP THE BRANCH'S CALL at the merge - util/sfctool.c conflicts there. Not sent; a one-line patch (`sizeof plname`) is the candidate. UPDATE 2026-12-23 (session 411): RUN on pristine 6f2edd957, it crashes on every save; patch cut, /root/nh50-sfctool-plname-size.patch, tried both ways on the crash save; not reported upstream; not sent |
 | 2026-12-06 | Lesser candidates from the name-leftovers slice (session 376, the reviewer's read), vanilla text, not run: (1) win/win32/NetHackW.c's WinMain turns a save file given on the command line into `-u <name>` by looking for the first `-`, then a `.`, then the suffix "NetHack-saved-game"; set_savefile_name()'s WIN32 arm writes `<plname>.NetHack-saved-game` with no `username-` prefix, so the first `-` is the one inside the suffix and the block matches only a hero name that itself holds a `-`, and then passes the part after it ("Jean-Luc" gives `-u Luc`); (2) trapeffect_pit() and trapeffect_bear_trap() print "<Yname2(uarmf)> protects you" with a fixed singular verb (fine for "Your pair of dwarvish boots" on the branch) | (1) the literal follows the branch's suffix (BUG-3547), the logic is not changed; (2) not changed; not sent; minor, do not join the send queue on their own |
 | 2026-12-06 | A Qt menu entry that is sent by command name can open the empty command popup instead of running its command (win/Qt/qt_main.cpp, win/Qt/qt_xcmd.cpp NetHackQtExtCmdRequestor::get(); both files byte-identical in Official_nh50 at fbe8484a1, and get()'s lines are the same at upstream d811e8f36; SEEN on a Qt6 build of the branch before the fix, session 377): an entry whose command has no usable key queues `#` plus cmdname_from_func(fn, buf, FALSE), the shortest prefix unique among the commands of the current play mode; get() matches the queued letters with strncmp() against every entry of extcmdlist[], wizard-mode ones included, stops at the second match and lets the popup open with a bare `#`. Game > Compilation sends "version", which also starts "versionshort": it always opens the popup (vanilla has both commands, `#version` on M-v). In a normal game a prefix that is unique only without the wizard-mode commands does the same - "ti" for `#tip` against "timeout", "pa" for `#pay` against "panic" - but no vanilla menu entry sends one of those today (Pay has a key, Tip has no entry); EvilHack's new Steal entry ("st" against "stats") would have. Fix on the branch: get() returns at once when the queued text is a whole name and no longer stops scanning at the second partial match; the menu builder and FuncAsCommand() pass TRUE, the whole name, which get() reads in one piece. Side effect to state in a PR: keyboard type-ahead that spells a whole name with a longer sibling (`#drop`, `#save`, `#run`) now runs it at once, where it used to open the empty popup; the popup's own typed rule is unchanged | branch: fixed (BUG-3548, 6d012f726); two files, about a dozen lines; not sent; no patch cut; triage pending |
 | 2026-12-06 | Lesser candidates from the platform leftovers slice (session 377; vanilla text checked in Official_nh50 at fbe8484a1; (1) seen by the tester, the rest read, not run): (1) Qt's command popup runs a command as soon as the typed text is unique among the commands its filter shows: in a normal game ("Traditional extended commands") a single `q` picks quit, and the rest of a typed "quit" lands in the next prompt's text field. (2) The Qt menus hard-code `#` for entries sent by name (qt_main.cpp, the menu builder and FuncAsCommand()), so with `#` rebound the letters of the name run as commands. (3) win/win32/mhstatus.h's fieldorder2 and sys/libnh/libnhmain.c's STATUS_FIELD list have no BL_WEAPON, BL_ARMOR, BL_TERRAIN or BL_VERS (tty's orders have them; the branch's HTML dump tables, the fork's code, lack them as well). (4) sys/msdos/Makefile.GCC's dlb list has no keyhelp or usagehlp, and sys/vms/install.com's help_files no optmenu or usagehlp. (5) sys/vms/Makefile_top.vms's `dlb` rule hands dlb shell wildcards (`???-goal.lua`, `bigrm-*.lua`), which dlb does not expand, and its `check-dlb` is disabled: by the reviewer's read the rule cannot build a complete nhdat as written | not changed on the branch but for the Guidebook lines added to (4)'s and (5)'s files (BUG-3549); not sent; minor, do not join the send queue on their own |
@@ -52288,6 +52363,17 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-23 | A thrown potion names a hidden mimic and can leave it hidden (session 410; SEEN on the branch's old build with a mimic posing as stairs, the code the same at 6f2edd957): potionhit() prints "The flask crashes on the giant mimic" and only wakes the target for a potion that angers it, so after healing, speed or restore ability it is still stairs. Fix: seemimic() before the line for M_AP_FURNITURE and M_AP_OBJECT (BUG-3731) | fixed on the branch (81a321d26); no patch cut |
 | 2026-12-23 | An archer with a sword, two squares from a hero it can't reach, never attacks (session 410; SEEN on the branch's old build behind iron bars and across water, 93 weapon changes in 93 moves; by reading at 6f2edd957): m_move's caller draws the melee weapon within dist2 8 and ends the move, thrwmu() draws the bow on the next. The existing exception covers only mtmp->mtrapped. Fix on the branch: the bow stays when the monster has arrows and mfndpos() offers no free square next to the hero (BUG-3734); run it on unmodified upstream before cutting a patch | fixed on the branch (f72db4d28); no patch cut |
 | 2026-12-23 | 'A' says twice that an amulet came off (session 410; SEEN on the branch, by reading at 6f2edd957): "You were wearing an amulet. You were wearing an amulet." Amulet_off() calls off_msg() itself and take_off() calls it again for what do_takeoff() returns. Fix: skip it in take_off() for WORN_AMUL | NOT fixed on the branch (residue row of session 410, (f)); no patch cut |
+| 2026-12-23 | A hangup drops what the hero is in the middle of (session 411; SEEN on the branch's old build, the test in moveloop_core() the same at 6f2edd957): neither multi nor afternmv is saved, so a bad prayer has no answer, a nymph's armor theft never ends, and armor half on comes back worn without its effects (then T of -3 gauntlets of dexterity gives +3). Fix: unmul() before end_of_input() when an afternmv is pending; don't let turns pass, ->movement would add up (BUG-3740) | fixed on the branch (b1a14a2f0); no patch cut |
+| 2026-12-23 | A flight into a wall of water frees the hero with a delayed action still parked (session 411; SEEN on the branch's old build, the bare multi = 0 the same at 6f2edd957). Fix: unmul() there, and ask again whether the hero is still in the water before drown() (BUG-3741) | fixed on the branch (b1a14a2f0); no patch cut |
+| 2026-12-23 | No panic save while ball and chain are being moved (session 411; SEEN on the branch's old build, done_object_cleanup() the same at 6f2edd957): placebc_core() panics again, flooreffects: obj not free. Fix: lift a ball that is on the floor first (BUG-3742) | fixed on the branch (ca30ad92d); no patch cut |
+| 2026-12-23 | windmain.c clears in_self_recover only inside the restore block (session 411; by reading, the same at 6f2edd957): after a recovered file that can't be restored the new game writes no checkpoints. Fix: clear it after the block (BUG-3743) | fixed on the branch (ca30ad92d); no patch cut |
+| 2026-12-23 | sfctool goes on after a short read and can write without end; failures exit with 0 (session 411; SEEN on the branch, mread()'s SFCTOOL arm and main() the same at 6f2edd957). Fix: stop with error(), return the result, remove the unfinished file, flush stdout before the fork (BUG-3744) | fixed on the branch (b81cf016c); no patch cut |
+| 2026-12-23 | The hero pays for his own sack when unpaid goods leave a shop in it (session 411; SEEN on the branch's old build, stolen_value() the same at 6f2edd957) (BUG-3746) | fixed on the branch (7e6cad16c); no patch cut |
+| 2026-12-23 | One broken item of a stack in a shop's box costs the whole stack, and the hero's own stack loses no_charge at the first break (session 411; SEEN on the branch's old build; container_impact_dmg() the same at 6f2edd957, breakchestlock() charges the whole stack there). Fix: split off the one that breaks (BUG-3747) | fixed on the branch (7e6cad16c); no patch cut |
+| 2026-12-23 | Goods from two shops in one sack are settled with one shopkeeper (session 411; SEEN on the branch's old build, by reading at 6f2edd957): the other bill keeps an entry for a thing that is gone (BUG-3748) | fixed on the branch (7e6cad16c); no patch cut |
+| 2026-12-23 | The hero pays for his own trapped chest that explodes in his hands in a shop (session 411; SEEN on the branch's old build, chest_trap() the same at 6f2edd957) (BUG-3749) | fixed on the branch (7e6cad16c); no patch cut |
+| 2026-12-23 | The wares in a shop's sack are free when it is kicked out of the door or knocked down a hole (session 411; SEEN on the branch's old build, 4 zm for a sack with 199 zm in it; `ininv` counts OBJ_FREE at 6f2edd957 too). Fix: go by who had the container (BUG-3750); mind the hero's own gold and a teleport | fixed on the branch (398719d92); no patch cut |
+| 2026-12-23 | What is kicked out of a shop onto a hole or stairs outside is free (session 411; SEEN on the branch's old build, the ship_object() call in bhit() the same at 6f2edd957): it asks costly_spot() of the hole. Fix: of obj->ox, obj->oy (BUG-3751) | fixed on the branch (398719d92); no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -53088,6 +53174,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-22 | The leash that threw a pet into the map corner, billed goods down a hole, and pets that stood still (Phase 2 session 408, "resume phase 2"; AskUserQuestion x3 with four questions, all as recommended; two plans, both approved). (0) START: tree clean and pushed at 91cfcd7de, installed binary d6de4459, var/save empty; CI run 51105737118 (dbf015364) reads "failure" only because its macOS job was cancelled in the queue, the other eight build jobs green; run 51163899912 (91cfcd7de) eight green, macOS queued; upstream fetched: 6f2edd957, unchanged; pull request #202 no longer open, #186 and issue #201 are. (1) ISSUE #201 first, as agreed the day before. RULED: the pull ignores walls and bars between hero and pet, as it did when the first square was free. (2) THE PICK (one multiSelect): SHOP GOODS DOWN A HOLE (recommended). Not taken: disguises and the defeated list (farlook shows a disguised Wizard clone's real gear, cure sickness names a hiding mimic, Bourbon and Ozzy never count as defeated); state lost at a bad moment (the third time). (3) RULED after the first review: stolen_value()'s double charge for a partly used stack is fixed here. (4) RULED after the leash battery: the pet that stands still is fixed now, with its own plan. WRONG IN MY PLANS: the first said that stolen_value() leaves the sum owed unchanged (it priced the hero's own sack and charged used units twice; the bill's own prices are used instead); the second let every miss go on, which would have had a pet swap a polearm and a sword for good. WRONG IN MY BRIEFS: a "tame soldier" (human monsters can't be tamed), a polearm is picked only with the hero within two squares, and a leash held at any speed (a fast hero snaps it on both builds, with no enemy about; shown by a control). LESSON: chase a run that a tester throws out: the best find of the session was one. BUG-3712 to 3716; three code commits (a8d34ba73, 740f707b6, f606530d9), then the tracker's. |
 | 2026-12-23 | Unarmed elves and drow, disguises, the defeated list, sftags (Phase 2 session 409, "resume phase 2"; AskUserQuestion x3 with four questions; one plan, approved). (0) START: tree clean and pushed at 7519a2269, installed binary 92d0e60f, var/save empty; upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only; CI: eight build jobs green, macOS cancelled for the third run in a row ("not acquired by Runner", GitHub's capacity), last built at 37622fa15. (1) THE PICK (one multiSelect): ALL THREE offered slices. (2) KITS of elven and drow player monsters: THE HERO'S RACIAL GEAR, against the recommendation (the same item in a safe material); not taken: leave the kits alone. The option named the price, adamantine gear left behind by drow ones. Plan-approved: magic cloaks are not swapped; other races keep their kits; the re-roll of a hated material covers every race. (3) THE CLONE'S ARRIVAL, asked twice: first "name the disguise" (recommended), on my statement that every other summoned monster gets a line of its own; summon nasties turns those lines off, so it was asked again with the facts: NO ARRIVAL LINE, as 0.9.3 (recommended then). Session calls: a Bourbon or Ozzy beaten again is not counted twice; no livelog line for them; the lance and sword changes of crowded knights are recorded only. WRONG IN MY QUESTIONS AND PLAN: a lance is steel by type, not iron; unused gear is deleted at creation, not carried; the sftags record is cleared, the fault is a missing terminator; the fixed generator's output is not byte-identical to the old one's (six table entries had always been missing); a blind telepath can't be the mimic control. LESSON: a note that says "kept by design" is worth the entry it cites - BUG-487 was a repair of a stale pointer, not a design. BUG-3717 to 3723; five code commits (07d2ab5c0, 94a9dcd97, 96be24828, 83f6f5786, 4aa9cf5db), then the tracker's. |
 | 2026-12-23 | Lost polearms, weapon changes, pets and bags, hero-side slips (Phase 2 session 410, "resume phase 2"; AskUserQuestion x4 with eight questions; one plan, approved). (0) START: tree clean and pushed at e677d331e, installed binary c94d64e8, var/save empty; CI run 51224848347 green on all nine, macOS included; upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only. (1) THE PICK (one multiSelect): weapon swappers, pets and bags, hero-side slips; not taken: closing out Phase 2 (the untagged BUGFIXES_ARCHIVE sweep row and Phase 5's twin). (2) WEAPON RULE, asked twice. First "polearm stays in hand" (recommended); then, with commit 8cb79e230 found, ONLY WHEN BLOCKED (recommended), melee weapon up close; not taken: polearm stays, the better weapon stays, leave it. (3) LOST POLEARMS: KEEP THEM ALL (recommended); not taken: only the two demon lords, leave it. (4) A POTION THAT HITS A HIDDEN MIMIC REVEALS IT (recommended). (5) After the battery, all as recommended: the polearm is also drawn when the hero WALKS AWAY; the STUCK ARCHERS are fixed now; BALROGS KEEP BOTH weapons. Session calls: special kit weapons come in a safe material (BUG-3732); no polearm while another monster is the target (BUG-3733, the reviewer's MEDIUM); a polearm holder goes back to its bow; the shell counts for `A` like the forms; fumbling, the jump and Magicbane share the knockback's fix. WRONG IN MY QUESTIONS AND PLAN: "polearm stays" was recommended without the April commit that had ruled it out; "one human soldier in three carries a polearm" is the kit as written, not what survived creation, and other races get them too; "closer than before the move" was the wrong test for "blocked" and failed the ruling's own second-row example; a thrown object normally flies past a mimic posing as an object; the elf doesn't keep the iron sword for good. LESSONS: before a question about a weapon list, run git log -G on that list; a battery's PRE numbers can refute a rule before it is built (the second-row soldier); measure what a new rule costs as well as what it saves (the chase, the confused soldier). BUG-3724 to 3735; five code commits (29a44c7fe, 81a321d26, bb8a812d1, 48c262379, f72db4d28), then the tracker's. |
+| 2026-12-23 | Endless weapon changes, saves cut short, shop charges (Phase 2 session 411, "resume phase 2"; AskUserQuestion x4 with six questions, all as recommended; one plan, approved). (0) START: tree clean and pushed at 8f2c16872, installed binary a57e6717, var/save empty; CI run 51325118751 eight green, macOS cancelled in the queue; upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only. (1) THE PICK (one multiSelect): weapon changes, save / recovery / converter, shop overcharges; not taken: closing out Phase 2. (2) HANGUP: FINISH THE ACTION FIRST, sleep and paralysis still end; not taken: armor only, sleep and paralysis too. (3) ARCHER NEAR THE HERO: IT FIGHTS HIM; not taken: it goes on shooting the other monster. (4) BALROG: A FREE HAND SWAP FOR EVERY TWO-WEAPON FIGHTER; not taken: Balrog only, leave it. (5) After the old build's battery: THE WARES IN A KICKED SACK ARE CHARGED FOR, now. (6) After the new build's: TELEPORTING THE HERO'S OWN SACK OUT TAKES THE CREDIT FOR ITS GOLD BACK, no anger; not taken: a robbery, as for loose gold. Session calls: sfctool's endless output was folded though src/sfstruct.c wasn't in the plan; a ware kicked onto a hole outside falls under (5); peaceful at a teleport only if the credit is still there or he is inside the shop, since nobody collects a debt outside. WRONG IN MY QUESTION AND PLAN: the save was to "wait the few turns", which would have saved up the monsters' movement; "a new game's save" crashes upstream's sfctool: every save does. LESSONS: a loose object (OBJ_FREE) doesn't say whose it is, so let the caller say it; a mark or an unpaid bit must be read before splitobj() and stolen_value(), which clear it; run a repair tool on a damaged file too, not only on good ones; a last ruling needs a last review (it reopened the credit route from outside the shop). BUG-3736 to 3751; six code commits (b8e1981f9, b1a14a2f0, ca30ad92d, b81cf016c, 7e6cad16c, 398719d92), then the tracker's. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
