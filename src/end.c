@@ -1270,6 +1270,12 @@ done_object_cleanup(void)
        swallowed, uball and uchain will be in limbo; put them on floor
        so bones will have them and object list cleanup finds them */
     if (uchain && uchain->where == OBJ_FREE) {
+        /* the ball can be on the floor when only the chain has been lifted
+           so far, or when it was the thrown object put down above; both
+           have to be loose, or placing them panics again and there would
+           be no panic save */
+        if (uball && uball->where == OBJ_FLOOR)
+            obj_extract_self(uball);
         /* placebc(); */
         lift_covet_and_placebc(override_restriction);
     }

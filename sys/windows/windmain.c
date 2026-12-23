@@ -468,10 +468,12 @@ attempt_restore:
                 }
             }
         }
-        if (program_state.in_self_recover) {
-            program_state.in_self_recover = FALSE;
-            set_savefile_name(TRUE);
-        }
+    }
+    /* also when the recovered file could not be restored: a new game needs
+       its checkpoints too */
+    if (program_state.in_self_recover) {
+        program_state.in_self_recover = FALSE;
+        set_savefile_name(TRUE);
     }
 
     if (!resuming) {
