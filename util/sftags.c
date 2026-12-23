@@ -417,7 +417,7 @@ static void doline(char *aline)
     tmptag->marker = 0xDEADBEEF;
 
     strncpy(buf, cp, slen);
-    buf[sizeof buf - 1] = '\0';
+    buf[slen] = '\0';
     taglineparse(buf, tmptag);
     chain(tmptag);
     return;
@@ -663,7 +663,7 @@ taglineparse(char *p, struct tagstruct *tmptag)
     }
 }
 
-static char stripbuf[255];
+static char stripbuf[sizeof line]; /* deeol() is handed all of line[] */
 
 #if 0
 static char *stripspecial(char *st)
