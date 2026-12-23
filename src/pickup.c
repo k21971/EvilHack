@@ -5363,9 +5363,11 @@ m_stash_items(struct monst *mon, boolean creation)
             continue;
 
         if (creation) {
-            /* exception: balrogs are generated with two weapons */
+            /* exception: balrogs are generated with two weapons, a whip
+               for an armed hero and a sword or trident for the rest */
             if (mon->data == &mons[PM_BALROG]
-                && obj->otyp == BULLWHIP)
+                && (obj->otyp == BULLWHIP || obj->otyp == BROADSWORD
+                    || obj->otyp == TRIDENT))
                 continue;
 
             /* at creation time, this is a junk item we don't need,

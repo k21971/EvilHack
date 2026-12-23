@@ -1561,6 +1561,7 @@ m_initweap(struct monst *mtmp)
         } else if (ptr->msound == MS_PRIEST
                    || quest_mon_represents_role(ptr, PM_CLERIC)) {
             otmp = mksobj(MACE, FALSE, FALSE);
+            (void) give_safe_material(mtmp, otmp);
             otmp->spe = rnd(3);
             if (!rn2(2))
                 curse(otmp);
@@ -1649,6 +1650,7 @@ m_initweap(struct monst *mtmp)
             m_initthrow(mtmp, ORCISH_ARROW, rn2(16) + 25);
         } else if (mm == PM_RAT_KING) {
             otmp = mksobj(SCIMITAR, FALSE, FALSE);
+            (void) give_safe_material(mtmp, otmp);
             bless(otmp);
             otmp->oprops = ITEM_VENOM;
             otmp->oeroded = otmp->oeroded2 = 0;
@@ -2140,6 +2142,9 @@ m_initweap(struct monst *mtmp)
             if (!rn2(20)) {
                 otmp = mksobj(TRIDENT, FALSE, FALSE);
                 otmp = oname(otmp, artiname(ART_ANGELSLAYER), ONAME_RANDOM);
+                /* it is a plain trident if Angelslayer exists already */
+                if (!otmp->oartifact)
+                    (void) give_safe_material(mtmp, otmp);
                 curse(otmp);
                 otmp->oeroded = otmp->oeroded2 = 0;
                 (void) maybe_erodeproof(otmp, 1);
@@ -2147,6 +2152,7 @@ m_initweap(struct monst *mtmp)
                 (void) mpickobj(mtmp, otmp);
             } else {
                 otmp = mksobj(BROADSWORD, FALSE, FALSE);
+                (void) give_safe_material(mtmp, otmp);
                 otmp->oprops = ITEM_FIRE;
                 otmp->spe = rnd(3) + 2;
                 (void) mpickobj(mtmp, otmp);
@@ -2159,6 +2165,8 @@ m_initweap(struct monst *mtmp)
         case PM_ORCUS:
             otmp = mksobj(ROD, FALSE, FALSE);
             otmp = oname(otmp, artiname(ART_WAND_OF_ORCUS), ONAME_RANDOM);
+            if (!otmp->oartifact)
+                (void) give_safe_material(mtmp, otmp);
             curse(otmp);
             otmp->spe = rnd(4) + 3;
             (void) mpickobj(mtmp, otmp);
@@ -2183,6 +2191,8 @@ m_initweap(struct monst *mtmp)
         case PM_YEENOGHU:
             otmp = mksobj(TRIPLE_HEADED_FLAIL, FALSE, FALSE);
             otmp = oname(otmp, artiname(ART_BUTCHER), ONAME_RANDOM);
+            if (!otmp->oartifact)
+                (void) give_safe_material(mtmp, otmp);
             curse(otmp);
             otmp->oeroded = otmp->oeroded2 = 0;
             (void) maybe_erodeproof(otmp, 1);
@@ -2191,6 +2201,7 @@ m_initweap(struct monst *mtmp)
             break;
         case PM_LOLTH:
             otmp = mksobj(DARK_ELVEN_BROADSWORD, FALSE, FALSE);
+            (void) give_safe_material(mtmp, otmp);
             otmp->oprops = ITEM_VENOM;
             curse(otmp);
             otmp->spe = rnd(3) + 2;
@@ -2199,6 +2210,7 @@ m_initweap(struct monst *mtmp)
             break;
         case PM_BAPHOMET:
             otmp = mksobj(BARDICHE, FALSE, FALSE);
+            (void) give_safe_material(mtmp, otmp);
             otmp->oprops = ITEM_VENOM;
             curse(otmp);
             otmp->oeroded = otmp->oeroded2 = 0;
@@ -2208,6 +2220,7 @@ m_initweap(struct monst *mtmp)
             break;
         case PM_MEPHISTOPHELES:
             otmp = mksobj(RANSEUR, FALSE, FALSE);
+            (void) give_safe_material(mtmp, otmp);
             otmp->oprops = ITEM_FIRE;
             curse(otmp);
             otmp->oeroded = otmp->oeroded2 = 0;
@@ -2220,6 +2233,8 @@ m_initweap(struct monst *mtmp)
                Graz'zt gets Dirge */
             otmp = mksobj(LONG_SWORD, FALSE, FALSE);
             otmp = oname(otmp, artiname(ART_DIRGE), ONAME_RANDOM);
+            if (!otmp->oartifact)
+                (void) give_safe_material(mtmp, otmp);
             curse(otmp);
             otmp->spe = rnd(4) + 1;
             (void) mpickobj(mtmp, otmp);
