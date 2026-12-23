@@ -2697,7 +2697,7 @@ bestow_regular_gift(aligntyp altaralign, int enchantment)
 
             /* apply starting inventory subs - so we'll get racial
                gear if possible */
-            typ = racial_inv_substitution((short) typ);
+            typ = racial_inv_substitution(gu.urace.mnum, (short) typ);
 
             /* The issue here is it blocks elves from getting
                basically anything, since most (non-elven) weapons are
@@ -2850,7 +2850,7 @@ bestow_regular_gift(aligntyp altaralign, int enchantment)
             }
 
             /* Same as weapons, apply racial gear substitutions */
-            typ = racial_inv_substitution((short) typ);
+            typ = racial_inv_substitution(gu.urace.mnum, (short) typ);
 
             /* if we have the WRONG object, then let's not do that */
             otmp = mksobj(typ, FALSE, FALSE);

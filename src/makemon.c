@@ -23,6 +23,8 @@ staticfn boolean m_initgrp_extra(int, coord *, mmflags_nht);
 staticfn void m_initgrp(struct monst *, coordxy, coordxy, int, mmflags_nht);
 staticfn void m_initthrow(struct monst *, int, int);
 staticfn void maybe_arm_silver(struct monst *, struct obj *);
+staticfn boolean give_safe_material(struct monst *, struct obj *);
+staticfn int racial_kit_item(struct monst *, int);
 staticfn void ini_mon_inv(struct monst *, const struct trobj *,
                           unsigned short);
 staticfn void m_initweap(struct monst *);
@@ -676,6 +678,51 @@ static const struct trobj Level10Kit2[] = {
     { 0, 0, 0, 0, 0, 0 }
 };
 
+/* re-roll the material of a piece of gear that the monster getting it
+   would hate to touch; returns FALSE, with the piece in its base
+   material, if none of the materials its type comes in will do */
+staticfn boolean
+give_safe_material(struct monst *mtmp, struct obj *otmp)
+{
+    int mat, tryct;
+
+    if (otmp->oclass != WEAPON_CLASS && !is_weptool(otmp)
+        && otmp->oclass != ARMOR_CLASS && otmp->oclass != AMULET_CLASS
+        && (otmp->oclass != TOOL_CLASS || otmp->otyp == BELL_OF_OPENING))
+        return TRUE;
+
+    for (tryct = 0; tryct < 100; tryct++) {
+        if (!mon_hates_material(mtmp, otmp->material))
+            return TRUE;
+        init_obj_material(otmp);
+    }
+    /* will anything work? */
+    for (mat = 1; mat < NUM_MATERIAL_TYPES; ++mat) {
+        if (valid_obj_material(otmp, mat)
+            && !mon_hates_material(mtmp, mat)) {
+            set_material(otmp, mat);
+            return TRUE;
+        }
+    }
+    set_material(otmp, objects[otmp->otyp].oc_material);
+    return FALSE;
+}
+
+/* an elven or drow player monster gets the gear that a hero of its race
+   starts with, since much of the plain kind is iron; magic cloaks are
+   not traded for the plain racial ones, the monster can wear them */
+staticfn int
+racial_kit_item(struct monst *mtmp, int otyp)
+{
+    if (objects[otyp].oc_magic)
+        return otyp;
+    if (racial_elf(mtmp))
+        return racial_inv_substitution(PM_ELF, (short) otyp);
+    if (racial_drow(mtmp))
+        return racial_inv_substitution(PM_DROW, (short) otyp);
+    return otyp;
+}
+
 /* give a player monster one kit of items; kits use the same trobj
    format as the hero's initial inventory in u_init.c, but object
    creation here is much simpler. chance is rolled per item: 0 or 1
@@ -708,6 +755,7 @@ ini_mon_inv(
             }
             otyp = (int) trop->trotyp;
             if (otyp != UNDEF_TYP) {
+                otyp = racial_kit_item(mtmp, otyp);
                 obj = mksobj(otyp, TRUE, FALSE);
             } else {
                 obj = mkobj(trop->trclass, FALSE);
@@ -768,6 +816,8 @@ ini_mon_inv(
                     || obj->oclass == SPBOOK_CLASS)
                     nocreate4 = otyp;
             }
+            /* a tool that comes in no other material is kept as it is */
+            (void) give_safe_material(mtmp, obj);
 
             if (trop->trclass == COIN_CLASS) {
                 /* no "blessed" or "identified" money */
@@ -1126,7 +1176,10 @@ m_initweap(struct monst *mtmp)
                 if (otmp->oclass == WEAPON_CLASS) {
                     if (mtmp->m_lev >= 20
                         || rn2(400) < mtmp->m_lev * mtmp->m_lev) {
-                        if (!rn2(100 + 10 * nartifact_exist()))
+                        /* never a stack: each of an elven Rogue's
+                           daggers would be Sting */
+                        if (otmp->quan == 1L
+                            && !rn2(100 + 10 * nartifact_exist()))
                             otmp = mk_artifact(otmp, A_NONE, 99, FALSE);
                         else if (!rn2(4)
                                  && !objects[otmp->otyp].oc_magic)
@@ -4621,38 +4674,9 @@ mongets(struct monst *mtmp, int otyp)
 
         /* if mtmp would hate the material of the object they're getting,
          * rerandomize it */
-        if (otmp->oclass == WEAPON_CLASS
-            || is_weptool(otmp) || otmp->oclass == ARMOR_CLASS
-            || otmp->oclass == AMULET_CLASS
-            || (otmp->oclass == TOOL_CLASS
-                && otmp->otyp != BELL_OF_OPENING)) {
-            int tryct = 0;
-
-            while (mon_hates_material(mtmp, otmp->material)) {
-                init_obj_material(otmp);
-                tryct++;
-                if (tryct >= 100) {
-                    /* will anything work? */
-                    int mat;
-
-                    for (mat = 1; mat < NUM_MATERIAL_TYPES; ++mat) {
-                        if (valid_obj_material(otmp, mat)
-                            && !mon_hates_material(mtmp, mat)) {
-                            set_material(otmp, mat);
-                            break;
-                        }
-                    }
-                    if (mat == NUM_MATERIAL_TYPES) {
-                        impossible(
-                            "mon %d doesn't like any materials for obj %d",
-                                   monsndx(mtmp->data), otmp->otyp);
-                        set_material(otmp,
-                                     objects[otmp->otyp].oc_material);
-                    }
-                    break;
-                }
-            }
-        }
+        if (!give_safe_material(mtmp, otmp))
+            impossible("mon %d doesn't like any materials for obj %d",
+                       monsndx(mtmp->data), otmp->otyp);
 
         maybe_arm_silver(mtmp, otmp);
         if (mpickobj(mtmp, otmp)) {
