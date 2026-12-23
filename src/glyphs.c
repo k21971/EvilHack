@@ -1178,11 +1178,18 @@ clear_all_glyphmap_colors(void)
     }
 }
 
+/* the shuffle that follows moves an object's color and its symbol together,
+   so both have to go back to where they were configured, whichever of the
+   two options has changed; glyphmap[] holds the primary set's entries, on
+   the Rogue level too */
 void
 reset_customcolors(void)
 {
     clear_all_glyphmap_colors();
-    apply_customizations(gc.currentgraphics, do_custom_colors);
+#ifdef ENHANCED_SYMBOLS
+    free_all_glyphmap_u();
+#endif
+    apply_customizations(PRIMARYSET, do_custom_symbols | do_custom_colors);
 }
 
 /* not used yet */

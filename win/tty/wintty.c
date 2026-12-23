@@ -4092,6 +4092,11 @@ tty_print_glyph(
     } else if ((special & MG_PET) != 0 && iflags.hilite_pet) {
         term_start_attr(iflags.wc2_petattr);
         petattr = TRUE;
+    } else if ((special & MG_RIDDEN) != 0) {
+        /* a rider on a mount, the hero included, stands out whatever
+           use_inverse says */
+        term_start_attr(ATR_INVERSE);
+        inverse_on = TRUE;
     } else if ((((special & MG_OBJPILE) != 0 && iflags.hilite_pile)
                 || ((special & MG_STAIRS) != 0
                     && iflags.hilite_hidden_stairs)

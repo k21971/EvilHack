@@ -1000,6 +1000,15 @@ curses_print_glyph(
             } else /* if (iflags.use_inverse) */
                 attr.attribute_flags = A_REVERSE;
         }
+        /* a rider on a mount, the hero included */
+        if (special & MG_RIDDEN) {
+            if (iflags.use_inverse || !iflags.wc_color
+                || (!attr.color256
+                    && attr.basic_color % BRIGHT == CLR_BLUE))
+                attr.attribute_flags = A_REVERSE;
+            else if (attr.framecolor == NO_COLOR)
+                attr.framecolor = CLR_BLUE;
+        }
         /* water and lava look the same except for color; when color is off
            (checked by core), render lava in inverse video so that it looks
            different from water; similar for floor vs ice, fountain vs sink,

@@ -1561,6 +1561,8 @@ mg_hl_attr(unsigned special)
         hl |= HL_INVERSE;
     if ((special & MG_PEACEFUL) && iflags.underline_peacefuls)
         hl |= HL_ULINE;
+    if (special & MG_RIDDEN)
+        hl |= HL_INVERSE;
     return hl;
 }
 
@@ -1606,8 +1608,12 @@ html_print_glyph(
     }
     /* highlight the hero's tile with a green background, mimicking the
        terminal cursor's "you are here" cue on every other windowport */
-    if (x == u.ux && y == u.uy)
+    if (x == u.ux && y == u.uy) {
         fprintf(dumphtml_file, "<span class=\"nh_player\">");
+        /* a mounted hero is drawn as the steed, in inverse, whose own
+           background would cover the green */
+        attr &= ~HL_INVERSE;
+    }
     if (rgb) {
         /* keep the bold/uline/blink wrappers from dump_set_color_attr but
            supply the colour inline; render inverse video as a coloured
