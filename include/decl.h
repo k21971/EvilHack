@@ -1026,6 +1026,11 @@ struct instance_globals_t {
     int this_type;
     const char *this_title; /* title for inventory list of specific type */
 
+    /* allmain.c */
+    schar todays_luck; /* what the full moon or Friday the 13th has added to
+                        * u.uluck this session; not saved, and left out of
+                        * the u.uluck that is */
+
     /* mthrowu.c */
     struct monst *thrower; /* monst responsible for object in flight;
                             * transient death attribution, never saved */

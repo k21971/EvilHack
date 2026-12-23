@@ -156,11 +156,8 @@ dosave0(void)
     vision_recalc(2); /* shut down vision to prevent problems
                          in the event of an impossible() call */
 
-    /* undo date-dependent luck adjustments made at startup time */
-    if (flags.moonphase == FULL_MOON) /* ut-sally!fletcher */
-        change_luck(-1);              /* and unido!ab */
-    if (flags.friday13)
-        change_luck(1);
+    /* date-dependent luck adjustments made at startup time (ut-sally!fletcher
+       and unido!ab) are left out of the file by savegamestate() */
     if (iflags.window_inited)
         HUP clear_nhwindow(WIN_MESSAGE);
 
@@ -288,6 +285,7 @@ savegamestate(NHFILE *nhfp)
 {
     int i, xskill, xlevel;
     unsigned long uid;
+    schar todays_luck;
 
     program_state.saving++; /* caller should/did already set this... */
     uid = (unsigned long) getuid();
@@ -336,7 +334,15 @@ savegamestate(NHFILE *nhfp)
         P_SKILL(xskill) = expert_cast_real_level();
         gs.expert_cast_skill = P_NONE;
     }
+    /* a restore adds the luck of its own day (moveloop_preamble()), so a
+       save or a checkpoint is written without today's; this bracket is off
+       while writing too */
+    todays_luck = gt.todays_luck;
+    gt.todays_luck = 0;
+    u.uluck -= todays_luck;
     Sfo_you(nhfp, &u, "gamestate-you");
+    u.uluck += todays_luck;
+    gt.todays_luck = todays_luck;
     if (xskill != P_NONE) {
         P_SKILL(xskill) = xlevel;
         gs.expert_cast_skill = xskill;

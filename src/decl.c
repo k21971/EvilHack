@@ -808,6 +808,8 @@ static const struct instance_globals_t g_init_t = {
     /* invent.c */
     0, /* this_type */
     NULL, /* this_title */
+    /* allmain.c */
+    0, /* todays_luck */
     /* mthrowu.c */
     NULL, /* thrower -- monst responsible for object in flight */
     /* muse.c */

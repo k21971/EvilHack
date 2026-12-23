@@ -59,6 +59,7 @@ staticfn void
 moveloop_preamble(boolean resuming)
 {
     boolean refresh_inventory = FALSE;
+    int luck, today = 0;
 
     refresh_inventory = (iflags.perm_invent
 #if defined(QT_GRAPHICS)
@@ -78,15 +79,22 @@ moveloop_preamble(boolean resuming)
     flags.moonphase = phase_of_the_moon();
     if (flags.moonphase == FULL_MOON) {
         You("are lucky!  Full moon tonight.");
-        change_luck(1);
+        ++today;
     } else if (flags.moonphase == NEW_MOON) {
         pline("Be careful!  New moon tonight.");
     }
     flags.friday13 = friday_13th();
     if (flags.friday13) {
         pline("Watch out!  Bad things can happen on Friday the 13th.");
-        change_luck(-1);
+        --today;
     }
+    /* savegamestate() leaves out what was added here, so a saved Luck can
+       be one past its limit; change_luck() puts that right even when today
+       adds nothing. Luck already at its limit takes nothing on, and then
+       there is nothing to leave out */
+    luck = (int) u.uluck;
+    change_luck((schar) today);
+    gt.todays_luck = (schar) (((int) u.uluck - luck == today) ? today : 0);
     if (halloween()) {
         pline("Beware the Undead, for they roam the Dungeons of Doom"
               " on All Hallows' Eve!");
