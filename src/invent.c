@@ -1647,7 +1647,7 @@ spare_indestructible_contents(
                own things stay the hero's */
             if (u.uswallow) {
                 if (otmp->unpaid)
-                    (void) stolen_value(otmp, u.ux, u.uy, TRUE, TRUE);
+                    (void) stolen_unpaid_value(otmp, u.ux, u.uy, TRUE, TRUE);
                 (void) mpickobj(u.ustuck, otmp);
                 break;
             }

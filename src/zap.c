@@ -5674,9 +5674,12 @@ bhit(
                 goto bhit_done;
             }
         } else {
+            /* a kicked object still has the coordinates of the spot it was
+               kicked from; whether a shop is owed for it goes by that */
             if (weapon == KICKED_WEAPON
                 && ((obj->oclass == COIN_CLASS && OBJ_AT(x, y))
-                    || ship_object(obj, x, y, costly_spot(x, y)))) {
+                    || ship_object(obj, x, y,
+                                   costly_spot(obj->ox, obj->oy)))) {
                 tmp_at(DISP_END, 0);
                 goto bhit_done; /* result == (struct monst *) 0 */
             }

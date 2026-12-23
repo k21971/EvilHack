@@ -1204,7 +1204,7 @@ spill_blasting_bag(struct obj *bag)
         obj_extract_self(otmp);
         if (u.uswallow) {
             if (otmp->unpaid)
-                (void) stolen_value(otmp, u.ux, u.uy, TRUE, TRUE);
+                (void) stolen_unpaid_value(otmp, u.ux, u.uy, TRUE, TRUE);
             /* mpickobj() finds the shop of any unpaid contents here */
             otmp->ox = u.ux, otmp->oy = u.uy;
             (void) mpickobj(u.ustuck, otmp);

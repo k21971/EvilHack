@@ -4733,10 +4733,10 @@ stolen_value_core(
         obj_too = (value > 0L); /* not just for what is inside it */
 
         if (Has_contents(obj)) {
-            /* what the hero carried can be on the floor already (flung out
-               of a bag that blew up) */
-            boolean ininv = (heros || obj->where == OBJ_INVENT
-                             || obj->where == OBJ_FREE);
+            /* where obj is doesn't tell: something kicked off the shop's
+               floor is in no list, and what the hero carried can be on
+               the floor already (flung out of a bag that blew up) */
+            boolean ininv = (heros || obj->where == OBJ_INVENT);
 
             value += stolen_container(obj, shkp, 0L, ininv);
             if (!ininv)

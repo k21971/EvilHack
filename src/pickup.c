@@ -3396,7 +3396,10 @@ mbag_item_gone(boolean held, struct obj *item, boolean silent)
     }
 
     if (*u.ushops && (shkp = shop_keeper(*u.ushops)) != 0) {
-        if (held ? (boolean) item->unpaid : costly_spot(u.ux, u.uy))
+        if (held && item->unpaid)
+            loss = stolen_unpaid_value(item, u.ux, u.uy,
+                                       (boolean) shkp->mpeaceful, TRUE);
+        else if (!held && costly_spot(u.ux, u.uy))
             loss = stolen_value(item, u.ux, u.uy, (boolean) shkp->mpeaceful,
                                 TRUE);
     }

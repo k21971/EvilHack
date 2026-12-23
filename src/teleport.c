@@ -16,6 +16,7 @@ staticfn void rloc_to_core(struct monst *, coordxy, coordxy, unsigned);
 staticfn void mvault_tele(struct monst *);
 staticfn boolean m_blocks_teleporting(struct monst *);
 staticfn void wiz_endgame_prereq(d_level *);
+staticfn boolean heros_own_goods(struct obj *) NONNULLARG1;
 
 /* does monster block others from teleporting? */
 staticfn boolean
@@ -2451,6 +2452,22 @@ mlevel_tele_trap(
     return Trap_Effect_Finished;
 }
 
+/* is obj, from a shop's floor, the hero's with everything in it? Gold in it
+   doesn't count: the hero has had credit for that */
+staticfn boolean
+heros_own_goods(struct obj *obj)
+{
+    struct obj *otmp;
+
+    if (!obj->no_charge)
+        return FALSE;
+    if (Has_contents(obj))
+        for (otmp = obj->cobj; otmp; otmp = otmp->nobj)
+            if (otmp->oclass != COIN_CLASS && !heros_own_goods(otmp))
+                return FALSE;
+    return TRUE;
+}
+
 /* place object randomly, returns False if it's gone (eg broken) */
 boolean
 rloco(struct obj *obj)
@@ -2541,8 +2558,20 @@ rloco(struct obj *obj)
                        && oo && strchr(in_rooms(tx, ty, 0), oo)) {
                 if (!obj->unpaid)
                     addtobill(obj, FALSE, FALSE, FALSE);
-            } else {
-                (void) stolen_value(obj, otx, oty, FALSE, FALSE);
+            } else if (objinshop) {
+                /* the hero's own sack with gold in it costs the credit he
+                   got for the gold; anything of the shop's is a theft, and
+                   so is that gold if the credit has been spent and he is
+                   outside, where nobody asks him to pay a debt */
+                boolean peaceful
+                    = (shkp->mpeaceful && heros_own_goods(obj)
+                       && (hinshop
+                           || ESHK(shkp)->credit
+                              >= contained_gold(obj, TRUE)));
+
+                (void) stolen_value(obj, otx, oty, peaceful, FALSE);
+            } else { /* at the edge the hero's things have no mark */
+                (void) stolen_unpaid_value(obj, otx, oty, FALSE, FALSE);
             }
         }
 

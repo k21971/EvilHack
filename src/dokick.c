@@ -941,9 +941,12 @@ really_kick_object(coordxy x, coordxy y)
         /* kicked from inside shop to somewhere outside shop */
         if (isgold)
             costly_gold(x, y, gk.kickedobj->quan, FALSE);
-        else
+        else if (costly_spot(x, y))
             (void) stolen_value(gk.kickedobj, x, y, (boolean) shkp->mpeaceful,
                                 FALSE);
+        else /* at the shop's edge the hero's things have no mark */
+            (void) stolen_unpaid_value(gk.kickedobj, x, y,
+                                       (boolean) shkp->mpeaceful, FALSE);
         costly = FALSE; /* already billed */
     }
 
