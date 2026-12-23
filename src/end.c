@@ -1045,7 +1045,8 @@ savelife(int how)
        and nomovemsg below, but its afternmv would survive and fire
        with a potentially-NULL armor slot when multi reaches zero; a
        piece going on is worn already, so its afternmv is left to give
-       it its effects when the hero can move again */
+       it its effects when the hero can move again, and so is any other
+       (a prayer is still answered, a theft still finished) */
     if (!don_in_progress())
         cancel_don();
     gn.nomovemsg = (Race_if(PM_DRAUGR) || Race_if(PM_VAMPIRE))
@@ -1581,9 +1582,14 @@ done(int how)
             expels(u.ustuck, u.ustuck->data, TRUE);
         /* the new form's armor layout may differ: a piece coming off
            stays on; one still going on (it fits the new form) finishes
-           when its delay runs out */
-        if (!don_in_progress())
+           when its delay runs out. A sleep or a paralysis dies with the
+           old body, but as after savelife() it lasts until the next turn,
+           so that a prayer or a theft under way gets its end */
+        if (!don_in_progress()) {
             cancel_don();
+            if (gm.multi < -1)
+                gm.multi = -1;
+        }
         return;
     }
 

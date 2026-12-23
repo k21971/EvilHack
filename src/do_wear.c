@@ -38,6 +38,8 @@ staticfn void bare_hand_touch(struct obj **, long, struct obj *);
 staticfn int Shield_on(void);
 staticfn int Shirt_on(void);
 staticfn void toggle_armor_light(struct obj *, boolean);
+staticfn boolean dressing_delay(void);
+staticfn boolean doff_in_progress(void);
 staticfn void Amulet_on(struct obj *) NONNULLARG1;
 staticfn void learnring(struct obj *, boolean);
 staticfn void adjust_attrib(struct obj *, int, int);
@@ -2619,27 +2621,52 @@ cancel_don(void)
 {
     /* the piece of armor we were donning/doffing has vanished, so stop
      * wasting time on it (and don't dereference it when donning would
-     * otherwise finish); afternmv never has some of these values because
-     * every item of the corresponding armor category takes 1 turn to wear,
-     * but check all of them anyway
+     * otherwise finish)
      */
-    svc.context.takeoff.cancelled_don = (ga.afternmv == Cloak_on
-                                        || ga.afternmv == Armor_on
-                                        || ga.afternmv == Shirt_on
-                                        || ga.afternmv == Helmet_on
-                                        || ga.afternmv == Gloves_on
-                                        || ga.afternmv == Boots_on
-                                        || ga.afternmv == Shield_on);
-    ga.afternmv = (int (*)(void)) 0;
-    gn.nomovemsg = (char *) 0;
-    gm.multi = 0;
+    svc.context.takeoff.cancelled_don = don_in_progress();
+    /* donning() is also true for a piece that an interrupted 'A' names, so
+       what the hero is busy with may be something else: a prayer or a
+       theft still gets its end */
+    if (don_in_progress() || doff_in_progress())
+        ga.afternmv = (int (*)(void)) 0;
+    /* nor does losing the piece end a sleep or a paralysis, whether or not
+       it has taken the delay over */
+    if (gm.multi >= 0 || dressing_delay()) {
+        gn.nomovemsg = (char *) 0;
+        gm.multi = 0;
+        gm.multi_reason = NULL, gm.multireasonbuf[0] = '\0';
+    }
     svc.context.takeoff.delay = 0;
     svc.context.takeoff.what = 0L;
 }
 
+/* is the hero helpless only because armor is going on or coming off? */
+staticfn boolean
+dressing_delay(void)
+{
+    return (boolean) (gm.multi < 0
+                      && (gm.multi_reason == dressing_reason
+                          || gm.multi_reason == disrobing_reason));
+}
+
+/* is the hero partway through taking a piece of armor off with 'T'? */
+staticfn boolean
+doff_in_progress(void)
+{
+    return (boolean) (ga.afternmv == Cloak_off
+                      || ga.afternmv == Armor_off
+                      || ga.afternmv == Shirt_off
+                      || ga.afternmv == Helmet_off
+                      || ga.afternmv == Gloves_off
+                      || ga.afternmv == Boots_off
+                      || ga.afternmv == Shield_off);
+}
+
 /* is the hero partway through putting a piece of armor on? donning()
    answers for one piece, and is also true while that piece comes off;
-   the list is cancel_don()'s and has to stay the same as that one */
+   afternmv never has some of these values because every item of the
+   corresponding armor category takes 1 turn to wear, but check all of
+   them anyway */
 boolean
 don_in_progress(void)
 {
@@ -2732,6 +2759,13 @@ stop_donning(
     }
     /* cancel_don() looks at afternmv; it can also cancel doffing */
     cancel_don();
+    if (gm.multi < 0) {
+        /* asleep, paralyzed or praying: that goes on, and the hero isn't
+           told about the armor; a piece that was going on comes off */
+        if (putting_on)
+            remove_worn_item(otmp, FALSE);
+        return 0;
+    }
     /* don't want <armor>_on() or <armor>_off() being called
        by unmul() since the on or off action isn't completing */
     ga.afternmv = (int (*)(void)) 0;
