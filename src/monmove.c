@@ -1505,7 +1505,11 @@ dochug(struct monst *mtmp)
             && mtmp->weapon_check == NEED_WEAPON
             && !((mtmp->mtrapped || mtmp->mentangled
                   || is_stationary(mdat))
-                 && !nearby && select_rwep(mtmp))) {
+                 && !nearby && select_rwep(mtmp))
+            /* an archer that can't step up to you (bars, water) keeps its
+               bow, or thrwmu() would have to draw it again every time */
+            && !(!nearby && m_has_launcher_and_ammo(mtmp)
+                 && !m_can_close_in(mtmp))) {
             mtmp->weapon_check = NEED_HTH_WEAPON;
             if (mon_wield_item(mtmp) != 0)
                 return 0;
