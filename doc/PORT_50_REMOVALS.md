@@ -333,6 +333,12 @@ tracker; sNNN = port session.
 - [x] A shopkeeper already polymorphed into something weak zapping or
   quaffing polymorph on himself -> never; 0.9.3's `!mtmp->isshk`
   (s384, BUG-3571, 3f11bff1e).
+- [x] A monster with a melee weapon drawing its polearm whenever it is
+  two squares from the hero -> only when it has no free square to step
+  up to, or when the hero walks away. Neither 5.0's nor 0.9.3's rule
+  (ruled s410, BUG-3725, 48c262379). An archer that can't step up
+  keeps its bow instead of drawing a melee weapon within two squares,
+  the same way (ruled s410, BUG-3734, f72db4d28).
 
 ### 2.3 Combat and magic rules -> master's
 

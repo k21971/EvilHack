@@ -17,7 +17,33 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-23, session 409: UNARMED ELVES
+- Phase 2 status (refreshed 2026-12-23, session 410: LOST POLEARMS,
+  WASTED WEAPON CHANGES, PETS AND BAGS, HERO-SIDE SLIPS. Three
+  offered slices taken; reading the first turned up the biggest one.
+  (1) New monsters threw their polearm away unless they were made
+  next to the hero, since 2019: trolls, frost salamanders, Baphomet
+  and Mephistopheles have theirs now (BUG-3724, ruled, harder than
+  0.9.3 plays), special kit weapons come in a material their owner
+  can touch (BUG-3732) and Balrogs keep sword and whip (BUG-3735,
+  ruled). (2) With a melee weapon as well, the polearm is drawn only
+  when the way to the hero is blocked or he walks away (BUG-3725,
+  ruled twice, then once more on the battery's numbers); a monster
+  with a polearm no longer idles while another monster is its target
+  (BUG-3733), and an archer that can't reach the hero shoots instead
+  of swapping bow and sword (BUG-3734, vanilla's, ruled in). (3) A
+  pet told to come doesn't stop to shoot (BUG-3726), nothing goes
+  into a cursed bag of holding (BUG-3727), a pet elf leaves iron
+  alone (BUG-3728). (4) An interrupted `A` waits while the hero is
+  in wildshape or the shell (BUG-3729), a knockback no longer takes
+  "You survived ..." or "You wake up." away (BUG-3730, vanilla's), a
+  potion that hits a mimic reveals it (BUG-3731, vanilla's). Six
+  review passes, two MEDIUMs folded; three testers, each on the old
+  build and new ones; every paniclog line from staging. 0.9.3 has
+  all twelve, frozen-unfixed. BUG-3726 to 3728 (29a44c7fe), BUG-3729
+  to 3731 (81a321d26), BUG-3732 and 3735 (bb8a812d1), BUG-3724, 3725
+  and 3733 (48c262379), BUG-3734 (f72db4d28). No row closed,
+  two minted. NEXT: as before, pick from the LOW
+  rows - session 409, the same day: UNARMED ELVES
   AND DROW, SEEN THROUGH DISGUISES, THE DEFEATED LIST, AND A BUILD
   THAT FAILED NOW AND THEN. All three offered slices were taken.
   (1) Elves, drow and driders draw any weapon they can touch, not
@@ -5348,7 +5374,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       (a) dodown() / doup() say "climb down / up" in the shell where
       master names "the stairs / ladder" (master's doup() always says
       stairs). (b) 'A' resumes an interrupted multi-item takeoff in the
-      shell ("You continue disrobing", master b300d88e3 order). (c) The
+      shell ("You continue disrobing", master b300d88e3 order). [FIXED
+      2026-12-23, session 410, BUG-3729: it waits.] (c) The
       there-menu open / close / dip refusals leave a queued direction
       that only rings the bell. (d) dopay never reads the item letter
       its item action queues, so it answers the next y/n prompt; the
@@ -41771,6 +41798,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       with nothing calling reset_remarm(), so `A` after #wildshape
       takes off gear the form is meant to keep. The same on 0.9.3.
       The reviewer's L1, by reading; a rule bypass, not a crash.
+      FIXED 2026-12-23 (session 410, BUG-3729), and (c) with it
+      (BUG-3730).
       (c) hurtle() rewrites `gm.multi_reason` on a hero knocked
       back while dressing without lengthening the delay, so
       finish_don() reads that hero as not owning the delay: the
@@ -41839,6 +41868,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       line. Seen in all three life-saving legs of H-POST (a
       minotaur), the unchanged take-off leg included; H-PRE, with no
       knockback rolled, printed it. hurtle()'s lines are vanilla's.
+      FIXED 2026-12-23 (session 410, BUG-3730).
       (b) Since BUG-3600 a donning that savelife() leaves pending
       can still be interrupted later in the same turn (a second
       attacker's stop_donning()), which zeroes multi and that line
@@ -42170,9 +42200,68 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: an archer with a melee weapon swaps the two on every move
+      while it aims at ANOTHER monster and could reach the hero
+      (minted 2026-12-23, session 410, reviewer; SEEN, tester W's R7:
+      120 swaps in 120 moves next to the hero, 122 in 122 two squares
+      off, no attack; the same after BUG-3734). dochug()'s "has to
+      wield a weapon" block draws the sword within dist2 8 and ends
+      the move; next turn the ranged scan's thrwmm() draws the bow and
+      ends that one. Two forms: under Conflict, also next to the hero;
+      in a grudge, with the hero a knight's move away. BUG-3734 covers
+      only the archer that can't step up to the hero. Fix shape: let
+      one of the two decide, for example no draw for a launcher in the
+      scan while the hero is within reach. A bow holder whose arrows
+      are all in a bag still swaps behind bars too
+      (m_has_launcher_and_ammo() reads open inventory only).
+- [ ] LOW: session 410's residue, lost polearms, weapon changes, pets
+      and bags, hero-side slips (minted 2026-12-23). Record only
+      unless a line says otherwise.
+      (a) Balrog: a hero who throws the wielded weapon and wields the
+      next one, turn about, keeps it changing between whip and sword:
+      1 attack in 18 moves (SEEN). Any Balrog with both weapons could
+      be held that way before; now all of them have both. Possible
+      fix: no time for a weapon that is already in the other hand
+      (obj == MON_WEP2(mon) in mon_wield_item()).
+      (b) After a chase a monster with a polearm and a melee weapon
+      may circle for up to 3 moves at two squares, able to step up and
+      not doing it, and doesn't attack meanwhile: 8 of 32 start
+      squares, about 6% fewer attacks (SEEN). The old build circled
+      the same way with the polearm out.
+      (c) A soldier throws its only dagger as soon as it is lined up
+      and fights on with the halberd; both builds.
+      (d) A soldier behind another in a corridor walks off and comes
+      back, so it thrusts once at most; both builds (m_move()'s
+      preference for squares it hasn't been on).
+      (e) A hero saved from death WHILE DRESSING and then pushed two
+      squares still loses "You survived that attempt on your life."
+      (SEEN). Kept: brief_nomul() blanks the message there so that a
+      dropped action can't print a false "You finish ...".
+      (f) `A` prints an amulet's line twice, both builds (SEEN) and
+      vanilla: Amulet_off() calls off_msg() itself and take_off()
+      calls it again. Upstream row.
+      (g) A monster with a cursed bag of holding and a sack puts the
+      bag into the sack; both builds (SEEN).
+      (h) By reading: the aklys form of the pet's bow and bag loop
+      (hero within four squares, target beyond the tether, bow given
+      by the hero) is still there; keeping any launcher the monster
+      has ammunition for would close it in m_stash_items() and
+      droppables(). A support caster that picked up a polearm or a
+      bow and is cornered may stand without attacking. A polearm
+      holder with the hero out of sight behind a boulder at two
+      squares throws its arrows by hand.
+      (i) Lore: soldiers and watchmen given a polearm wear a shield
+      about three times in four, so few use one; a thrown object
+      flies past a mimic posing as an object unless the square shows
+      a monster, a warning or an 'I'; `-p archeologist -r vampire`
+      starts an aasimar without a word.
+      (j) NOT RUN: a jump by boots onto a trap, Magicbane's scare, a
+      blind or peaceful monster in m_can_close_in(), locked bags.
 - [ ] LOW: session 409's residue, unarmed elves and drow, disguises,
       the defeated list and sftags (minted 2026-12-23). Record only;
       nothing here is a regression of the session's fixes.
+      UPDATE 2026-12-23 (session 410): (a), (c) and (e) are FIXED
+      (BUG-3725, BUG-3728, BUG-3731).
       (a) Knights with a lance and a sword change between the two by
       distance: the lance at two squares, the sword when adjacent
       (select_rwep()'s pick within a distance squared of 5). In a
@@ -42259,7 +42348,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       the pet walks on after it.
       (d) A pet told to come skips the first ranged block, but
       pet_ranged_attk() further down has no such test, so it can
-      still shoot, against the comment there.
+      still shoot, against the comment there. FIXED 2026-12-23
+      (session 410, BUG-3726).
       (e) NOT RUN: a thrown boulder's target behind another pet (now
       refused by m_lined_up(), and the pet moves); a digger with a
       pick and a crossbow; a winter wolf beside a long worm's head
@@ -42293,7 +42383,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       leave alone by rule; it needs contents the hero put there. Both
       types could join mon_container_shut().
       (d) m_stash_items() falls back to a cursed bag of holding when
-      there is no better one, and what goes in never comes out.
+      there is no better one, and what goes in never comes out. FIXED
+      2026-12-23 (session 410, BUG-3727).
       (e) is_better_armor() for the HERO still scores a worn magical
       piece by its AC alone, so a pet may leave you a cloak that is no
       upgrade. No loop.
@@ -52193,6 +52284,10 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-22 | Goods on a bill leave the level still marked unpaid (session 408; SEEN on the branch's old build; by reading at 6f2edd957): impact_drop() settles only with the shopkeeper of the square, so goods at his door, goods on another shop's bill and all goods while he is out raise "unpaid object migrating to another level?" and stay marked below; the wrong shopkeeper of two charges for them (BUG-3713). moverock_core()'s LEVEL_TELEP arm does the same with a boulder billed at the door (BUG-3714). The branch's bill stays open while the keeper is out (its row of 2026-11-21); check what vanilla does there first | fixed on the branch (f606530d9); no patch cut |
 | 2026-12-22 | stolen_value() and stolen_container() charge bp->bquan units while sub_one_frombill() leaves the used ones on the bill (session 408; SEEN on the branch's old build, 1500 for 900 worth of scrolls; the lines the same at 6f2edd957): take 3, use 2, throw the last one out of the shop. Fix: min(bquan, quan) in both (BUG-3715) | fixed on the branch (f606530d9); no patch cut |
 | 2026-12-23 | The Wizard's Double Trouble clone gives itself away (session 409; SEEN on the branch's old build, the same code at 6f2edd957): clonewiz() calls makemon(), which prints "The Wizard of Yendor suddenly appears next to you!", and sets m_ap_type and mappearance only afterwards. nasty() passes MM_NOMSG when a monster is the summoner. Fix: MM_NOMSG here too (BUG-3721), or disguise first and makemon_appear_msg()-style text after it, which upstream may prefer | fixed on the branch (96be24828); no patch cut |
+| 2026-12-23 | A knockback takes away the message that ends an earlier helplessness (session 410; SEEN on the branch's old build, the lines the same at 6f2edd957): hurtle() sets gm.multi_reason and an empty gn.nomovemsg even when nomul(-range) changed nothing, so "You survived that attempt on your life.", "You can move again." and "You wake up." never print, and a paralysed hero's reason stops saying so, which steal.c reads. The same three lines after spoteffects() for the iron ball's drag (SEEN: sleeping gas), after slip_or_trip() for fumbling and after teleds() for a jump. Fix: keep the message when gm.multi is already below 0, and the reason when that lasts as long (BUG-3730); mind a parked afternmv, whose message must not outlive the action | fixed on the branch (81a321d26); no patch cut |
+| 2026-12-23 | A thrown potion names a hidden mimic and can leave it hidden (session 410; SEEN on the branch's old build with a mimic posing as stairs, the code the same at 6f2edd957): potionhit() prints "The flask crashes on the giant mimic" and only wakes the target for a potion that angers it, so after healing, speed or restore ability it is still stairs. Fix: seemimic() before the line for M_AP_FURNITURE and M_AP_OBJECT (BUG-3731) | fixed on the branch (81a321d26); no patch cut |
+| 2026-12-23 | An archer with a sword, two squares from a hero it can't reach, never attacks (session 410; SEEN on the branch's old build behind iron bars and across water, 93 weapon changes in 93 moves; by reading at 6f2edd957): m_move's caller draws the melee weapon within dist2 8 and ends the move, thrwmu() draws the bow on the next. The existing exception covers only mtmp->mtrapped. Fix on the branch: the bow stays when the monster has arrows and mfndpos() offers no free square next to the hero (BUG-3734); run it on unmodified upstream before cutting a patch | fixed on the branch (f72db4d28); no patch cut |
+| 2026-12-23 | 'A' says twice that an amulet came off (session 410; SEEN on the branch, by reading at 6f2edd957): "You were wearing an amulet. You were wearing an amulet." Amulet_off() calls off_msg() itself and take_off() calls it again for what do_takeoff() returns. Fix: skip it in take_off() for WORN_AMUL | NOT fixed on the branch (residue row of session 410, (f)); no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -52992,6 +53087,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-22 | Monsters that swapped armor forever, and gear in closed containers (Phase 2 session 407, "resume phase 2"; AskUserQuestion x1; one plan, approved). (0) START: tree clean and pushed at a065bff6e, CI run 50980006708 green on all nine, installed binary 6aea67ee, var/save empty; upstream fetched: 6f2edd957, unchanged since session 400, nothing to rule. (1) THE PICK (one multiSelect, four slices): ENDLESS ARMOR SWAPPING, with the closed containers named as its sibling (recommended). Not taken: resizing a curses terminal; state lost at a bad moment (a hangup while dressing, the Windows recovery flag, a panic with the ball in the air); text slips. (2) Plan-approved, no question: 0.9.3's property values are kept, so a monster settles on the magical piece whatever its AC; rings keep their scores; the hero's side of the pet's test is left; a monster no longer throws or slings out of a container it can't open. Session call: none of the reviewer's seven LOWs was folded, all are in the residue row. WRONG IN MY QUESTION AND PLAN: both said two cloaks are traded for good and that a cloak swap costs two turns; cloaks have no delay and only boots and suits loop (corrected to the maintainer as soon as the old build's battery showed it). PULL REQUEST #202 (marcwan, opened 2026-12-17: the same fault, found in play on 0.9.3 with a pet titan and a pet djinni, and the same fix) was open all along and not looked at before the pick; read after the commits landed, on the maintainer's question. Same scores for all armor and the same saved fields; it leaves closed containers alone, and it scored a carried ring of levitation 20 like a worn one, where the branch had kept 0.9.3's 15. RULED the same day: the PULL REQUEST'S score (recommended), so monsters pick levitation over teleportation and small bonus rings a little more often than on 0.9.3 (BUG-3711, commit "Fix: a ring of levitation was worth less off than on.", the one before this row's update; delta review PASS, six legs on both builds). LESSON: list the open pull requests at the session's start. BUG-3709 and 3710; two code commits (2b371be6c, 9ab1a4ed7) and the tracker's (37622fa15). |
 | 2026-12-22 | The leash that threw a pet into the map corner, billed goods down a hole, and pets that stood still (Phase 2 session 408, "resume phase 2"; AskUserQuestion x3 with four questions, all as recommended; two plans, both approved). (0) START: tree clean and pushed at 91cfcd7de, installed binary d6de4459, var/save empty; CI run 51105737118 (dbf015364) reads "failure" only because its macOS job was cancelled in the queue, the other eight build jobs green; run 51163899912 (91cfcd7de) eight green, macOS queued; upstream fetched: 6f2edd957, unchanged; pull request #202 no longer open, #186 and issue #201 are. (1) ISSUE #201 first, as agreed the day before. RULED: the pull ignores walls and bars between hero and pet, as it did when the first square was free. (2) THE PICK (one multiSelect): SHOP GOODS DOWN A HOLE (recommended). Not taken: disguises and the defeated list (farlook shows a disguised Wizard clone's real gear, cure sickness names a hiding mimic, Bourbon and Ozzy never count as defeated); state lost at a bad moment (the third time). (3) RULED after the first review: stolen_value()'s double charge for a partly used stack is fixed here. (4) RULED after the leash battery: the pet that stands still is fixed now, with its own plan. WRONG IN MY PLANS: the first said that stolen_value() leaves the sum owed unchanged (it priced the hero's own sack and charged used units twice; the bill's own prices are used instead); the second let every miss go on, which would have had a pet swap a polearm and a sword for good. WRONG IN MY BRIEFS: a "tame soldier" (human monsters can't be tamed), a polearm is picked only with the hero within two squares, and a leash held at any speed (a fast hero snaps it on both builds, with no enemy about; shown by a control). LESSON: chase a run that a tester throws out: the best find of the session was one. BUG-3712 to 3716; three code commits (a8d34ba73, 740f707b6, f606530d9), then the tracker's. |
 | 2026-12-23 | Unarmed elves and drow, disguises, the defeated list, sftags (Phase 2 session 409, "resume phase 2"; AskUserQuestion x3 with four questions; one plan, approved). (0) START: tree clean and pushed at 7519a2269, installed binary 92d0e60f, var/save empty; upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only; CI: eight build jobs green, macOS cancelled for the third run in a row ("not acquired by Runner", GitHub's capacity), last built at 37622fa15. (1) THE PICK (one multiSelect): ALL THREE offered slices. (2) KITS of elven and drow player monsters: THE HERO'S RACIAL GEAR, against the recommendation (the same item in a safe material); not taken: leave the kits alone. The option named the price, adamantine gear left behind by drow ones. Plan-approved: magic cloaks are not swapped; other races keep their kits; the re-roll of a hated material covers every race. (3) THE CLONE'S ARRIVAL, asked twice: first "name the disguise" (recommended), on my statement that every other summoned monster gets a line of its own; summon nasties turns those lines off, so it was asked again with the facts: NO ARRIVAL LINE, as 0.9.3 (recommended then). Session calls: a Bourbon or Ozzy beaten again is not counted twice; no livelog line for them; the lance and sword changes of crowded knights are recorded only. WRONG IN MY QUESTIONS AND PLAN: a lance is steel by type, not iron; unused gear is deleted at creation, not carried; the sftags record is cleared, the fault is a missing terminator; the fixed generator's output is not byte-identical to the old one's (six table entries had always been missing); a blind telepath can't be the mimic control. LESSON: a note that says "kept by design" is worth the entry it cites - BUG-487 was a repair of a stale pointer, not a design. BUG-3717 to 3723; five code commits (07d2ab5c0, 94a9dcd97, 96be24828, 83f6f5786, 4aa9cf5db), then the tracker's. |
+| 2026-12-23 | Lost polearms, weapon changes, pets and bags, hero-side slips (Phase 2 session 410, "resume phase 2"; AskUserQuestion x4 with eight questions; one plan, approved). (0) START: tree clean and pushed at e677d331e, installed binary c94d64e8, var/save empty; CI run 51224848347 green on all nine, macOS included; upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only. (1) THE PICK (one multiSelect): weapon swappers, pets and bags, hero-side slips; not taken: closing out Phase 2 (the untagged BUGFIXES_ARCHIVE sweep row and Phase 5's twin). (2) WEAPON RULE, asked twice. First "polearm stays in hand" (recommended); then, with commit 8cb79e230 found, ONLY WHEN BLOCKED (recommended), melee weapon up close; not taken: polearm stays, the better weapon stays, leave it. (3) LOST POLEARMS: KEEP THEM ALL (recommended); not taken: only the two demon lords, leave it. (4) A POTION THAT HITS A HIDDEN MIMIC REVEALS IT (recommended). (5) After the battery, all as recommended: the polearm is also drawn when the hero WALKS AWAY; the STUCK ARCHERS are fixed now; BALROGS KEEP BOTH weapons. Session calls: special kit weapons come in a safe material (BUG-3732); no polearm while another monster is the target (BUG-3733, the reviewer's MEDIUM); a polearm holder goes back to its bow; the shell counts for `A` like the forms; fumbling, the jump and Magicbane share the knockback's fix. WRONG IN MY QUESTIONS AND PLAN: "polearm stays" was recommended without the April commit that had ruled it out; "one human soldier in three carries a polearm" is the kit as written, not what survived creation, and other races get them too; "closer than before the move" was the wrong test for "blocked" and failed the ruling's own second-row example; a thrown object normally flies past a mimic posing as an object; the elf doesn't keep the iron sword for good. LESSONS: before a question about a weapon list, run git log -G on that list; a battery's PRE numbers can refute a rule before it is built (the second-row soldier); measure what a new rule costs as well as what it saves (the chase, the confused soldier). BUG-3724 to 3735; five code commits (29a44c7fe, 81a321d26, bb8a812d1, 48c262379, f72db4d28), then the tracker's. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
