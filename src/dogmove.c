@@ -1532,8 +1532,7 @@ acceptable_pet_target(
           && !(resists_ston(mtmp) || defended(mtmp, AD_STON)))
       || (!ranged && mtmp2->data == &mons[PM_GRAY_FUNGUS]
           && !(resists_sick(mtmp) || defended(mtmp, AD_DISE)))
-      || (!ranged && (mtmp2->data == &mons[PM_BLACK_DRAGON]
-                      || mtmp2->data == &mons[PM_ANTIMATTER_VORTEX])
+      || (!ranged && touch_disintegrates(mtmp2)
           && !(resists_disint(mtmp) || defended(mtmp, AD_DISN))));
 }
 
@@ -1557,6 +1556,11 @@ pet_can_shoot(struct monst *mtmp, struct monst *mon)
 {
     struct monst *saved_target = gm.mtarget;
     struct obj *otmp;
+
+    /* thrwmm() won't draw a bow while Conflict has the pet fighting the
+       hero hand to hand */
+    if (m_keeps_melee_weapon(mtmp))
+        return FALSE;
 
     gm.mtarget = mon; /* the reach of a tethered weapon depends on it */
     otmp = select_rwep(mtmp);

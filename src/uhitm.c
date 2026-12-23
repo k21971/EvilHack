@@ -81,7 +81,6 @@ staticfn void nohandglow(struct monst *) NONNULLARG1;
 staticfn void first_weapon_hit(struct obj *) NONNULLARG1;
 staticfn boolean shade_aware(struct obj *) NO_NNARGS;
 staticfn boolean unarmed_hits_shade(void);
-staticfn boolean touch_disintegrates(struct monst *) NONNULLARG1;
 staticfn int passive_worn(struct monst *, struct obj *, boolean, uchar,
                           boolean) NONNULLARG1;
 
@@ -10137,7 +10136,7 @@ passive(
 
 /* is an unprotected touch of this monster a disintegration risk: a black
    dragon's hide, an antimatter vortex, or black-dragon-scaled armor */
-staticfn boolean
+boolean
 touch_disintegrates(struct monst *mon)
 {
     struct obj *suit;

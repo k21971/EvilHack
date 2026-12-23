@@ -1139,11 +1139,12 @@ m_can_close_in(struct monst *mtmp)
    it with, while shooting would take a launcher it doesn't have in hand?
    Then other monsters have to wait: drawing the launcher for one of them
    costs the move, and so does putting it away again for the hero, which
-   dochug() does on the next one. (A pet's shots are dog_move()'s business) */
+   dochug() does on the next one. A pet counts as a peaceful monster here:
+   it fights the hero only under Conflict */
 boolean
 m_keeps_melee_weapon(struct monst *mtmp)
 {
-    if (mtmp->mtame || (mtmp->mpeaceful && !Conflict)
+    if ((mtmp->mpeaceful && !Conflict)
         || !attacktype(mtmp->data, AT_WEAP)
         /* the same reach as in dochug() */
         || dist2(mtmp->mx, mtmp->my, mtmp->mux, mtmp->muy) > 8)
