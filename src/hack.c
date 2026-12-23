@@ -4133,10 +4133,13 @@ pooleffects(
                                  : DISMOUNT_GENERIC);
                 /* dismount_steed()'s float_down() met the water or lava
                    here, unless the chain kept the hero's own levitation
-                   back; then the hero meets it below, unmounted, as
-                   spoteffects() drops such a hero over open air */
-                if (!(tethered && u_at(sx, sy) && !u.uinwater
-                      && (HLevitation || ELevitation)
+                   back, or a wall of water or lava did, where it stops
+                   short whether or not the hero has any; then the hero
+                   meets it below, unmounted, as spoteffects() drops such
+                   a hero over open air */
+                if (!(u_at(sx, sy) && !u.uinwater
+                      && ((BLevitation & FROMOUTSIDE) != 0L
+                          || (tethered && (HLevitation || ELevitation)))
                       && is_pool_or_lava(sx, sy))) {
                     /* dismount_steed() -> float_down() -> pickup()
                        (float_down doesn't do autopickup on Air or

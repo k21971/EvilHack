@@ -896,13 +896,11 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
     struct rm *lev;
     int ltyp, dmg = 0, otyp = 0;
 
-    if (!isok(x, y)) {
+    if (*range == 0) {
+        return FALSE; /* previous step wants to stop now */
+    } else if (!isok(x, y)) {
         You_feel("the spirits holding you back.");
         return FALSE;
-    } else if (!in_out_region(x, y)) {
-        return FALSE;
-    } else if (*range == 0) {
-        return FALSE; /* previous step wants to stop now */
     }
     nhUse(otyp);
     via_jumping = (EWwalking & I_SPECIAL) != 0L;
@@ -1049,6 +1047,11 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
         }
     }
 
+    /* only now that nothing is in the way does the hero enter or leave gas
+       clouds and the like; a flight that stops short changes nothing */
+    if (!in_out_region(x, y))
+        return FALSE;
+
     /* caller has already determined that dragging the ball is allowed;
        if ball is carried we might still need to drag the chain */
     if (Punished) {
@@ -1104,6 +1107,11 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
                    && !flight_slip) {
             Norep("You move over %s.", an(is_moat(x, y) ? "moat" : "pool"));
         }
+    } else if (levl[x][y].typ == LAVAWALL) {
+        /* a wall of lava is flown into as well: the flight ends in it, and
+           the landing (hurtle(), or teleds() for a jump) burns the hero */
+        *range = 0;
+        return TRUE;
     } else if (is_lava(x, y) && !stopping_short && !flight_slip) {
         Norep("You move over some lava.");
     } else if (is_open_air(x, y) && !stopping_short && !flight_slip) {
@@ -1240,7 +1248,10 @@ mhurtle_step(genericptr_t arg, coordxy x, coordxy y)
             newsym(mon->mx, mon->my);
         } else {
             /* steed is hurtling, move hero which will also move steed;
+               the rider enters or leaves gas clouds and the like too, and
                a carried ball's chain comes along, as in hurtle_step() */
+            if (!in_out_region(x, y))
+                return FALSE;
             if (Punished) {
                 int bc_control;
                 coordxy ballx, bally, chainx, chainy;
@@ -1254,6 +1265,9 @@ mhurtle_step(genericptr_t arg, coordxy x, coordxy y)
             u_on_newpos(x, y);
             newsym(u.ux0, u.uy0); /* update old position */
             vision_recalc(0); /* new location => different lines of sight */
+            /* a wall of water or lava blocks the rider's own flight */
+            if (levl[u.ux0][u.uy0].typ != levl[x][y].typ)
+                switch_terrain();
             /* the rider may have been carried into or out of a shop or
                other special room, as in hurtle_step(); a shopkeeper
                roused by the arrival gets a move, which can be a blow
@@ -1266,7 +1280,8 @@ mhurtle_step(genericptr_t arg, coordxy x, coordxy y)
         flush_screen(1);
         nh_delay_output();
         set_apparxy(mon);
-        if (is_waterwall(x, y))
+        /* a wall of water or lava is flown into, not through */
+        if (is_waterwall(x, y) || levl[x][y].typ == LAVAWALL)
             return FALSE;
         res = mintrap(mon, HURTLING);
         /* a trap can kill without saying so (fire melting the ice
@@ -1446,8 +1461,12 @@ hurtle_core(
         coordxy lx = u.ux, ly = u.uy;
 
         /* a hero who slipped can move, so drown() gives the chance to
-           crawl out; one sent flying is still helpless and gets none */
-        if (slipped && is_pool(u.ux, u.uy) && !u.uinwater
+           crawl out; one sent flying is still helpless and gets none
+           (a tiny hero can drown in shallow water too) */
+        if (slipped && !u.uinwater
+            && (is_pool(u.ux, u.uy)
+                || (is_damp_terrain(u.ux, u.uy)
+                    && verysmall(gy.youmonst.data)))
             && !(Levitation || Flying || Wwalking))
             can_move_again();
         /* the flight has no square before this one: a landing that
@@ -1467,6 +1486,7 @@ void
 mhurtle(struct monst *mon, int dx, int dy, int range)
 {
     coord mc, cc;
+    boolean ridden = (mon == u.usteed);
 
     /* nor does the steed a praying hero rides go anywhere */
     if (mon == u.usteed && u.uinvulnerable)
@@ -1562,6 +1582,12 @@ mhurtle(struct monst *mon, int dx, int dy, int range)
         (void) mintrap(mon, FORCEBUNGLE);
     if (!DEADMONSTER(mon))
         (void) minliquid(mon);
+    /* a wall of water or lava that took the steed has the rider next, whom
+       dismount_steed() leaves standing in it: its float_down() does nothing
+       where the terrain blocks levitation */
+    if (ridden && !u.usteed && !u.uinwater
+        && (BLevitation & FROMOUTSIDE) != 0L && is_pool_or_lava(u.ux, u.uy))
+        (void) pooleffects(FALSE);
     return;
 }
 
