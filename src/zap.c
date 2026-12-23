@@ -825,7 +825,8 @@ bhitm(struct monst *mtmp, struct obj *otmp)
     case SPE_CURE_SICKNESS:
         if (mtmp->msick || mtmp->mdiseased || mtmp->mwither) {
             wake = FALSE;
-            if (canseemon(mtmp)) {
+            /* a mimic stays hidden, so don't name it */
+            if (canseemon(mtmp) && !disguised_as_non_mon(mtmp)) {
                 if (mtmp->msick || mtmp->mdiseased)
                     pline_mon(mtmp, "%s is no longer ill.", Monnam(mtmp));
                 if (mtmp->mwither)

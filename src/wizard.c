@@ -717,8 +717,10 @@ clonewiz(void)
 {
     struct monst *mtmp2;
 
-    if ((mtmp2 = makemon(&mons[PM_WIZARD_OF_YENDOR], u.ux, u.uy, MM_NOWAIT))
-        != 0) {
+    /* no appear message, since the clone has no disguise yet and the
+       line would name the Wizard */
+    if ((mtmp2 = makemon(&mons[PM_WIZARD_OF_YENDOR], u.ux, u.uy,
+                         MM_NOWAIT | MM_NOMSG)) != 0) {
         mtmp2->msleeping = mtmp2->mtame = mtmp2->mpeaceful = 0;
         if (!u.uhave.amulet && rn2(2)) { /* give clone a fake */
             (void) add_to_minv(mtmp2,

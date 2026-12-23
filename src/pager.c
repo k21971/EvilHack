@@ -602,7 +602,11 @@ look_at_monster(
         lookat_clause(buf, ", entangled", reserve);
     if (canseemon(mtmp) && !Blind) {
         if (accurate || program_state.gameover) {
-            if ((mtmp->misc_worn_check & W_ARMOR) != 0L) {
+            /* the gear of a monster that is posing as another kind would
+               give it away */
+            boolean disguised = disguised_as_mon(mtmp);
+
+            if (!disguised && (mtmp->misc_worn_check & W_ARMOR) != 0L) {
                 int base_ac = 0, arm_ct = 0;
                 long atype;
                 struct obj *otmp;
@@ -624,7 +628,7 @@ look_at_monster(
                                      : base_ac < 6 ? "light " : "");
                 lookat_clause(buf, clause, reserve);
             }
-            if (MON_WEP(mtmp)) {
+            if (!disguised && MON_WEP(mtmp)) {
                 Snprintf(clause, sizeof clause, ", wielding %s",
                          ansimpleoname(MON_WEP(mtmp)));
                 if (MON_WEP2(mtmp))
