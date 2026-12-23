@@ -13,6 +13,7 @@ staticfn const char *breathwep_name(int);
 staticfn boolean drop_throw(struct obj *, boolean, coordxy, coordxy);
 staticfn boolean blocking_terrain(coordxy, coordxy);
 staticfn void return_from_mtoss(struct monst *, struct obj *, boolean);
+staticfn boolean ammo_in_chain(struct obj *, struct obj *);
 staticfn boolean prefers_launcher(struct monst *) NONNULLARG1;
 
 #define URETREATING(x, y) \
@@ -71,19 +72,30 @@ rnd_hallublast(void)
     return ROLL_FROM(hallublasts);
 }
 
+/* is there ammunition for 'launcher' among these objects or in a container
+   a monster can open? */
+staticfn boolean
+ammo_in_chain(struct obj *chain, struct obj *launcher)
+{
+    struct obj *otmp;
+
+    for (otmp = chain; otmp; otmp = otmp->nobj) {
+        if (ammo_and_launcher(otmp, launcher))
+            return TRUE;
+        if (Is_container(otmp) && otmp->cobj && !mon_container_shut(otmp)
+            && ammo_in_chain(otmp->cobj, launcher))
+            return TRUE;
+    }
+    return FALSE;
+}
+
 boolean
 m_has_launcher_and_ammo(struct monst *mtmp)
 {
     struct obj *mwep = MON_WEP(mtmp);
 
-    if (mwep && is_launcher(mwep)) {
-        struct obj *otmp;
-
-        for (otmp = mtmp->minvent; otmp; otmp = otmp->nobj)
-            if (ammo_and_launcher(otmp, mwep))
-                return TRUE;
-    }
-    return FALSE;
+    return (boolean) (mwep && is_launcher(mwep)
+                      && ammo_in_chain(mtmp->minvent, mwep));
 }
 
 /* hero is hit by something other than a monster (though it could be a
@@ -1488,6 +1500,12 @@ thrwmm(struct monst *mtmp, struct monst *mtarg)
 
     /* Polearms won't be applied by monsters against other monsters */
     if (mtmp->weapon_check == NEED_WEAPON || !MON_WEP(mtmp)) {
+        /* a monster with a breath or a gaze can get here with the hero
+           next to it; it doesn't draw a bow then, nor does any for lack of
+           something to shoot (see thrwmu()) */
+        if (m_keeps_melee_weapon(mtmp)
+            || (MON_WEP(mtmp) && !select_rwep(mtmp)))
+            goto done;
         mtmp->weapon_check = NEED_RANGED_WEAPON;
         /* mon_wield_item resets weapon_check as appropriate */
         if (mon_wield_item(mtmp) != 0)
@@ -1891,6 +1909,11 @@ thrwmu(struct monst *mtmp)
             if (closing_in)
                 return FALSE;
         }
+        /* mon_wield_item() also draws a launcher there is nothing to shoot
+           with; don't put a weapon away for that, or dochug() would draw
+           it again when the hero is near but out of reach */
+        if (MON_WEP(mtmp) && !select_rwep(mtmp))
+            return FALSE;
         mtmp->weapon_check = NEED_RANGED_WEAPON;
         /* mon_wield_item resets weapon_check as appropriate */
         if (mon_wield_item(mtmp) != 0)

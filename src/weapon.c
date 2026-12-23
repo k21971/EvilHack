@@ -2084,6 +2084,7 @@ mon_wield_item(struct monst *mon)
         boolean keep_mw = (mw_tmp && mw_tmp->otyp == obj->otyp
                            && !better_wielded_copy(mon, obj, mw_tmp,
                                                    mdef));
+        boolean from_offhand, trade;
 
         /* if weapon is in a container, extract it first (uses turn);
            a copy that won't be swapped in (below) is taken out only
@@ -2143,18 +2144,29 @@ mon_wield_item(struct monst *mon)
             mon->weapon_check = NO_WEAPON_WANTED;
             return 1;
         }
+        /* a weapon that is in the other hand already takes no time, and the
+           two trade places if the one in the main hand can be used there */
+        from_offhand = (obj == MON_WEP2(mon));
+        trade = (from_offhand && mw_tmp && can_dual_wield(mon)
+                 && offhand_candidate(mon, mw_tmp));
         mon->mw = obj; /* wield obj */
-        setmnotwielded(mon, mw_tmp);
+        if (!trade)
+            setmnotwielded(mon, mw_tmp);
         /* if promoting the secondary weapon to primary, clear mw2 in
            place; skip setmnotwielded2 because its end_burn would
            extinguish a lit artifact only for the begin_burn below to
            immediately re-fire it, producing a duplicate "stops
            shining"/"shines" message pair. The W_SWAPWEP bit goes
            now too, or the wield message below would describe the
-           weapon as an "alternate weapon; not wielded" */
-        if (obj == MON_WEP2(mon)) {
+           weapon as an "alternate weapon; not wielded". The same goes
+           for the old primary when it moves to the other hand */
+        if (from_offhand) {
             MON_NOWEP2(mon);
             obj->owornmask &= ~W_SWAPWEP;
+        }
+        if (trade) {
+            mon->mw2 = mw_tmp;
+            mw_tmp->owornmask = W_SWAPWEP;
         }
         mon->weapon_check = NEED_WEAPON;
         if (canseemon(mon)) {
@@ -2203,11 +2215,13 @@ mon_wield_item(struct monst *mon)
         /* if primary is two-handed, clear any secondary */
         if (mon_bimanual(mon, obj) && MON_WEP2(mon))
             setmnotwielded2(mon, MON_WEP2(mon));
-        /* try to wield secondary weapon if capable */
-        if (can_dual_wield(mon) && !MON_WEP2(mon))
-            (void) mon_wield_offhand(mon);
+        /* try to wield secondary weapon if capable; that one comes out of
+           the pack */
+        if (can_dual_wield(mon) && !MON_WEP2(mon)
+            && mon_wield_offhand(mon) != 0)
+            return 1;
 
-        return 1;
+        return from_offhand ? 0 : 1;
     }
     mon->weapon_check = NEED_WEAPON;
     return 0;

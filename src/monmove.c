@@ -1135,6 +1135,28 @@ m_can_close_in(struct monst *mtmp)
     return FALSE;
 }
 
+/* is mtmp close enough to fight the hero hand to hand, with something to do
+   it with, while shooting would take a launcher it doesn't have in hand?
+   Then other monsters have to wait: drawing the launcher for one of them
+   costs the move, and so does putting it away again for the hero, which
+   dochug() does on the next one. (A pet's shots are dog_move()'s business) */
+boolean
+m_keeps_melee_weapon(struct monst *mtmp)
+{
+    if (mtmp->mtame || (mtmp->mpeaceful && !Conflict)
+        || !attacktype(mtmp->data, AT_WEAP)
+        /* the same reach as in dochug() */
+        || dist2(mtmp->mx, mtmp->my, mtmp->mux, mtmp->muy) > 8)
+        return FALSE;
+    /* select_missile() sets gp.propellor */
+    if (!select_missile(mtmp) || !gp.propellor || Is_pseudoobj(gp.propellor)
+        || gp.propellor == MON_WEP(mtmp))
+        return FALSE;
+    if (!monnear(mtmp, mtmp->mux, mtmp->muy) && !m_can_close_in(mtmp))
+        return FALSE;
+    return (boolean) (select_hwep(mtmp) != 0);
+}
+
 /* returns 1 if monster died moving, 0 otherwise */
 /* The whole dochugw/m_move/distfleeck/mfndpos section is serious spaghetti
  * code. --KAA
@@ -1148,6 +1170,7 @@ dochug(struct monst *mtmp)
     struct obj *otmp;
     boolean panicattk = FALSE;
     boolean held_fire = FALSE; /* the ranged scan held its fire at you */
+    boolean innate_ranged; /* has breath, spit, gaze or the like ready */
 
     /*
      * PHASE ONE: Pre-movement adjustments
@@ -1529,21 +1552,35 @@ dochug(struct monst *mtmp)
        Pets skip this scan entirely; their ranged combat runs inside
        dog_move where the petstrat orders, acceptable_pet_target and
        friendly-fire gates all apply */
+    innate_ranged = (((attacktype(mdat, AT_BREA) || attacktype(mdat, AT_SPIT))
+                      && !mtmp->mbreath_attk)
+                     || (((attacktype(mdat, AT_GAZE)
+                           && mdat != &mons[PM_MEDUSA])
+                          || attacktype(mdat, AT_SCRE)
+                          || (attacktype(mdat, AT_MAGC)
+                              && (attacktype_fordmg(mdat, AT_MAGC,
+                                                    AD_ANY)->adtyp
+                                  <= AD_LOUD)))
+                         && !mtmp->mspec_used));
     if (!mtmp->mtame && !m_flees_with_amulet(mtmp)
-        && ((((attacktype(mdat, AT_BREA) || attacktype(mdat, AT_SPIT))
-              && !mtmp->mbreath_attk)
-             || (((attacktype(mdat, AT_GAZE) && mdat != &mons[PM_MEDUSA])
-                  || attacktype(mdat, AT_SCRE)
-                  || (attacktype(mdat, AT_MAGC)
-                      && (attacktype_fordmg(mdat, AT_MAGC, AD_ANY)->adtyp
-                          <= AD_LOUD)))
-                 && !mtmp->mspec_used))
+        && (innate_ranged
             /* a polearm doesn't count: the hero is too close for this scan
                when one is in reach, and it never works on a monster */
             || (attacktype(mdat, AT_WEAP) && select_missile(mtmp) != 0)
             || find_offensive(mtmp))
         && mtmp->mlstmv != svm.moves) {
         struct monst *mtmp2 = mfind_target(mtmp);
+
+        /* mattackm() uses no wands or other items, so having one is no
+           reason to go for another monster here; without a spell, a
+           missile or a look for it the move would be wasted */
+        if (mtmp2 && mtmp2 != &gy.youmonst && !innate_ranged
+            && (m_keeps_melee_weapon(mtmp)
+                || (!attacktype(mdat, AT_MAGC) && !attacktype(mdat, AT_GAZE)
+                    && !attacktype(mdat, AT_SCRE)
+                    && !(attacktype(mdat, AT_WEAP)
+                         && select_missile(mtmp)))))
+            mtmp2 = (struct monst *) 0;
 
         /* the > value is important here - if it's not just right,
            the attacking monster can get stuck in a loop switching
