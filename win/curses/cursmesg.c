@@ -795,7 +795,7 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
 #ifdef PDCURSES
         ch = wgetch(win);
 #else
-        ch = curses_read_char();
+        ch = curses_read_text_char();
 #endif
         curs_set(0);
 

@@ -357,22 +357,33 @@ curses_character_input_dialog(const char *prompt, const char *choices,
             break;
         }
 
-        if (digit(answer) && accept_count) {
-            if (answer != '0') {
-                yn_number = curses_get_count(answer);
+        /* a count, typed as is or after '#'; 0 means "no" */
+        if (accept_count && (digit(answer) || answer == '#')) {
+            int endkey;
 
-                if (iflags.wc_popup_dialog) {
-                    curses_count_window(NULL);
-                    touchwin(askwin);
-                    wrefresh(askwin);
-                }
-                /* ESC ended the count: drop it and read on, never hand
-                   a negative count to the core; the ESC was pushed back
-                   and cancels the prompt on the next read */
-                if (yn_number < 0L) {
-                    yn_number = 0L;
-                    continue;
-                }
+            yn_number = curses_get_count((answer == '#') ? 0 : answer,
+                                         &endkey);
+
+            if (iflags.wc_popup_dialog) {
+                curses_count_window(NULL);
+                touchwin(askwin);
+                wrefresh(askwin);
+            }
+            /* ESC ended the count: drop it and read on, never hand
+               a negative count to the core; the ESC was pushed back
+               and cancels the prompt on the next read */
+            if (yn_number < 0L) {
+                yn_number = 0L;
+                continue;
+            }
+            /* the key that ended the count belongs to it and isn't an
+               answer to whatever gets asked next; as in tty, one that
+               doesn't accept the count drops it (0 is a mouse click) */
+            if (!endkey || (lowc((char) endkey) != 'y'
+                            && !strchr(" \r\n", (char) endkey))) {
+                curses_nhbell();
+                yn_number = 0L;
+                continue;
             }
             answer = '#';
             break;
@@ -1678,7 +1689,7 @@ menu_get_selections(WINDOW *win, nhmenu *menu, int how)
             if (curletter > 0 && curletter < 256
                 && isdigit(curletter) && !selectors[curletter]
                 && !groupaccels[curletter]) {
-                count = curses_get_count(curletter);
+                count = curses_get_count(curletter, (int *) 0);
                 /* after count, we know some non-digit is already pending */
                 curletter = curses_getch();
                 count_letter = (count > 0L) ? curletter : '\0';

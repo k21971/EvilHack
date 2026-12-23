@@ -153,6 +153,7 @@ extern boolean curses_map_borders(int *sx, int *sy, int *ex, int *ey,
 extern int curses_getch(void);
 extern int curses_read_char(void);
 extern int curses_read_poskey(void);
+extern int curses_read_text_char(void);
 extern void curses_toggle_color_attr(WINDOW *win, int color, int attr,
                                      int onoff);
 extern void curses_menu_color_attr(WINDOW *, int, int, int);
@@ -171,7 +172,7 @@ extern void curses_prehousekeeping(void);
 extern void curses_posthousekeeping(void);
 extern void curses_view_file(const char *filename, boolean must_exist);
 extern void curses_rtrim(char *str);
-extern long curses_get_count(int first_digit);
+extern long curses_get_count(int first_digit, int *lastkey);
 extern attr_t curses_convert_attr(int attr);
 extern int curses_convert_keys(int key);
 extern int curses_get_mouse(coordxy *mousex, coordxy *mousey, int *mod);

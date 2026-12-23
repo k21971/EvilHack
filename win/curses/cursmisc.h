@@ -13,6 +13,7 @@
 int curses_getch(void);
 int curses_read_char(void);
 int curses_read_poskey(void);
+int curses_read_text_char(void);
 boolean curses_has_256color(void);
 void curses_toggle_color_attr(WINDOW *win, int color, int attr, int onoff);
 void curses_menu_color_attr(WINDOW *win, int color, int attr, int onoff);
@@ -31,7 +32,7 @@ void curses_prehousekeeping(void);
 void curses_posthousekeeping(void);
 void curses_view_file(const char *filename, boolean must_exist);
 void curses_rtrim(char *str);
-long curses_get_count(int first_digit);
+long curses_get_count(int first_digit, int *lastkey);
 attr_t curses_convert_attr(int attr);
 int curses_convert_keys(int key);
 int curses_get_mouse(coordxy *mousex, coordxy *mousey, int *mod);

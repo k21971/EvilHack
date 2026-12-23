@@ -27,7 +27,7 @@ static boolean modifiers_available = FALSE;
 static int modified(int ch);
 static void update_modifiers(void);
 static int parse_escape_sequence(int, boolean *);
-static int curses_read_char_internal(boolean);
+static int curses_read_char_internal(boolean, boolean);
 
 #define SS3 M(C('O')) /* 8-bit escape sequence initiator for VT number pad */
 
@@ -69,14 +69,16 @@ curses_getch(void)
 
 /* Read a character of input, or a mouse event */
 static int
-curses_read_char_internal(boolean allow_mouse)
+curses_read_char_internal(boolean allow_mouse, boolean for_text)
 {
-    int ch;
+    int ch, key;
 
     /* cancel message suppression; all messages have had a chance to be read */
     curses_got_input();
 
-    ch = curses_getch();
+    ch = key = curses_getch();
+    if (for_text && key == KEY_DC) /* delete-character edits the text */
+        return key;
 #ifdef NCURSES_MOUSE_VERSION
     if (!allow_mouse || ch != KEY_MOUSE) {
         ch = curses_convert_keys(ch);
@@ -84,6 +86,15 @@ curses_read_char_internal(boolean allow_mouse)
 #else
     ch = curses_convert_keys(ch);
 #endif
+    /* an arrow, a function key or the like has beeped and become ESC,
+       which would throw away the text typed so far; hand over the key
+       itself, for the caller to ignore */
+    if (for_text && ch == '\033' && key > 255
+#ifdef KEY_RESIZE
+        && key != KEY_RESIZE
+#endif
+        )
+        ch = key;
 
     if (ch == 0) {
         ch = '\033'; /* map NUL to ESC since nethack doesn't expect NUL */
@@ -102,14 +113,22 @@ curses_read_char_internal(boolean allow_mouse)
 int
 curses_read_char(void)
 {
-    return curses_read_char_internal(FALSE);
+    return curses_read_char_internal(FALSE, FALSE);
 }
 
 /* Read a key or a position input from the user */
 int
 curses_read_poskey(void)
 {
-    return curses_read_char_internal(TRUE);
+    return curses_read_char_internal(TRUE, FALSE);
+}
+
+/* Read a character for a line of text; a key that isn't text comes back as
+   its own KEY_xxx code instead of ESC */
+int
+curses_read_text_char(void)
+{
+    return curses_read_char_internal(FALSE, TRUE);
 }
 
 boolean
@@ -771,10 +790,12 @@ curses_rtrim(char *str)
 
 
 /* Read numbers until non-digit is encountered, and return number
-in int form. */
+in int form.  The key that ended it goes into *lastkey, or is pushed back
+for the next read if lastkey is Null (a menu, where it selects what the
+count is for); ESC, which cancels the count, is always pushed back. */
 
 long
-curses_get_count(int first_digit)
+curses_get_count(int first_digit, int *lastkey)
 {
     int current_char;
     long current_count = 0L;
@@ -792,7 +813,10 @@ curses_get_count(int first_digit)
 
     /* push the key back as a byte: get_count() returns a char, and
        0xFF pushed back as -1 would be read as ERR */
-    ungetch((int) (uchar) current_char);
+    if (lastkey)
+        *lastkey = (int) (uchar) current_char;
+    if (!lastkey || current_char == '\033')
+        ungetch((int) (uchar) current_char);
     if (current_char == '\033') {     /* Cancelled with escape */
         current_count = -1;
     }
