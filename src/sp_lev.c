@@ -5027,7 +5027,9 @@ lspo_door(lua_State *L)
         room_door tmpd;
 
         tmpd.secret = (dspec.typ == D_SECRET) ? 1 : 0;
-        tmpd.mask = msk;
+        /* D_SECRET is not a door state; the door behind it is a closed one,
+           as in sel_set_door() */
+        tmpd.mask = tmpd.secret ? D_CLOSED : msk;
         tmpd.pos = get_table_int_opt(L, "pos", -1);
         tmpd.wall = walldirs2i[get_table_option(L, "wall", "all", walldirs)];
         tmpd.material = dspec.material;
