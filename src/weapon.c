@@ -948,7 +948,7 @@ staticfn struct obj *find_silver_recurse(struct monst *, struct obj *,
                                          struct monst *, boolean, boolean);
 staticfn struct obj *find_gem_recurse(struct monst *, struct obj *);
 staticfn boolean silver_foe(struct monst *);
-staticfn struct obj *select_rwep_core(struct monst *, boolean);
+staticfn struct obj *select_rwep_core(struct monst *, boolean, boolean);
 staticfn struct monst *mon_melee_target(struct monst *);
 staticfn struct monst *hwep_target(struct monst *);
 staticfn struct obj *select_hwep_vs(struct monst *, struct monst *);
@@ -1363,7 +1363,7 @@ select_polearm(struct monst *mtmp)
 struct obj *
 select_rwep(struct monst *mtmp)
 {
-    return select_rwep_core(mtmp, !gm.mtarget);
+    return select_rwep_core(mtmp, !gm.mtarget, TRUE);
 }
 
 /* select_rwep() without the polearm, which with the hero close by comes
@@ -1371,12 +1371,30 @@ select_rwep(struct monst *mtmp)
 struct obj *
 select_missile(struct monst *mtmp)
 {
-    return select_rwep_core(mtmp, FALSE);
+    return select_rwep_core(mtmp, FALSE, TRUE);
 }
 
-/* the body of select_rwep() and select_missile() */
+/* select_missile() for a target beyond the reach of an aklys's tether; a
+   pet's next target can be farther off than the hero is */
+struct obj *
+select_far_missile(struct monst *mtmp)
+{
+    return select_rwep_core(mtmp, FALSE, FALSE);
+}
+
+/* the aklys a monster would throw at a target within the tether's reach */
+struct obj *
+select_tethered(struct monst *mtmp)
+{
+    return oselect(mtmp, AKLYS);
+}
+
+/* the body of select_rwep(), select_missile() and select_far_missile() */
 staticfn struct obj *
-select_rwep_core(struct monst *mtmp, boolean polearm_ok)
+select_rwep_core(
+    struct monst *mtmp,
+    boolean polearm_ok,
+    boolean tether_ok) /* False: pass over throw-and-return weapons */
 {
     struct obj *otmp;
     struct obj *mwep;
@@ -1430,7 +1448,8 @@ select_rwep_core(struct monst *mtmp, boolean polearm_ok)
         coordxy tx = gm.mtarget ? gm.mtarget->mx : mtmp->mux,
                 ty = gm.mtarget ? gm.mtarget->my : mtmp->muy;
 
-        if (!mindless(mtmp->data) && !is_animal(mtmp->data) && !mweponly
+        if (tether_ok
+            && !mindless(mtmp->data) && !is_animal(mtmp->data) && !mweponly
             && dist2(mtmp->mx, mtmp->my, tx, ty) <= arw->range
             && couldsee(mtmp->mx, mtmp->my)) {
             /* hated instance materials are rejected by oselect() */

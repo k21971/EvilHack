@@ -4301,6 +4301,8 @@ extern void searmsg(struct monst *, struct monst *, struct obj *,
 extern struct obj *select_polearm(struct monst *) NONNULLARG1;
 extern struct obj *select_rwep(struct monst *) NONNULLARG1;
 extern struct obj *select_missile(struct monst *) NONNULLARG1;
+extern struct obj *select_far_missile(struct monst *) NONNULLARG1;
+extern struct obj *select_tethered(struct monst *) NONNULLARG1;
 extern boolean monmightthrowwep(struct obj *) NONNULLARG1;
 extern struct obj *select_hwep(struct monst *) NONNULLARG1;
 extern boolean better_wielded_copy(struct monst *, struct obj *,

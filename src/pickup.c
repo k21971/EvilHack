@@ -5275,6 +5275,8 @@ m_stash_items(struct monst *mon, boolean creation)
     struct obj *wep = (struct obj *) 0, *hwep = (struct obj *) 0;
     struct obj *rwep = (struct obj *) 0, *proj = (struct obj *) 0;
     struct obj *offwep = (struct obj *) 0, *pole = (struct obj *) 0;
+    struct obj *tether = (struct obj *) 0;
+    struct obj *farproj = (struct obj *) 0, *farwep = (struct obj *) 0;
 
     /* hard to use a bag without hands */
     if (nohands(mon->data))
@@ -5322,6 +5324,17 @@ m_stash_items(struct monst *mon, boolean creation)
            the hero is */
         proj = select_missile(mon);
         rwep = gp.propellor;
+        /* the choice above depends on whether the hero is within the
+           reach of an aklys's tether, but a pet's target can be nearer or
+           farther than that; keep the aklys and what goes to a farther
+           target too, or they would be put away and taken out by turns */
+        if (!creation) {
+            tether = select_tethered(mon);
+            if (proj && autoreturn_weapon(proj)) {
+                farproj = select_far_missile(mon);
+                farwep = gp.propellor;
+            }
+        }
         pole = select_polearm(mon);
         /* keep what would go in an empty off hand; a copy of the
            wielded type pulled out of the bag for that hand would
@@ -5337,6 +5350,7 @@ m_stash_items(struct monst *mon, boolean creation)
             || obj->owornmask
             || obj == wep || obj == hwep || obj == rwep || obj == proj
             || obj == offwep || obj == pole
+            || obj == tether || obj == farproj || obj == farwep
             /* a copy of the wielded type that mon_wield_item() would
                swap in; hwep is a random pick among such copies, so
                without this, a copy taken out of the bag to be wielded

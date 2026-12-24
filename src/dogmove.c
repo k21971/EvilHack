@@ -337,6 +337,8 @@ droppables(struct monst *mon)
      */
     static struct obj dummy;
     struct obj *obj, *wep, *pickaxe, *unihorn, *key, *hwep, *proj, *rwep;
+    struct obj *tether = (struct obj *) 0;
+    struct obj *farproj = (struct obj *) 0, *farwep = (struct obj *) 0;
     boolean intelligent = TRUE;
 
     dummy = cg.zeroobj;
@@ -354,6 +356,16 @@ droppables(struct monst *mon)
        if it needs one but has none */
     rwep = attacktype(mon->data, AT_WEAP) ? gp.propellor
                                           : &pseudoobj[pseudo_hands];
+    /* that choice depends on whether the hero is within the reach of an
+       aklys's tether, but the pet's target can be nearer or farther; it
+       needs the aklys and what goes to a farther target too */
+    if (attacktype(mon->data, AT_WEAP)) {
+        tether = select_tethered(mon);
+        if (proj && autoreturn_weapon(proj)) {
+            farproj = select_far_missile(mon);
+            farwep = gp.propellor;
+        }
+    }
 
     if (is_animal(mon->data) || mindless(mon->data)) {
         /* won't hang on to any objects of these types */
@@ -440,7 +452,11 @@ droppables(struct monst *mon)
         if (!obj->owornmask && obj != wep && obj != MON_WEP2(mon)
             && (!intelligent
                 || (obj != rwep
-                    && obj != proj && obj != hwep
+                    && obj != proj && obj != hwep && obj != tether
+                    && obj != farproj && obj != farwep
+                    && !ammo_and_launcher(obj, farwep)
+                    && (farwep != &pseudoobj[pseudo_hands]
+                        || (!is_ammo(obj) && !is_launcher(obj)))
                     && !would_prefer_hwep(mon, obj) /* cursed item in hand? */
                     && !would_prefer_rwep(mon, obj)
                     && (rwep != &pseudoobj[pseudo_hands]
