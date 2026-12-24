@@ -34,6 +34,7 @@ staticfn void garlic_breath(struct monst *);
 staticfn boolean fprefx(struct obj *);
 staticfn void fpostfx(struct obj *);
 staticfn int bite(void);
+staticfn boolean decay_spoils(struct obj *);
 staticfn int edibility_prompts(struct obj *);
 staticfn boolean spill_floor_meal(struct obj *) NONNULLARG1;
 staticfn int doeat_nonfood(struct obj *);
@@ -2462,7 +2463,9 @@ eatcorpse(
 
     if (!tp && !nonrotting_corpse(mnum) && (otmp->orotten || !rn2(7))) {
         if (rottenfood(otmp)) {
-            otmp->orotten = TRUE;
+            /* a degree of decay, 1 to 3; keep a higher one */
+            if (!otmp->orotten)
+                otmp->orotten = 1;
             otmp = touchfood(otmp);
             if (!otmp)
                 return 2; /* gone; doeat() mustn't read it again */
@@ -3311,6 +3314,21 @@ leather_cover(struct obj *otmp)
 }
 #endif
 
+/* is otmp food that has decayed, and of a kind that can taste rotten for
+   it? must match the tests in eatcorpse() and doeat(); rust on a tin, or
+   on iron that a metallivore eats, is the same bits and does nothing */
+staticfn boolean
+decay_spoils(struct obj *otmp)
+{
+    if (!otmp->orotten || otmp->oclass != FOOD_CLASS)
+        return FALSE;
+    if (otmp->otyp == CORPSE)
+        return (boolean) !nonrotting_corpse(otmp->corpsenm);
+    if (otmp->otyp == TIN || otmp->otyp == FORTUNE_COOKIE)
+        return FALSE;
+    return (boolean) (!nonrotting_food(otmp->otyp) || otmp->cursed);
+}
+
 /*
  * return 0 if the food was not dangerous.
  * return 1 if the food was dangerous and you chose to stop.
@@ -3381,7 +3399,7 @@ edibility_prompts(struct obj *otmp)
         Snprintf(buf, sizeof buf,
                  "%s like %s could be very harmful for gnomes!",
                  foodsmell, it_or_they);
-    } else if ((otmp->orotten || (cadaver && rotted > 3L))
+    } else if ((decay_spoils(otmp) || (cadaver && rotted > 3L))
                && !(!Upolyd && Race_if(PM_DRAUGR))) {
         /* Rotten (draugr find rot appetizing, no warning) */
         Snprintf(buf, sizeof buf, "%s like %s could be rotten!",
@@ -3865,7 +3883,8 @@ doeat(void)
                                         > (otmp->blessed ? 50L : 30L)
                                  && (otmp->orotten || !rn2(7))))) {
             if (rottenfood(otmp)) {
-                otmp->orotten = TRUE;
+                if (!otmp->orotten) /* (see eatcorpse()) */
+                    otmp->orotten = 1;
                 dont_start = TRUE;
             }
             /* a last rotten crumb is not worth a meal: it is just gone */

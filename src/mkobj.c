@@ -4375,8 +4375,11 @@ obj_absorb(struct obj **obj1, struct obj **obj2)
                 otmp1->rknown = otmp2->rknown = 0;
             if (otmp1->greased != otmp2->greased)
                 otmp1->greased = otmp2->greased = 0;
-            if (otmp1->orotten || otmp2->orotten)
-                otmp1->orotten = otmp2->orotten = 1;
+            /* orotten is a degree of decay; the worse one spreads */
+            if (otmp1->orotten < otmp2->orotten)
+                otmp1->orotten = otmp2->orotten;
+            else
+                otmp2->orotten = otmp1->orotten;
             o1wt = otmp1->oeaten ? otmp1->oeaten : otmp1->owt;
             o2wt = otmp2->oeaten ? otmp2->oeaten : otmp2->owt;
             /* averaging the relative ages is less likely to overflow

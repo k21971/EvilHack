@@ -1089,6 +1089,8 @@ dighole(boolean pit_only, boolean by_magic, coord *cc)
         deltrap_with_ammo(ttmp, DELTRAP_DESTROY_AMMO);
         ttmp = (struct trap *) 0;
         newsym(dig_x, dig_y);
+        /* as when dig() sets one off with a tool */
+        pline("Boom!");
         explode(dig_x, dig_y, 0, 20 + d(3, 6), TRAP_EXPLODE, EXPL_MAGICAL);
         newsym(dig_x, dig_y);
     } else if (is_lava(dig_x, dig_y) || is_damp_terrain(dig_x, dig_y)) {
