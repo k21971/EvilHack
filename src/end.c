@@ -1581,15 +1581,15 @@ done(int how)
         if (u.uswallow)
             expels(u.ustuck, u.ustuck->data, TRUE);
         /* the new form's armor layout may differ: a piece coming off
-           stays on; one still going on (it fits the new form) finishes
-           when its delay runs out. A sleep or a paralysis dies with the
-           old body, but as after savelife() it lasts until the next turn,
-           so that a prayer or a theft under way gets its end */
-        if (!don_in_progress()) {
+           stays on; one still going on (it fits the new form) gets its
+           effects when the hero can move again. A sleep or a paralysis
+           dies with the old body, but as after savelife() it lasts until
+           the next turn, so that a prayer or a theft under way gets its
+           end */
+        if (!don_in_progress())
             cancel_don();
-            if (gm.multi < -1)
-                gm.multi = -1;
-        }
+        if (gm.multi < -1)
+            gm.multi = -1;
         return;
     }
 

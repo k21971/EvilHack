@@ -456,7 +456,7 @@ steal(struct monst *mtmp, char *objnambuf)
     /* monkey_business: true iff an animal or rogue is doing the thievery */
     boolean monkey_business = (is_animal(mtmp->data) || is_rogue(mtmp->data)),
             seen = canspotmon(mtmp),
-            was_doffing, was_punished = Punished;
+            was_doffing, busy, was_punished = Punished;
 
     if (objnambuf)
         *objnambuf = '\0';
@@ -673,10 +673,19 @@ steal(struct monst *mtmp, char *objnambuf)
             armordelay = objects[otmp->otyp].oc_delay;
             if (olddelay > 0 && olddelay < armordelay)
                 armordelay = olddelay;
-            if (monkey_business || unresponsive()) {
+            /* a prayer, a disguise, a meal being digested or an earlier
+               theft still has to come to its end, and undressing would
+               take its place; dressing has been stopped above */
+            busy = (gm.multi < 0 && ga.afternmv != 0);
+            /* the hero is undressing for this same thief already */
+            if (busy && ga.afternmv == stealarm
+                && gs.stealmid == mtmp->m_id && !monkey_business)
+                return 0;
+            if (monkey_business || unresponsive() || busy) {
                 /* animals usually don't have enough patience to take off
-                   items which require extra time; unconscious or paralyzed
-                   hero can't be charmed into taking off his own armor */
+                   items which require extra time; unconscious, paralyzed
+                   or busy hero can't be charmed into taking off his own
+                   armor */
                 if (armordelay >= 1 && !olddelay && rn2(10))
                     goto cant_take;
                 worn_item_removal(mtmp, otmp);

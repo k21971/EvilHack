@@ -2740,7 +2740,7 @@ stop_donning(
     char buf[BUFSZ];
     struct obj *otmp;
     boolean putting_on;
-    int result = 0;
+    int timeleft, result = 0;
 
     for (otmp = gi.invent; otmp; otmp = otmp->nobj)
         if ((otmp->owornmask & W_ARMOR) && donning(otmp))
@@ -2757,6 +2757,8 @@ stop_donning(
         finish_don();
         return 0;
     }
+    /* how long the piece would still have taken; cancel_don() clears it */
+    timeleft = dressing_delay() ? (int) -gm.multi : 0;
     /* cancel_don() looks at afternmv; it can also cancel doffing */
     cancel_don();
     if (gm.multi < 0) {
@@ -2775,7 +2777,7 @@ stop_donning(
                 thesimpleoname(otmp));
     } else {
         buf[0] = '\0';   /* silently stop doffing stolenobj */
-        result = (int) -gm.multi; /* remember this before calling unmul() */
+        result = timeleft;
     }
     unmul(buf);
     /* while putting on, item becomes worn immediately but side-effects are
