@@ -1914,6 +1914,13 @@ thrwmu(struct monst *mtmp)
            it again when the hero is near but out of reach */
         if (MON_WEP(mtmp) && !select_rwep(mtmp))
             return FALSE;
+        /* nor for a launcher (select_rwep() has set gp.propellor) while the
+           hero is within two squares and the monster can step up: it would
+           have to be put away again there; polearms have their own rule */
+        if (MON_WEP(mtmp) && !is_pole(MON_WEP(mtmp)) && !adjacent
+            && gp.propellor && is_launcher(gp.propellor)
+            && m_keeps_melee_weapon(mtmp))
+            return FALSE;
         mtmp->weapon_check = NEED_RANGED_WEAPON;
         /* mon_wield_item resets weapon_check as appropriate */
         if (mon_wield_item(mtmp) != 0)

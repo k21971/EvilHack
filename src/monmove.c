@@ -31,6 +31,9 @@ staticfn void m_worm_nomove(struct monst *) NONNULLARG1;
 staticfn boolean mon_slowed_by_sewage(struct monst *);
 staticfn boolean leppie_avoidance(struct monst *);
 staticfn void leppie_stash(struct monst *);
+staticfn boolean propellor_in_hand(struct monst *) NONNULLARG1;
+staticfn boolean m_shoots_in_hand(struct monst *) NONNULLARG1;
+staticfn boolean m_archer_closes_in(struct monst *) NONNULLARG1;
 staticfn int m_balks_at_approaching(int, struct monst *);
 staticfn boolean stuff_prevents_passage(struct monst *);
 staticfn int vamp_shift(struct monst *, struct permonst *, boolean);
@@ -1135,6 +1138,19 @@ m_can_close_in(struct monst *mtmp)
     return FALSE;
 }
 
+/* is the launcher that select_rwep() or select_missile() has just put in
+   gp.propellor in mtmp's hand, or another one of its type? Which of two
+   copies they name is partly a roll of the dice, and mon_wield_item()
+   doesn't trade one for the other unless it is better */
+staticfn boolean
+propellor_in_hand(struct monst *mtmp)
+{
+    struct obj *mwep = MON_WEP(mtmp);
+
+    return (boolean) (mwep && gp.propellor && !Is_pseudoobj(gp.propellor)
+                      && gp.propellor->otyp == mwep->otyp);
+}
+
 /* is mtmp close enough to fight the hero hand to hand, with something to do
    it with, while shooting would take a launcher it doesn't have in hand?
    Then other monsters have to wait: drawing the launcher for one of them
@@ -1151,11 +1167,47 @@ m_keeps_melee_weapon(struct monst *mtmp)
         return FALSE;
     /* select_missile() sets gp.propellor */
     if (!select_missile(mtmp) || !gp.propellor || Is_pseudoobj(gp.propellor)
-        || gp.propellor == MON_WEP(mtmp))
+        || propellor_in_hand(mtmp))
         return FALSE;
     if (!monnear(mtmp, mtmp->mux, mtmp->muy) && !m_can_close_in(mtmp))
         return FALSE;
     return (boolean) (select_hwep(mtmp) != 0);
+}
+
+/* is mtmp holding a launcher with something to shoot, and wouldn't it draw
+   anything else (a polearm, an aklys) for an attack from a distance? */
+staticfn boolean
+m_shoots_in_hand(struct monst *mtmp)
+{
+    /* nothing is thrown or shot on the Rogue level, see mattacku() */
+    if (Is_rogue_level(&u.uz) || !m_has_launcher_and_ammo(mtmp))
+        return FALSE;
+    /* select_rwep() sets gp.propellor */
+    return (boolean) (select_rwep(mtmp) != 0 && gp.propellor
+                      && (Is_pseudoobj(gp.propellor)
+                          || propellor_in_hand(mtmp)));
+}
+
+/* is the hero a step short of being next to an archer that could fight hand
+   to hand as well? It doesn't back away then: it shoots a hero who has just
+   moved and steps up to one who hasn't, launcher in hand, and dochug() has
+   it draw the other weapon once the hero is next to it. One without such a
+   weapon, or that can't step up, keeps its distance */
+staticfn boolean
+m_archer_closes_in(struct monst *mtmp)
+{
+    struct obj *hwep;
+
+    if (dist2(mtmp->mx, mtmp->my, mtmp->mux, mtmp->muy) > 8
+        || monnear(mtmp, mtmp->mux, mtmp->muy)
+        || !m_shoots_in_hand(mtmp))
+        return FALSE;
+    /* it can't let go of a cursed launcher, and an artifact one is
+       select_hwep()'s pick too */
+    if ((mwelded(MON_WEP(mtmp)) && mtmp->data != &mons[PM_INFIDEL])
+        || (hwep = select_hwep(mtmp)) == 0 || is_launcher(hwep))
+        return FALSE;
+    return m_can_close_in(mtmp);
 }
 
 /* returns 1 if monster died moving, 0 otherwise */
@@ -1530,10 +1582,12 @@ dochug(struct monst *mtmp)
             && !((mtmp->mtrapped || mtmp->mentangled
                   || is_stationary(mdat))
                  && !nearby && select_rwep(mtmp))
-            /* an archer that can't step up to you (bars, water) keeps its
-               bow, or thrwmu() would have to draw it again every time */
+            /* an archer keeps its bow until you are next to it, or
+               thrwmu() would have to draw it again whenever you step back;
+               one that would draw something else for an attack from here
+               does so only when it can't step up to you (bars, water) */
             && !(!nearby && m_has_launcher_and_ammo(mtmp)
-                 && !m_can_close_in(mtmp))) {
+                 && (m_shoots_in_hand(mtmp) || !m_can_close_in(mtmp)))) {
             mtmp->weapon_check = NEED_HTH_WEAPON;
             if (mon_wield_item(mtmp) != 0)
                 return 0;
@@ -1574,9 +1628,10 @@ dochug(struct monst *mtmp)
 
         /* mattackm() uses no wands or other items, so having one is no
            reason to go for another monster here; without a spell, a
-           missile or a look for it the move would be wasted */
+           missile or a look for it the move would be wasted; an archer
+           that can fight the hero hand to hand does that first */
         if (mtmp2 && mtmp2 != &gy.youmonst && !innate_ranged
-            && (m_keeps_melee_weapon(mtmp)
+            && (m_keeps_melee_weapon(mtmp) || m_archer_closes_in(mtmp)
                 || (!attacktype(mdat, AT_MAGC) && !attacktype(mdat, AT_GAZE)
                     && !attacktype(mdat, AT_SCRE)
                     && !(attacktype(mdat, AT_WEAP)
@@ -1585,10 +1640,13 @@ dochug(struct monst *mtmp)
 
         /* the > value is important here - if it's not just right,
            the attacking monster can get stuck in a loop switching
-           back and forth between its melee weapon and launcher */
+           back and forth between its melee weapon and launcher; an
+           archer that has its launcher in hand and keeps it is safe */
         if (mtmp2 && mtmp2 != mtmp
             && (mtmp2 != &gy.youmonst
-                || dist2(mtmp->mx, mtmp->my, mtmp->mux, mtmp->muy) > 8)) {
+                || dist2(mtmp->mx, mtmp->my, mtmp->mux, mtmp->muy) > 8
+                /* a hero who stands still gets it hand to hand instead */
+                || (u.umoved && m_archer_closes_in(mtmp)))) {
             if (mtmp2 == &gy.youmonst) {
                 /* mattacku() returns nonzero only when the attacker died */
                 res = mattacku(mtmp) ? M_ATTK_AGR_DIED : M_ATTK_MISS;
@@ -1606,9 +1664,12 @@ dochug(struct monst *mtmp)
             if (mtmp2 == &gy.youmonst && gm.mheld_fire && u.umoved
                 && !m_next2u(mtmp)
                 /* a digger holding a launcher that steps into rock would
-                   swap pick and launcher every move */
+                   swap pick and launcher every move; this close to you, on
+                   open ground, it doesn't dig, see mon_allowflags() */
                 && !(racial_tunnels(mtmp) && racial_needspick(mtmp)
-                     && MON_WEP(mtmp) && is_launcher(MON_WEP(mtmp))))
+                     && MON_WEP(mtmp) && is_launcher(MON_WEP(mtmp))
+                     && dist2(mtmp->mx, mtmp->my,
+                              mtmp->mux, mtmp->muy) > 8))
                 held_fire = TRUE;
             else
                 return 0; /* that was our move for the round */
@@ -2130,7 +2191,7 @@ m_balks_at_approaching(int oldappr, struct monst *mtmp)
 
     /* has ammo+launcher */
     if (m_has_launcher_and_ammo(mtmp))
-        return -1;
+        return m_archer_closes_in(mtmp) ? oldappr : -1;
 
     /* a distance attack, a polearm or a throw-and-return weapon earns
        no keep-away here; M3_SKITTISH, tested in m_move(), picks the
@@ -3121,7 +3182,8 @@ m_move(struct monst *mtmp, int after)
         if (appr == 1 && leppie_avoidance(mtmp))
             appr = -1;
 
-        /* hostiles with a launcher and ammo try to stay away */
+        /* hostiles with a launcher and ammo try to stay away until the
+           hero is close */
         appr = m_balks_at_approaching(appr, mtmp);
 
         /* ... unless they are currently berserk */
