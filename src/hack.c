@@ -4899,10 +4899,12 @@ check_special_room(boolean newlev)
             if (rt == COURT || rt == SWAMP || rt == MORGUE || rt == ZOO
                 || rt == GARDEN)
                 for (mtmp = fmon; mtmp; mtmp = mtmp->nmon) {
+                    coordxy mx = mtmp->mx, my = mtmp->my;
+
                     if (DEADMONSTER(mtmp))
                         continue;
-                    if (!isok(mtmp->mx,mtmp->my)
-                        || roomno != (int) levl[mtmp->mx][mtmp->my].roomno)
+                    if (!isok(mx, my)
+                        || roomno != (int) levl[mx][my].roomno - ROOMOFFSET)
                         continue;
                     /* plants and ents stay rooted where they are */
                     if (!Stealth && !rn2(3)

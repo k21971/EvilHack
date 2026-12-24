@@ -450,9 +450,12 @@ mk_mplayer(struct permonst *ptr, coordxy x, coordxy y, boolean special,
     if ((mtmp = makemon(ptr, x, y,
                         (special ? (MM_NOMSG | MM_NONAME)
                                  : MM_NONAME) | mmflags)) != 0) {
-        mtmp->m_lev = (special ? (ascending ? rn1(16, 15)
-                                            : min(30, u.ulevel + rn1(4, 4)))
-                               : rnd(16));
+        /* min() evaluates its arguments twice, so roll first */
+        int mlev = !special ? rnd(16)
+                   : ascending ? rn1(16, 15)
+                     : u.ulevel + rn1(4, 4);
+
+        mtmp->m_lev = min(30, mlev);
         mtmp->mhp = mtmp->mhpmax = d((int) mtmp->m_lev, 10)
                                    + (ascending ? (30 + rnd(30)) : 30);
         if (ascending) {
