@@ -467,16 +467,17 @@ fixuporacle(struct monst *oracle)
         if (goodpos(cc.x, cc.y, oracle, NO_MM_FLAGS)
             || enexto_core_mon(&cc, cc.x, cc.y, oracle, NO_MM_FLAGS)) {
             rloc_to(oracle, cc.x, cc.y);
-            o_ridx = isok(oracle->mx, oracle->my)
-                     ? levl[oracle->mx][oracle->my].roomno - ROOMOFFSET
-                     : -1;
         }
-        /* [if her room is already full, she might end up outside;
+        /* if she's in her room, mark it as such; not by room number,
+           because she can be in a chamber within it that has its own.
+           [if her room is already full, she might end up outside;
            that's ok, next hero just won't get any welcome message,
            same as used to happen before this fixup was introduced] */
+        if (isok(oracle->mx, oracle->my)
+            && inside_room_or_subroom(&svr.rooms[ridx],
+                                      oracle->mx, oracle->my))
+            svr.rooms[ridx].rtype = DELPHI;
     }
-    if (ridx == o_ridx) /* if she's in her room, mark it as such */
-        svr.rooms[ridx].rtype = DELPHI;
     return TRUE; /* keep oracle in new bones file */
 }
 

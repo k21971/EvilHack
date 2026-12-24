@@ -4550,8 +4550,12 @@ monstinroom(struct permonst *mdat, int roomno)
     for (mtmp = fmon; mtmp; mtmp = mtmp->nmon) {
         if (DEADMONSTER(mtmp))
             continue;
+        /* a room within this room has a number of its own; the Oracle can
+           be in one */
         if (mtmp->data == mdat
-            && strchr(in_rooms(mtmp->mx, mtmp->my, 0), roomno + ROOMOFFSET))
+            && (strchr(in_rooms(mtmp->mx, mtmp->my, 0), roomno + ROOMOFFSET)
+                || inside_room_or_subroom(&svr.rooms[roomno],
+                                          mtmp->mx, mtmp->my)))
             return mtmp;
     }
     return (struct monst *) 0;

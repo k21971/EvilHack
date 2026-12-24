@@ -1081,6 +1081,21 @@ inside_room(struct mkroom *croom, coordxy x, coordxy y)
                       && y >= croom->ly - 1 && y <= croom->hy + 1);
 }
 
+/* is <x,y> inside croom or a room within it? A room with others inside is
+   irregular, so inside_room() goes by its number, and theirs differ */
+boolean
+inside_room_or_subroom(struct mkroom *croom, coordxy x, coordxy y)
+{
+    int i;
+
+    if (inside_room(croom, x, y))
+        return TRUE;
+    for (i = 0; i < croom->nsubrooms; i++)
+        if (inside_room_or_subroom(croom->sbrooms[i], x, y))
+            return TRUE;
+    return FALSE;
+}
+
 /* return a coord c inside mkroom croom, but not in a subroom.
    returns TRUE if any such space found.
    can return a non-accessible location, eg. inside a wall
