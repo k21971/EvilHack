@@ -7818,7 +7818,10 @@ m_respond_support(struct monst *mtmp)
 void
 m_respond(struct monst *mtmp)
 {
-    if (mtmp->data->msound == MS_SHRIEK && !um_dist(mtmp->mx, mtmp->my, 1))
+    /* a shrieker shrieks by itself only next to the hero, but at any
+       distance when the hero's action reaches it */
+    if (mtmp->data->msound == MS_SHRIEK
+        && (!svc.context.mon_moving || !um_dist(mtmp->mx, mtmp->my, 1)))
         m_respond_shrieker(mtmp);
     /* dochug() calls this every turn the blob moves; it should only
        respond when the hero's action reaches it */
