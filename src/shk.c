@@ -116,8 +116,10 @@ staticfn long stolen_value_core(struct obj *, coordxy, coordxy, boolean,
                                 boolean, boolean) NONNULLARG1;
 staticfn long corpsenm_price_adj(struct obj *);
 staticfn long getprice(struct obj *, boolean);
+staticfn struct bill_x *cost_on_bill(struct obj *, struct monst *, uchar,
+                                    long *);
 staticfn void shk_names_obj(struct monst *, struct obj *, const char *, long,
-                          const char *);
+                          const char *, const char *);
 staticfn boolean inherits(struct monst *, int, int, boolean);
 staticfn void set_repo_loc(struct monst *);
 staticfn struct obj *bp_to_obj(struct bill_x *);
@@ -2614,7 +2616,7 @@ dopayobj(
                           consumed
                               ? "paid for %s at a cost of %ld gold piece%s.%s"
                               : "bought %s for %ld gold piece%s.%s",
-                          ltmp, "");
+                          ltmp, "", (const char *) 0);
     }
 
     /* restore obj to original state */
@@ -2726,7 +2728,7 @@ buy_container(
         container->unpaid = container->no_charge = unpaidcontainer ? 1 : 0;
         shk_names_obj(shkp, container,
                       "bought %s for %ld gold piece%s.%s",
-                      totalcost, "");
+                      totalcost, "", (const char *) 0);
         container->unpaid = 0;
         /* one that a pet holds, or that lies on the shop's floor, stays
            marked as the hero's */
@@ -3930,6 +3932,32 @@ alter_cost(
     return;
 }
 
+/* for unpaid_cost(): what shkp asks for unp_obj goes into *amt_p; returns
+   its bill entry, Null when only something inside it is unpaid */
+staticfn struct bill_x *
+cost_on_bill(
+    struct obj *unp_obj,
+    struct monst *shkp,
+    uchar cost_type,
+    long *amt_p)
+{
+    struct bill_x *bp = onbill(unp_obj, shkp, TRUE);
+    long amt = *amt_p;
+
+    if (bp) {
+        amt = bp->price;
+        if (cost_type != COST_SINGLEOBJ) {
+            /* use quan rather than get_pricing_units -- glob weight
+               should already be factored into bp->price */
+            amt *= unp_obj->quan;
+        }
+    }
+    if (cost_type == COST_CONTENTS && Has_contents(unp_obj))
+        amt = contained_cost(unp_obj, shkp, amt, FALSE, TRUE);
+    *amt_p = amt;
+    return bp;
+}
+
 /* called from doinv(invent.c) for inventory of unpaid objects */
 long
 unpaid_cost(
@@ -3937,7 +3965,7 @@ unpaid_cost(
     uchar cost_type) /* COST_NOCONTENTS, COST_CONTENTS, or COST_SINGLEOBJ */
 {
     struct bill_x *bp = (struct bill_x *) 0;
-    struct monst *shkp = 0;
+    struct monst *shkp = 0, *otherkp;
     char *shop;
     long amt = 0L;
 
@@ -3958,19 +3986,19 @@ unpaid_cost(
 #endif
     for (shop = u.ushops; *shop; shop++) {
         if ((shkp = shop_keeper(*shop)) != 0) {
-            if ((bp = onbill(unp_obj, shkp, TRUE))) {
-                amt = bp->price;
-                if (cost_type != COST_SINGLEOBJ) {
-                    /* use quan rather than get_pricing_units -- glob weight
-                       should already be factored into bp->price */
-                    amt *= unp_obj->quan;
-                }
-            }
-            if (cost_type == COST_CONTENTS && Has_contents(unp_obj))
-                amt = contained_cost(unp_obj, shkp, amt, FALSE, TRUE);
+            bp = cost_on_bill(unp_obj, shkp, cost_type, &amt);
             if (bp || (!unp_obj->unpaid && amt))
                 break;
         }
+    }
+    /* the hero needn't be in the shop whose bill it is on (settling up on
+       the doorstep, say); when no bill has it, shkp stays as it was */
+    if (!bp && (unp_obj->unpaid || !amt)
+        && (otherkp = obj_billed_by(unp_obj,
+                                    (cost_type == COST_CONTENTS))) != 0) {
+        shkp = otherkp;
+        amt = 0L;
+        bp = cost_on_bill(unp_obj, shkp, cost_type, &amt);
     }
 
     /* onbill() gave no message if unexpected problem occurred */
@@ -4102,9 +4130,11 @@ shk_names_obj(
     struct obj *obj,
     const char *fmt, /* "%s %ld %s %s", doname(obj), amt, plur(amt), arg */
     long amt,
-    const char *arg)
+    const char *arg,
+    const char *sold_with) /* what to add to the name of a container that
+                            * is being sold; Null for everything else */
 {
-    char *obj_name, fmtbuf[BUFSZ];
+    char *obj_name, fmtbuf[BUFSZ], namebuf[BUFSZ];
     boolean was_unknown = !obj->dknown;
 
     observe_object(obj);
@@ -4120,6 +4150,13 @@ shk_names_obj(
         makeknown(obj->otyp);
     }
     obj_name = paydoname(obj);
+    /* paydoname() calls the hero's own container "the contents of" it */
+    if (sold_with
+        && !strncmp(obj_name, the_contents_of, sizeof the_contents_of - 1)) {
+        Snprintf(namebuf, sizeof namebuf, "%s%s",
+                 obj_name + sizeof the_contents_of - 1, sold_with);
+        obj_name = namebuf;
+    }
     /* Use an alternate message when extra information is being provided */
     if (was_unknown) {
         Sprintf(fmtbuf, "%%s; you %s", fmt);
@@ -4317,17 +4354,12 @@ splitbill(struct obj *obj, struct obj *otmp)
     /* otmp has been split off from obj */
     struct bill_x *bp;
     long tmp;
-    struct monst *shkp = shop_keeper(*u.ushops);
+    /* his bill is his wherever he stands, and wherever the hero does, so
+       one who has stepped out of his shop still gets the new piece */
+    struct monst *shkp = obj_billed_by(obj, FALSE);
 
-    /* his bill is his wherever he stands, so one who has stepped out
-       of his shop still gets the new piece */
-    if (!shkp) {
-        impossible("splitbill: no resident shopkeeper??");
-        return;
-    }
-    bp = onbill(obj, shkp, FALSE);
-    if (!bp) {
-        impossible("splitbill: not on bill?");
+    if (!shkp || (bp = onbill(obj, shkp, FALSE)) == 0) {
+        impossible("splitbill: not on any bill?");
         return;
     }
     if (bp->bquan < otmp->quan) {
@@ -4426,6 +4458,27 @@ unbill_for_shk(struct obj *obj, struct monst *shkp)
         for (otmp = obj->cobj; otmp; otmp = otmp->nobj)
             value += unbill_for_shk(otmp, shkp);
     return value;
+}
+
+/* take obj, and whatever unpaid it holds, off the bill it is on, whichever
+   shopkeeper's that is; the hero can be on a wall that two shops share, or
+   outside the shop */
+void
+unbill_obj(struct obj *obj)
+{
+    struct monst *shkp;
+    struct obj *otmp;
+
+    while ((shkp = obj_billed_by(obj, TRUE)) != 0)
+        (void) unbill_for_shk(obj, shkp);
+    if (obj->unpaid) {
+        impossible("unbill_obj: unpaid object not on any bill");
+        obj->unpaid = 0;
+    }
+    if (Has_contents(obj))
+        for (otmp = obj->cobj; otmp; otmp = otmp->nobj)
+            if (is_unpaid(otmp))
+                unbill_obj(otmp);
 }
 
 /* unbill_for_shk() for goods in another shopkeeper's shop, which the hero
@@ -4872,6 +4925,7 @@ sellobj(
     boolean saleitem, cgold = FALSE, container = Has_contents(obj);
     boolean isgold = (obj->oclass == COIN_CLASS);
     boolean only_partially_your_contents = FALSE;
+    const char *sold_with = (const char *) 0; /* for shk_names_obj() */
 
     if (!*u.ushops) /* do cheapest exclusion test first */
         return;
@@ -4993,6 +5047,10 @@ sellobj(
         return;
     }
 
+    /* the container itself is being sold, not only what is in it */
+    if (container && ltmp)
+        sold_with = cltmp ? and_its_contents : "";
+
     shkmoney = money_cnt(shkp->minvent);
     if (!shkmoney) {
         char c, qbuf[BUFSZ];
@@ -5015,15 +5073,20 @@ sellobj(
             c = 'n';
 
         if (c == 'y') {
+            /* as for a sale for gold, below: a container whose contents
+               are all the shopkeeper wants stays the hero's */
+            if (container)
+                dropped_container(obj, shkp, TRUE);
+            if (!obj->unpaid && !saleitem)
+                obj->no_charge = 1;
+            subfrombill(obj, shkp);
             shk_names_obj(shkp, obj,
                           ((gs.sell_how != SELL_NORMAL)
                            ? "traded %s for %ld zorkmid%s in %scredit."
                     : "relinquish %s and acquire %ld zorkmid%s in %scredit."),
-                          tmpcr, (eshkp->credit > 0L) ? "additional " : "");
+                          tmpcr, (eshkp->credit > 0L) ? "additional " : "",
+                          sold_with);
             eshkp->credit += tmpcr;
-            if (container)
-                dropped_container(obj, shkp, TRUE);
-            subfrombill(obj, shkp);
         } else {
             if (c == 'q')
                 gs.sell_response = 'n';
@@ -5048,6 +5111,8 @@ sellobj(
                 /* number of items owned by you (total - shksc) */
                 yourc = count_contents(obj, TRUE, TRUE, TRUE, TRUE) - shksc;
                 only_partially_your_contents = shksc && yourc;
+                if (only_partially_your_contents && cltmp)
+                    sold_with = ltmp ? " and some items inside" : "";
             }
             /*
                "<shk> offers * for ..." query formatting.
@@ -5135,7 +5200,7 @@ sellobj(
                          ? "sold some items inside %s for %ld gold piece%s.%s"
                          : "sold %s for %ld gold piece%s.%s")
             : "relinquish %s and receive %ld gold piece%s in compensation.%s",
-                          offer, "");
+                          offer, "", sold_with);
             break;
         default:
             impossible("invalid sell response");

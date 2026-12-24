@@ -786,11 +786,14 @@ void
 bill_dummy_object(struct obj *otmp)
 {
     struct obj *dummy;
+    struct monst *shkp = (struct monst *) 0;
+    char saveushops[5]; /* sized like u.ushops[] */
     long cost = 0L;
 
     if (otmp->unpaid) {
         cost = unpaid_cost(otmp, COST_SINGLEOBJ);
-        subfrombill(otmp, shop_keeper(*u.ushops));
+        shkp = obj_billed_by(otmp, FALSE);
+        unbill_obj(otmp);
     }
     dummy = newobj();
     *dummy = *otmp;
@@ -805,7 +808,15 @@ bill_dummy_object(struct obj *otmp)
        of the source obj's lit state */
     dummy->lamplit = 0;
     dummy->owornmask = 0L; /* dummy object is not worn */
+    /* addtobill() goes by the shop the hero is in; what came off some
+       shopkeeper's bill goes back onto that one */
+    Strcpy(saveushops, u.ushops);
+    if (shkp) {
+        u.ushops[0] = ESHK(shkp)->shoproom;
+        u.ushops[1] = '\0';
+    }
     addtobill(dummy, FALSE, TRUE, TRUE);
+    Strcpy(u.ushops, saveushops);
     if (cost && dummy->where != OBJ_DELETED)
         alter_cost(dummy, -cost);
     /* no_charge is only valid for some locations */

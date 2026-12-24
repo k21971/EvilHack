@@ -269,9 +269,9 @@ breakchestlock(struct obj *box, boolean destroyit)
                 /* only one of the stack is destroyed, but stolen_value()
                    prices the whole stack and takes the hero's mark off it;
                    split the one off, which also splits the bill if the
-                   stack is on it */
+                   stack is on one */
                 if (costly
-                    && (!otmp->unpaid || onshopbill(otmp, shkp, TRUE))) {
+                    && (!otmp->unpaid || obj_billed_by(otmp, FALSE))) {
                     struct obj *broken = splitobj(otmp, 1L);
 
                     otmp->nobj = (struct obj *) 0; /* not in any list */
@@ -279,7 +279,7 @@ breakchestlock(struct obj *box, boolean destroyit)
                                          TRUE);
                     obfree(broken, (struct obj *) 0);
                 } else {
-                    /* on some other bill; price it as a stack of one */
+                    /* on no bill at all; price it as a stack of one */
                     if (costly) {
                         long save_quan = otmp->quan;
 

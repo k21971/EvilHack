@@ -604,10 +604,9 @@ container_impact_dmg(
                 /* only one of a stack breaks, but stolen_value() prices
                    the whole stack and takes the hero's mark off it; split
                    the one off, which also splits the bill if the stack is
-                   on it (splitbill() asks the shopkeeper tested here) */
+                   on one (splitbill() looks for the same shopkeeper) */
                 if (otmp->quan > 1L
-                    && (!otmp->unpaid
-                        || onshopbill(otmp, shop_keeper(*u.ushops), TRUE)))
+                    && (!otmp->unpaid || obj_billed_by(otmp, FALSE)))
                     otmp = splitobj(otmp, 1L);
                 if (hers)
                     otmp->no_charge = 1;

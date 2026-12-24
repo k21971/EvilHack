@@ -254,7 +254,7 @@ stealarm(void)
                         || distu(mtmp->mx, mtmp->my) > 2)
                         goto botm; /* (could just use 'break' here) */
                     if (otmp->unpaid)
-                        subfrombill(otmp, shop_keeper(*u.ushops));
+                        unbill_obj(otmp);
                     freeinv(otmp);
                     pline("%s steals %s!", Monnam(mtmp), doname(otmp));
                     (void) mpickobj(mtmp, otmp); /* may free otmp */
@@ -771,7 +771,7 @@ steal(struct monst *mtmp, char *objnambuf)
         mtmp->mavenge = 1;
 
     if (otmp->unpaid)
-        subfrombill(otmp, shop_keeper(*u.ushops));
+        unbill_obj(otmp);
     freeinv(otmp);
 
     /* if we just gave a message about removing a worn item and there have
@@ -832,17 +832,11 @@ mpickobj_core(struct monst *mtmp, struct obj *otmp, boolean already_had)
         gk.kickedobj = 0;
     /* an unpaid item can be on the floor; if a monster picks it up, take
        it off the shop bill - but not when the hero's pet does: he still
-       owes for what it carries, the same as for what he handed it; the
-       shopkeeper is looked up by his bill first, because a pet can have
-       put the item down away from its shop */
-    if (!mtmp->mtame && is_unpaid(otmp)) {
-        struct monst *shkp = obj_billed_by(otmp, TRUE);
-
-        if (!shkp)
-            shkp = find_objowner(otmp, otmp->ox, otmp->oy);
-        if (shkp)
-            subfrombill(otmp, shkp);
-    }
+       owes for what it carries, the same as for what he handed it; it
+       goes by the bills, not by the square, because a pet can have put
+       the item down away from its shop */
+    if (!mtmp->mtame && is_unpaid(otmp))
+        unbill_obj(otmp);
     /* don't want hidden light source inside the monster; assumes that
        engulfers won't have external inventories; whirly monsters cause
        the light to be extinguished rather than letting it shine through */
@@ -994,7 +988,7 @@ stealamulet(struct monst *mtmp)
         /* format the name before freeing inventory */
         Strcpy(buf, doname(otmp));
         if (otmp->unpaid)
-            subfrombill(otmp, shop_keeper(*u.ushops));
+            unbill_obj(otmp);
         freeinv(otmp);
         (void) mpickobj(mtmp, otmp); /* could merge and free otmp but won't */
         pline("%s steals %s!", Some_Monnam(mtmp), buf);
@@ -1023,7 +1017,7 @@ maybe_absorb_item(
         if (obj->owornmask)
             remove_worn_item(obj, TRUE);
         if (obj->unpaid)
-            subfrombill(obj, shop_keeper(*u.ushops));
+            unbill_obj(obj);
         if (cansee(mon->mx, mon->my)) {
             /* Some_Monnam() avoids "It pulls ... and absorbs it!"
                if hero can see the location but not the monster */

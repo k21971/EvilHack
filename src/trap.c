@@ -4888,7 +4888,19 @@ float_down_core(
         newsym(u.ux0, u.uy0);
         gv.vision_full_recalc = 1; /* in case the hero moved. */
         in_place = FALSE; /* dragged onto the ball's spot */
-        trap = btrap; /* the pit or hole the ball pulled the hero into */
+        /* the pull can end inside a shop, whose goods in the pit are to be
+           billed, or outside the one the hero was in */
+        land_x = u.ux, land_y = u.uy;
+        check_special_room(FALSE);
+        /* a shopkeeper roused by the arrival gets a move, which can mend
+           the floor or send the hero somewhere else; that set the hero
+           down too, except while dismounting (see below) */
+        if (!u_at(land_x, land_y) && !gi.in_steed_dismounting) {
+            encumber_msg();
+            return 1;
+        }
+        /* the pit or hole the ball pulled the hero into */
+        trap = btrap ? t_at(u.ux, u.uy) : (struct trap *) 0;
     }
     /* a dismount set the hero down on a new spot (teleds()), whose trap
        spoteffects() left for this pass */

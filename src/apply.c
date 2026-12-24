@@ -1330,7 +1330,7 @@ use_mirror(struct obj *obj)
         setnotworn(obj); /* in case mirror was wielded */
         /* as when stolen in melee, an unpaid mirror comes off the bill */
         if (obj->unpaid)
-            subfrombill(obj, shop_keeper(*u.ushops));
+            unbill_obj(obj);
         freeinv(obj);
         (void) mpickobj(mtmp, obj);
         if (!tele_restrict(mtmp))
