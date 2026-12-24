@@ -464,10 +464,13 @@
 #define extra_nasty(ptr) (((ptr)->mflags2 & M2_NASTY) != 0L)
 #define strongmonst(ptr) (((ptr)->mflags2 & M2_STRONG) != 0L)
 #define can_breathe(ptr) attacktype(ptr, AT_BREA)
-/* only ever applied to the hero, so the shell check is safe here */
-#define cantwield(ptr) \
-    (nohands(ptr) || verysmall(ptr)                 \
-     || Hidinshell || is_ent(ptr) || is_plant(ptr))
+/* a form that can't hold a weapon at all */
+#define form_cantwield(ptr) \
+    (nohands(ptr) || verysmall(ptr) || is_ent(ptr) || is_plant(ptr))
+/* only ever applied to the hero, so the shell check is safe here; a
+   tortle can't take up a weapon inside the shell, but keeps hold of the
+   one already in hand (see drop_weapon()) */
+#define cantwield(ptr) (form_cantwield(ptr) || Hidinshell)
 /* Does this type of monster have multiple weapon attacks?  If so,
    hero poly'd into this form can use two-weapon combat.  It used
    to just check mattk[1] and assume mattk[0], which was suitable

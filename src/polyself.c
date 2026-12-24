@@ -2137,8 +2137,12 @@ drop_weapon(int alone)
         /* !alone check below is currently superfluous but in the
          * future it might not be so if there are monsters which cannot
          * wear gloves but can wield weapons
+         *
+         * form_cantwield(), not cantwield(): set_uasmon() comes here
+         * for a change of lycanthropy too, and a tortle hiding in the
+         * shell still has the weapon in hand
          */
-        if (!alone || cantwield(gy.youmonst.data)) {
+        if (!alone || form_cantwield(gy.youmonst.data)) {
             candropwep = canletgo(uwep, "");
             candropswapwep = !u.twoweap || canletgo(uswapwep, "");
             if (alone) {
