@@ -2636,7 +2636,7 @@ fprefx(struct obj *otmp)
                 useup(otmp);
             else
                 useupf(otmp, 1L);
-            explode(u.ux, u.uy, BZ_M_SPELL(ZT_FIRE), d(3, 6), 0, EXPL_FIERY);
+            explode(u.ux, u.uy, BZ_U_SPELL(ZT_FIRE), d(3, 6), 0, EXPL_FIERY);
             return FALSE;
         } else if (otmp->corpsenm == NON_PM
                    && maybe_polyd(is_gnome(gy.youmonst.data),

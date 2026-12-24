@@ -1973,7 +1973,7 @@ hmon_hitmon_misc_obj(
                 int pre_hp = mon->mhp; /* for print_mon_wounded() */
 
                 useup_eggs(obj);
-                explode(mon->mx, mon->my, BZ_M_SPELL(ZT_FIRE), d(3, 6), 0,
+                explode(mon->mx, mon->my, BZ_U_SPELL(ZT_FIRE), d(3, 6), 0,
                         EXPL_FIERY);
                 /* the blast is this hit's damage, and the early return
                    skips the tail where a Healer senses it */

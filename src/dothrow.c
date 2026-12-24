@@ -3490,8 +3490,10 @@ breakobj(
     }
     if (!fracture)
         delobj(obj);
+    /* the hero answers for what the hero's own egg burns */
     if (explosion)
-        explode(x, y, BZ_M_SPELL(ZT_FIRE), d(3, 6), 0, EXPL_FIERY);
+        explode(x, y, hero_caused ? BZ_U_SPELL(ZT_FIRE) : BZ_M_SPELL(ZT_FIRE),
+                d(3, 6), 0, EXPL_FIERY);
     return 1;
 }
 
