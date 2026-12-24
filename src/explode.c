@@ -962,8 +962,12 @@ flung_spot_lands(
                 if (flung_obj_lands(otmp, x, y, scflags))
                     gold = quan;
             } else if (otmp->quan == quan) {
+                boolean was_unpaid = is_unpaid(otmp);
+
                 gold = flung_obj_lands(otmp, x, y, scflags);
-                flung_stock_leaves(otmp, x, y, scflags, heros);
+                /* unpaid goods have just been charged for */
+                if (!was_unpaid)
+                    flung_stock_leaves(otmp, x, y, scflags, heros);
                 if (!costly_spot(x, y))
                     no_charge_gone(otmp);
             }
@@ -1240,7 +1244,8 @@ scatter(
             }
             if (!flooreffects(stmp->obj, x, y, "land")) {
                 /* place_object() clears no_charge off the shop floor */
-                boolean heros = stmp->obj->no_charge;
+                boolean heros = stmp->obj->no_charge,
+                        was_unpaid = is_unpaid(stmp->obj);
 
                 /* settle the flags before stackobj() merges anything */
                 held_gold += flung_obj_lands(stmp->obj, x, y, scflags);
@@ -1265,8 +1270,10 @@ scatter(
                     }
                 }
                 place_object(stmp->obj, x, y);
-                /* other goods the hero's blast flings out (SHOP_BILL) */
-                flung_stock_leaves(stmp->obj, x, y, scflags, heros);
+                /* other goods the hero's blast flings out (SHOP_BILL);
+                   unpaid ones have just been charged for */
+                if (!was_unpaid)
+                    flung_stock_leaves(stmp->obj, x, y, scflags, heros);
                 if (!costly_spot(x, y))
                     no_charge_gone(stmp->obj);
                 stackobj(stmp->obj);

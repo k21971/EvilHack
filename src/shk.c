@@ -4866,7 +4866,7 @@ sellobj(
     struct obj *obj,
     coordxy x, coordxy y)
 {
-    struct monst *shkp;
+    struct monst *shkp, *other;
     struct eshk *eshkp;
     long ltmp = 0L, cltmp = 0L, gltmp = 0L, offer, shkmoney;
     boolean saleitem, cgold = FALSE, container = Has_contents(obj);
@@ -4880,6 +4880,15 @@ sellobj(
         return;
     if (!costly_spot(x, y))
         return;
+
+    /* what is on another shopkeeper's bill is settled with that one, as in
+       stolen_value_core(); it is the hero's own to sell here after that */
+    if (is_unpaid(obj) && (other = obj_billed_elsewhere(obj, shkp)) != 0) {
+        do {
+            owe_for_goods_lost(other, pay_off_bill(obj, other));
+        } while ((other = obj_billed_elsewhere(obj, shkp)) != 0);
+        set_heros_goods(obj, FALSE);
+    }
 
     if (obj->unpaid && !container && !isgold) {
         sub_one_frombill(obj, shkp);
