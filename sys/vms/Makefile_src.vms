@@ -739,7 +739,7 @@ $(TARGETPFX)monst.obj: monst.c $(CONFIG_H) $(INCL)permonst.h \
 		$(INCL)defsym.h $(INCL)color.h $(INCL)weight.h
 $(TARGETPFX)mplayer.obj: mplayer.c $(HACK_H)
 $(TARGETPFX)mthrowu.obj: mthrowu.c $(HACK_H)
-$(TARGETPFX)muse.obj: muse.c $(HACK_H)
+$(TARGETPFX)muse.obj: muse.c $(HACK_H) $(INCL)mfndpos.h
 $(TARGETPFX)music.obj: music.c $(HACK_H)
 $(TARGETPFX)nhlua.obj: nhlua.c $(HACK_H) $(INCL)dlb.h
 $(TARGETPFX)nhlsel.obj: nhlsel.c $(HACK_H) $(INCL)sp_lev.h

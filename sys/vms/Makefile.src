@@ -556,7 +556,7 @@ monst.obj :	monst.c $(CONFIG_H) $(INC)permonst.h $(INC)align.h \
 		$(INC)defsym.h $(INC)color.h
 mplayer.obj :	mplayer.c $(HACK_H)
 mthrowu.obj :	mthrowu.c $(HACK_H)
-muse.obj :	muse.c $(HACK_H)
+muse.obj :	muse.c $(HACK_H) $(INC)mfndpos.h
 music.obj :	music.c $(HACK_H) #interp.c
 o_init.obj :	o_init.c $(HACK_H)
 objects.obj :	objects.c $(CONFIG_H) $(INC)obj.h $(INC)objclass.h \

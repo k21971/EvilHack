@@ -1446,7 +1446,7 @@ $(TARGETPFX)monst.o: monst.c $(CONFIG_H) ../include/permonst.h \
 		../include/defsym.h ../include/color.h
 $(TARGETPFX)mplayer.o: mplayer.c $(HACK_H)
 $(TARGETPFX)mthrowu.o: mthrowu.c $(HACK_H)
-$(TARGETPFX)muse.o: muse.c $(HACK_H)
+$(TARGETPFX)muse.o: muse.c $(HACK_H) ../include/mfndpos.h
 $(TARGETPFX)music.o: music.c $(HACK_H)
 $(TARGETPFX)nhlua.o: nhlua.c $(HACK_H) ../include/dlb.h
 $(TARGETPFX)nhlsel.o: nhlsel.c $(HACK_H) ../include/sp_lev.h

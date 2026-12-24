@@ -3163,7 +3163,7 @@ $(OBJTTY)monst.o: monst.c $(CONFIG_H) $(INCL)align.h \
 		$(INCL)wintype.h
 $(OBJTTY)mplayer.o: mplayer.c $(HACK_H)
 $(OBJTTY)mthrowu.o: mthrowu.c $(HACK_H)
-$(OBJTTY)muse.o: muse.c $(HACK_H)
+$(OBJTTY)muse.o: muse.c $(HACK_H) $(INCL)mfndpos.h
 $(OBJTTY)music.o: music.c $(HACK_H)
 $(OBJTTY)nhlobj.o: nhlobj.c $(HACK_H) $(INCL)sp_lev.h
 $(OBJTTY)nhlsel.o: nhlsel.c $(HACK_H) $(INCL)sp_lev.h
@@ -3547,7 +3547,7 @@ $(OBJGUI)monst.o: monst.c $(CONFIG_H) $(INCL)align.h \
 		$(INCL)wintype.h
 $(OBJGUI)mplayer.o: mplayer.c $(HACK_H)
 $(OBJGUI)mthrowu.o: mthrowu.c $(HACK_H)
-$(OBJGUI)muse.o: muse.c $(HACK_H)
+$(OBJGUI)muse.o: muse.c $(HACK_H) $(INCL)mfndpos.h
 $(OBJGUI)music.o: music.c $(HACK_H)
 $(OBJGUI)nhlobj.o: nhlobj.c $(HACK_H) $(INCL)sp_lev.h
 $(OBJGUI)nhlsel.o: nhlsel.c $(HACK_H) $(INCL)sp_lev.h
