@@ -343,6 +343,15 @@ tracker; sNNN = port session.
   (ruled s410, BUG-3725, 48c262379). An archer that can't step up
   keeps its bow instead of drawing a melee weapon within two squares,
   the same way (ruled s410, BUG-3734, f72db4d28).
+- [x] An archer drawing its melee weapon as soon as the hero is two
+  squares off, and its bow again at three -> it keeps the bow until the
+  hero is next to it (at two squares it shoots a hero who has just
+  moved and steps up to one who stands), then the melee weapon until
+  the hero is three squares off. Neither 5.0's nor 0.9.3's rule (ruled
+  s415, BUG-3778, 92753c261).
+- [x] A monster with missiles holding its fire at a hero whose last step
+  was away from it -> only while he is still walking. Neither 5.0's nor
+  0.9.3's rule (ruled s415, BUG-3781, cdc573a3e).
 
 ### 2.3 Combat and magic rules -> master's
 

@@ -17,7 +17,31 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-23, session 414: UPSTREAM
+- Phase 2 status (refreshed 2026-12-24, session 415: THIEVES, FIRST
+  SCREENS, ARCHERS, A SHOP'S BAG. All four offered slices taken. (1) A
+  nymph's charm no longer takes the place of a failing prayer
+  (BUG-3771, ruled), a thief who catches the hero taking armor off
+  needs only the time that was left (BUG-3772; both vanilla's and
+  0.9.3's), and a hero who rises from the grave with armor half on is
+  free on the next turn (BUG-3773). (2) The reroll menu shows the AC
+  with nothing worn (BUG-3774, ruled), the tutorial's first screen the
+  right one (BUG-3775), and a missing rc file is reported once and not
+  blamed for the default file's errors (BUG-3776, 3777; all vanilla's).
+  (3) An archer with a melee weapon keeps its bow until the hero is
+  next to it, and the sword until he is three squares off (BUG-3778,
+  ruled three times; 49 of 49 moves lost before, none now, and
+  33 or 34 volleys instead of none). (4) A shop's bag of holding
+  that blows up charges once for unpaid goods in it (BUG-3779), and a
+  sack with another shop's goods is settled with that shop first
+  (BUG-3780, no way there known in play). (5) After the hand-off: a
+  monster with missiles holds its fire only while the hero is really
+  walking away, not after one step back (BUG-3781, ruled). Four review
+  passes, three MEDIUMs folded; two testers, each on the old build and
+  on new ones; no paniclog line but staged ones. BUG-3771 to 3773
+  (2d8a090a2), 3774 to 3777 (1648c485e), 3778 (92753c261), 3779 and 3780
+  (fbb07a467), 3781 (cdc573a3e). No row closed, one
+  minted. NEXT: as before, pick from the LOW rows - session 414, the
+  same day: UPSTREAM
   CATCH-UP 10, THE NETHACK 5.0.1 RELEASE. The branch's base is now
   upstream 08eef34d8, the tag of the release (merge of 32700c817 and
   08eef34d8; 100 commits, 26 conflicted files). It brings the setuid /
@@ -42297,9 +42321,55 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
+- [ ] LOW: session 415's residue, thieves, first screens, archers and a
+      shop's bag (minted 2026-12-23). Record only; nothing here is a
+      regression of the session's fixes unless it says so.
+      (a) Archers. One that holds a polearm, a bow and a sword still
+      loses nearly every move to a hero who steps between two and three
+      squares (SEEN, 47 to 49 of 49, both builds; left on the polearm
+      rule of BUG-3725). A digger with a launcher holds its
+      fire at three squares without stepping (SEEN, 14 or 15 of 37
+      moves; the older rule against swapping pick and launcher in
+      rock). A drider that holds its fire stands idle too: mattacku()
+      counts a web spit as a ranged attack even when nothing was spat
+      (`other_ranged`, the AT_SPIT and AT_BREA arms), which clears
+      gm.mheld_fire; AT_MAGC's arm asks first (by reading, the
+      reviewer's; the fix is to set it only when sum[i] is no miss; the
+      same for a Nazgul or an iron golem with something to throw). A
+      hero who walks straight away is hardly ever shot at (SEEN, both
+      builds). With the
+      sword out an archer still draws the bow when its own step has
+      taken it three squares off (68 changes in 392 moves at one to two
+      squares, 175 before). It walks up to a hero who circles at two
+      squares and is left standing next to him with the bow in hand
+      (SEEN). Behind boulders it can wait on a knight's-move square
+      without a line, 8 moves on average (SEEN, both builds).
+      (b) Thieves. One who takes a piece from a helpless hero at once
+      stays and tries again, since steal() answers 0 while gm.multi is
+      negative (SEEN; older). A thief who gives up on the piece that is
+      coming off cancels the take-off without a word (SEEN; older).
+      (c) Nothing reads the hero's mark on a thing inside a container:
+      check_contained() asks no shop question. Marks on a bag inside a
+      bag stay after a kick or a teleport out of the shop when that bag
+      holds gold or a shop's thing (SEEN), without any effect; the
+      edits for it were written and taken out again.
+      (d) in_container() keeps its was_unpaid from before sellobj(), so
+      another shop's thing put into a floor bag of devouring would be
+      billed here too (by reading, the reviewer's; needs BUG-3780's
+      unreachable state).
+      (e) A risen human zombie gets its first command two or three turns
+      after it is free (SEEN; its speed, not looked into).
+      (f) NOT RUN: a tortle's retreat and a digestion against a nymph;
+      Windows and macOS (the push's CI).
 - [ ] LOW: session 414's residue, upstream catch-up 10 (minted
       2026-12-23). Record only; nothing here is a regression of the
       merge unless it says so.
+      UPDATE 2026-12-23 (session 415): (b) is FIXED (BUG-3776, 3777),
+      the two AC lines of (c) too (BUG-3774, 3775). The to-hit line of
+      (c) is no bug: the luck arrives with the message. (f) is WRONG:
+      noncoalignment() returns an int, so -128 becomes 128, which masks
+      to neutral; the altar is always neutral for an Infidel, and Bar-
+      goal and Wiz-goal are other roles' quests.
       (a) Menus. In tty an entry's letter now beats a menu command on
       every page of the menu, upstream's rule: with `-` bound to the
       next page, the wield menu's page 2 does nothing at `-`, because
@@ -42334,6 +42404,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
 - [ ] LOW: session 413's residue, curses prompts, liquid walls,
       dressing and hangups (minted 2026-12-23). Record only; nothing
       here is a regression of the session's fixes unless it says so.
+      UPDATE 2026-12-23 (session 415): (b) is SEEN and FIXED
+      (BUG-3771 to 3773).
       (a) Curses. Each refused count prints the question again, so
       repeating it fills the message window (SEEN; new). `#` at a
       question shows no sign that a count has begun, and while a count
@@ -42416,6 +42488,12 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       FIXED (BUG-3755).
       UPDATE 2026-12-23 (session 413): of (b), the missing word after a
       hangup and the moon's luck are FIXED (BUG-3769, BUG-3770).
+      UPDATE 2026-12-23 (session 415): of (a), the drow with the hand
+      crossbow is FIXED (BUG-3778; at a true two to three squares it
+      lost 14 to 16 of 49 moves, not 4 to 7: that leg let the gap
+      drift). Of (e), the bag's double charge is SEEN in play and FIXED
+      (BUG-3779), the other shop's goods FIXED (BUG-3780), and the
+      marks on a bag inside a bag have no effect.
       (a) Weapons. A TAME archer under Conflict still swaps sword and
       bow on every move (SEEN, 67 of 67; dog_move() draws the bow). A
       drow with a hand crossbow and a sword still loses 4 to 7 of 49
@@ -52579,6 +52657,12 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-23 | recover does not link from two kinds of makefile since 5.0.1: util/recover.c calls nh_surrender_privs() on every system, and the recover link lists of sys/msdos/Makefile.GCC, sys/vms/Makefile.utl and sys/vms/Makefile_utl.vms have no hackperm (session 414; by reading at 08eef34d8, no compiler for either here; the MS-DOS cross build and vmsbuild.com link it) | fixed on the branch in the 5.0.1 merge; no patch cut |
 | 2026-12-23 | 07ec59ce2 ("Any gold keeps a monster from flowing under a door") changes nothing: stuff_prevents_passage() now lets up to 100 gold past the first test, and the next one still returns TRUE for it, because COIN_CLASS is not among its exceptions (session 414; by reading at 08eef34d8) | the same on the branch, and as in 0.9.3; not changed; no patch cut |
 | 2026-12-23 | The wished-for magic portal fix (1ec76eb76) covers the hero only: mlevel_tele_trap() and muse.c's Amulet carrier still pass the {-1,-1} destination to ledger_no(), which reads svd.dungeons[-1] (session 414; by reading at 08eef34d8; wizard mode only) | the same on the branch, session 414's residue row (e); no patch cut |
+| 2026-12-23 | A nymph's charm takes the place of whatever the hero is helpless for: during a failing prayer steal() writes ga.afternmv = stealarm over prayer_done and the god never answers; the same with another nymph's theft under way (session 415; SEEN on the branch's old build, the lines the same at 08eef34d8). Fix: a pending ga.afternmv counts as unresponsive there (BUG-3771) | fixed on the branch (2d8a090a2); no patch cut |
+| 2026-12-23 | stop_donning() always answers 0: it reads gm.multi after cancel_don() has cleared it, so a thief who catches the hero taking armor off starts the whole delay again and a monkey gives up 9 times in 10 (session 415; SEEN on the branch's old build, the function the same at 08eef34d8). Fix: read it before (BUG-3772) | fixed on the branch (2d8a090a2); no patch cut |
+| 2026-12-23 | The reroll menu shows AC:0 (the row of 2026-10-21) and the tutorial's first screen the AC of the armor just put away, through three --More-- (session 415; SEEN on the branch's old build, no find_ac() in u_init_inventory_attrs() or nhl_gamestate() at 08eef34d8). Fix: find_ac() in both (BUG-3774, BUG-3775) | fixed on the branch (1648c485e); no patch cut |
+| 2026-12-23 | A missing file named by NETHACKOPTIONS=@file is complained about again after the tutorial question, over the map, and errors of ~/.nethackrc, read instead, are reported under the missing file's name (session 415; SEEN on the branch's old build, rcfile() the same at 08eef34d8 for both). Fix: remember the failure; blank the error frame's source (BUG-3776, BUG-3777) | fixed on the branch (1648c485e); no patch cut |
+| 2026-12-23 | A hero who steps between two and three squares off keeps an archer with a melee weapon from ever attacking: dochug() draws the sword within dist2 8, thrwmu() draws the bow again, each for a move (session 415; SEEN on the branch's old build, 49 of 49 moves; both blocks the same at 08eef34d8, by reading). The branch's answer is a rule of its own (BUG-3778), so ask before sending | fixed on the branch (92753c261); no patch cut |
+| 2026-12-24 | A hero who steps back once and then stands still in line still counts as retreating in thrwmu(): URETREATING() reads u.ux0, which only the next step updates, so a monster at three squares shoots 1 move in 5 for as long as he stands (session 415; SEEN on the branch's old build; the macro and the test the same at 08eef34d8, by reading; there the monster has moved before it holds its fire). Fix: ask u.umoved too (BUG-3781) | fixed on the branch (cdc573a3e); no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -53383,6 +53467,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-23 | Lost highlights, pets at risk, curses typing, flights into lava and water (Phase 2 session 412, "resume phase 2"; AskUserQuestion x3 with five questions; one plan, approved). (0) START: tree clean and pushed at c63a7b7b9, installed binary efd79ded, var/save empty; CI run 51346100458 eight green, macOS never got a machine ("not acquired by Runner"); upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only. (1) THE PICK (one multiSelect): ALL FOUR offered slices. (2) WALL OF LAVA: THE FLIGHT ENDS IN IT and the hero burns (recommended); not taken: stops in front of it, leave it. (3) PETS: HOLD BACK ALWAYS from black dragon-scaled armor (recommended); not taken: 9 times in 10, leave it. (4) CURSES MOUNT: 0.9.3's code, inverse with use_inverse and blue without (recommended); not taken: always blue, which is what 0.9.3 shows out of the box. (5) FLYING MONSTERS in a wall of lava: LEFT UNHARMED (recommended); not taken: burn them, as a wall of water drowns them. WRONG IN MY QUESTIONS AND PLAN: walking into a wall of lava is warned about, not blocked (corrected in question 2); "monsters burn as well" held for walking ones only (asked again as 5); the plan's 1b, pile highlights while hallucinating, rested on a macro I had not read - 0.9.3 turns them off on purpose - and was dropped after the review. Session calls: a first `0` and a typed `#5` go with the count fix; the rider of a knocked-back steed enters and leaves clouds and has flight blocked by a liquid wall; BUG-3761, the reviewer's find in my own fold and tester F's in play. LESSONS: read the macro a parity claim rests on, not only its call; a prototype can live in two headers (the first build failed on include/wincurs.h while the background task reported exit 0, because the last command in it was not make); a fold is new code - the second pass found its HIGH there; a finding about my own fold was half an older bug that play had already shown. BUG-3752 to 3761; four code commits (9115abc83, 7b0933196, a16469c26, f68945328), then the tracker's. |
 | 2026-12-23 | Curses prompts, riders in liquid walls, dressing, hangups (Phase 2 session 413, "resume phase 2"; AskUserQuestion x2 with three questions, all as recommended; one plan, approved). (0) START: tree clean and pushed at 5f35c9bd4, installed binary c9a2174f, var/save empty; CI run 51371582953 eight green, macOS running; upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only. (1) THE PICK (one multiSelect): ALL FOUR offered slices. (2) AFTER A HANGUP: A HEADING, THEN THE GAME'S OWN LINES, after the welcome line; not taken: only the lines, only in ^P. (3) LIFE SAVING: A PRAYER OR A THEFT UNDER WAY STILL GETS ITS END (NetHack 5.0's); not taken: life saving cancels it, as 0.9.3 does by accident. Session calls, reported: the same for a hero who rises from the grave; a steed that survives ordinary lava or water meets it at once too, not only in a wall. WRONG IN MY QUESTIONS, PLAN AND BRIEFS: end.c "no code change" (the reviewer's HIGH: a hero who rose stayed paralyzed); the cursor is not lost with popup_dialog on; Luck +10 with the moon's point in it does not stay 10 on a day without a moon; a rider beside dry ground is set down there and never meets the water. AUTO MODE: tester H's first brief told it to go on with gdb if `kill` was refused, and the launch of that agent was refused for it, rightly; the testers' game launches were refused later too, with the maintainer's approval relayed. He gave the permission in the main session, which then ran the luck, dump, dressing and last riding legs itself. LESSONS: a brief must never say what to do instead of a refused command; put a refusal to the maintainer at once and let the other work go on; a shared function's fix needs each caller asked "who relied on the side effect?", which is where the HIGH was. BUG-3762 to 3770; five code commits (e22f4cbd2, b76aab95c, 161cc648d, e5c76b817, 8281ccae4), then the tracker's. |
 | 2026-12-23 | Upstream catch-up 10, the NetHack 5.0.1 release (Phase 2 session 414, "resume phase 2"; AskUserQuestion x3 with four questions, three as recommended; one plan, approved). (0) START: tree clean and pushed at 32700c817, installed binary 03c372b6, var/save empty; CI run 51407652074 green on all nine; upstream fetched: 02436d490, one commit past the release tag; open on GitHub: pull request #186 only. (1) THE PICK: CATCH-UP 10 (recommended) over the catch-up and LOW rows, LOW rows only, the 5.0 fixes track. Pin 08eef34d8, from official upstream (26 conflicted files; the Hardfought fork has the release too, 33). (2) #SAVEOPTIONS OFF, AS UPSTREAM (against my pick, keep it; also not taken: off on the server only). (3) AN EXPLODING CHEST'S DEATH LINE WITHOUT THE GIVEN NAME (0.9.3 prints it). (4) A TTY RESTORE STOPS AT "Restoring save file...--More--", as 0.9.3 (by reading) and stock 5.0.1 (played); not taken: the branch's straight way through, a four-line edit in tty_putmsghistory(). OLDER RULINGS APPLIED: the status in the HTML dump and under the opening text (2026-12-18), through gameover and a new program_state.in_newgame in bot(); the Windows sysconf made from the Unix one (2026-12-03), so sys/windows/sysconf is not taken. CLEAN HUNKS THAT WERE WRONG HERE: dungeon.c (upstream's alignment shift on top of the branch's own, which would have zeroed every dungeon's alignment), patchlevel.h (RELEASED), botl.c, detect.c and report.c (second copies), insight.c (no SUPPRESS_BARDING), Makefile.nmake (the reviewer's HIGH: a recipe naming the file left out). LESSONS: (a) after leaving out a file upstream adds, grep the MERGED tree for its name; I had assumed all four Windows build files conflicted, and one had merged. (b) A file whose resolution equals the old branch text shows no difference against HEAD, so a change list made from that diff misses it and the index keeps the merge's version: detect.c and dungeon.c were unstaged after the transplant, seen in `git status`; compare the index tree itself (`git write-tree`) with the scratch tree's. (c) Builds with a HACKDIR of their own have a sysconf of their own, but two testers on one build still share it: a dumplog went to the other tester's folder. (d) A classic Mac build needs hints/linux.501; hints/linux-debug puts a host tile.o in the link. No BUG id; the merge commit, then the tracker's. |
+| 2026-12-23 | Thieves, first screens, archers, a shop's bag (Phase 2 session 415, "resume phase 2"; AskUserQuestion x3 with six questions, all as recommended; two plans, approved). (0) START: tree clean and pushed at 8e3a25210, installed binary 99711c8d, var/save empty; CI run 51444034984 green on all nine; upstream fetched: 02436d490, one empty fixes file past the base; open on GitHub: pull request #186 only. (1) THE PICK (one multiSelect): ALL FOUR offered slices. (2) A NYMPH AND A FAILING PRAYER: SHE CAN'T CHARM THE HERO, as when he sleeps; not taken: she strips him and the god answers too, leave it. (3) REROLL MENU: THE AC WITH NOTHING WORN, which replaces "keeps AC:0" of the 2026-10-25 plan; not taken: the AC the kit will give, leave it. (4) ARCHERS: THE BOW STAYS IN HAND UNTIL THE HERO IS NEXT TO IT; not taken: the sword stays out until four squares, leave it. After the battery, because the question had left two things out: (5) A HERO WHO STANDS STILL AT TWO SQUARES: IT COMES UP AND FIGHTS (it stood off and shot, which made it easier, and under Conflict it shot only the other monster); (6) THE SWORD STAYS OUT WITHIN TWO SQUARES (stepping between one and two squares was no better than before). After the hand-off, from a line in it that the maintainer wanted to discuss: (7) MISSILES ARE HELD ONLY WHILE THE HERO IS REALLY WALKING AWAY ("this is evilhack, not easyhack"); not taken: keep the odds and let the monster move, leave it. WRONG IN MY QUESTIONS AND PLAN: the knight with the lance in the pick was fixed since BUG-3725, I had read the item and not the row's UPDATE line; "to-hit reads one low" is no bug; session 414's (f) about the Infidel's altar is wrong; a gold disguise is not reached by a real nymph; the marks on a bag inside a bag trip no check, so that part of the approved plan was dropped after tester B's report; "vanilla's rule" for (7) was half ours, the idle move is dochug()'s; "harder than 0.9.3" for ruling 4 held for a hero who walks up, not for one who stands. LESSONS: read a residue row's UPDATE lines before offering an item of it; a rule's question needs the hero who stands still as well as the one who moves; a sanity message named in a plan is checked at its caller, not only at the function that prints it; a leg that steers by the last gap drifts, so check the distance it really held. BUG-3771 to 3781; five code commits (2d8a090a2, 1648c485e, 92753c261, fbb07a467, cdc573a3e), then the tracker's. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
