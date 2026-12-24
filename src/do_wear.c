@@ -39,6 +39,7 @@ staticfn int Shield_on(void);
 staticfn int Shirt_on(void);
 staticfn void toggle_armor_light(struct obj *, boolean);
 staticfn boolean dressing_delay(void);
+staticfn boolean piece_going_on(struct obj *);
 staticfn boolean doff_in_progress(void);
 staticfn void Amulet_on(struct obj *) NONNULLARG1;
 staticfn void learnring(struct obj *, boolean);
@@ -314,10 +315,13 @@ oprops_off(struct obj *otmp, long mask)
 
         /* helm of brilliance and gauntlets of dexterity adjust
            their attributes in adj_abon(); a piece whose donning was
-           cut short never got its bonus from oprops_on() */
+           cut short never got its bonus from oprops_on(), and neither
+           did one destroyed in the middle of it (burnt by lava, or
+           drow or badly made armor that falls apart) */
         if (otmp->otyp != HELM_OF_BRILLIANCE
             && otmp->otyp != GAUNTLETS_OF_DEXTERITY
-            && !svc.context.takeoff.cancelled_don)
+            && !svc.context.takeoff.cancelled_don
+            && !piece_going_on(otmp))
             ABON(which) -= otmp->spe;
         if (old_attrib != ACURR(which))
             otmp->oprops_known |= ITEM_EXCEL;
@@ -341,6 +345,10 @@ Boots_on(void)
         return 0;
 
     oldprop = u.uprops[objects[uarmf->otyp].oc_oprop].extrinsic & ~WORN_BOOTS;
+
+    /* ahead of the switch, where the boots can come off again (a sink
+       takes levitation boots) and Boots_off() undoes this */
+    oprops_on(uarmf, WORN_BOOTS);
 
     switch (uarmf->otyp) {
     case ORCISH_BOOTS:
@@ -414,12 +422,9 @@ Boots_on(void)
         impossible(unknown_type, c_boots, uarmf->otyp);
     }
     /* uarmf could be Null here (levitation boots put on over a sink) */
-    if (uarmf) {
-        if (!uarmf->known) {
-            uarmf->known = 1; /* boots' +/- evident from status line AC */
-            update_inventory();
-        }
-        oprops_on(uarmf, WORN_BOOTS);
+    if (uarmf && !uarmf->known) {
+        uarmf->known = 1; /* boots' +/- evident from status line AC */
+        update_inventory();
     }
     return 0;
 }
@@ -2522,6 +2527,14 @@ set_wear(
         (void) Shield_on();
 
     gi.initial_don = FALSE;
+}
+
+/* is otmp being put on, and not taken off? it is worn already, but its
+   Foo_on() has yet to run */
+staticfn boolean
+piece_going_on(struct obj *otmp)
+{
+    return (boolean) (donning(otmp) && !doffing(otmp));
 }
 
 /* check whether the target object is currently being put on (or taken off--
@@ -4999,9 +5012,19 @@ destroy_arm(void)
     return ret;
 }
 
+/* a worn piece's enchantment changes by delta, or the piece goes on or
+   comes off; adjust the attributes that enchantment adds to */
 void
 adj_abon(struct obj *otmp, schar delta)
 {
+    /* a piece still going on hasn't added anything yet; its Foo_on()
+       will add the enchantment it has by then. Foo_on() itself isn't
+       caught here: afternmv has been cleared by the time it runs */
+    if (piece_going_on(otmp)) {
+        disp.botl = TRUE;
+        return;
+    }
+
     if (uarmg && uarmg == otmp && otmp->otyp == GAUNTLETS_OF_DEXTERITY) {
         if (delta) {
             makeknown(uarmg->otyp);
