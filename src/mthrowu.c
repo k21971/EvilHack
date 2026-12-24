@@ -1995,10 +1995,12 @@ thrwmu(struct monst *mtmp)
      * should try to soften you up with missiles.  If you are
      * going away, you are probably hurt or running.  Give
      * chase, but if you are getting too far away, throw.
+     * If you have stopped, you aren't going away any more,
+     * even if your last step was one back.
      */
     if (!lined_up(mtmp))
         return FALSE;
-    if (URETREATING(x, y) && !always_toss
+    if (u.umoved && URETREATING(x, y) && !always_toss
         && rn2(BOLT_LIM - distmin(x, y, mtmp->mux, mtmp->muy))) {
         /* held its fire; dochug()'s ranged scan moves it instead */
         gm.mheld_fire = TRUE;
