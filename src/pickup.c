@@ -44,6 +44,7 @@ staticfn int menu_loot(int, boolean);
 staticfn int tip_ok(struct obj *);
 staticfn boolean tip_reaches_floor(coordxy, coordxy);
 staticfn int choose_tip_container_menu(void);
+staticfn boolean u_has_free_hand(void);
 staticfn boolean tip_floor_candidate(struct obj *, struct obj *);
 staticfn struct obj *tip_floor_next(struct obj *, struct obj *);
 staticfn struct obj *tip_floor_target(struct obj *, int, int, boolean *);
@@ -3526,23 +3527,27 @@ explain_container_prompt(boolean more_containers)
     }
 }
 
+/* can the hero handle things right now? says nothing either way */
+staticfn boolean
+u_has_free_hand(void)
+{
+    if (nohands(gy.youmonst.data))
+        return ((druid_form && !slithy(gy.youmonst.data))
+                || (vampire_form && !is_whirly(gy.youmonst.data)));
+    return freehand() ? TRUE : FALSE;
+}
+
+/* same as u_has_free_hand(), but tells the player why not */
 boolean
 u_handsy(void)
 {
-    if (nohands(gy.youmonst.data)) {
-        if (druid_form && !slithy(gy.youmonst.data)) {
-            return TRUE;
-        } else if (vampire_form && !is_whirly(gy.youmonst.data)) {
-            return TRUE;
-        } else {
-            You("have no hands!"); /* not `body_part(HAND)' */
-            return FALSE;
-        }
-    } else if (!freehand()) {
+    if (u_has_free_hand())
+        return TRUE;
+    if (nohands(gy.youmonst.data))
+        You("have no hands!"); /* not `body_part(HAND)' */
+    else
         You("have no free %s.", body_part(HAND));
-        return FALSE;
-    }
-    return TRUE;
+    return FALSE;
 }
 
 /* getobj callback for object to be stashed into a container */
@@ -5028,7 +5033,9 @@ tipcontainer_gettarget(
             for (otmp = tip_floor_next((struct obj *) 0, box); otmp;
                  otmp = tip_floor_next(otmp, box)) {
                 if (!n_conts++)
-                    hands_available = u_handsy(); /* might issue message */
+                    /* only the real pass tells why not */
+                    hands_available = only_count_targets ? u_has_free_hand()
+                                                         : u_handsy();
                 if (hands_available)
                     nfloor++;
             }
@@ -5043,7 +5050,8 @@ tipcontainer_gettarget(
                     && objects[otmp->otyp].oc_name_known))
                 continue;
             if (!n_conts++)
-                hands_available = u_handsy(); /* might issue message */
+                hands_available = only_count_targets ? u_has_free_hand()
+                                                     : u_handsy();
             /* container-to-container tip requires free hands;
                exclude container as possible target when known to be locked */
             exclude_it = !hands_available || (otmp->olocked && otmp->lknown);

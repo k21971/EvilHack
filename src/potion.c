@@ -549,15 +549,18 @@ make_hallucinated(
     verb = (!Blind) ? "looks" : "feels";
 
     if (mask) {
-        if (HHallucination)
-            changed = TRUE;
+        boolean was_hallu = !!Hallucination;
 
         if (!xtime)
             EHalluc_resistance |= mask;
         else
             EHalluc_resistance &= ~mask;
+        /* nothing changes when the resistance comes from elsewhere as well,
+           or when this slot wasn't giving any: an off-hand weapon is torn
+           down on every reseat, whether or not it was */
+        changed = (was_hallu != !!Hallucination);
     } else {
-        if (!EHalluc_resistance && (!!HHallucination != !!xtime))
+        if (!Halluc_resistance && (!!HHallucination != !!xtime))
             changed = TRUE;
         set_itimeout(&HHallucination, xtime);
 

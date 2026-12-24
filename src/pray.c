@@ -3538,11 +3538,9 @@ can_pray(boolean praying) /* false means no messages should be given */
 
     if (is_undead(gy.youmonst.data) && !mitre_inhell()
         && (gp.p_aligntyp == A_LAWFUL
-            || (gp.p_aligntyp == A_NEUTRAL && !rn2(10))))
+            /* no roll for enlightenment, whose answer should hold still */
+            || (gp.p_aligntyp == A_NEUTRAL && praying && !rn2(10))))
         gp.p_type = -1;
-    /* Note:  when !praying, the random factor for neutrals makes the
-       return value a non-deterministic approximation for enlightenment.
-       This case should be uncommon enough to live with... */
 
     /* Moloch mostly listens near his own domain; the imbued
        quest artifact of his emissary carries his attention */

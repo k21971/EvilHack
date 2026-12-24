@@ -4511,6 +4511,7 @@ do_takeoff(void)
         otmp = uamul;
         if (!cursed(otmp, FALSE))
             Amulet_off();
+        otmp = (struct obj *) 0; /* Amulet_off() does its own off_msg() */
     } else if (doff->what == LEFT_RING) {
         otmp = uleft;
         if (!cursed(otmp, FALSE))
@@ -4526,6 +4527,10 @@ do_takeoff(void)
         impossible("do_takeoff: taking off %lx", doff->what);
     }
     svc.context.takeoff.mask &= ~I_SPECIAL; /* clear cancel_doff() flag */
+
+    /* cursed since it was picked to come off; cursed() has said so */
+    if (otmp && (otmp->owornmask & doff->what) != 0L)
+        otmp = (struct obj *) 0;
 
     return otmp;
 }
