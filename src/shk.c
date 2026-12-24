@@ -1482,6 +1482,12 @@ obfree(struct obj *obj, struct obj *merge)
                formatted ('I x' or itemized billing) with 'invweight' On */
             if (obj->globby && !obj->owt && has_omid(obj))
                 obj->owt = OMID(obj);
+            /* it stays on the bill instead of going to dealloc_obj(),
+               but it isn't in flight any more either */
+            if (obj == gt.thrownobj)
+                gt.thrownobj = 0;
+            if (obj == gk.kickedobj)
+                gk.kickedobj = 0;
             add_to_billobjs(obj);
             return;
         }
