@@ -5529,14 +5529,14 @@ mhitm_ad_drin(
         /* the material of the helmet on your head determines how
            effective it will be when deflecting tentacle/bite attacks;
            harder material will do a better job than a soft cap */
-        if (uarmh && is_hard(uarmh) && rn2(4)) {
+        if (hard_helmet(uarmh) && rn2(4)) {
             /* not body_part(HEAD) */
             Your("%s blocks the %s to your head.",
                  helm_simple_name(uarmh),
                  racial_zombie(magr) ? "bite" : "attack");
             return;
         }
-        if (uarmh && !is_hard(uarmh) && rn2(2)) {
+        if (uarmh && !hard_helmet(uarmh) && rn2(2)) {
             Your("%s repels the %s to your head.",
                  helm_simple_name(uarmh),
                  racial_zombie(magr) ? "bite" : "attack");

@@ -941,7 +941,7 @@ doenshelling(void)
         Your("cursed %s prevent you from retreating into your shell.",
              gloves_simple_name(uarmg));
         return ECMD_OK;
-    } else if (uarmh && is_hard(uarmh) && uarmh->cursed
+    } else if (hard_helmet(uarmh) && uarmh->cursed
                && !(Role_if(PM_CLERIC)
                     && uarmh->oartifact == ART_MITRE_OF_HOLINESS)) {
         Your("cursed %s prevents you from retreating into your shell.",
@@ -953,7 +953,7 @@ doenshelling(void)
        (gauntlets or helmet) */
     if (uarmg && is_hard(uarmg))
         delay += rn2(3) + 2;
-    if (uarmh && is_hard(uarmh))
+    if (hard_helmet(uarmh))
         delay += rn2(3) + 2;
 
     You("%s%s your shell.", delay ? "begin to " : "",

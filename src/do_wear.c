@@ -947,13 +947,15 @@ Helmet_off(void)
 
 /* hard helms provide better protection against falling rocks; any rigid
    material counts, so a wooden, bone or stone helm is as hard as a metal
-   or glass one (and prints as a "helm" rather than a "hat") */
+   or glass one (and prints as a "helm" rather than a "hat"). A crystal
+   helmet's gemstone counts too; is_hard() leaves gemstone out, which
+   keeps crystal plate mail from confining big wings */
 boolean
 hard_helmet(struct obj *obj)
 {
     if (!obj || !is_helmet(obj))
         return FALSE;
-    return is_hard(obj) ? TRUE : FALSE;
+    return (is_hard(obj) || is_crystal(obj)) ? TRUE : FALSE;
 }
 
 staticfn int
