@@ -143,9 +143,10 @@ passive_disint_gear(
 
     if ((otmp = MON_WEP(magr)) != 0
         && (one_roll ? drawn : !rn2(odds))) {
+        /* only one of a stack goes */
         if (canseemon(magr))
             pline_mon(magr, "%s %s is disintegrated!",
-                      s_suffix(Monnam(magr)), xname(otmp));
+                      s_suffix(Monnam(magr)), singular(otmp, xname));
         m_useup(magr, otmp);
         /* mattacku() may have cached the weapon for the rest of the
            attack chain; a stack only lost one of its members */

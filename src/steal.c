@@ -195,7 +195,7 @@ thiefdead(void)
 }
 
 /* checks whether hero can be responsive to seduction attempts; similar to
-   Unaware but also includes paralysis */
+   Unaware but also includes paralysis and "sleeping off" some fumes */
 boolean
 unresponsive(void)
 {
@@ -205,7 +205,8 @@ unresponsive(void)
     return (unconscious() || is_fainted()
             || (gm.multi_reason
                 && (!strncmp(gm.multi_reason, "frozen", 6)
-                    || !strncmp(gm.multi_reason, "paralyzed", 9))));
+                    || !strncmp(gm.multi_reason, "paralyzed", 9)
+                    || !strncmp(gm.multi_reason, "sleeping", 8))));
 }
 
 /* called via (*ga.afternmv)() when hero finishes taking off armor that

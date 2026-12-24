@@ -1636,8 +1636,9 @@ m_dowear_type(
     boolean autocurse;
     char nambuf[BUFSZ];
 
-    if (mon->mfrozen) {
-        /* probably putting previous item on; check again when
+    if (mon->mfrozen || !mon->mcanmove) {
+        /* probably putting previous item on, or its limbs have turned
+           to stone (that sets no mfrozen); check again when
            able to act so remaining gear is not forgotten */
         check_gear_next_turn(mon);
         return;
