@@ -2093,6 +2093,7 @@ rcfile(void)
 {
     char *opts = 0, *xtraopts = 0;
     const char *envname, *namesrc, *nameval;
+    static boolean default_rcfile_read = FALSE;
 
     go.opt_phase = environ_opt;
     /* getenv() instead of nhgetenv(): let total length of options be long;
@@ -2112,11 +2113,16 @@ rcfile(void)
         if (opts && (*opts == '/' || *opts == '\\' || *opts == '@'))
             xtraopts = 0; /* EVILHACKOPTIONS is a file name; ignore it */
     } else if (opts && (*opts == '/' || *opts == '\\' || *opts == '@')) {
-        /* EVILHACKOPTIONS is a file name; use that instead of the default */
-        if (*opts == '@')
-            ++opts; /* @filename */
-        namesrc = envname;
-        nameval = opts;
+        /* EVILHACKOPTIONS is a file name; use that instead of the default,
+           unless an earlier pass has had to fall back to that already */
+        if (default_rcfile_read) {
+            nameval = namesrc = 0;
+        } else {
+            if (*opts == '@')
+                ++opts; /* @filename */
+            namesrc = envname;
+            nameval = opts;
+        }
         xtraopts = 0;
     } else {
         /* either no EVILHACKOPTIONS or it wasn't a file name;
@@ -2140,6 +2146,10 @@ rcfile(void)
 
     config_error_init(TRUE, nameval, nameval ? CONFIG_ERROR_SECURE : FALSE);
     (void) read_config_file(nameval, set_in_config);
+    /* when the default file was read instead of the one asked for, any
+       errors are in that one: config_error_done() names configfile then */
+    if (nameval && !named_configfile_opened)
+        config_error_data->source[0] = '\0';
     config_error_done();
     if (xtraopts) {
         /* EVILHACKOPTIONS is present and not a file name */
@@ -2157,6 +2167,10 @@ rcfile(void)
     if (gc.cmdline_rcfile
         && (nameval != gc.cmdline_rcfile || !named_configfile_opened))
         free((genericptr_t) gc.cmdline_rcfile), gc.cmdline_rcfile = 0;
+    /* the same for a file named by the environment, also when it was the
+       command line's that couldn't be read */
+    if (!named_configfile_opened)
+        default_rcfile_read = TRUE;
     /*[end of evilhackrc handling]*/
 }
 

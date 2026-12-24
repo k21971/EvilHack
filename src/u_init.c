@@ -2370,6 +2370,10 @@ u_init_inventory_attrs(void)
     init_attr(75);    /* init attribute values */
     vary_init_attr(); /* minor variation to attrs */
     u_init_carry_attr_boost();
+
+    /* for the reroll menu: nothing is worn before a character has been
+       accepted, see u_init_skills_discoveries() */
+    find_ac();
 }
 
 /* side effects of starting inventory (e.g. discovering it) and skills (both

@@ -1797,6 +1797,7 @@ nhl_gamestate(lua_State *L)
             otmp->nobj = gg.gmst_invent;
             gg.gmst_invent = otmp;
         }
+        find_ac(); /* the status line is drawn before the next turn does it */
         gl.lastinvnr = 51; /* next inv letter to try to use will be 'a' */
         gg.gmst_disco = (genericptr_t) alloc(sizeof svd.disco);
         (void) memcpy(gg.gmst_disco, (genericptr_t) &svd.disco,
