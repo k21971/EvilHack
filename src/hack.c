@@ -1736,8 +1736,21 @@ trapmove(
         break;
     case TT_PIT:
         if (desttrap && desttrap->tseen
-            && is_pit(desttrap->ttyp))
-            return TRUE; /* move into adjacent pit */
+            && is_pit(desttrap->ttyp)
+            /* one who flies, floats or clings wouldn't enter the next pit,
+               so has to leave this one first */
+            && (Sokoban
+                || !(Levitation || Flying
+                     || is_clinger(gy.youmonst.data)))) {
+            coord cc;
+
+            cc.x = u.ux, cc.y = u.uy;
+            /* move into adjacent pit, unless a buried ball's chain, which
+               waits while the pit holds the hero, doesn't reach that far */
+            if (!u.utether_pending || !buried_ball(&cc)
+                || dist2(x, y, cc.x, cc.y) <= 2)
+                return TRUE;
+        }
         /* try to escape; position stays same regardless of success */
         climb_pit();
         break;
@@ -3589,7 +3602,7 @@ domove_core(void)
             return;
 
         if (u.utrap) { /* when u.utrap is True, displaceu is False */
-            boolean moved = trapmove(x, y, (struct trap *) NULL);
+            boolean moved = trapmove(x, y, t_at(x, y));
 
             if (!u.utrap) {
                 disp.botl = TRUE;
