@@ -172,6 +172,10 @@ weapon_descr(struct obj *obj)
         if (obj->otyp == SCIMITAR || obj->otyp == ORCISH_SCIMITAR)
             descr = "scimitar";
         break;
+    case P_SPEAR:
+        if (obj->otyp == ATLATL)
+            descr = "atlatl";
+        break;
     default:
         break;
     }

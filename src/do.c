@@ -17,6 +17,7 @@ staticfn int wipeoff(void);
 staticfn int menu_drop(int);
 staticfn boolean u_stuck_cannot_go(const char *);
 staticfn boolean u_entangled_cannot_go(void);
+staticfn const char *stairs_or_ladder(stairway *);
 staticfn NHFILE *currentlevel_rewrite(void);
 staticfn void familiar_level_msg(void);
 staticfn void final_level(void);
@@ -1348,6 +1349,14 @@ u_entangled_cannot_go(void)
     return FALSE;
 }
 
+/* what a hero in the shell can't climb, with a trailing space; nothing at
+   all when there are no stairs here (a pit, a hole, plain floor) */
+staticfn const char *
+stairs_or_ladder(stairway *stway)
+{
+    return !stway ? "" : stway->isladder ? "the ladder " : "the stairs ";
+}
+
 /* the #down command */
 int
 dodown(void)
@@ -1362,7 +1371,8 @@ dodown(void)
         return ECMD_TIME;
 
     if (Hidinshell) {
-        You_cant("climb down while hiding in your shell.");
+        You_cant("climb down %swhile hiding in your shell.",
+                 stairs_or_ladder(stairway_at(u.ux, u.uy)));
         return ECMD_OK;
     }
 
@@ -1564,7 +1574,8 @@ doup(void)
         return ECMD_TIME;
 
     if (Hidinshell) {
-        You_cant("climb up while hiding in your shell.");
+        You_cant("climb up %swhile hiding in your shell.",
+                 stairs_or_ladder(stway));
         return ECMD_OK;
     }
 

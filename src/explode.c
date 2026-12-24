@@ -226,6 +226,7 @@ explode(
     int explmask[3][3]; /* 0=normal explosion, 1=do shieldeff, 2=do nothing */
     coordxy xx, yy, hero_x, hero_y;
     boolean shopdamage = FALSE, inside_engulfer, grabbed, grabbing;
+    boolean pname_blast = FALSE; /* "Juiblex's explosion": no article */
     coord grabxy;
     char hallu_buf[BUFSZ], killr_buf[BUFSZ];
     short exploding_wand_typ = 0;
@@ -335,6 +336,11 @@ explode(
             if (unmorphed_str)
                 unmorphed_str += 15;
         }
+        /* holds for killr_buf only; str can turn into a hallucinatory
+           name or the unseen "explosion" below, and those do take an
+           article */
+        pname_blast = (!unmorphed_str && ge.exploder
+                       && type_is_pname(ge.exploder->data));
 
         if (Hallucination) {
             do_hallu = ((strstri(str, "'s explosion")
@@ -562,7 +568,8 @@ explode(
                 } else if (cansee(xx, yy)) {
                     if (mtmp->m_ap_type)
                         seemimic(mtmp);
-                    pline("%s is caught in the %s%s!", Monnam(mtmp),
+                    pline("%s is caught in %s%s%s!", Monnam(mtmp),
+                          (pname_blast && str == killr_buf) ? "" : "the ",
                           unmorphed_str ? s_suffix(unmorphed_str) : str,
                           unmorphed_str ? " explosion" : "");
                 }
@@ -600,7 +607,9 @@ explode(
                     if (resist(mtmp, olet, 0, FALSE)) {
                         /* inside_engulfer: <xx,yy> == <u.ux,u.uy> */
                         if (cansee(xx, yy) || inside_engulfer)
-                            pline("%s resists the %s%s!", Monnam(mtmp),
+                            pline("%s resists %s%s%s!", Monnam(mtmp),
+                                  (pname_blast && str == killr_buf)
+                                      ? "" : "the ",
                                   unmorphed_str ? s_suffix(unmorphed_str)
                                                 : str,
                                   unmorphed_str ? " explosion" : "");
@@ -678,7 +687,8 @@ explode(
                 str = hallu_buf;
                 unmorphed_str = (const char *) 0;
             }
-            You("are caught in the %s%s!",
+            You("are caught in %s%s%s!",
+                (pname_blast && str == killr_buf) ? "" : "the ",
                 unmorphed_str ? s_suffix(unmorphed_str) : str,
                 unmorphed_str ? " explosion" : "");
             iflags.last_msg = PLNMSG_CAUGHT_IN_EXPLOSION;
@@ -750,7 +760,8 @@ explode(
                         Strcpy(svk.killer.name, killr_buf);
                     else if (str != svk.killer.name && str != hallu_buf)
                         Strcpy(svk.killer.name, str);
-                    svk.killer.format = KILLED_BY_AN;
+                    svk.killer.format = pname_blast ? KILLED_BY
+                                                    : KILLED_BY_AN;
                 } else if (olet == TRAP_EXPLODE && type >= 0) {
                     svk.killer.format = NO_KILLER_PREFIX;
                     Snprintf(svk.killer.name, sizeof svk.killer.name,
@@ -784,6 +795,8 @@ explode(
                 if (iflags.last_msg == PLNMSG_CAUGHT_IN_EXPLOSION
                     || iflags.last_msg == PLNMSG_TOWER_OF_FLAME) /*seffects()*/
                     pline("It is fatal.");
+                else if (pname_blast && str == killr_buf)
+                    pline("%s is fatal.", str);
                 else
                     pline_The("%s is fatal.", str);
                 /* a monster's spell explosion or artifact surge is the
@@ -1434,6 +1447,7 @@ mon_explodes(
     /* This might end up killing you, too; you never know...
      * also, it is used in explode() messages */
 
+    svk.killer.format = KILLED_BY_AN;
     if (recent_altform != NON_PM && is_shapeshifter(mon->data)) {
         Sprintf(svk.killer.name, "explosion of %s morphed into %s",
                 an(pmname(mon->data, Mgender(mon))),
@@ -1441,8 +1455,10 @@ mon_explodes(
     } else {
         Sprintf(svk.killer.name, "%s explosion",
                 s_suffix(pmname(mon->data, Mgender(mon))));
+        /* "killed by Juiblex's explosion" */
+        if (type_is_pname(mon->data))
+            svk.killer.format = KILLED_BY;
     }
-    svk.killer.format = KILLED_BY_AN;
 
     /* credit the exploding monster for blast kills (set after the
        mondead() above so m_detach() doesn't clear it; a dead pet is

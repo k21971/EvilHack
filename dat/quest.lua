@@ -394,7 +394,7 @@ never be free of it.  An evil smile slowly spreads across your
 face at this revelation.]],
       },
       vlad_tower_enter = {
-         synopsis = "[You have just entered an rock cavern, which appears bottomless.]",
+         synopsis = "[You have just entered a rock cavern, which appears bottomless.]",
          output = "text",
          text = [[You enter an enormous rock cavern, the bottom of which you
 cannot see.  Off in the distance, you can barely make out

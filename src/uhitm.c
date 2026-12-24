@@ -1112,7 +1112,8 @@ hitum(struct monst *mon, struct attack *uattk)
             char tmpbuf[BUFSZ];
             int dmg_wep = dmgval(&gy.youmonst, uwep, &gy.youmonst);
 
-            Your("cursed %s turns against you!", simpleonames(uwep));
+            Your("cursed %s %s against you!", simpleonames(uwep),
+                 otense(uwep, "turn"));
             You("hit yourself in the %s!", body_part(FACE));
             if (uwep->oartifact
                 || ((uwep->oclass == WEAPON_CLASS
@@ -7105,8 +7106,9 @@ mhitm_ad_phys(
                         if (!rn2(nopoison)) {
                             otmp->opoisoned = FALSE;
                             if (canseemon(magr))
-                                pline("%s %s is no longer poisoned.",
-                                      s_suffix(Monnam(magr)), xname(otmp));
+                                pline("%s %s %s no longer poisoned.",
+                                      s_suffix(Monnam(magr)), xname(otmp),
+                                      otense(otmp, "are"));
                         }
                     }
                 }
@@ -7152,8 +7154,9 @@ mhitm_ad_phys(
                     if (!rn2(notaint)) {
                         otmp->otainted = FALSE;
                         if (canseemon(magr))
-                            pline("%s %s is no longer tainted.",
-                                  s_suffix(Monnam(magr)), xname(otmp));
+                            pline("%s %s %s no longer tainted.",
+                                  s_suffix(Monnam(magr)), xname(otmp),
+                                  otense(otmp, "are"));
                     }
                 }
                 /* glass breakage from the attack, last so that every
@@ -7281,8 +7284,9 @@ mhitm_ad_phys(
                     if (!rn2(nopoison)) {
                         mwep->opoisoned = FALSE;
                         if (gv.vis && canspotmon(magr))
-                            pline("%s %s is no longer poisoned.",
-                                  s_suffix(Monnam(magr)), xname(mwep));
+                            pline("%s %s %s no longer poisoned.",
+                                  s_suffix(Monnam(magr)), xname(mwep),
+                                  otense(mwep, "are"));
                     }
                 }
             }
@@ -7321,8 +7325,9 @@ mhitm_ad_phys(
                 if (!rn2(notaint)) {
                     mwep->otainted = FALSE;
                     if (gv.vis && canspotmon(magr))
-                        pline("%s %s is no longer tainted.",
-                              s_suffix(Monnam(magr)), xname(mwep));
+                        pline("%s %s %s no longer tainted.",
+                              s_suffix(Monnam(magr)), xname(mwep),
+                              otense(mwep, "are"));
                 }
             }
         } else if (mattk->aatyp == AT_ENGL && pa == &mons[PM_FOG_CLOUD]

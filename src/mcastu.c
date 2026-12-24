@@ -1079,7 +1079,8 @@ RESTORE_WARNING_FORMAT_NONLITERAL
 staticfn void
 mcast_destroy_armor(struct monst *mtmp, struct monst *mdef)
 {
-    boolean udefend = (mdef == &gy.youmonst), worked = FALSE;
+    boolean yours = (mtmp == &gy.youmonst),
+            udefend = (mdef == &gy.youmonst), worked = FALSE;
     int erodelvl = rnd(3);
     struct obj *oatmp;
 
@@ -1100,8 +1101,8 @@ mcast_destroy_armor(struct monst *mtmp, struct monst *mdef)
             if (udefend || canseemon(mdef)) {
                 if (!Blind)
                     pline("%s shines brightly.", The(xname(oatmp)));
-                pline("%s is immune to the destructive magic.",
-                      The(xname(oatmp)));
+                pline("%s is immune to %s destructive magic.",
+                      The(xname(oatmp)), yours ? "your" : "the");
             }
             return; /* no effect */
         } else if (oatmp->otyp == CRYSTAL_PLATE_MAIL) {
@@ -1110,8 +1111,8 @@ mcast_destroy_armor(struct monst *mtmp, struct monst *mdef)
             if (udefend || canseemon(mdef)) {
                 if (!Blind)
                     pline("%s glimmers brightly.", Yname2(oatmp));
-                pline("%s is immune to the destructive magic.",
-                      Yname2(oatmp));
+                pline("%s is immune to %s destructive magic.",
+                      Yname2(oatmp), yours ? "your" : "the");
             }
             return; /* no effect */
         /* TODO: supermaterials should get their own struct obj bit so
