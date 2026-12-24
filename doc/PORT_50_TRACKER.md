@@ -17,7 +17,24 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-24, session 415: THIEVES, FIRST
+- Phase 2 status (refreshed 2026-12-24, session 416: THE CLOSE-OUT OF THE
+  OPEN NOTES HAS BEGUN. The 93 open rows hold 769 points; 206 were
+  settled in their own text, the other 563 are checked against the code
+  area by area (ruled), and a row is ticked when each of its points has a
+  verdict. Food, forms, wording, level creation and saves / tools are
+  read (159 points); the worksheet is doc/claude/phase2-closeout/. A
+  tortle's prayer in the shell keeps its weapon (BUG-3782); armor
+  drained, cancelled or lost half on no longer costs a stat for good
+  (BUG-3783); the crystal helmet is a hard one (BUG-3784, ruled); no
+  false warnings about rotten food (BUG-3785, 3786); "Boom!" (BUG-3787)
+  and five wordings (BUG-3788 to 3792). BUG-3782 (2a091456a), 3783
+  (f7d4fafe4), 3784 (1a953fcf2), 3785 to 3787 (55f235f62), 3788 to 3792
+  (e5839c7b6). One reviewer, two passes, six LOWs and a MEDIUM folded;
+  one tester on the old and the new build. Twelve rows closed. NEXT: a
+  plan for what the reading found and did not fix (`A` naming an amulet
+  twice, secret doors with a stray bit, the Oracle on a bones level, two
+  build leftovers), then the next area - session 415, the same day:
+  THIEVES, FIRST
   SCREENS, ARCHERS, A SHOP'S BAG. All four offered slices taken. (1) A
   nymph's charm no longer takes the place of a failing prayer
   (BUG-3771, ruled), a thief who catches the hero taking armor off
@@ -5497,6 +5514,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       BUG-3037: a whistle is now identified when it is blown; the
       refusal still teaches nothing, by decision.] (i) A hiding
       tortle's refusal reads "You have no free claw." on both trees.
+      UPDATE 2026-12-24 (session 416): (a) is FIXED (BUG-3790, e5839c7b6).
 - [ ] LOW: base-material slice residue (minted 2026-11-03, session
       287, reviewer and batteries; record unless a ruling wants a
       change). (a) Stone bracers become a meat shield in W_ARMS even
@@ -11867,7 +11885,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       zero spare - kept at 16 by session ruling (master parity;
       master runs 14 of 15); a 16th dungeon must bump it
       (save-neutral too, dungeons[] is saved count-prefixed).
-- [ ] LOW, record for Phase 3 authoring (minted 2026-08-01 by the
+- [x] LOW, record for Phase 3 authoring (minted 2026-08-01 by the
       LEV_LIMIT slice): the Lua loader has NO equivalent of
       master's dgn_comp.y compile-time validation layer - the
       MAXLEVEL base/range couple checks, the MAXDUNGEON and
@@ -11894,6 +11912,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       type name ("bear trap", "squeaky board") makes a random trap with no
       Lua error (get_table_traptype_opt() falls back to -1); the names are
       "bear", "board".
+      CLOSED 2026-12-24 (session 416, the close-out of Phase 2's notes):
+      kept. dungeon.lua and the levels are written; a panic names the
+      limit it hit, and only the cut at 32 levels is silent. The warning
+      for a wrong map character is upstream's own TODO.
 - [x] Halloween undead generation bonus (NEW, minted 2026-07-26 by
       the A_NONE fix, a sibling gap in the same function).
       Master's rndmonst_adj() carries
@@ -13083,6 +13105,14 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       passed and opening the door normalised it to D_ISOPEN, so
       harmless so far; find the producer (themeroom/mkroom shop-door
       path?) before any consumer starts testing the full mask.
+      UPDATE 2026-12-24 (session 416): PRODUCER FOUND, by reading.
+      lspo_door() with a wall instead of x and y passes D_SECRET on as
+      the mask (dat/themerms.lua, dat/Wiz-loca.lua), create_door()
+      writes it, and cvt_sdoor_to_door() adds D_CLOSED: 0x24. It is not
+      harmless: doorlock()'s switch then locks without a line, and
+      m_move()'s `== D_CLOSED` test sends any monster that opens doors
+      to the arm that smashes them. Vanilla's too. To fix with the next
+      plan: D_CLOSED for a secret one.
 - [x] HIGH: hero burning hands / shocking grasp spell effects NOT
       PORTED (NEW, minted 2026-08-24 by the forcefight fire-burn
       slice's scoping). LANDED 2026-08-26 as BUG-1708..1711, commits
@@ -16740,7 +16770,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       separate_steed_and_rider() - she moves beside it, the steed
       keeps her old square and its hostility. newcham()'s own
       "falls from" arm still covers a queen who cannot ride then.
-- [ ] LOW: newcham()'s rider lines ignore icequeenrevive()'s quiet
+- [x] LOW: newcham()'s rider lines ignore icequeenrevive()'s quiet
       flag (minted 2026-10-23, session 257 Plan stress test; record
       only). newcham()'s "Transforming, %s falls from %s!" and
       "%s falls from %s mount as %s transforms!" test canseemon()
@@ -16748,6 +16778,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       held or still waiting would raw-print the line after the
       windows are gone. Exit-only and cosmetic; BUG-2422's com_pager
       gate is the model if it ever matters.
+      CLOSED 2026-12-24 (session 416, the close-out of Phase 2's notes):
+      kept; game over only, and it needs a ridden Ice Queen.
 - [x] LOW: a queen defeated in the hero's fatal turn is missing from
       the vanquished list and the dumplog (minted 2026-10-23, session
       257 Plan stress test; needs a ruling, master the same). Her death
@@ -23518,7 +23550,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       bit survived save/restore (0x80000, W_ARMS) and the restored pet
       still stiffened. Eleven brief-premise corrections, none a code
       defect (-> gameplay.md + the game-tester feedback memory).
-- [ ] LOW observation (2026-09-11, free-action slice): mhitm_ad_plys()'s
+- [x] LOW observation (2026-09-11, free-action slice): mhitm_ad_plys()'s
       monster-vs-monster leg keeps 5.0's `!rn2(3)` (upstream 654220f84
       "Unify ad_plys", 2020-11-30, applied the hero legs' roll to the
       merged monster leg); master's mdamagem AD_PLYS freezes on every
@@ -23529,6 +23561,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       time in three where master freezes every time, and a hostile one
       freezes a pet likewise. Maintainer ruling 2026-09-11: keep 5.0's
       roll. Revisit only if the maintainer wants master's odds.
+      CLOSED 2026-12-24 (session 416, the close-out of Phase 2's notes):
+      as ruled that day, 5.0's roll stays.
 - [x] save_mtraits() keeps worn-derived mextrinsics across revival
       FIXED 2026-09-18 (session 126, commit `Fix: a revived monster
       kept its dead gear's extrinsics.` = 242e1b9a0, tracker
@@ -24849,7 +24883,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       hostile zapper none, the hero's zap player_killed=1, the pet
       crushed by its own bridge none, a zapper killed first on the
       portcullis square none for the later kill.
-- [ ] LOW, record: zap_over_floor() bills the hero by the sign of the
+- [x] LOW, record: zap_over_floor() bills the hero by the sign of the
       type for their own broken wand and scroll of fire (minted
       2026-11-08, session 308, for the 2026-07-24 ruling's "separate
       pre-existing divergence, own owner", which had no row).
@@ -24864,6 +24898,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       the same way (it closes master's free shop-burn route). Open
       question if ever asked: the broken wand and scroll of fire stay
       billed (5.0) unless ruled back to master's shape. Record only.
+      CLOSED 2026-12-24 (session 416, the close-out of Phase 2's notes):
+      as ruled 2026-07-24 and in session 308, 5.0's sign tests stay.
 - [x] LOW: "nothing left" deaths still leave a corpse (minted
       2026-10-06, session 186, by the direct-death slice's reviewer;
       master-shared). really_done()'s no-corpse list covers BURNING,
@@ -25545,7 +25581,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       halved off, the gnome zombie rose at T:26 (off ice T:15); PRE
       zombify unchanged (rose at T:11); the due-this-turn timer kept on
       POST, lost on PRE. Residue: the row below.
-- [ ] LOW: corpse-on-ice residue (minted 2026-11-01, session 281, delta
+- [x] LOW: corpse-on-ice residue (minted 2026-11-01, session 281, delta
       review and battery T5; record, vanilla alike). Timers started on a
       corpse already on ice outside obj_timer_checks() (revive_mon()'s
       and zombify_mon()'s rot fallback; set_corpsenm() ->
@@ -25553,6 +25589,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       so such a corpse rots a little early; battery T5 saw a zombie
       killed on ice leave a corpse with on_ice set and an apparently
       undoubled rot timer (inferred). LOW.
+      CLOSED 2026-12-24 (session 416, the close-out of Phase 2's notes):
+      kept; vanilla's, and all it does is let such a corpse rot a little
+      early. In the upstream table's row of small ones.
 - [x] LOW: a dwarf Valkyrie never starts with the bearded axe (minted
       2026-10-15, session 229, by battery T1; master-shared). Master
       8041aacfe gave dwarves `{ PM_DWARF, LONG_SWORD,
@@ -32767,7 +32806,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       digs a buried ball up, rider or not (vanilla alike);
       move_into_trap() sets u.ux0 only after drag_ball(), so ux0 is
       stale in its jerk-back case. LOW.
-- [ ] LOW: landing message residue (minted 2026-11-01, session 281,
+- [x] LOW: landing message residue (minted 2026-11-01, session 281,
       delta review and battery T3; record, vanilla-shared lines).
       float_down()'s "You are no longer trying to float up from the
       chain." prints while the hero's levitation is still on (a
@@ -32776,6 +32815,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       chained; a tethered pegasus rider reads "You stop flying." and
       then "You are no longer flying."; a deferred landing runs on a
       free action (^R). LOW (cosmetic).
+      CLOSED 2026-12-24 (session 416, the close-out of Phase 2's notes):
+      kept; vanilla's lines, cosmetic.
 - [x] LOW: seen-trap escapes look too frequent (minted 2026-10-31,
       session 280, battery T3; both builds, needs a trace). "You escape
       a spear trap." came on 6 of 8 meetings of a seen spear trap
@@ -34563,13 +34604,17 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       form. Battery T4 L6 (polymorph-trap staging; lava cannot rehumanize):
       POST the helm stays on, PRE "Your helm falls to the floor!". Residue:
       the row below.
-- [ ] LOW: form-change and lift residue (minted 2026-11-01, session 282,
+- [x] LOW: form-change and lift residue (minted 2026-11-01, session 282,
       Plan pass and reviewer; record). polymon() and newman() keep running
       after break_armor() when a nested rehumanize() already changed the
       form; a monster rider losing its lift does not flag its walking steed
       for the terrain (maybe_set_terrain_effects()); a Rider pushing a
       trapped bystander off its corpse can still print "X teleports." for
       one its landing trap killed (cosmetic). LOW.
+      CLOSED 2026-12-24 (session 416, the close-out of Phase 2's notes):
+      polymon() stops at uasmon_generation now, the steps left in
+      newman() are harmless, and a monster's steed is told by
+      steed_lift_changed(). The Rider's line is cosmetic.
 - [x] LOW: cloak_simple_name() lacks master's dragon-scales arm
       (minted 2026-09-29, session 157 battery A2). Master returns "set
       of dragon scales" for Is_dragon_scales() (EvilHack's scales are
@@ -40259,6 +40304,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       the wished count ("e - 3 uncursed mistletoe" with 4 held); both
       of tester C's heroes were at Luck -1 by turn 280, cause not
       traced.
+      UPDATE 2026-12-24 (session 416): (c) is FIXED (BUG-3790, e5839c7b6).
 - [x] LOW: site census, text and small ones (minted 2026-11-19,
       session 348, the same census). RULED 2026-11-19 (decisions log):
       take all of them. Plannable.
@@ -41393,6 +41439,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       graves draw white on all three builds; two games started in
       the same second share one dumplog name and the later quit
       overwrites the earlier dump.
+      UPDATE 2026-12-24 (session 416): of (g), Juiblex's article is
+      FIXED (BUG-3788, e5839c7b6).
 - [x] MED: the fatal-signal handler loops for ever when its own
       backtrace faults (minted 2026-12-10, session 389; RULED the
       next slice, before the colors; first recorded 2026-11-22 as
@@ -41895,7 +41943,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       impossible); upstream row 2026-12-11, one patch cut.
       0.9.3: the same merge arm, take_off() and cursed(), read and
       not run; frozen-unfixed.
-- [ ] LOW: session 391's residue, the merged scales slice (minted
+- [x] LOW: session 391's residue, the merged scales slice (minted
       2026-12-11). Record only unless a line says otherwise; none
       is a regression of the slice.
       (a) break_armor()'s nine `if (donning(otmp)) cancel_don();`
@@ -41975,7 +42023,12 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       (j) Upstream stood at 436c447ef all session (two commits
       past the base, no trigger, held with no question); the patch
       is cut against it.
-- [ ] LOW: session 390's residue, the interrupted donning slice
+      CLOSED 2026-12-24 (session 416, the close-out of Phase 2's notes):
+      (a) to (c) were fixed before (BUG-3764, 3729, 3730); (d) belts and
+      shared guards with no route; (e) no stale pointer, the dead stay
+      allocated until moveloop; (g) leftover text with no reader; (h)
+      read, all as written; (f), (i) and (j) are notes.
+- [x] LOW: session 390's residue, the interrupted donning slice
       (minted 2026-12-11). Record only unless a line says otherwise;
       none is a regression of the slice.
       (a) A knockback in the attack sequence that kills and saves
@@ -42028,6 +42081,12 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       count a piece until the move it is put on in has ended.
       (k) "welcome to NetHack!" in the welcome line is the re-brand
       row's.
+      CLOSED 2026-12-24 (session 416, the close-out of Phase 2's notes):
+      (a) to (e) were fixed before (BUG-3730, 3764, 3741, 3740, 3765)
+      and (k) with BUG-3698; (g) RULED "the helmet only" and FIXED
+      (BUG-3784, 1a953fcf2); (f) a defensive arm; (h) Vecna's hand is a left
+      hand; (i) the simple names have no color, by design; (j) is a
+      note.
 - [ ] LOW: session 390's residue, the space binding, saddle and
       NON_PM slices (minted 2026-12-11). Record only unless a line
       says otherwise; none is a regression of the slices.
@@ -42634,6 +42693,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       (j) NOT RUN: an elven or drow Convict; the kits of the endgame's
       player monsters on the Astral Plane; a restore of the converted
       save.
+      UPDATE 2026-12-24 (session 416): of (i), the verb is FIXED
+      (BUG-3789, e5839c7b6).
 - [x] LOW: elves, drow and driders never draw a safe copy of a weapon
       type whose usual material they hate - FIXED 2026-12-23 (session
       409, BUG-3717; the loop's test dropped, nothing was kept out
@@ -43033,6 +43094,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       (the egg, Magicbane), a webbed rider's death on landing, a
       glove breaking on a deflected miss, a pet's blow breaking a
       glove, the two-kick loop at a stoned target.
+      UPDATE 2026-12-24 (session 416): of (f), the verb is FIXED
+      (BUG-3789, e5839c7b6).
 - [ ] LOW: session 400's residue, the door frame rule and two
       upstream fixes taken by hand (minted 2026-12-19). Record only;
       nothing here is a regression of the session's fixes.
@@ -43591,7 +43654,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       a tortle is newman(), the wildshape cooldown is 2600 to 2800
       for a clean alignment). 0.9.3: BUG-3560, frozen-unfixed, read
       and not run.
-- [ ] LOW, record: session 379 residue (minted 2026-12-07, the tortle
+- [x] LOW, record: session 379 residue (minted 2026-12-07, the tortle
       shell slice: what was seen or read and NOT changed). 0.9.3 THE
       SAME: (a) polymon() takes `was_blind` before the shell ends, so
       the routes that call it directly (#wildshape, a were change,
@@ -43618,6 +43681,11 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       SMALL: (f) a cooldown started by rehumanize() inside
       nh_timeout() is counted up once in the same call, one turn
       short of the other arm's.
+      CLOSED 2026-12-24 (session 416, the close-out of Phase 2's notes):
+      (c) FIXED (BUG-3782, 2a091456a; the route in play is a prayer); (d) was
+      fixed before (BUG-3741); (a) a true line; (b) newman() needs the
+      shell gone first; (e) 5.0's savelife(); (f) one turn in about
+      1000.
 - [ ] LOW, record: session 362 residue (minted 2026-11-28, the worm
       slice and the statement census's last two waves: what was seen
       and NOT changed). RULED not restored (REMOVALS section 3): (a)
@@ -43670,6 +43738,10 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       2026-12-22, session 406, NOT A BUG: every caller on 0.9.3, on
       the branch and in vanilla 5.0 passes expulsion(FALSE); 0.9.3's
       274c3b5e0 of 2019 took out the last expulsion(TRUE)).
+      UPDATE 2026-12-24 (session 416): of (s), confirmed by reading: the
+      Oracle stands in the inner room, so a bones level never gets its
+      Delphi room back and the next hero no welcome; vanilla's too, to
+      fix with the next plan.
 - [ ] LOW, record: session 361 residue (minted 2026-11-28, the statement
       census's two fix slices: what was seen and NOT changed; record
       unless a ruling or a later read wants it). Ruled: (a)
@@ -43991,6 +44063,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       M_ATTK_AGR_DIED, the trapped-hider sanity check, peace_minded()'s
       same-race test ahead of the Infidel / Convict exception;
       0.9.3 only: erode_obj() loses a rusted-away floor box's contents
+      UPDATE 2026-12-24 (session 416): (i) is FIXED (BUG-3783, f7d4fafe4),
+      with three more ways to the same loss.
 - [ ] LOW, record: session 355 residue (minted 2026-11-22, the review-
       fix sweep's minor row: stress test, reviewer and battery; record
       unless a ruling wants a change). (a) ls_orphaned()'s object arm
@@ -44159,6 +44233,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       for a form that cannot wither); a gelatinous cube resists fire;
       in a wide curses window the column indicator fits beside the
       weight heading, the first letterless line.
+      UPDATE 2026-12-24 (session 416): (d) is FIXED (BUG-3791, e5839c7b6).
 - [ ] LOW, record: session 348 residue (minted 2026-11-19, plan
       stress test, reviewer and batteries; record unless a ruling
       wants a change). (a) A Draugr Convict chatting to a hostile
@@ -44361,6 +44436,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0 / 30; winter wolf 30 / 30 on both; winter wolf cub PRE
       60 / 60, POST 28 / 60; hostile worm 42 / 60 and 36 / 60. The
       minion half was read, not run. The rest of this row stands.
+      UPDATE 2026-12-24 (session 416): (i) is FIXED (BUG-3792, e5839c7b6).
 - [ ] LOW, record: session 343 residue (minted 2026-11-16, plan
       stress test, reviewer and batteries; record unless a ruling
       wants a change). (a) dog_goal()'s apport clause has no zombie
@@ -44528,7 +44604,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       four corpses at 10 turns or on the last turn of their windows
       all drain, one a turn past its window is refused; a fresh
       cursed corpse is refused and a fresh blessed one drains.
-- [ ] LOW, record: session 337 residue (minted 2026-11-15, plan
+- [x] LOW, record: session 337 residue (minted 2026-11-15, plan
       stress test, reviewer and batteries; record unless a ruling
       wants a change). (a) The one-use food sense from a blessed
       scroll of food detection is spent on the prompt before any
@@ -44549,6 +44625,10 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       pull an old stack's blood age down (seen: three corpses
       averaged from 21 turns to 14). (g) An overview line cut at the
       end of its buffer has no final full stop.
+      CLOSED 2026-12-24 (session 416, the close-out of Phase 2's notes):
+      (b) and (c) FIXED (BUG-3785, 3786, 55f235f62); (a) and (e) 0.9.3's; (d)
+      nobody wishes for a named material; (f) merging averages the age,
+      so nothing is gained; (g) needs a line that fills its buffer.
 - [ ] LOW: census slice 7 residue (minted 2026-11-11, session 324,
       plan stress test, reviewer and batteries; record unless a
       ruling wants a change). (a) The stun arm of jump() sits before
@@ -44579,6 +44659,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       observation, unread). (k) Observed joust rates 54% at Skilled
       (83 of 154) and 76% at Expert (76 of 100) against 60 / 80;
       joust() is untouched and both are within two deviations.
+      UPDATE 2026-12-24 (session 416): (c) is FIXED (BUG-3787, 55f235f62).
 - [x] LOW: a pet's stoning kill earns the pet no credit (minted
       2026-11-12, session 326, archive sweep; master BUG-1305's
       deferral). The gradual stoning that replaced 5.0's instant arm
@@ -47053,13 +47134,15 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       ("... consumes your celestial soul!") in a form; the fall
       turns a carried Eye on at once; a human control gains and
       loses on both builds.
-- [ ] LOW, record: two more worn-mask display kludges (minted
+- [x] LOW, record: two more worn-mask display kludges (minted
       2026-11-14, session 333, reviewer; vanilla 5.0 and master the
       same). weldmsg() (wield.c) zeroes the welded weapon's whole
       mask across a pline(), though its own comment says Yobjnam2()
       does not need it, and ready_weapon() sets W_WEP early around
       prinv(). Same family as the dofire() toggle (BUG-3137); no
       report against either.
+      CLOSED 2026-12-24 (session 416, the close-out of Phase 2's notes):
+      kept; vanilla's, no report against either.
 - [x] SWEEP: UNLOGGED NUMERIC-CONSTANT diff, master vs branch (NEW,
       minted 2026-07-25 by the special-room-types slice). The two
       archive sweeps above are KEYWORD-driven and therefore cannot
@@ -52663,6 +52746,10 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-23 | A missing file named by NETHACKOPTIONS=@file is complained about again after the tutorial question, over the map, and errors of ~/.nethackrc, read instead, are reported under the missing file's name (session 415; SEEN on the branch's old build, rcfile() the same at 08eef34d8 for both). Fix: remember the failure; blank the error frame's source (BUG-3776, BUG-3777) | fixed on the branch (1648c485e); no patch cut |
 | 2026-12-23 | A hero who steps between two and three squares off keeps an archer with a melee weapon from ever attacking: dochug() draws the sword within dist2 8, thrwmu() draws the bow again, each for a move (session 415; SEEN on the branch's old build, 49 of 49 moves; both blocks the same at 08eef34d8, by reading). The branch's answer is a rule of its own (BUG-3778), so ask before sending | fixed on the branch (92753c261); no patch cut |
 | 2026-12-24 | A hero who steps back once and then stands still in line still counts as retreating in thrwmu(): URETREATING() reads u.ux0, which only the next step updates, so a monster at three squares shoots 1 move in 5 for as long as he stands (session 415; SEEN on the branch's old build; the macro and the test the same at 08eef34d8, by reading; there the monster has moved before it holds its fire). Fix: ask u.umoved too (BUG-3781) | fixed on the branch (cdc573a3e); no patch cut |
+| 2026-12-24 | Gauntlets of dexterity or a helm of brilliance that a monster drains or cancels in the turn they are being put on cost the attribute for good: zap.c takes the points off at once, Gloves_on() / Helmet_on() then add only what is left, and taking the piece off subtracts that again (session 416; SEEN on the branch's old build; cancel_item() and drain_item() the same at 08eef34d8, by reading). Fix: leave ABON alone while the piece is going on (BUG-3783) | fixed on the branch (f7d4fafe4); no patch cut |
+| 2026-12-24 | des.door() with a wall and state = "secret" leaves D_SECRET (0x20) in the door's mask: once found it reads 0x24, a wand of locking locks it without a message, and a monster that could open it smashes it (session 416; by reading, lspo_door() and create_door() at 08eef34d8; first seen 2026-08-24 as a stray bit) | not fixed yet on the branch; no patch cut |
+| 2026-12-24 | fixuporacle() never gives a bones level its Delphi room back: the Oracle stands in the inner room, whose number is not the outer room's, so the next hero gets no welcome (session 416; by reading at 08eef34d8) | not fixed yet on the branch; no patch cut |
+| 2026-12-24 | Small ones read in the close-out of Phase 2's notes, no player effect worth a patch by itself (session 416; by reading): a corpse timer started while already on ice is not doubled; the cat in the box and a statue turned to flesh keep the first species' sex bits; loot_xname() sets something_worth_saving whatever it was (wizard mode); u.usleep outlasts a hangup in sleep, and drown() reads it; sfctool takes a save cut between two levels for whole | left as they are; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -53468,6 +53555,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-23 | Curses prompts, riders in liquid walls, dressing, hangups (Phase 2 session 413, "resume phase 2"; AskUserQuestion x2 with three questions, all as recommended; one plan, approved). (0) START: tree clean and pushed at 5f35c9bd4, installed binary c9a2174f, var/save empty; CI run 51371582953 eight green, macOS running; upstream fetched: 6f2edd957, unchanged; open on GitHub: pull request #186 only. (1) THE PICK (one multiSelect): ALL FOUR offered slices. (2) AFTER A HANGUP: A HEADING, THEN THE GAME'S OWN LINES, after the welcome line; not taken: only the lines, only in ^P. (3) LIFE SAVING: A PRAYER OR A THEFT UNDER WAY STILL GETS ITS END (NetHack 5.0's); not taken: life saving cancels it, as 0.9.3 does by accident. Session calls, reported: the same for a hero who rises from the grave; a steed that survives ordinary lava or water meets it at once too, not only in a wall. WRONG IN MY QUESTIONS, PLAN AND BRIEFS: end.c "no code change" (the reviewer's HIGH: a hero who rose stayed paralyzed); the cursor is not lost with popup_dialog on; Luck +10 with the moon's point in it does not stay 10 on a day without a moon; a rider beside dry ground is set down there and never meets the water. AUTO MODE: tester H's first brief told it to go on with gdb if `kill` was refused, and the launch of that agent was refused for it, rightly; the testers' game launches were refused later too, with the maintainer's approval relayed. He gave the permission in the main session, which then ran the luck, dump, dressing and last riding legs itself. LESSONS: a brief must never say what to do instead of a refused command; put a refusal to the maintainer at once and let the other work go on; a shared function's fix needs each caller asked "who relied on the side effect?", which is where the HIGH was. BUG-3762 to 3770; five code commits (e22f4cbd2, b76aab95c, 161cc648d, e5c76b817, 8281ccae4), then the tracker's. |
 | 2026-12-23 | Upstream catch-up 10, the NetHack 5.0.1 release (Phase 2 session 414, "resume phase 2"; AskUserQuestion x3 with four questions, three as recommended; one plan, approved). (0) START: tree clean and pushed at 32700c817, installed binary 03c372b6, var/save empty; CI run 51407652074 green on all nine; upstream fetched: 02436d490, one commit past the release tag; open on GitHub: pull request #186 only. (1) THE PICK: CATCH-UP 10 (recommended) over the catch-up and LOW rows, LOW rows only, the 5.0 fixes track. Pin 08eef34d8, from official upstream (26 conflicted files; the Hardfought fork has the release too, 33). (2) #SAVEOPTIONS OFF, AS UPSTREAM (against my pick, keep it; also not taken: off on the server only). (3) AN EXPLODING CHEST'S DEATH LINE WITHOUT THE GIVEN NAME (0.9.3 prints it). (4) A TTY RESTORE STOPS AT "Restoring save file...--More--", as 0.9.3 (by reading) and stock 5.0.1 (played); not taken: the branch's straight way through, a four-line edit in tty_putmsghistory(). OLDER RULINGS APPLIED: the status in the HTML dump and under the opening text (2026-12-18), through gameover and a new program_state.in_newgame in bot(); the Windows sysconf made from the Unix one (2026-12-03), so sys/windows/sysconf is not taken. CLEAN HUNKS THAT WERE WRONG HERE: dungeon.c (upstream's alignment shift on top of the branch's own, which would have zeroed every dungeon's alignment), patchlevel.h (RELEASED), botl.c, detect.c and report.c (second copies), insight.c (no SUPPRESS_BARDING), Makefile.nmake (the reviewer's HIGH: a recipe naming the file left out). LESSONS: (a) after leaving out a file upstream adds, grep the MERGED tree for its name; I had assumed all four Windows build files conflicted, and one had merged. (b) A file whose resolution equals the old branch text shows no difference against HEAD, so a change list made from that diff misses it and the index keeps the merge's version: detect.c and dungeon.c were unstaged after the transplant, seen in `git status`; compare the index tree itself (`git write-tree`) with the scratch tree's. (c) Builds with a HACKDIR of their own have a sysconf of their own, but two testers on one build still share it: a dumplog went to the other tester's folder. (d) A classic Mac build needs hints/linux.501; hints/linux-debug puts a host tile.o in the link. No BUG id; the merge commit, then the tracker's. |
 | 2026-12-23 | Thieves, first screens, archers, a shop's bag (Phase 2 session 415, "resume phase 2"; AskUserQuestion x3 with six questions, all as recommended; two plans, approved). (0) START: tree clean and pushed at 8e3a25210, installed binary 99711c8d, var/save empty; CI run 51444034984 green on all nine; upstream fetched: 02436d490, one empty fixes file past the base; open on GitHub: pull request #186 only. (1) THE PICK (one multiSelect): ALL FOUR offered slices. (2) A NYMPH AND A FAILING PRAYER: SHE CAN'T CHARM THE HERO, as when he sleeps; not taken: she strips him and the god answers too, leave it. (3) REROLL MENU: THE AC WITH NOTHING WORN, which replaces "keeps AC:0" of the 2026-10-25 plan; not taken: the AC the kit will give, leave it. (4) ARCHERS: THE BOW STAYS IN HAND UNTIL THE HERO IS NEXT TO IT; not taken: the sword stays out until four squares, leave it. After the battery, because the question had left two things out: (5) A HERO WHO STANDS STILL AT TWO SQUARES: IT COMES UP AND FIGHTS (it stood off and shot, which made it easier, and under Conflict it shot only the other monster); (6) THE SWORD STAYS OUT WITHIN TWO SQUARES (stepping between one and two squares was no better than before). After the hand-off, from a line in it that the maintainer wanted to discuss: (7) MISSILES ARE HELD ONLY WHILE THE HERO IS REALLY WALKING AWAY ("this is evilhack, not easyhack"); not taken: keep the odds and let the monster move, leave it. WRONG IN MY QUESTIONS AND PLAN: the knight with the lance in the pick was fixed since BUG-3725, I had read the item and not the row's UPDATE line; "to-hit reads one low" is no bug; session 414's (f) about the Infidel's altar is wrong; a gold disguise is not reached by a real nymph; the marks on a bag inside a bag trip no check, so that part of the approved plan was dropped after tester B's report; "vanilla's rule" for (7) was half ours, the idle move is dochug()'s; "harder than 0.9.3" for ruling 4 held for a hero who walks up, not for one who stands. LESSONS: read a residue row's UPDATE lines before offering an item of it; a rule's question needs the hero who stands still as well as the one who moves; a sanity message named in a plan is checked at its caller, not only at the function that prints it; a leg that steers by the last gap drifts, so check the distance it really held. BUG-3771 to 3781; five code commits (2d8a090a2, 1648c485e, 92753c261, fbb07a467, cdc573a3e), then the tracker's. |
+| 2026-12-24 | The close-out of Phase 2's open notes begins (Phase 2 session 416, "resume phase 2"; AskUserQuestion x2 with four questions, all as recommended; one plan, approved). (0) START: tree clean and pushed at 4978386cd, installed binary 54bb3b7b, var/save empty; CI run 51476804529 green on eight, macOS never got a machine; upstream fetched: 02436d490, unchanged; open on GitHub: pull request #186 only. (1) ORDER: AREA BY AREA, each checked, ruled, fixed and tested before the next; not taken: check everything first, fixes first. (2) VANILLA'S OWN BUGS: FIX WHAT PLAYERS MEET and list it for upstream, close the contrived ones with a reason; not taken: upstream list only, fix every one. (3) TRACKER: A VERDICT PER POINT in the old rows, ticked when all have one; not taken: new rows by area. (4) CRYSTAL HELMET: THE HELMET ONLY; not taken: all gemstone armor, leave it. Session calls: boots and other armor lost half on, and the sink, were folded into BUG-3783 from the review; the helm of opposite alignment is left. WRONG IN MY QUESTION, PLAN AND BRIEF: a trap's rock does 2 to 12, not up to 6; no bite reaches a tortle in the shell, the prayer is the route; the blast at a magical trap did wake sleepers, only its line was missing |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
