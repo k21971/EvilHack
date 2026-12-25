@@ -855,8 +855,10 @@ feel_location(coordxy x, coordxy y)
                     map_background(x, y, 1);
                 else
                     do_room_glyph = TRUE;
-            } else if (lev->glyph >= cmap_to_glyph(S_stone)
-                       && lev->glyph < cmap_to_glyph(S_darkroom)) {
+            } else if ((lev->glyph >= cmap_to_glyph(S_stone)
+                        && lev->glyph < cmap_to_glyph(S_darkroom))
+                       /* never seen before; that used to be S_stone */
+                       || glyph_is_unexplored(lev->glyph)) {
                 do_room_glyph = TRUE;
             }
             if (do_room_glyph) {

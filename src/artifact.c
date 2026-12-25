@@ -5157,7 +5157,7 @@ abil_to_spfx(long *abil)
         { &EStealth, SPFX_STLTH },
         { &ERegeneration, SPFX_REGEN },
         { &ETeleport_control, SPFX_TCTRL },
-        { &EWarn_of_mon, SPFX_WARN },
+        { &EWarn_of_mon, SPFX_WARN | SPFX_DFLAGH }, /* needs both */
         { &EWarning, SPFX_WARN },
         { &EEnergy_regeneration, SPFX_EREGEN },
         { &EHalf_spell_damage, SPFX_HSPDAM },
@@ -5211,7 +5211,10 @@ what_gives(long *abil)
                     if ((art->cspfx & spfx) == spfx)
                         return obj;
                     /* property conferred when wielded or worn */
-                    if ((art->spfx & spfx) == spfx && obj->owornmask)
+                    if ((art->spfx & spfx) == spfx && obj->owornmask
+                        /* one that warns of its own foes only */
+                        && !(abil == &EWarning
+                             && (art->spfx & SPFX_DFLAGH) != 0))
                         return obj;
                 }
                 if (obj == uwep && abil == &EBlnd_resist

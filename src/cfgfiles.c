@@ -821,6 +821,7 @@ cnf_line_dogname(char *bufp)
 {
     (void) strncpy(gd.dogname, bufp, PL_PSIZ - 1);
     gd.dogname[PL_PSIZ - 1] = '\0';
+    sanitize_name(gd.dogname);
     return TRUE;
 }
 
@@ -829,6 +830,7 @@ cnf_line_catname(char *bufp)
 {
     (void) strncpy(gc.catname, bufp, PL_PSIZ - 1);
     gc.catname[PL_PSIZ - 1] = '\0';
+    sanitize_name(gc.catname);
     return TRUE;
 }
 
@@ -839,6 +841,7 @@ cnf_line_ratname(char *bufp)
 {
     (void) strncpy(gr.ratname, bufp, PL_PSIZ - 1);
     gr.ratname[PL_PSIZ - 1] = '\0';
+    sanitize_name(gr.ratname);
     return TRUE;
 }
 
@@ -847,6 +850,7 @@ cnf_line_pseudoname(char *bufp)
 {
     (void) strncpy(gp.pseudoname, bufp, PL_PSIZ - 1);
     gp.pseudoname[PL_PSIZ - 1] = '\0';
+    sanitize_name(gp.pseudoname);
     return TRUE;
 }
 
@@ -855,6 +859,7 @@ cnf_line_homunname(char *bufp)
 {
     (void) strncpy(gh.homunname, bufp, PL_PSIZ - 1);
     gh.homunname[PL_PSIZ - 1] = '\0';
+    sanitize_name(gh.homunname);
     return TRUE;
 }
 
@@ -863,6 +868,7 @@ cnf_line_spidername(char *bufp)
 {
     (void) strncpy(gs.spidername, bufp, PL_PSIZ - 1);
     gs.spidername[PL_PSIZ - 1] = '\0';
+    sanitize_name(gs.spidername);
     return TRUE;
 }
 
@@ -871,6 +877,7 @@ cnf_line_hawkname(char *bufp)
 {
     (void) strncpy(gh.hawkname, bufp, PL_PSIZ - 1);
     gh.hawkname[PL_PSIZ - 1] = '\0';
+    sanitize_name(gh.hawkname);
     return TRUE;
 }
 #endif /* SFCTOOL */

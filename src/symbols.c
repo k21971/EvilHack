@@ -1221,10 +1221,11 @@ do_symset(boolean rogueflag)
     if (ready_to_switch)
         switch_symbols(TRUE);
 
-    if (Is_rogue_level(&u.uz)) {
-        if (rogueflag)
-            assign_graphics(ROGUESET);
-    } else if (!rogueflag)
+    /* on the Rogue level a new primary set has just replaced the level's own
+       symbols (switch_symbols()), so they are put back */
+    if (Is_rogue_level(&u.uz))
+        assign_graphics(ROGUESET);
+    else if (!rogueflag)
         assign_graphics(PRIMARYSET);
     apply_customizations(rogueflag ? ROGUESET : PRIMARYSET,
                          (do_custom_symbols | do_custom_colors));

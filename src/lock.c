@@ -194,7 +194,7 @@ picklock(void)
                off in an empty doorway */
             if (door_trap_destroys(u.ux + u.dx, u.uy + u.dy)) {
                 gx.xlock.door->doormask = D_NODOOR;
-                unblock_point(u.ux + u.dx, u.uy + u.dy);
+                recalc_block_point(u.ux + u.dx, u.uy + u.dy);
                 if (*in_rooms(u.ux + u.dx, u.uy + u.dy, SHOPBASE))
                     add_damage(u.ux + u.dx, u.uy + u.dy, SHOP_DOOR_COST);
                 else if (temple_at_boundary(u.ux + u.dx, u.uy + u.dy))
@@ -1546,7 +1546,7 @@ doorlock(struct obj *otmp, coordxy x, coordxy y)
                 }
                 sawit = mtmp ? canseemon(mtmp) : cansee(x, y);
                 door->doormask = D_NODOOR;
-                unblock_point(x, y);
+                recalc_block_point(x, y);
                 newsym(x, y);
                 seeit = mtmp ? canseemon(mtmp) : cansee(x, y);
                 if (mtmp) {

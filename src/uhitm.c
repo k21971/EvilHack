@@ -3134,6 +3134,8 @@ hmon_hitmon(
     if (hmd.untaintmsg && !hmd.obj_gone)
         Your("%s %s no longer tainted.", hmd.saved_oname,
              vtense(hmd.saved_oname, "are"));
+    if (hmd.unpoisonmsg || hmd.untaintmsg)
+        update_inventory();
 
     /* glass breakage from the attack. the two monster-side arms are
        skipped when the target has been jousted off the level, since its

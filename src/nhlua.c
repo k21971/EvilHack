@@ -1852,13 +1852,15 @@ free_tutorial(void)
 void
 tutorial(boolean entering)
 {
+    int old_uac = u.uac;
+
     l_nhcore_call(entering ? NHCORE_ENTER_TUTORIAL : NHCORE_LEAVE_TUTORIAL);
 
     if (!entering) { /* after leaving, can't go back */
         nhcore_call_available[NHCORE_ENTER_TUTORIAL]
             = nhcore_call_available[NHCORE_LEAVE_TUTORIAL]
                 = FALSE;
-    } else {
+    } else if (u.uac != old_uac) { /* some heroes wear nothing yet */
         pline("Note that your AC changed because your armor has been "
               "removed for the tutorial.");
     }

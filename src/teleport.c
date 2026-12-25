@@ -2388,7 +2388,9 @@ mlevel_tele_trap(
                 /* Lucifer never abandons his post in the sanctum */
                 || (Is_sanctum(&u.uz) && mtmp->islucifer)
                 /* Saint Michael never flees Purgatory's exit portal */
-                || (Is_purgend_level(&u.uz) && mtmp->ismichael)) {
+                || (Is_purgend_level(&u.uz) && mtmp->ismichael)
+                /* one wished for in wizard mode doesn't lead anywhere */
+                || trap->dst.dnum == -1 || trap->dst.dlevel == -1) {
                 if (in_sight && mtmp->data->mlet != S_ELEMENTAL) {
                     pline_mon(mtmp,
                               "%s seems to shimmer for a moment.",

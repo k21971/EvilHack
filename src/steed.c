@@ -298,9 +298,10 @@ separate_steed_and_rider(struct monst *rider)
 
     /* rloc_to/rloc above can kill the rider via mintrap on the destination
        (collapsing tile, anti-magic field, lava, statue corpse, gas-cloud
-       region damage); the steed may have gone into limbo above. Guard
+       region damage) or carry it off the level (trap door, level
+       teleporter); the steed may have gone into limbo above. Guard
        each side independently against a stale-coord deref */
-    if (!DEADMONSTER(rider)) {
+    if (!mon_lost_in_rloc(rider)) {
         update_monster_region(rider);
         newsym(rider->mx, rider->my);
     }

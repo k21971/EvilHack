@@ -665,7 +665,8 @@ invault(void)
         spot_stop_timers(x, y, MELT_ICE_AWAY);
         levl[x][y].typ = DOOR;
         levl[x][y].doormask = D_NODOOR;
-        unblock_point(x, y); /* empty doorway doesn't block light */
+        /* empty doorway doesn't block light, a gas cloud in it does */
+        recalc_block_point(x, y);
         EGD(guard)->fcend = 1;
         EGD(guard)->warncnt = 1;
     }
@@ -1244,7 +1245,7 @@ gd_move(struct monst *grd)
     crm->flags = 0;
  proceed:
     newspot = TRUE;
-    unblock_point(nx, ny); /* doesn't block light */
+    recalc_block_point(nx, ny); /* only a gas cloud blocks light here */
     if (cansee(nx, ny))
         newsym(nx, ny);
 

@@ -2113,7 +2113,9 @@ mon_escape_with_amulet(struct monst *mtmp)
 
     /* Check for magic portal (elemental planes) */
     ttrap = t_at(x, y);
-    if (ttrap && ttrap->ttyp == MAGIC_PORTAL) {
+    if (ttrap && ttrap->ttyp == MAGIC_PORTAL
+        /* one wished for in wizard mode doesn't lead anywhere */
+        && ttrap->dst.dnum != -1 && ttrap->dst.dlevel != -1) {
         release_hero(mtmp);
         if (vismon)
             pline("%s enters the portal with the Amulet!", Monnam(mtmp));

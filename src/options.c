@@ -4499,6 +4499,9 @@ optfn_symset(
 #endif
                 }
                 switch_symbols(gs.symset[PRIMARYSET].name != (char *) 0);
+                /* that has replaced the Rogue level's own symbols */
+                if (!go.opt_initial && Is_rogue_level(&u.uz))
+                    assign_graphics(ROGUESET);
                 go.opt_need_redraw = go.opt_need_glyph_reset = TRUE;
                 go.opt_symset_changed = TRUE;
             }
@@ -7785,6 +7788,12 @@ initoptions_finish(void)
              && wc_supported("tiled_map"))
         iflags.wc_ascii_map = FALSE, iflags.wc_tiled_map = TRUE;
 
+    /* perm_invent set without perminv_mode shows the normal inventory, as
+       it does when toggled on in play; let the option say so too */
+    if (iflags.perm_invent && iflags.perminv_mode == InvOptNone
+        && wc_supported("perm_invent"))
+        iflags.perminv_mode = InvOptOn;
+
 #ifdef ENHANCED_SYMBOLS
     if (glyphname_hash_indices_loaded())
         empty_glyphname_hash_indices();
@@ -9762,6 +9771,10 @@ toggle_bool_option(const char *p)
        toggling rest_on_space rebinds <space>, which frees that string,
        and the loop goes on, so work from a copy */
     copynchars(name, p, (int) sizeof name - 1);
+    /* as doset() does: reading the options at start-up leaves these set,
+       and the first toggle of a game would redraw the screen for them */
+    go.opt_need_redraw = FALSE;
+    go.opt_need_glyph_reset = FALSE;
     for (i = 0; i < OPTCOUNT; i++)
         if (!strncmpi(allopt[i].name, name, strlen(name))
             && allopt[i].opttyp == BoolOpt

@@ -2051,7 +2051,7 @@ openone(coordxy zx, coordxy zy, genericptr_t num)
             wake_nearto(zx, zy, 11 * 11);
         } else
             levl[zx][zy].doormask = D_ISOPEN;
-        unblock_point(zx, zy);
+        recalc_block_point(zx, zy);
         newsym(zx, zy);
         (*num_p)++;
     } else if (levl[zx][zy].typ == SCORR) {
