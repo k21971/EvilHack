@@ -1625,14 +1625,18 @@ check_shop_obj(struct obj *obj, coordxy x, coordxy y, boolean broken)
         /* ushops0: in case we threw while levitating and recoiled
            out of shop (most likely to the shk's spot in front of door) */
         if (*oshops == *u.ushops || *oshops == *u.ushops0) {
-            if (is_unpaid(obj)) {
+            if (x != shkp->mx || y != shkp->my) {
+                /* unpaid things come off the bill in here as well; a
+                   container that holds one can be the hero's own, or have
+                   the hero's things in it, and those aren't the shop's
+                   until they are sold */
+                sellobj(obj, x, y);
+            } else if (is_unpaid(obj)) {
                 long gtg = Has_contents(obj) ? contained_gold(obj, TRUE) : 0L;
 
                 subfrombill(obj, shkp);
                 if (gtg > 0L)
                     donate_gold(gtg, shkp, TRUE);
-            } else if (x != shkp->mx || y != shkp->my) {
-                sellobj(obj, x, y);
             }
         }
     }

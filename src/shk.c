@@ -5049,7 +5049,11 @@ sellobj(
               cgold ? " in the rest" : "");
         if (container)
             dropped_container(obj, shkp, FALSE);
-        obj->no_charge = 1;
+        if (!obj->unpaid)
+            obj->no_charge = 1;
+        /* with a full bill, a container can get here with unpaid goods */
+        if (is_unpaid(obj))
+            subfrombill(obj, shkp);
         return;
     }
 
