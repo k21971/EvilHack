@@ -1019,6 +1019,12 @@ tracker; sNNN = port session.
   (wizard mode only; ruled s422, BUG-3858, a0f62fc69).
 - [x] Winged gargoyles breaking out of body armor -> they wear it, and
   a hard suit folds the hero's wings (ruled s422, BUG-3859, a0f62fc69).
+- [x] The hero's own container, thrown inside a shop with an unpaid
+  thing in it, becoming the shop's -> settled like his other throws.
+  0.9.3 had vanilla's rule (ruled s423, BUG-3867, 7d044573c).
+- [x] Scuffing that turns a misspelling into Elbereth -> it never
+  finishes the word. 0.9.3 had vanilla's wear (ruled s423, BUG-3869,
+  ae7ae6c5e).
 
 ### 2.4 Text and logs
 

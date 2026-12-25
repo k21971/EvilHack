@@ -16,8 +16,17 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 - Current phase: PHASE 4 IS NEXT (display and UI; the 256 colors and
   Unicode first). PHASE 2 COMPLETE 2026-12-25 (started 2026-07-13):
   974 closed and none open; session 422 went over all of 0.9.3 once
-  more. Phase 1 COMPLETE 2026-07-13 (gate PASSED) except roles-side
-  follow-ups logged in its section
+  more. PHASE 3 COMPLETE 2026-08-20, and since session 423
+  (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
+  2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
+  section
+- Open rows by phase after session 423: Phase 4 ten, 5 three, 6 three,
+  7 five
+- Session 423 (2026-12-25), THE LAST PHASE 3 ROW: your own bag thrown in
+  a shop with something unpaid in it was lost (BUG-3867), a full bill
+  kept dropped goods on it (3868), a scuffed misspelling taught Elbereth
+  (3869), the Bell stayed cursed if the leader had to die (3870). Four
+  rulings, one plan, one reviewer, three testers
 - Phase 2 status (2026-12-25, session 422: WAS ANYTHING FORGOTTEN. The
   older fixes nobody had read (2,018 units), the contributors' commits,
   every commit and changelog entry of 0.9.3, the monster, object and
@@ -48221,8 +48230,12 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       corpse, battery M M5); RULED a vampire pet's drain grants through
       mon_givit() (BUG-2812). Battery T3 A0..A7 PASS.
       Residue row minted below.
-- [ ] LOW: rumor riders slice residue (minted 2026-11-02, session 286,
+- [x] LOW: rumor riders slice residue (minted 2026-11-02, session 286,
       reviewer and batteries; record unless a ruling wants a change).
+      CLOSED 2026-12-25, session 423: every note traced on both trees,
+      four bugs fixed (BUG-3867 to 3870; 7d044573c, ae7ae6c5e,
+      d8d342000), the rest has a verdict at the end of this row. As
+      minted:
       (a) The rub-out hole (master-shared): a misspelling such as
       "Elbeneth" can be scuffed into a working "Elbereth" after the
       carving ends (wipe_engr_at() edits in place; 'n' -> 'r'), and
@@ -48243,6 +48256,27 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       PRE: a thrown sack holding unpaid potions that breaks nothing
       silently became shop goods with the bill cleared and no message
       (not traced; check POST and master before calling it a bug).
+      VERDICTS 2026-12-25. FIXED: (a) wear never finishes the word, for
+      any hero (BUG-3869; 'm' -> 'r' and 'E' -> 'L' did it too, and a
+      line of thirty misspellings taught the word in three or four round
+      trips). (h) A bug, and worse than noted: the hero's own sack and
+      his own things in it were lost, on 0.9.3 and in vanilla as well
+      (BUG-3867; with it the full bill, BUG-3868). (e) The Bell is
+      blessed when killing nemesis and leader completes the quest
+      (BUG-3870). RULED, no change: (c) an Elbereth carved on a
+      headstone counts as 5.0 has it (0.9.3 didn't count it, a side
+      effect of 18fc06b45). The polymorph half can't happen:
+      random_engraving() always wears two of the word's eight letters.
+      NO CHANGE: (b) not so for #wizloaddes, lspo_reset_level() sets
+      gi.in_mklev; only #wizloadlua without des.reset_level(), wizard
+      mode. (d) As on 0.9.3; vanilla also quotes the text from before
+      any mix-up. (e) " (locked)" on the unidentified bell gives nothing
+      away, only the Bell of Opening has that description. (f) As on
+      0.9.3. (g) Tame long worms never get hungry and never eat; one
+      turn in ten they lean toward food. Vanilla's, not visible in play.
+      SEEN ON THE WAY, left: what the hero throws or kicks onto the
+      shopkeeper's own square, or kicks in from the shop's edge, becomes
+      stock unsettled, container or not (vanilla's and 0.9.3's rule).
 - [x] GATE: every level wizmode-walked (W column full) - CLOSED
       2026-08-20 with the medusa re-walk; the last three W cells were
       vecna (walked 2026-08-19), bigroom (ruled no-walk, ticked
@@ -53304,6 +53338,9 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-25 | sys/windows/nethackrc.template still suggests symset:NHAccess, the set that 99ffd027a took out of dat/symbols (session 422; the same at d94c2a240, by reading; BUG-3866) | line removed on the branch (a4e260c58); no patch cut |
 | 2026-12-25 | Acid on a shop door: dobuzz() passes "damage" to pay_for_damage(), and getcad() takes that word for a wall, so the shopkeeper says "How dare you damage my shop?" where fire gives "burn away my door" (session 422; SEEN on the branch's old build; the same at d94c2a240, by reading; BUG-3861) | fixed on the branch ("dissolve", a4e260c58); no patch cut |
 | 2026-12-25 | mv_bubble() moves the hero without update_player_regions(): in a drifting bubble a gas cloud goes on hurting a hero who has left it, until the next step (session 422 reviewer; the same at d94c2a240, by reading) | not fixed, LOW row in Phase 5; no patch cut |
+| 2026-12-25 | check_shop_obj(): the hero's own container thrown inside a shop with an unpaid thing in it goes through subfrombill() alone and becomes the shop's, with everything of his in it; a drop goes through sellobj() (session 423; SEEN on the branch's old build; the same in Official_nh50 at 08eef34d8, by reading; BUG-3867) | fixed on the branch (7d044573c); no patch cut |
+| 2026-12-25 | sellobj(), "seems uninterested" with a full bill (200): unpaid goods in a dropped container stay on the bill, and an unpaid container is marked no_charge (session 423; SEEN on the branch's old build with the count set by gdb; the same in Official_nh50 at 08eef34d8, by reading; BUG-3868) | fixed on the branch (7d044573c); no patch cut |
+| 2026-12-25 | "You put <container> into <bag>": the container is OBJ_FREE at that moment, which contained_cost() takes for the shop's floor, so the price in the message includes the hero's own things in it; the bill is right (session 423; SEEN on the branch as 540 for a 500 zorkmid scroll; the cause and vanilla's copy by reading) | not fixed, one message; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -54116,6 +54153,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-25 | The callee census read to its end (Phase 2 session 420, "resume phase 2"; AskUserQuestion x1 with four questions, none as recommended; one plan, approved). (0) START: tree clean and pushed at afe67cfde, installed binary 27dd7604, var/save empty; CI run 51711606987 with only macOS still queued; upstream fetched: efb2e0bfa, three commits past 67a6789ee (typos, makedefs whitespace, the header of a one-item `*` list), no trigger; open on GitHub: pull request #186 only. (1) READ, as ruled the day before: 1,666 lines of 0.9.3, a script for 1,006 of them, ten readers for 660 (4.7M reader tokens, 9M quoted). (2) RULED: (a) DIGESTION TIME: 5.0's fast timer for every digester (4 to 7 attacks where 0.9.3 gave 17 to 48), over my split (0.9.3's for the 13 dragons) and over 0.9.3's for all. (b) A SCREAM'S ODDS AGAINST GLASS: 5.0's damage-scaled model, over 0.9.3's odds per class. (c) THE BLESSED SCROLL OF TELEPORTATION: 5.0's aimed teleport, over 0.9.3's random one. (d) THE TWO ARCHIVE-SWEEP ROWS stay open, a real sweep to be sized. (3) DONE: BUG-3841 to 3851 in three commits (d2c2a1371 monsters and the level 0 crash, 55b3f2365 the hero's log, theft and pack window, 08c827d76 the pit's view, engulfers after a teleport, SEDUCE); the differences kept without a question are at session 405's row. (4) REVIEW: one reviewer, two passes: a MEDIUM (a boomerang that splinters on a ghost was logged as a hit), folded. (5) BATTERY: two testers, one round on each build; every fault SEEN before and gone after. One expectation of mine was wrong: with SEDUCE=0 the demons claw and drain on all three trees, the sysconf's comment about nymphs is out of date. (6) CHECKED AND CLOSED: the 5.0-only content, X11 status, upstream interface pull and docs rows. |
 | 2026-12-25 | The archive sweep, and three small fixes from upstream (Phase 2 session 421, "resume phase 2"; AskUserQuestion x1 with two questions, both as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at b6169bcc0, installed binary fa798715, var/save empty; CI run 51725165593 green on all nine; upstream fetched: d94c2a240, eight commits past efb2e0bfa; open on GitHub: pull request #186 only. (1) THE SWEEP, in place of the agreed pilot of 40 readers: a script names the commit of each old entry, and most of those commits had been read. 239 entries, 83 ids in range rows and 135 without text: no lost fix. (2) RULED: (a) both sweep rows CLOSE, which completes Phase 2 (not taken: the reader pilot as a second opinion; keep them open). (b) UPSTREAM'S THREE FIXES of 2026-12-24 by hand now (not taken: wait for the merge; leave out the Windows one). (3) CHANGED IN THE PLAN, and said so there: upstream's "Slip" line doesn't work, ours is its own. (4) DONE: BUG-3852 to 3854 in one commit (3923588d8). (5) REVIEW: one pass, PASS; two LOWs, both upstream's, in the upstream table. (6) BATTERY: one tester, four builds; every fault SEEN before and gone after. An expectation of mine was wrong: wiping the hands with a towel shows no fault, because picking the towel redraws the status line; washing at a sink does. (7) AT THE NEXT CATCH-UP: keep our make_glib(); pickup() and loot_xname() have upstream's lines. |
 | 2026-12-25 | Was anything of 0.9.3 forgotten (Phase 2 session 422, "resume phase 2"; AskUserQuestion x1 with four questions, three as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at b1592373e, installed binary 9846f372, var/save empty; CI run 51810888477 green on all nine; upstream fetched: d94c2a240, unchanged; open on GitHub: pull request #186 only. (1) THE AGREED STEP, the older fixes nobody had read, WIDENED in the session on the maintainer's word ("we don't want to miss any features or game behavior"): see the reverse census row in Phase 2. (2) RULED: (a) ALL NINE losses are fixed now (not taken: the gameplay ones only; tracker rows only). (b) DARK CORRIDORS as on 0.9.3 (not taken: 5.0's gray). (c) "WELL... BYE." after saving (not taken: "Be seeing you..."). (d) THE NHACCESS SYMBOL SET STAYS OUT, as upstream, and the Windows template stops naming it (over my recommendation to bring the set back; not taken: decide with Phase 4). (3) DONE: BUG-3855 to 3866 in two commits (a0f62fc69 the five rules, a4e260c58 text and display). (4) REVIEW: one reviewer, two passes, PASS; folded: looting stops when the hero is sent ashore or the box goes down the stairs, a floor bag of devouring stops when the hero has left, the freezing water's line goes through Norep(). (5) BATTERY: two testers, 21 legs, all PASS. WRONG ON THE WAY: my plan said the shopkeeper speaks of his wall, he says "shop"; the tracker's own notes on Croesus's sword ("both trees") and the gargoyle's armor ("by design") are corrected in place. (6) AT THE NEXT CATCH-UP: keep the branch's lines in able_to_loot(), throwspell(), makemon()'s Croesus and nemesis arms, breakarm(), doname_base()'s two word tests and S_corr's color. |
+| 2026-12-25 | The last Phase 3 row (session 423, begun from "what's left to do with all of the phases?"; AskUserQuestion x1 with four questions, three as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at 89dfc2451, installed binary 48ed70ad, var/save empty; CI run 51828830857 eight green, macOS never got a machine; upstream fetched: 8e8b53a21, 41 commits past 5.0.1, the seven new ones documents, comments and small build fixes; open on GitHub: pull request #186 only. (1) ALL EIGHT NOTES of session 286's residue row traced first; three were understated or wrong. (2) RULED: (a) THE HERO'S OWN CONTAINER THROWN IN A SHOP is settled like his other throws (not taken: his and never bought; leave it). (b) WEAR NEVER FINISHES ELBERETH, for any hero (not taken: only for one who hasn't learned it; leave it). (c) THE BELL IS BLESSED also when killing nemesis and leader completes the quest (not taken: only the curse lifted; leave it). (d) AN ELBERETH ON A HEADSTONE COUNTS, 5.0's rule (over my recommendation of 0.9.3's). (3) DONE: BUG-3867 to 3870 in three commits (7d044573c the shop, ae7ae6c5e Elbereth, d8d342000 the Bell). (4) REVIEW: one reviewer, two passes, PASS; folded: the death hooks free the Bell only at the moment the quest is completed. (5) BATTERY: three testers, 29 legs, all PASS. WRONG ON THE WAY: my brief named the Orb of Fate, the Valkyrie's artifact here is Gjallar. (6) AT THE NEXT CATCH-UP: keep the branch's order in check_shop_obj(), sellobj()'s "seems uninterested" arm, and the lines after wipeout_text() in wipe_engr_at(). |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
