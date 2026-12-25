@@ -7,6 +7,7 @@
 #include "hack.h"
 #include "color.h"
 #include "wincurs.h"
+#include "cursmisc.h"
 #include "curswins.h"
 #ifdef CURSES_UNICODE
 #include <locale.h>
@@ -49,6 +50,7 @@ static void curses_change_color(int, long, int);
 static char *curses_get_color_string(void);
 #endif
 static int nhgetch_core(boolean);
+static void resize_windows(int);
 
 /* Public functions for curses NetHack interface */
 
@@ -352,16 +354,24 @@ curses_askname(void)
 void
 curses_get_nh_event(void)
 {
+    resize_windows(docrtRecalc);
+}
+
+/* rebuild the windows if the terminal has changed size and draw the map
+   again as 'how' says, one of docrt_flags()'s values */
+static void
+resize_windows(int how)
+{
     boolean do_reset = FALSE;
 
 #ifdef PDCURSES
-    if (is_termresized()) {
+    if (curs_resized || is_termresized()) {
         resize_term(0, 0);
         do_reset = TRUE;
     }
 #endif
 #ifdef NCURSES_VERSION          /* Is there a better way to detect ncurses? */
-    if (is_term_resized(term_rows, term_cols)) {
+    if (curs_resized || is_term_resized(term_rows, term_cols)) {
         if (!isendwin()) {
             endwin();
         }
@@ -369,13 +379,54 @@ curses_get_nh_event(void)
         do_reset = TRUE;
     }
 #endif
+    curs_resized = curs_resize_half_done = FALSE;
 
     if (do_reset) {
         getmaxyx(base_term, term_rows, term_cols);
         curses_got_input(); /* reset More>> */
-        /* status_initialize, create_main_windows, last_messages, doredraw */
-        curs_reset_windows(TRUE, TRUE);
+        status_initialize(REASSESS_ONLY);
+        curses_create_main_windows();
+        curses_last_messages();
+        /* docrt() does this itself unless it only draws the map again; the
+           map's scrollbars come with it */
+        if ((how & docrtRefresh) != 0)
+            curses_clear_nhwin(MAP_WIN);
+        docrt_flags(how);
     }
+}
+
+/* put the screen right after a resize while the game waits for a key in the
+   middle of something, where curses_get_nh_event() isn't called; returns
+   FALSE if there is no map to show yet, or no longer */
+boolean
+curses_repair_screen(void)
+{
+    if (!program_state.in_moveloop || !curses_get_nhwin(MAP_WIN))
+        return FALSE;
+    /* what the map shows can be something special, detected monsters or known
+       terrain, that docrt() would replace by the ordinary view */
+    resize_windows(docrtRefresh);
+    flush_screen(1); /* the map and status wait for this */
+    if (gg.getposx >= 1) /* picking a position */
+        curs(WIN_MAP, gg.getposx, gg.getposy);
+    return TRUE;
+}
+
+/* the same between two messages; the game can be in the middle of anything
+   then, so only what pline() brings up to date itself is drawn, not the
+   inventory, and the rest is left to the next wait for a key; returns TRUE
+   if the windows are new */
+boolean
+curses_repair_for_message(void)
+{
+    if (!curs_resized || curs_resize_half_done
+        || !program_state.in_moveloop || !curses_get_nhwin(MAP_WIN))
+        return FALSE;
+    resize_windows(docrtRefresh | docrtMapOnly);
+    disp.botlx = TRUE;
+    flush_screen(1);
+    curs_resized = curs_resize_half_done = TRUE;
+    return TRUE;
 }
 
 /* restore terminal state; extracted from curses_exit_nhwindows() */
@@ -1101,13 +1152,18 @@ nhgetch_core(boolean for_text)
 
     /* curses_prehousekeeping() assumes that the map window is active;
        avoid it when a menu is active */
-    if (!activemenu)
-        curses_prehousekeeping();
-
-    ch = for_text ? curses_read_text_char() : curses_read_char();
-
-    if (!activemenu)
-        curses_posthousekeeping();
+    for (;;) {
+        if (!activemenu)
+            curses_prehousekeeping();
+        ch = for_text ? curses_read_text_char() : curses_read_char();
+        if (!activemenu)
+            curses_posthousekeeping();
+        /* a resize isn't a key; wait for one on a repaired screen (not for
+           a line of text or a menu, which draw what they show themselves) */
+        if (!curs_resize_key || for_text || activemenu
+            || !curses_repair_screen())
+            break;
+    }
 
     return ch;
 }
@@ -1132,13 +1188,20 @@ curses_nh_poskey(coordxy *x, coordxy *y, int *mod)
 {
     int key = 0;
 
-    if (!activemenu)
-        curses_prehousekeeping();
+    /* the terminal was resized at a More>> since the last look at that */
+    if (curs_resized && !activemenu)
+        (void) curses_repair_screen();
 
-    key = curses_read_poskey();
-
-    if (!activemenu)
-        curses_posthousekeeping();
+    for (;;) {
+        if (!activemenu)
+            curses_prehousekeeping();
+        key = curses_read_poskey();
+        if (!activemenu)
+            curses_posthousekeeping();
+        /* a resize is neither a key nor a position; see nhgetch_core() */
+        if (!curs_resize_key || activemenu || !curses_repair_screen())
+            break;
+    }
 
 #ifdef NCURSES_MOUSE_VERSION
     /* Mouse event if mouse_support is true */

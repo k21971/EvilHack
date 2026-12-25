@@ -48,6 +48,9 @@ void curses_alert_win_border(winid wid, boolean onoff);
 void curses_alert_main_borders(boolean onoff);
 void curses_draw_map(int sx, int sy, int ex, int ey);
 boolean curses_map_borders(int *sx, int *sy, int *ex, int *ey, int ux, int uy);
+#if defined(CURSES_UNICODE) && defined(ENHANCED_SYMBOLS)
+int curses_cp437_to_unicode(int ch);
+#endif
 
 
 #endif /* CURSWIN_H */

@@ -7,6 +7,7 @@
 #include "hack.h"
 #include "wincurs.h"
 #include "cursmesg.h"
+#include "cursmisc.h"
 #include "curswins.h"
 
 /* defined in sys/<foo>/<foo>tty.c or cursmain.c as last resort;
@@ -80,9 +81,8 @@ curses_message_win_puts(const char *message, boolean recursed)
 {
     int height, width, border_space, linespace;
     char *tmpstr;
-    WINDOW *win = curses_get_nhwin(MESSAGE_WIN);
-    boolean bold, border = curses_window_has_border(MESSAGE_WIN),
-                  adjustbold = FALSE;
+    WINDOW *win;
+    boolean bold, border, adjustbold = FALSE;
     int message_length = (int) strlen(message);
 #ifdef USE_CURSES_PUTMIXED
     boolean have_mixed_leadin = FALSE;
@@ -106,6 +106,22 @@ curses_message_win_puts(const char *message, boolean recursed)
         return; /* user has typed ESC to avoid seeing remaining messages. */
     }
 
+    /* the terminal was resized at the More>> before this; another one would
+       wait unseen in the old windows */
+    if (!last_messages) {
+        int save_mixed = mesg_mixed;
+        boolean repaired;
+
+        mesg_mixed = 0; /* the symbol belongs to this message, not to the old
+                         * ones that are shown again */
+        repaired = curses_repair_for_message();
+        mesg_mixed = save_mixed;
+        if (repaired && recursed)
+            return; /* the whole message is there again, this part too */
+    }
+
+    win = curses_get_nhwin(MESSAGE_WIN);
+    border = curses_window_has_border(MESSAGE_WIN);
     curses_set_wid_colors(MESSAGE_WIN, NULL);
     curses_get_window_size(MESSAGE_WIN, &height, &width);
     border_space = (border ? 1 : 0);
@@ -143,8 +159,10 @@ curses_message_win_puts(const char *message, boolean recursed)
     if (mesg_mixed) {
         wchar_t w[2];
         int leadin_color;
+        attr_t leadin_attr;
 
         leadin_color = curscolor(mesg_gi.gm.sym.color, &adjustbold);
+        leadin_attr = (bold || adjustbold) ? A_BOLD : A_NORMAL;
         /*
          * curses_putmixed() skipped past the \GNNNNNNNN encoding
          * in the string, and filled in the mesg_gi glyphinfo. It
@@ -159,11 +177,22 @@ curses_message_win_puts(const char *message, boolean recursed)
              * bits on Windows) */
             w[0] = (wchar_t) mesg_gi.gm.u->utf32ch;
         }
+#ifdef CURSES_UNICODE
+        if (SYMHANDLING(H_IBM))
+            w[0] = (wchar_t) curses_cp437_to_unicode(mesg_gi.ttychar);
 #endif
+#endif
+        if (SYMHANDLING(H_DEC)) {
+            /* a line drawing character comes back with an attribute */
+            chtype ch = (chtype) curses_convert_glyph(mesg_gi.ttychar,
+                                                      mesg_gi.glyph);
+
+            w[0] = (wchar_t) (ch & A_CHARTEXT);
+            leadin_attr |= (attr_t) (ch & A_ALTCHARSET);
+        }
         w[1] = L'\0';
-        if (setcchar(mixed_leadin_cchar, w,
-                     (bold || adjustbold) ? A_BOLD : A_NORMAL,
-                     leadin_color, 0) == OK) {
+        if (setcchar(mixed_leadin_cchar, w, leadin_attr, leadin_color, 0)
+            == OK) {
             have_mixed_leadin = TRUE;
             message_length++; /* account for that additional column */
         }
@@ -173,8 +202,11 @@ curses_message_win_puts(const char *message, boolean recursed)
     if (linespace < message_length) {
         if (my - border_space >= height - 1) {
             /* bottom of message win */
-            if (++turn_lines > height
-                || (turn_lines == height && mx > border_space)) {
+            if (last_messages) {
+                /* old messages have been read; just show them again */
+                scroll_window(MESSAGE_WIN);
+            } else if (++turn_lines > height
+                       || (turn_lines == height && mx > border_space)) {
                  /* pause until key is hit - ESC suppresses further messages
                     this turn unless an urgent message is being delivered */
                 if (curses_more() == '\033'
@@ -190,7 +222,8 @@ curses_message_win_puts(const char *message, boolean recursed)
             if (mx != border_space) {
                 my++;
                 mx = border_space;
-                ++turn_lines;
+                if (!last_messages)
+                    ++turn_lines;
             }
         }
     } else { /* don't need to move to next line */
@@ -208,7 +241,13 @@ curses_message_win_puts(const char *message, boolean recursed)
     /* will this message fit as-is or do we need to split it? */
     if (mx == border_space && message_length > width - 3) {
         /* split needed */
-        tmpstr = curses_break_str(message, (width - 3), 1);
+        int brkwidth = width - 3;
+
+#ifdef USE_CURSES_PUTMIXED
+        if (have_mixed_leadin)
+            --brkwidth; /* the symbol in front takes a column */
+#endif
+        tmpstr = curses_break_str(message, brkwidth, 1);
 #ifdef USE_CURSES_PUTMIXED
         if (have_mixed_leadin) {
             mvwadd_wch(win, my, mx, mixed_leadin_cchar);
@@ -227,7 +266,7 @@ curses_message_win_puts(const char *message, boolean recursed)
         free(tmpstr);
         if (bold || adjustbold)
             curses_toggle_color_attr(win, NONE, A_BOLD, OFF);
-        tmpstr = curses_str_remainder(message, (width - 3), 1);
+        tmpstr = curses_str_remainder(message, brkwidth, 1);
         curses_message_win_puts(tmpstr, TRUE);
         free(tmpstr);
     } else {
@@ -245,7 +284,8 @@ curses_message_win_puts(const char *message, boolean recursed)
         if (bold || adjustbold)
             curses_toggle_color_attr(win, NONE, A_BOLD, OFF);
     }
-    wrefresh(win);
+    /* not 'win': the second part of a long message can have rebuilt it */
+    wrefresh(curses_get_nhwin(MESSAGE_WIN));
 }
 
 #ifdef USE_CURSES_PUTMIXED
@@ -345,6 +385,7 @@ curses_block(
     }
     while (iflags.msg_is_alert) {
         ret = wgetch(win);
+        curses_note_resize(ret);
         if (ret == ERR || ret == '\0' || ret == '\t')
             break;
     }
@@ -364,7 +405,9 @@ curses_block(
             ret = curses_read_char();
         if (ret == ERR)
             iflags.term_gone = 1;
-        if (ret == ERR || ret == '\0')
+        if (ret == ERR || ret == '\0'
+            /* a resize arrives as ESC but doesn't ask to skip messages */
+            || (ret == '\033' && curs_resize_key))
             ret = '\n';
         /* msgtype=stop should require space/enter rather than any key,
            as we want to prevent YASD from direction keys. */
@@ -416,16 +459,20 @@ curses_clear_unhighlight_message_window(void)
                 /* PAIR_NUMBER() of a chtype is truncated to 8 bits */
                 cchar_t cc;
                 wchar_t wch[CCHARW_MAX + 1];
-                attr_t attrs;
+                attr_t attrs = A_NORMAL;
                 short pair = 0;
 
                 if (mvwin_wch(win, ry, rx, &cc) == OK)
                     (void) getcchar(&cc, wch, &attrs, &pair, NULL);
 #else
-                short pair = PAIR_NUMBER(mvwinch(win, ry, rx));
+                chtype attrs = mvwinch(win, ry, rx);
+                short pair = PAIR_NUMBER(attrs);
 #endif
 
-                mvwchgat(win, ry, rx, 1, A_NORMAL, pair, NULL);
+                /* without this attribute a line drawing character, the
+                   symbol at the start of a farlook message, turns into the
+                   letter that stands for it */
+                mvwchgat(win, ry, rx, 1, attrs & A_ALTCHARSET, pair, NULL);
             }
         }
 
@@ -937,6 +984,8 @@ directional_scroll(winid wid, int nlines)
     curses_get_window_size(wid, &wh, &ww);
     if (wh == 1) {
         curses_clear_nhwin(wid);
+        if (wid == MESSAGE_WIN)
+            mx = border ? 1 : 0;
         return;
     }
     if (border) {

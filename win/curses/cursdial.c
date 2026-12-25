@@ -74,6 +74,7 @@ typedef enum menu_op_type {
 static nhmenu_item *curs_new_menu_item(winid, const char *) NONNULL;
 static void curs_pad_menu(nhmenu *, boolean) NONNULLARG1;
 static nhmenu *get_menu(winid wid); /* might return Null */
+static void question_resized(WINDOW *);
 static char menu_get_accel(boolean first);
 static void menu_determine_pages(nhmenu *menu) NONNULLARG1;
 static int menu_entry_cols(nhmenu *menu, nhmenu_item *item,
@@ -124,6 +125,9 @@ curses_line_input_dialog(
     /* if messages were being suppressed for the remainder of the turn,
        re-activate them now that input is being requested */
     curses_got_input();
+    /* resized at a More>> just now; don't lay this out for the old size */
+    if (curs_resized && !activemenu)
+        (void) curses_repair_screen();
 
     if (buffer > (int) sizeof input)
         buffer = (int) sizeof input;
@@ -208,6 +212,23 @@ curses_line_input_dialog(
 }
 
 
+/* the terminal has changed size while a question waits for its answer; when
+   in play, repair the screen, which shows the latest message (the question,
+   unless it is in a popup) again */
+static void
+question_resized(WINDOW *askwin) /* the popup, or Null */
+{
+    curs_resize_key = FALSE;
+    (void) curses_repair_screen();
+    if (askwin) {
+        touchwin(askwin);
+        wrefresh(askwin);
+    } else if (curses_get_nhwin(MESSAGE_WIN)) {
+        /* puts the cursor back behind the question */
+        wrefresh(curses_get_nhwin(MESSAGE_WIN));
+    }
+}
+
 /* Get a single character response from the player, such as a y/n prompt */
 
 int
@@ -237,6 +258,9 @@ curses_character_input_dialog(const char *prompt, const char *choices,
     /* if messages were being suppressed for the remainder of the turn,
        re-activate them now that input is being requested */
     curses_got_input();
+    /* as in curses_line_input_dialog() */
+    if (curs_resized && !activemenu)
+        (void) curses_repair_screen();
 
     if (svm.moves > 0 || !program_state.beyond_savefile_load) {
         curses_get_window_size(MAP_WIN, &map_height, &map_width);
@@ -317,11 +341,16 @@ curses_character_input_dialog(const char *prompt, const char *choices,
 
     /*curses_stupid_hack = 0; */
     while (1) {
+        /* the question itself can stop at a More>> and be resized there */
+        if (curs_resized)
+            question_resized(askwin);
 #ifdef PDCURSES
+        message_window = curses_get_nhwin(MESSAGE_WIN);
         if (WIN_MESSAGE != WIN_ERR)
             answer = wgetch(message_window);
         else
             answer = wgetch(askwin);
+        curses_note_resize(answer);
 #else
         curs_set(1); /* here because reading a count hides it */
         answer = curses_read_char();
@@ -330,6 +359,11 @@ curses_character_input_dialog(const char *prompt, const char *choices,
             iflags.term_gone = 1;
             answer = def;
             break;
+        }
+
+        if (curs_resize_key) {
+            question_resized(askwin); /* not an answer; go on asking */
+            continue;
         }
 
         answer = curses_convert_keys(answer);
@@ -372,6 +406,11 @@ curses_character_input_dialog(const char *prompt, const char *choices,
                and cancels the prompt on the next read */
             if (yn_number < 0L) {
                 yn_number = 0L;
+                if (curs_resize_key) {
+                    /* a resize ended it; the ESC is not the player's */
+                    (void) getch();
+                    question_resized(askwin);
+                }
                 continue;
             }
             /* the key that ended the count belongs to it and isn't an
@@ -834,6 +873,10 @@ curses_display_nhmenu(
         impossible("curses_display_nhmenu: attempt to display empty menu");
         return -1;
     }
+
+    /* as in curses_line_input_dialog() */
+    if (curs_resized && !activemenu)
+        (void) curses_repair_screen();
 
     /* Reset items to unselected to clear out selections from previous
        invocations of this menu, and preselect appropriate items */

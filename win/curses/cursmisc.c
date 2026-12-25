@@ -31,6 +31,29 @@ static int curses_read_char_internal(boolean, boolean);
 
 #define SS3 M(C('O')) /* 8-bit escape sequence initiator for VT number pad */
 
+/* the terminal has changed size since curses_get_nh_event() last rebuilt the
+   windows; comparing the sizes isn't enough, it might be back at the old one
+   by then while the windows have been squeezed and moved on the way */
+boolean curs_resized = FALSE;
+/* curses_repair_for_message() has dealt with the most urgent part of that */
+boolean curs_resize_half_done = FALSE;
+/* the key read last was the notice of such a change rather than a key; by
+   the time that most callers see it, it has been turned into ESC */
+boolean curs_resize_key = FALSE;
+
+/* called for each key as it comes from the terminal */
+void
+curses_note_resize(int key)
+{
+#ifdef KEY_RESIZE
+    curs_resize_key = (key == KEY_RESIZE);
+    if (curs_resize_key)
+        curs_resized = TRUE, curs_resize_half_done = FALSE;
+#else
+    nhUse(key);
+#endif
+}
+
 int
 curses_getch(void)
 {
@@ -64,6 +87,7 @@ curses_getch(void)
     } else {
         ch = getch();
     }
+    curses_note_resize(ch);
     return ch;
 }
 

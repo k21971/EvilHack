@@ -6,6 +6,7 @@
 #include "curses.h"
 #include "hack.h"
 #include "wincurs.h"
+#include "cursmisc.h"
 #include "cursinvt.h"
 
 static void curs_invt_updated(WINDOW *);
@@ -104,7 +105,10 @@ curs_update_invt(int arg)
            instead of setting up an ordinary menu, it will indirectly
            call curs_add_invt() for each line (including class headers) */
         repopulate_perminvent();
-        curs_invt_updated(win);
+        /* not 'win': a message during that can have rebuilt the windows */
+        win = curses_get_nhwin(INV_WIN);
+        if (win)
+            curs_invt_updated(win);
 
     } else {
         /*
@@ -180,6 +184,7 @@ curs_scroll_invt(WINDOW *win UNUSED)
 
     curses_count_window(qbuf);
     ch = getch();
+    curses_note_resize(ch);
     curses_count_window((char *) 0);
     curses_clear_unhighlight_message_window();
 
