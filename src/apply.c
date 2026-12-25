@@ -1001,10 +1001,15 @@ staticfn boolean
 mleashed_next2u(struct monst *mtmp)
 {
     if (mtmp->mleashed) {
-        if (!m_next2u(mtmp))
+        if (!m_next2u(mtmp)) {
+            if (mtmp->mtrapped) {
+                /* no longer in previous trap (affects mintrap) */
+                mtmp->mtrapped = 0;
+                fill_pit(mtmp->mx, mtmp->my);
+            }
             mnexto(mtmp, RLOC_NOMSG);
-        /* a trapped pet meets the trap where it lands; one that died or
-           left the level there was unleashed on the way */
+        }
+        /* one that died or left the level was unleashed on the way */
         if (!mtmp->mleashed)
             return FALSE;
         if (!m_next2u(mtmp)) {

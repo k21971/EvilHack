@@ -1313,8 +1313,6 @@ mattacku(struct monst *mtmp)
 
         if (offended != 0)
             return (offended == 1);
-        /* a cursed wand that blew up in its hands still acted */
-        other_ranged = TRUE;
     }
 
     gs.skipdrin = FALSE; /* [see mattackm(mhitm.c)] */
@@ -2304,7 +2302,8 @@ gulpmu(struct monst *mtmp, struct attack *mattk)
             tim_tmp = (int)ACURR(A_CON) + 10 - (int)u.uac + rn2(20);
             if (tim_tmp < 0)
                 tim_tmp = 0;
-            tim_tmp /= (int) mtmp->m_lev;
+            /* level drain can leave a living engulfer at level 0 */
+            tim_tmp /= max((int) mtmp->m_lev, 1);
             tim_tmp += 3;
         } else {
             /* higher level attacker takes longer to eject hero */

@@ -265,6 +265,7 @@ precheck(struct monst *mon, struct obj *obj)
         }
         gm.m.has_defense = gm.m.has_offense = gm.m.has_misc = 0;
         /* Only one needed to be set to 0 but the others are harmless */
+        return 2; /* the explosion was its turn */
     }
     return 0;
 }
@@ -2019,7 +2020,7 @@ use_defensive(struct monst *mtmp)
         m_useup(mtmp, otmp);
         return 2;
     case 0:
-        return 0; /* i.e. an exploded wand */
+        return 0; /* i.e. precheck() found the item out of reach */
     default:
         impossible("%s wanted to perform action %d?", Monnam(mtmp),
                    gm.m.has_defense);
@@ -3746,7 +3747,7 @@ use_offensive(struct monst *mtmp)
     case MUSE_SCR_CHARGING:
         return mon_read_charging(mtmp, otmp);
     case 0:
-        return 0; /* i.e. an exploded wand */
+        return 0; /* i.e. precheck() found the item out of reach */
     default:
         impossible("%s wanted to perform action %d?", Monnam(mtmp),
                    gm.m.has_offense);
@@ -4878,7 +4879,7 @@ use_misc(struct monst *mtmp)
         }
         return 2;
     case 0:
-        return 0; /* i.e. an exploded wand */
+        return 0; /* i.e. precheck() found the item out of reach */
     default:
         impossible("%s wanted to perform action %d?", Monnam(mtmp),
                    gm.m.has_misc);
