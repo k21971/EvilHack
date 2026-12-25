@@ -14,6 +14,7 @@
 staticfn void on_start(void);
 staticfn void on_locate(void);
 staticfn void on_goal(void);
+staticfn void free_bell(void);
 staticfn boolean not_capable(void);
 staticfn int is_pure(boolean);
 staticfn void expulsion(boolean);
@@ -103,6 +104,18 @@ onquest(void)
     return;
 }
 
+/* completing the quest frees the bell of opening from its 'curse' */
+staticfn void
+free_bell(void)
+{
+    struct obj *bell = carrying(BELL_OF_OPENING);
+
+    if (bell) {
+        bless(bell);
+        update_inventory(); /* it isn't shown as locked any more either */
+    }
+}
+
 void
 nemdead(void)
 {
@@ -112,8 +125,10 @@ nemdead(void)
         /* player had to kill the quest leader to
            continue - in this case, killing the quest
            nemesis marks the quest as complete */
-        if (Qstat(killed_leader))
+        if (Qstat(killed_leader) && !u.uevent.qcompleted) {
             u.uevent.qcompleted = 1;
+            free_bell();
+        }
     }
 }
 
@@ -128,8 +143,10 @@ leaddead(void)
            but made the quest leader angry
            before talking to them to flag
            quest as complete */
-        if (Qstat(killed_nemesis))
+        if (Qstat(killed_nemesis) && !u.uevent.qcompleted) {
             u.uevent.qcompleted = 1;
+            free_bell();
+        }
     }
 }
 
@@ -344,10 +361,7 @@ finish_quest(struct obj *obj) /* quest artifact or thrown unique item or faux
                 qt_pager("gaveitup");
                 if (obj) {
                     u.uevent.qcompleted = 1; /* you did it! */
-                    /* completing the quest frees the bell of opening
-                       from its 'curse' */
-                    if ((otmp = carrying(BELL_OF_OPENING)) != 0)
-                        bless(otmp);
+                    free_bell();
                     adjalign(5); /* god happy, much yay */
                     u.uluck += 3; /* increase luck */
                     /* leader still gives the artifact their special
@@ -426,10 +440,7 @@ finish_quest(struct obj *obj) /* quest artifact or thrown unique item or faux
 
         if (obj) {
             u.uevent.qcompleted = 1; /* you did it! */
-            /* completing the quest frees the bell of opening
-               from its 'curse' */
-            if ((otmp = carrying(BELL_OF_OPENING)) != 0)
-                bless(otmp);
+            free_bell();
             /* behave as if leader imparts sufficient info about the
                quest artifact */
             if (!Qstat(pissed_off)) {
