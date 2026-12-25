@@ -1695,6 +1695,8 @@ polymon(int mntmp)
         return 1;
     if (!uarmg)
         selftouch(no_longer_petrify_resistant);
+    /* worn armor merges with a druid's or vampire's form */
+    update_inventory();
 
     /* the explanation of '#monster' used to be shown sooner, but there are
        possible fatalities above and it isn't useful unless hero survives */

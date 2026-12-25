@@ -79,6 +79,8 @@ staticfn int enchant_skill_dice(void);
 staticfn int spell_touch_dmg(struct monst *, int) NONNULLARG1;
 staticfn void nohandglow(struct monst *) NONNULLARG1;
 staticfn void first_weapon_hit(struct obj *) NONNULLARG1;
+staticfn void first_weapon_hit_early(struct _hitmon_data *,
+                                     struct obj *) NONNULLPTRS;
 staticfn boolean shade_aware(struct obj *) NO_NNARGS;
 staticfn boolean unarmed_hits_shade(void);
 staticfn int passive_worn(struct monst *, struct obj *, boolean, uchar,
@@ -1485,8 +1487,12 @@ hmon_hitmon_weapon_ranged(
         pline("As you hit %s, %s%s breaks into splinters.",
               mon_nam(mon), more_than_1 ? "one of " : "",
               yname(obj));
-        if (!more_than_1)
+        if (!more_than_1) {
+            /* without damage (a ghost) the blow is a miss to the caller */
+            if (hmd->dmg > 0)
+                first_weapon_hit_early(hmd, obj);
             uwepgone(); /* set gu.unweapon */
+        }
         useup(obj);
         if (!more_than_1) {
             obj = (struct obj *) 0;
@@ -1649,6 +1655,7 @@ hmon_hitmon_weapon_melee(
            damage; however, it might cause carried items to be
            destroyed and they might do so */
         if (DEADMONSTER(mon)) { /* artifact killed monster */
+            first_weapon_hit_early(hmd, obj);
             hmd->doreturn = TRUE;
             hmd->retval = FALSE;
             return;
@@ -2899,9 +2906,12 @@ hmon_hitmon(
             && (thrown == HMON_MELEE || thrown == HMON_APPLIED)
             /* if jousting, the hit was already logged */
             && !hmd.jousting
+            /* a melee blow that does no damage is a miss to the caller,
+               an applied polearm's still counts as a hit */
+            && (hmd.dmg > 0 || thrown == HMON_APPLIED)
             /* note: caller has already incremented u.uconduct.weaphit
                so we test for 1; 0 shouldn't be able to happen here... */
-            && hmd.dmg > 0 && u.uconduct.weaphit <= 1)
+            && u.uconduct.weaphit <= 1)
             first_weapon_hit(obj);
         hmon_hitmon_damage(&hmd, mon);
     }
@@ -3230,6 +3240,18 @@ first_weapon_hit(struct obj *weapon)
        reported on the same turn (N) looks "suboptimal" */
     livelog_printf(LL_CONDUCT,
                    "hit with a wielded weapon (%s) for the first time", buf);
+}
+
+/* for a blow that won't reach hmon_hitmon()'s own first_weapon_hit() call
+   (the weapon killed by its magic, or broke): log it now if it broke the
+   conduct, for the next hit no longer will */
+staticfn void
+first_weapon_hit_early(struct _hitmon_data *hmd, struct obj *weapon)
+{
+    if ((hmd->thrown == HMON_MELEE || hmd->thrown == HMON_APPLIED)
+        && (weapon->oclass == WEAPON_CLASS || is_weptool(weapon))
+        && u.uconduct.weaphit <= 1)
+        first_weapon_hit(weapon);
 }
 
 staticfn boolean
@@ -3765,8 +3787,10 @@ steal_it(struct monst *mdef, struct attack *mattk)
                                    doname(otmp), "You steal: ");
         /* might have dropped otmp, and it might have broken or left level */
         if (!otmp || otmp->where != OBJ_INVENT) {
-            if (!ustealo)
-                break; /* only taking one item */
+            /* taking only one item, or an artifact's blast has just ended
+               the form that could take more */
+            if (!ustealo || !Upolyd)
+                break;
             /* the next item comes out of minvent, so take the gold
                back out before looping around to select it */
             if ((gold = findgold(mdef->minvent, TRUE)) != 0)

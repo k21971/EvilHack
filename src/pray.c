@@ -2254,7 +2254,8 @@ offer_real_amulet(struct obj *otmp, aligntyp altaralign)
                     if (otmp->where == OBJ_INVENT) {
                         u.uhave.amulet = 1;
                         u.uamulet_on_planes = 0;
-                        record_achievement(ACH_AMUL);
+                        /* the line below tells of it */
+                        record_achievement_quietly(ACH_AMUL);
                         mkgate();
                     }
                 }
