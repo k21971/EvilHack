@@ -82,7 +82,10 @@ is_pool(coordxy x, coordxy y)
     /* The ltyp == MOAT is not redundant with is_moat, because the
      * Juiblex level does not have moats, although it has MOATs. There
      * is probably a better way to express this. */
-    if (ltyp == POOL || ltyp == MOAT || ltyp == WATER || is_moat(x, y))
+    if (ltyp == POOL || ltyp == MOAT || ltyp == WATER || is_moat(x, y)
+        /* is_moat() also denies the span of a raised drawbridge there */
+        || (ltyp == DRAWBRIDGE_UP
+            && (levl[x][y].drawbridgemask & DB_UNDER) == DB_MOAT))
         return TRUE;
     return FALSE;
 }

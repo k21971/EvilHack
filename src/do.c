@@ -409,16 +409,8 @@ flooreffects(
                       it_falls, disappears);
             res = TRUE;
         } else if (obj == uball || obj == uchain) {
-            if (obj == uball && !Levitation) {
-                drop_ball(x, y);
-                pline("%s away, and %s you down with %s!",
-                      it_falls, otense(obj, "yank"),
-                      obj->quan > 1L ? "them" : "it");
-                You("plummet several thousand feet to your death.");
-                Sprintf(svk.killer.name, "fell to %s death", uhis());
-                svk.killer.format = NO_KILLER_PREFIX;
-                done(DIED);
-            }
+            /* neither falls away by itself; once the ball has been put
+               down it pulls the hero after it (drop_ball(), placebc()) */
             res = FALSE;
         } else {
             if (!Blind)

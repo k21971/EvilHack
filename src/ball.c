@@ -138,6 +138,7 @@ placebc_core(void)
         (void) flooreffects(uball, u.ux, u.uy, "");
         place_object(uball, u.ux, u.uy);
         u.bc_order = BCPOS_CHAIN;
+        ball_lands_hero();
     }
 
     place_object(uchain, u.ux, u.uy);
@@ -1160,7 +1161,8 @@ drop_ball(coordxy x, coordxy y)
         }
         newsym(u.ux0, u.uy0); /* clean up old position */
         if (u.ux0 != u.ux || u.uy0 != u.uy) {
-            spoteffects(TRUE);
+            /* no look at the ball on the way down */
+            spoteffects(!is_open_air(u.ux, u.uy));
             sokoban_guilt();
         } else {
             /* the branches let go of a hero with no lift over the drop;
@@ -1168,6 +1170,9 @@ drop_ball(coordxy x, coordxy y)
             release_over_drop(held_over_drop);
         }
     }
+    /* a hero who flies over the same drop as the ball, on one spot with it
+       or kept from its spot by what is there, hasn't met that yet */
+    ball_lands_hero();
 }
 
 /* ball&chain cause hero to randomly lose stuff from inventory */

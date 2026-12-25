@@ -244,8 +244,14 @@ tk_push_obj(struct obj *obj, int dx, int dy, int range)
        hero, ball adjacent to the chain). dx,dy is the push direction,
        so (u.ux+dx,u.uy+dy) is one tile from the hero toward the ball --
        always open ground and within one tile of both */
-    if (obj == uball)
+    if (obj == uball) {
         move_chain_to(u.ux + dx, u.uy + dy);
+        /* over open air it takes the hero along, as a thrown one does */
+        if (is_open_air(ox, oy) && !Levitation) {
+            u.dx = dx, u.dy = dy;
+            drop_ball(ox, oy);
+        }
+    }
 
     /* Sokoban guilt for boulders only */
     if (obj->otyp == BOULDER && In_sokoban(&u.uz))

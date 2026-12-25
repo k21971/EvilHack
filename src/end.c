@@ -1407,7 +1407,6 @@ void
 done(int how)
 {
     boolean survive = FALSE;
-    coordxy x = u.ux + u.dx, y = u.uy + u.dy;
 
     if (how == TRICKED) {
         if (svk.killer.name[0]) {
@@ -1467,10 +1466,15 @@ done(int how)
         }
     }
     if (HLifesaved && !ELifesaved && (how <= GENOCIDED)) { /* Draugr */
+        char killbuf[BUFSZ];
+
         pline("But wait... Suddenly, you start to revive!");
         /* reviving takes a toll */
         (void) adjattrib(A_STR, -1, TRUE);
         (void) adjattrib(A_CON, -1, TRUE);
+        /* savelife() can expel the hero into another death, which clears
+           the killer */
+        formatkiller(killbuf, BUFSZ, how, FALSE);
         savelife(how);
         if (how == GENOCIDED) {
             u.uhp = 0;
@@ -1497,19 +1501,7 @@ done(int how)
             disp.botl = TRUE;
             pline(
              "Unfortunately you weren't strong enough to revive fully...");
-        } else if (is_open_air(x, y) && !Levitation
-                   && !(Flying && !(Punished && !carried(uball)
-                        && is_open_air(uball->ox, uball->oy)))) {
-            if (safe_teleds(TELEDS_ALLOW_DRAG | TELEDS_TELEPORT))
-                return; /* successful life-save */
-            /* nowhere safe to land; repeat falling loop */
-            u.uhp = 0;
-            disp.botl = TRUE;
-            pline("Unfortunately the impact was too great...");
         } else {
-            char killbuf[BUFSZ];
-
-            formatkiller(killbuf, BUFSZ, how, FALSE);
             livelog_printf(LL_LIFESAVE, "averted death (%s)", killbuf);
             survive = TRUE;
         }
@@ -1537,6 +1529,8 @@ done(int how)
             if (uamul)
                 useup(uamul);
         } else {
+            char killbuf[BUFSZ];
+
             if (how == CHOKING)
                 You("vomit ...");
             You_feel("much better!");
@@ -1545,24 +1539,13 @@ done(int how)
                 useup(uamul);
 
             (void) adjattrib(A_CON, -1, TRUE);
+            formatkiller(killbuf, BUFSZ, how, FALSE); /* as above */
             savelife(how);
             if (how == GENOCIDED) {
                 u.uhp = 0;
                 disp.botl = TRUE;
                 pline("Unfortunately you are still genocided...");
-            } else if (is_open_air(x, y) && !Levitation
-                       && !(Flying && !(Punished && !carried(uball)
-                            && is_open_air(uball->ox, uball->oy)))) {
-                if (safe_teleds(TELEDS_ALLOW_DRAG | TELEDS_TELEPORT))
-                    return; /* successful life-save */
-                /* nowhere safe to land; repeat falling loop */
-                u.uhp = 0;
-                disp.botl = TRUE;
-                pline("Unfortunately the impact was too great...");
             } else {
-                char killbuf[BUFSZ];
-
-                formatkiller(killbuf, BUFSZ, how, FALSE);
                 livelog_printf(LL_LIFESAVE, "averted death (%s)", killbuf);
                 survive = TRUE;
             }

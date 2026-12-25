@@ -61,6 +61,8 @@ staticfn void doicetrap(struct obj *);
 staticfn void domagictrap(void);
 staticfn void pot_acid_damage(struct obj *, boolean, boolean);
 staticfn boolean emergency_disrobe(boolean *);
+staticfn boolean ball_over_drop(void);
+staticfn struct obj *fiery_blade(void);
 staticfn int untrap_prob(struct trap *);
 staticfn void move_into_trap(struct trap *);
 staticfn int try_disarm(struct trap *, boolean);
@@ -4962,6 +4964,11 @@ float_down_core(
                 Sprintf(svk.killer.name, "fell to %s death", uhis());
                 svk.killer.format = NO_KILLER_PREFIX;
                 done(DIED);
+                /* the rescue has met whatever is at the new spot */
+                if (rescued_from_open_air()) {
+                    encumber_msg();
+                    return 1;
+                }
             }
         /* u.uinwater msgs already in spoteffects()/drown() */
         } else if (!u.uinwater && !no_msg) {
@@ -5053,6 +5060,27 @@ defer_landing(int how)
         gp.pending_landing = (enum hero_landing) how;
 }
 
+/* is the hero over open air with the iron ball hanging down there, so that
+   flying is no help? */
+staticfn boolean
+ball_over_drop(void)
+{
+    return (Punished && !carried(uball) && is_open_air(u.ux, u.uy)
+            && is_open_air(uball->ox, uball->oy));
+}
+
+/* the iron ball has just been put down; when it and the hero are both over
+   open air it takes even a flying hero down with it, but not from in here:
+   the ball and chain might still be on their way to the floor. Arriving
+   somewhere (teleds()) meets the drop first, when that is what is going
+   on */
+void
+ball_lands_hero(void)
+{
+    if (ball_over_drop())
+        defer_landing(LANDING_SPOT);
+}
+
 /* moveloop's half of defer_landing(); never called from inside a chain
    walk */
 void
@@ -5065,7 +5093,8 @@ land_deferred(void)
         return;
     gp.pending_landing = LANDING_NONE;
     if (how == LANDING_NONE
-        || Levitation || Flying /* aloft again */
+        /* aloft again */
+        || Levitation || (Flying && !ball_over_drop())
         || u.uswallow           /* expels() lands the hero */
         /* already down: lava, a web, a pit. Entangling grass holds the
            hero on the ground it grows from, and a buried iron ball's
@@ -5076,6 +5105,9 @@ land_deferred(void)
             && (u.utraptype != TT_ENTANGLED || nexttotree(u.ux, u.uy)))
         || u.utotype)           /* leaving; the new level is arrival */
         return;
+    /* the other two leave a flyer up there, whatever hangs on the chain */
+    if (Flying)
+        how = LANDING_SPOT;
     /* float_down() won't land a held hero: it reports the hold, and its
        trap pass skips a hero in u.utrap */
     if (how == LANDING_FLOAT && u.utrap)
@@ -5084,8 +5116,8 @@ land_deferred(void)
         (void) float_down(0L, 0L);
     else if (how == LANDING_FLY)
         check_flight_landing(TRUE);
-    else /* coming down where the hero was */
-        spoteffects_in_place(TRUE);
+    else /* coming down where the hero was; no look at the ball on the way */
+        spoteffects_in_place(!ball_over_drop());
 }
 
 /* A hold that kept the hero's levitation or flight down has ended ahead
@@ -6412,6 +6444,45 @@ rescued_from_terrain(int how)
     iflags.prev_decor = svl.lastseentyp[u.ux][u.uy];
 }
 
+/* the hero was saved after falling through open air, or declined to die;
+   set the hero down on the nearest solid ground, as water and lava do on
+   dry land; returns TRUE if that has happened, FALSE when there is no such
+   spot or when a level change is about to take the hero away */
+boolean
+rescued_from_open_air(void)
+{
+    coord candy[ROWNO * (COLNO - 1)];
+    coordxy x = 0, y = 0;
+    int i, n;
+
+    if (u.utotype || !is_open_air(u.ux, u.uy))
+        return FALSE;
+
+    n = collect_coords(candy, u.ux, u.uy, 0, CC_NO_FLAGS,
+                       (boolean (*)(coordxy, coordxy)) 0);
+    for (i = 0; i < n; ++i) {
+        x = candy[i].x, y = candy[i].y;
+        /* goodpos() lets a flyer stay over the drop, a swimmer onto water
+           and a phasing hero into rock */
+        if (goodpos(x, y, &gy.youmonst, NO_MM_FLAGS)
+            && !is_open_air(x, y) && !is_pool_or_lava(x, y)
+            && !IS_OBSTRUCTED(levl[x][y].typ) && !closed_door(x, y)
+            && !t_at(x, y))
+            break;
+    }
+    if (i == n)
+        return FALSE;
+
+    /* as in lava_effects(): spoteffects() waits for the message */
+    iflags.in_lava_effects++;
+    teleds(x, y, TELEDS_ALLOW_DRAG);
+    iflags.in_lava_effects--;
+    rescued_from_terrain(DIED);
+    spoteffects(FALSE);
+    lift_msg_deferred();
+    return TRUE;
+}
+
 /* return TRUE iff player relocated */
 boolean
 drown(void)
@@ -6696,6 +6767,25 @@ could_untrap(boolean verbosely, boolean check_floor)
     return 1;
 }
 
+/* the wielded blade, in either hand while two-weaponing, whose fire burns
+   through a web; Null when there is none */
+staticfn struct obj *
+fiery_blade(void)
+{
+    struct obj *first = 0, *second = 0;
+
+    if (uwep && is_blade(uwep)
+        && (attacks(AD_FIRE, uwep) || attacks(AD_FUSE, uwep)))
+        first = uwep;
+    if (u.twoweap && uswapwep && is_blade(uswapwep)
+        && (attacks(AD_FIRE, uswapwep) || attacks(AD_FUSE, uswapwep)))
+        second = uswapwep;
+    /* with fire in both hands an artifact goes first */
+    if (second && (!first || (second->oartifact && !first->oartifact)))
+        return second;
+    return first;
+}
+
 /* Probability of disabling a trap.  Helge Hafting;
    Returns 0 for success, non-0 for failure. */
 staticfn int
@@ -6717,7 +6807,7 @@ untrap_prob(
         if (wep && !m_at(ttmp->tx, ttmp->ty)) {
             /* primary or secondary weapon is a blade (which includes
                daggers but not axes or bladed polearms) */
-            if (wielding_artifact(ART_STING) || attacks(AD_FIRE, wep))
+            if (wielding_artifact(ART_STING) || fiery_blade())
                 chance = 1;
             /* else chance stays 3 */
         } else if (!webmaker(gy.youmonst.data)
@@ -6972,12 +7062,14 @@ disarm_holdingtrap(struct trap *ttmp)
         struct obj *wep = (uwep && is_blade(uwep)) ? uwep
                           : (uswapwep && u.twoweap && is_blade(uswapwep))
                             ? uswapwep : NULL;
-        /* Sting may be the off-hand blade; name it, not the primary */
-        struct obj *sting = wielded_artifact(ART_STING);
+        /* Sting or the fiery blade may be the off-hand one; name it, not
+           the primary */
+        struct obj *sting = wielded_artifact(ART_STING),
+                   *fiery = fiery_blade();
 
-        if (sting || (wep && wep->oartifact && attacks(AD_FIRE, wep)))
+        if (sting || (fiery && fiery->oartifact))
             pline("%s %s through %s web!",
-                  bare_artifactname(sting ? sting : wep),
+                  bare_artifactname(sting ? sting : fiery),
                   sting ? "cuts" : "burns", which);
         else if (wep)
             You("cut through %s web.", which);
@@ -7517,7 +7609,7 @@ untrap(
                    goes off in an empty doorway */
                 if (door_trap_destroys(x, y)) {
                     levl[x][y].doormask = D_NODOOR;
-                    unblock_point(x, y);
+                    recalc_block_point(x, y);
                     /* (probably ought to charge for this damage...) */
                     if (*in_rooms(x, y, SHOPBASE))
                         add_damage(x, y, 0L);

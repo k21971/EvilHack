@@ -649,6 +649,9 @@ dofire(void)
         if (res != ECMD_OK && res != ECMD_TIME)
             return res;
 
+        /* ^A finds the quiver filled, so the letter given for it must not
+           be there to be taken for the direction */
+        cmdq_forget_answers();
         obj = uquiver;
     }
 
@@ -1064,8 +1067,9 @@ hurtle_step(genericptr_t arg, coordxy x, coordxy y)
             move_bc(0, bc_control, ballx, bally, chainx, chainy);
     }
 
-    ox = u.ux;
-    oy = u.uy;
+    /* leaving a shop is judged by the square the hero comes from */
+    u.ux0 = ox = u.ux;
+    u.uy0 = oy = u.uy;
     u_on_newpos(x, y); /* set u.<ux,uy>, u.usteed-><mx,my>; cliparound(); */
     flight_end = FLIGHT_MOVED; /* off the square the flight began on */
     newsym(ox, oy);    /* update old position */

@@ -2462,17 +2462,16 @@ domove_fight_web(coordxy x, coordxy y)
             /* higher value is worse for player; for weaponless, adjust the
                chance to succeed rather than maybe make two tries */
             roll = rn2(uwep ? 20 : (45 - 5 * wskill_minus_2));
+        struct obj *fireobj = wielded_fire_weapon();
 
         if (uwep && (wielding_artifact(ART_STING)
-                     || (uwep->oartifact
-                         && (attacks(AD_FIRE, uwep)
-                             || attacks(AD_FUSE, uwep))))) {
+                     || (fireobj && fireobj->oartifact))) {
             /* guaranteed success; name the blade actually responsible
-               (Sting may be the off-hand weapon) */
+               (Sting or the fiery one may be the off-hand weapon) */
             pline("%s %s through the web!",
                   bare_artifactname(is_art(uwep, ART_STING) ? uwep
                                     : wielding_artifact(ART_STING)
-                                        ? uswapwep : uwep),
+                                        ? uswapwep : fireobj),
                   wielding_artifact(ART_STING) ? "cuts" : "burns");
 
         /* is_blade() includes daggers (which are classified as PIERCE)
@@ -2727,12 +2726,17 @@ domove_swap_with_pet(
 staticfn struct obj *
 wielded_fire_weapon(void)
 {
+    struct obj *first = 0, *second = 0;
+
     if (uwep && (attacks(AD_FIRE, uwep) || attacks(AD_FUSE, uwep)))
-        return uwep;
+        first = uwep;
     if (u.twoweap && uswapwep
         && (attacks(AD_FIRE, uswapwep) || attacks(AD_FUSE, uswapwep)))
-        return uswapwep;
-    return (struct obj *) 0;
+        second = uswapwep;
+    /* with fire in both hands an artifact goes first */
+    if (second && (!first || (second->oartifact && !first->oartifact)))
+        return second;
+    return first;
 }
 
 /* force-fight a closed door or a tree at (x,y) with a fire weapon: the
@@ -3481,8 +3485,19 @@ domove_core(void)
             travel_step = svc.context.travel;
 
     if (svc.context.travel) {
-        if (!findtravelpath(TRAVP_TRAVEL))
-            (void) findtravelpath(TRAVP_GUESS);
+        boolean first_step = svc.context.travel1;
+
+        if (!findtravelpath(TRAVP_TRAVEL) && !findtravelpath(TRAVP_GUESS)
+            && !u.uswallow) {
+            /* the hero is as near as the known map allows; standing still
+               is not worth a turn. No complaint when travel has just come
+               as far as it could */
+            if (first_step)
+                You_cant("find a way there.");
+            nomul(0);
+            svc.context.move = 0;
+            return;
+        }
         svc.context.travel1 = 0;
     }
 
@@ -4088,7 +4103,9 @@ pooleffects(
         } else if (EFlying && Flying) { /* extrinsic source only; not
                                           * while held down or blocked */
             You("fly out of the %s.", hliquid("water"));
-        } else if (EWwalking) { /* extrinsic source only */
+        } else if (EWwalking /* extrinsic source only */
+                   /* a wall of water has no surface to rise above */
+                   && !is_waterwall(u.ux, u.uy)) {
             You("slowly rise above the surface.");
         } else {
             still_inwater = TRUE;
@@ -4510,6 +4527,8 @@ spoteffects_core(boolean pick, enum spot_arrival how)
         Sprintf(svk.killer.name, "fell to %s death", uhis());
         svk.killer.format = NO_KILLER_PREFIX;
         done(DIED);
+        if (rescued_from_open_air())
+            goto spotdone;
     }
     if (IS_MAGIC_CHEST(levl[u.ux][u.uy].typ) && !Levitation && gm.mchest) {
         char *tmp = doname(gm.mchest);
