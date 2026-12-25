@@ -1523,7 +1523,7 @@ static const struct match_config_line_stmt {
     CNFL_S(RECOVER, 7),
     CNFL_S(CHECK_SAVE_UID, 14),
     CNFL_S(CHECK_PLNAME, 12),
-    CNFL_S(SEDUCE, 6),
+    CNFL_N(SEDUCE, 6), /* a player may turn it off, not on */
     CNFL_S(SERVERSEED_FILE, 15),
     CNFL_S(SERVERSEED, 10),
     CNFL_S(HIDEUSAGE, 9),

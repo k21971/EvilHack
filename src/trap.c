@@ -1333,6 +1333,11 @@ set_utrap(unsigned int tim, unsigned int typ)
         u.utether_pending = 0;
     }
 
+    /* a pit's hold limits what the hero can see (a caller that has cleared
+       u.utrap already leaves the type) */
+    if ((u.utraptype == TT_PIT) != (tim && typ == TT_PIT))
+        gv.vision_full_recalc = 1;
+
     u.utrap = tim;
     u.utraptype = tim ? typ : TT_NONE;
 

@@ -544,7 +544,8 @@ teleds(coordxy nux, coordxy nuy, int teleds_flags)
     boolean ball_active, ball_still_in_range = FALSE,
             allow_drag = (teleds_flags & TELEDS_ALLOW_DRAG) != 0,
             is_teleport = (teleds_flags & TELEDS_TELEPORT) != 0;
-    struct monst *vault_guard = vault_occupied(u.urooms) ? findgd() : 0;
+    struct monst *vault_guard = vault_occupied(u.urooms) ? findgd() : 0,
+                 *engulfer;
     struct obj *tether_ball = (struct obj *) 0;
 
     if (u_tethered()) {
@@ -592,6 +593,7 @@ teleds(coordxy nux, coordxy nuy, int teleds_flags)
        by the caller or at moveloop's next safe point */
     reset_utrap_deferred();
     was_swallowed = u.uswallow; /* set_ustuck(Null) clears uswallow */
+    engulfer = was_swallowed ? u.ustuck : (struct monst *) 0;
     set_ustuck((struct monst *) 0);
     u.ux0 = u.ux;
     u.uy0 = u.uy;
@@ -608,8 +610,11 @@ teleds(coordxy nux, coordxy nuy, int teleds_flags)
         }
         docrt();
         /* the swallow ended above without unstuck(), which would have
-           stopped a suffocating engulfer's countdown */
+           stopped a suffocating engulfer's countdown and kept it from
+           engulfing the hero again at once */
         end_engulf_suffocation();
+        if (engulfer && !engulfer->mspec_used)
+            engulfer->mspec_used = rnd(2);
     }
     if (ball_active && (ball_still_in_range || allow_drag)) {
         int bc_control;
