@@ -15,10 +15,23 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 
 - Current phase: PHASE 4 IS NEXT (display and UI; the 256 colors and
   Unicode first). PHASE 2 COMPLETE 2026-12-25 (started 2026-07-13):
-  its last row closed in session 421, 973 closed and none open. Phase
-  1 COMPLETE 2026-07-13 (gate PASSED) except roles-side follow-ups
-  logged in its section
-- Phase 2 status (closed 2026-12-25, session 421: THE ARCHIVE SWEEP IS
+  974 closed and none open; session 422 went over all of 0.9.3 once
+  more. Phase 1 COMPLETE 2026-07-13 (gate PASSED) except roles-side
+  follow-ups logged in its section
+- Phase 2 status (2026-12-25, session 422: WAS ANYTHING FORGOTTEN. The
+  older fixes nobody had read (2,018 units), the contributors' commits,
+  every commit and changelog entry of 0.9.3, the monster, object and
+  artifact tables, and for the first time the other direction: vanilla
+  lines 0.9.3 had taken out that the 5.0 tree brought back. Twelve things
+  were missing, all fixed: #loot under water (BUG-3855), aimed spells on
+  the Plane of Water (3856), Croesus's golden sword (3857), the Bell on
+  foreign nemeses (3858), winged gargoyles in armor (3859), poisoned
+  artifacts by name (3860), acid on a shop door (3861), the save line
+  (3862), dark corridors (3863), the curses title (3864), symbols for
+  ents, plants and orbs (3865), a dead line in the Windows template
+  (3866); a0f62fc69 the rules, a4e260c58 the rest. Four rulings, one
+  plan, one reviewer, two testers. One row minted and closed, two LOW
+  rows minted in Phase 5 - session 421, the same day: THE ARCHIVE SWEEP IS
   DONE AND FOUND NO LOST FIX. 0.9.3's 239 old bugs that no record of the
   branch named were traced to their commits: 208 had been read already,
   the other 31, the range rows and the ids without text were compared by
@@ -20882,7 +20895,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       bit-identical; amorous-demon FROMFORM leg (winged gargoyle
       breaks out of armor by design; erinys M2_NOPOLY, vrock
       bigmonst); vampire control blocked==0 in plate mail.
-      Paniclog never created.
+      Paniclog never created. [CORRECTED 2026-12-25, session 422:
+      "by design" was vanilla's, not 0.9.3's, where a winged
+      gargoyle wears body armor (6972e3e62); BUG-3859]
 - [x] God-gift subsystem NOT PORTED (minted 2026-08-26 by the
       features-coverage sweep; MED - this is the owner several
       closed rows defer to as "god-gift subsystem (record_gift)").
@@ -21021,7 +21036,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       stale - no owt sanity check exists); the creation junk cull
       destroys Croesus's duplicate two-handed sword (the gold one
       loses the select_hwep ranking to the +3 mitem sword - both
-      trees); rare bags are excluded as stash DESTINATIONS but
+      trees) [CORRECTED 2026-12-25, session 422: not both trees,
+      0.9.3 has made one sword, the golden one, since fe8ed897e;
+      BUG-3857]; rare bags are excluded as stash DESTINATIONS but
       remain stashable ITEMS into a plain sack (contents stay
       sealed - master's searches_for_item would allow it too);
       contained POT_VAMPIRE_BLOOD is not findable (master's
@@ -47570,6 +47587,30 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       (LARGEST_INT stays on its own row; rndvault flag shift;
       fieldorder width; cursed-unihorn deafness already upstream).
       Full audit table: doc/claude/NUMERIC_SWEEP.md (local).
+- [x] The reverse census and the changelog (minted and closed
+      2026-12-25, session 422, from the maintainer's word: "we don't want
+      to miss any features or game behavior"). Every pass before asked
+      what of 0.9.3 is missing here; none asked which vanilla lines 0.9.3
+      had taken out or changed that the 5.0 tree brought back. Read by
+      script and by eye, no readers: (a) 5,442 vanilla statements 0.9.3
+      removed, 403 of them back word for word and 231 in 5.0's wording;
+      (b) the 2,018 units of older fixes that the rulings of 2026-11-26
+      and 27 had left unread; (c) the 406 commits of contributors before
+      2026, which the fix pass had left out; (d) the changelog's 4,425
+      entries and all 5,207 commits, each scored by how much of its code
+      has a counterpart here; (e) monsters, objects, artifacts, map
+      symbols and skills entry by entry, levels, options, commands, config
+      statements and log fields by name, the text files by line. FOUND:
+      BUG-3855 to 3866, all ruled in and fixed the same day (a0f62fc69,
+      a4e260c58), SEEN before and after but for the Windows template.
+      LEFT: two LOW rows in Phase 5, a rider at Phase 4's utf8map row.
+      KNOWN AND KEPT, as on 0.9.3: a
+      skilled cone of cold at a bubble's edge prints 2 to 20 lines, most of
+      them "You hear a soft crackling."; an ent looks like a tree in the
+      line-drawing sets. LIMITS: a function an earlier reader had counts as
+      read; changelog entries with less than half of their code unmatched
+      were not read one by one. Method, scripts and counts:
+      doc/claude/fixcensus/reverse/findings.md (local).
 - [x] Per-subsystem: BUGFIXES_ARCHIVE.md keyword sweep as it lands
       CLOSED 2026-12-25 (session 421, ruled): swept, NO LOST FIX FOUND,
       and no reader was needed. The entries name no commit, so the commit
@@ -50800,6 +50841,12 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       back to the default symbols and writes ttychar (by reading). Without
       the UTF-8 half the reset has to stay, or IBMgraphics bytes land in
       the file.
+      RIDER (2026-12-25, session 422): 0.9.3's UTF8graphics draws an ent
+      as U+03A8 (as its trees), a plant as U+00A3 and an orb as U+00B0,
+      and the forge, the sink and the magic chest as U+2320, U+2320 and
+      U+2302. The other line-drawing sets have the three monster symbols
+      again (BUG-3865); Enhanced1 and Enhanced2 have none of the six. The
+      parser takes S_ent and the like there (reviewer, by reading).
 - [ ] curses/tty re-port (print_glyph glyph_info signatures; census
       note: win/tty + win/curses file sets are IDENTICAL between
       trees - pure per-file content reconciliation, no add/remove)
@@ -51195,6 +51242,23 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (h) restore_waterlevel()'s "no bubbles" arm sets
       something_worth_saving to 1 instead of putting it back. FIXED
       2026-12-25 (session 421, BUG-3853, 3923588d8).
+- [ ] LOW: a gas cloud and a drifting air bubble (minted 2026-12-25,
+      session 422, reviewer; by reading, vanilla's too). On the Plane of
+      Water mv_bubble() moves the hero with u_on_newpos() and never calls
+      update_player_regions(), so a hero who waits in a moving bubble goes
+      on being hurt after leaving a cloud, or stays unhurt inside one,
+      until the next step. A poison blast makes the clouds, a skilled one
+      many of them (BUG-3856 allows that there again); fire's steam is
+      left out there for the same reason. Fix: the call in the CONS_HERO
+      arm.
+- [ ] LOW: a carried cursed bag of devouring that the hero has lost
+      (minted 2026-12-25, session 422, reviewer; by reading; EvilHack's own
+      code, older than the session). In use_container() the test after the
+      bag has eaten asks only about a bag on the floor. If it ate the
+      levitation boots over lava or the breathing amulet under water, the
+      carried bag can be burned or left behind, and its menu still opens.
+      No crash found. Fix: the same way out when a carried bag is no
+      longer carried.
 - [x] LOW verify: master b41d23c6d's engrave.c review fixes (minted
       2026-11-20, session 349; the commit, 0.9.3's BUG-1038..1045, had
       no mention in this tracker). BUG-1043 is carried by BUG-3240. READ
@@ -53237,6 +53301,9 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-25 | restore_waterlevel(): the "no bubbles" arm sets something_worth_saving to 1 instead of putting it back, the fault 24e1c2691 repaired in loot_xname() (session 421; the same at d94c2a240, by reading; BUG-3853) | fixed on the branch (3923588d8); no patch cut |
 | 2026-12-25 | TTY_PERM_INVENT: 5ca95deb9's `menu_used` is true for any pick list, so `,` on a single object, which shows no menu, still redraws and stops at --More-- (session 421; SEEN on a scratch build of the branch with upstream's lines); and gcc warns that the variable is set but not used in a build without the option | the branch keeps upstream's condition and has nhUse() for the warning (3923588d8); no patch cut |
 | 2026-12-25 | TTY_PERM_INVENT: tty_clear_nhwindow(WIN_MESSAGE) calls docorner() with a Null window, and docorner() repaints the inventory window only for a real one: a prompt that wrapped to a second line leaves the top border of a window at the right blank until the next full redraw (session 421 reviewer; by reading; the same at d94c2a240) | not fixed; no patch cut |
+| 2026-12-25 | sys/windows/nethackrc.template still suggests symset:NHAccess, the set that 99ffd027a took out of dat/symbols (session 422; the same at d94c2a240, by reading; BUG-3866) | line removed on the branch (a4e260c58); no patch cut |
+| 2026-12-25 | Acid on a shop door: dobuzz() passes "damage" to pay_for_damage(), and getcad() takes that word for a wall, so the shopkeeper says "How dare you damage my shop?" where fire gives "burn away my door" (session 422; SEEN on the branch's old build; the same at d94c2a240, by reading; BUG-3861) | fixed on the branch ("dissolve", a4e260c58); no patch cut |
+| 2026-12-25 | mv_bubble() moves the hero without update_player_regions(): in a drifting bubble a gas cloud goes on hurting a hero who has left it, until the next step (session 422 reviewer; the same at d94c2a240, by reading) | not fixed, LOW row in Phase 5; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -54048,6 +54115,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-25 | The close-out's last two areas, screen and terrain (Phase 2 session 419, "resume phase 2"; AskUserQuestion x2 with five questions, four as recommended; two plans, both approved, the second for what the review and the games turned up). (0) START: tree clean and pushed at c4d947673, installed binary 61534f0f, var/save empty; CI run 51678481436 green on all nine; upstream fetched: 67a6789ee, six commits past 2567fd5e5, documents and a #version line; open on GitHub: pull request #186 only. (1) READ: ui (72 points) and terrain (75); 563 of 563 have an outcome. (2) RULED: a saved fall over open air ends on the nearest solid ground, for the amulet and the Draugr (asked twice: the first question said that 0.9.3 leaves the hero hanging, but done() sends most to a random spot); what falls down a hole lands where the hero would; `_` with no way there says so and takes no turn; the callee census is read whole, all 1,084. (3) DONE: BUG-3813 to 3840 in four commits (e32d018a0 menu keys and ^A, 895f159d0 falls and movement, 6a64bc25b curses, a2b1805c0 small ones). (4) REVIEW: one reviewer, six passes: a HIGH (done()'s own chasm rescue made the first fix a no-op), four MEDIUMs, and the third fall death (the iron ball). (5) BATTERY: three testers, four to five rounds each on the old build and the new ones; every fault SEEN before and gone after, but for what BUG-3814, 3836 and 3840 say. (6) KEPT, seen on the way: a typed "yes" is still ended by a resize (the ruling on text prompts); a count in front of a command is not repeated by ^A; a cancelled tinning kit takes its turn; killing a fog cloud from inside leaves its vapor drawn over the hero; in curses the status lines stay blank behind a menu that opens right after a resized >>. |
 | 2026-12-25 | The callee census read to its end (Phase 2 session 420, "resume phase 2"; AskUserQuestion x1 with four questions, none as recommended; one plan, approved). (0) START: tree clean and pushed at afe67cfde, installed binary 27dd7604, var/save empty; CI run 51711606987 with only macOS still queued; upstream fetched: efb2e0bfa, three commits past 67a6789ee (typos, makedefs whitespace, the header of a one-item `*` list), no trigger; open on GitHub: pull request #186 only. (1) READ, as ruled the day before: 1,666 lines of 0.9.3, a script for 1,006 of them, ten readers for 660 (4.7M reader tokens, 9M quoted). (2) RULED: (a) DIGESTION TIME: 5.0's fast timer for every digester (4 to 7 attacks where 0.9.3 gave 17 to 48), over my split (0.9.3's for the 13 dragons) and over 0.9.3's for all. (b) A SCREAM'S ODDS AGAINST GLASS: 5.0's damage-scaled model, over 0.9.3's odds per class. (c) THE BLESSED SCROLL OF TELEPORTATION: 5.0's aimed teleport, over 0.9.3's random one. (d) THE TWO ARCHIVE-SWEEP ROWS stay open, a real sweep to be sized. (3) DONE: BUG-3841 to 3851 in three commits (d2c2a1371 monsters and the level 0 crash, 55b3f2365 the hero's log, theft and pack window, 08c827d76 the pit's view, engulfers after a teleport, SEDUCE); the differences kept without a question are at session 405's row. (4) REVIEW: one reviewer, two passes: a MEDIUM (a boomerang that splinters on a ghost was logged as a hit), folded. (5) BATTERY: two testers, one round on each build; every fault SEEN before and gone after. One expectation of mine was wrong: with SEDUCE=0 the demons claw and drain on all three trees, the sysconf's comment about nymphs is out of date. (6) CHECKED AND CLOSED: the 5.0-only content, X11 status, upstream interface pull and docs rows. |
 | 2026-12-25 | The archive sweep, and three small fixes from upstream (Phase 2 session 421, "resume phase 2"; AskUserQuestion x1 with two questions, both as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at b6169bcc0, installed binary fa798715, var/save empty; CI run 51725165593 green on all nine; upstream fetched: d94c2a240, eight commits past efb2e0bfa; open on GitHub: pull request #186 only. (1) THE SWEEP, in place of the agreed pilot of 40 readers: a script names the commit of each old entry, and most of those commits had been read. 239 entries, 83 ids in range rows and 135 without text: no lost fix. (2) RULED: (a) both sweep rows CLOSE, which completes Phase 2 (not taken: the reader pilot as a second opinion; keep them open). (b) UPSTREAM'S THREE FIXES of 2026-12-24 by hand now (not taken: wait for the merge; leave out the Windows one). (3) CHANGED IN THE PLAN, and said so there: upstream's "Slip" line doesn't work, ours is its own. (4) DONE: BUG-3852 to 3854 in one commit (3923588d8). (5) REVIEW: one pass, PASS; two LOWs, both upstream's, in the upstream table. (6) BATTERY: one tester, four builds; every fault SEEN before and gone after. An expectation of mine was wrong: wiping the hands with a towel shows no fault, because picking the towel redraws the status line; washing at a sink does. (7) AT THE NEXT CATCH-UP: keep our make_glib(); pickup() and loot_xname() have upstream's lines. |
+| 2026-12-25 | Was anything of 0.9.3 forgotten (Phase 2 session 422, "resume phase 2"; AskUserQuestion x1 with four questions, three as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at b1592373e, installed binary 9846f372, var/save empty; CI run 51810888477 green on all nine; upstream fetched: d94c2a240, unchanged; open on GitHub: pull request #186 only. (1) THE AGREED STEP, the older fixes nobody had read, WIDENED in the session on the maintainer's word ("we don't want to miss any features or game behavior"): see the reverse census row in Phase 2. (2) RULED: (a) ALL NINE losses are fixed now (not taken: the gameplay ones only; tracker rows only). (b) DARK CORRIDORS as on 0.9.3 (not taken: 5.0's gray). (c) "WELL... BYE." after saving (not taken: "Be seeing you..."). (d) THE NHACCESS SYMBOL SET STAYS OUT, as upstream, and the Windows template stops naming it (over my recommendation to bring the set back; not taken: decide with Phase 4). (3) DONE: BUG-3855 to 3866 in two commits (a0f62fc69 the five rules, a4e260c58 text and display). (4) REVIEW: one reviewer, two passes, PASS; folded: looting stops when the hero is sent ashore or the box goes down the stairs, a floor bag of devouring stops when the hero has left, the freezing water's line goes through Norep(). (5) BATTERY: two testers, 21 legs, all PASS. WRONG ON THE WAY: my plan said the shopkeeper speaks of his wall, he says "shop"; the tracker's own notes on Croesus's sword ("both trees") and the gargoyle's armor ("by design") are corrected in place. (6) AT THE NEXT CATCH-UP: keep the branch's lines in able_to_loot(), throwspell(), makemon()'s Croesus and nemesis arms, breakarm(), doname_base()'s two word tests and S_corr's color. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 

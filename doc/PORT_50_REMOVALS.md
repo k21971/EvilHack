@@ -1007,6 +1007,18 @@ tracker; sNNN = port session.
   street are free to take. Neither 5.0's nor 0.9.3's rule (ruled s406,
   BUG-3705, b90a254ac). The same for goods a missile knocks down a
   hole while a monster is acting (ruled s406, BUG-3707, b90a254ac).
+- [x] #loot refused on a container under water, the hero down there
+  with it -> it opens; from above the water and at lava it is still
+  refused (ruled s422, BUG-3855, a0f62fc69).
+- [x] Spells that ask for a target (skilled fireball, cone of cold and
+  the like) refused on the Plane of Water -> allowed, unless the hero
+  is in the water itself (ruled s422, BUG-3856, a0f62fc69).
+- [x] Croesus's two-handed sword from makemon() -> only his golden one
+  (ruled s422, BUG-3857, a0f62fc69).
+- [x] The Bell of Opening for every quest nemesis -> for the hero's own
+  (wizard mode only; ruled s422, BUG-3858, a0f62fc69).
+- [x] Winged gargoyles breaking out of body armor -> they wear it, and
+  a hard suit folds the hero's wings (ruled s422, BUG-3859, a0f62fc69).
 
 ### 2.4 Text and logs
 
@@ -1187,6 +1199,13 @@ tracker; sNNN = port session.
   be carried rather than on the floor.)" about #tip -> "The other
   container can be one you are carrying or one on the floor where you
   stand." (s385, BUG-3578, 643f08882).
+- [x] "Be seeing you..." after saving -> "Well... bye." (ruled s422,
+  BUG-3862, a4e260c58).
+- [x] Dark corridors in plain gray -> in the dark color, as dark room
+  squares; lit ones stay gray or white (ruled s422,
+  BUG-3863, a4e260c58).
+- [x] The NetHack art of the curses title -> EvilHack's (ruled s422,
+  BUG-3864, a4e260c58).
 
 ### 2.5 Levels and content
 
