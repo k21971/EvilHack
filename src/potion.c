@@ -631,7 +631,10 @@ make_deaf(long xtime, boolean talk)
 void
 make_glib(int xtime)
 {
-    disp.botl |= (!Glib ^ !!xtime);
+    /* slippery fingers start or end; when they time out, Glib is
+       already 0 by the time this is called */
+    if (!Glib || !xtime)
+        disp.botl = TRUE;
     set_itimeout(&Glib, xtime);
     /* may change "(being worn)" to "(being worn; slippery)" or vice versa */
     if (uarmg)

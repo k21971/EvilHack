@@ -318,6 +318,7 @@ loot_xname(struct obj *obj)
     struct obj saveo;
     boolean save_debug, scaled;
     char *res, *save_oname;
+    int save_worth_saving = program_state.something_worth_saving;
 
     /*
      * Deal with things that xname() includes as a prefix.  We don't
@@ -372,7 +373,10 @@ loot_xname(struct obj *obj)
 
     if (save_debug) {
         flags.debug = TRUE;
-        program_state.something_worth_saving = 1;
+        /* put back what it was instead of setting it to 1: during end of
+           game disclosure it is 0, and turning it on again would let a
+           later panic write a seemingly normal save file */
+        program_state.something_worth_saving = save_worth_saving;
     }
     /* restore the object */
     obj->material = saveo.material;

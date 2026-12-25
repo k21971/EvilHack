@@ -1932,6 +1932,8 @@ restore_waterlevel(NHFILE *nhfp)
     if (b) {
         b->next = (struct bubble *) 0;
     } else {
+        int save_something = program_state.something_worth_saving;
+
         /* avoid "saving and reloading may fix this" */
         program_state.something_worth_saving = 0;
         /* during restore, information about what level this is might not
@@ -1942,7 +1944,7 @@ restore_waterlevel(NHFILE *nhfp)
                    : (Is_airlevel(&u.uz) || Is_airlevel(&gu.uz_save))
                      ? "clouds"
                      : "air bubbles or clouds");
-        program_state.something_worth_saving = 1;
+        program_state.something_worth_saving = save_something;
     }
 #endif
 }
