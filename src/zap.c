@@ -7158,8 +7158,8 @@ dobuzz(
     if (shopdamage)
         pay_for_damage(damgtype == ZT_FIRE ? "burn away"
                        : damgtype == ZT_COLD ? "shatter"
-                         /* "damage" indicates wall rather than door */
-                         : damgtype == ZT_ACID ? "damage"
+                         /* "damage" would make getcad() say "my shop" */
+                         : damgtype == ZT_ACID ? "dissolve"
                            : damgtype == ZT_DEATH ? "disintegrate"
                              : "destroy",
                        FALSE);
@@ -7493,9 +7493,9 @@ zap_over_floor(
             if (IS_WATERWALL(lev->typ) || (lavawall && rn2(chance))) {
                 /* For now, don't let WATER freeze. */
                 Soundeffect(se_soft_crackling, 100);
-                if (see_it)
-                    pline_The("%s freezes for a moment.",
-                              hliquid(lavawall ? "lava" : "water"));
+                if (see_it) /* an explosion covers many such squares */
+                    Norep("The %s freezes for a moment.",
+                          hliquid(lavawall ? "lava" : "water"));
                 else
                     You_hear("a soft crackling.");
                 rangemod -= 1000; /* stop */

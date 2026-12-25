@@ -17,10 +17,6 @@
 # for tty window-port.
 OPTIONS=symset:IBMGraphics_2,roguesymset:RogueEpyx
 
-# Here is a suggested symbol set from Michael Feir, 
-# for use by blind NetHack players
-#OPTIONS=symset:NHAccess,roguesymset:NHAccess
-
 # Optional curses port interface
 #OPTIONS=windowtype:curses
 #

@@ -114,7 +114,7 @@
     PCHAR( 21, '.',  S_darkroom, "dark part of a room", CLR_BLACK)
     PCHAR2(22, '`',  S_engroom, "engraving in a room", "engraving",
                                 CLR_BRIGHT_BLUE)
-    PCHAR2(23, '#',  S_corr,   "dark corridor", "corridor", CLR_GRAY)
+    PCHAR2(23, '#',  S_corr,   "dark corridor", "corridor", CLR_BLACK)
     PCHAR( 24, '#',  S_litcorr, "lit corridor", CLR_GRAY)
     PCHAR2(25, '#',  S_engrcorr, "engraving in a corridor", "engraving",
                                  CLR_BRIGHT_BLUE)

@@ -1602,17 +1602,21 @@ doname_base(
     /* When using xname, we want "poisoned arrow", and when using
      * doname, we want "poisoned +0 arrow".  This kludge is about the only
      * way to do it, at least until someone overhauls xname() and doname(),
-     * combining both into one function taking a parameter.
+     * combining both into one function taking a parameter. A known
+     * artifact goes by its name alone in xname(), so there may be no
+     * word to take off.
      */
     /* must check opoisoned--someone can have a weirdly-named fruit */
-    if (!strncmp(bp, "poisoned ", 9) && obj->opoisoned) {
-        bp += 9; /* doesn't affect bp_eos or bpspaceleft */
+    if (obj->opoisoned) {
+        if (!strncmp(bp, "poisoned ", 9))
+            bp += 9; /* doesn't affect bp_eos or bpspaceleft */
         ispoisoned = TRUE;
     }
 
     /* same check for otainted */
-    if (!strncmp(bp, "tainted ", 8) && obj->otainted) {
-        bp += 8; /* doesn't affect bp_eos or bpspaceleft */
+    if (obj->otainted) {
+        if (!strncmp(bp, "tainted ", 8))
+            bp += 8; /* doesn't affect bp_eos or bpspaceleft */
         istainted = TRUE;
     }
 

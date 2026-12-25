@@ -99,6 +99,7 @@ start: Blank
         S_elemental: \032
         S_engroom: \032
         S_engrcorr: \032
+        S_ent: \032
         S_expl_tl: \032
         S_expl_tc: \032
         S_expl_tr: \032
@@ -163,9 +164,11 @@ start: Blank
         S_ndoor: \032
         S_nymph: \032
         S_ogre: \032
+        S_orb: \032
         S_orc: \032
         S_piercer: \032
         S_pit: \032
+        S_plant: \032
         S_poisoncloud: \032
         S_polymorph_trap: \032
         S_pool: \032
@@ -296,6 +299,10 @@ start: IBMgraphics
 	S_sw_mr: \xb3			# meta-3, vertical rule
 	S_expl_ml: \xb3			# meta-3, vertical rule
 	S_expl_mr: \xb3			# meta-3, vertical rule
+#	Monster symbols
+	S_ent: \xf1			# plus or minus symbol
+	S_plant: \x9c			# pound symbol (currency)
+	S_orb: \xf8			# degree symbol
 finish
 
 start: IBMGraphics_1
@@ -319,6 +326,10 @@ start: IBMGraphics_1
 	S_sw_mr: \xb3			# meta-3, vertical rule
 	S_expl_ml: \xb3			# meta-3, vertical rule
 	S_expl_mr: \xb3			# meta-3, vertical rule
+#	Monster symbols
+	S_ent: \xf1			# plus or minus symbol
+	S_plant: \x9c			# pound symbol (currency)
+	S_orb: \xf8			# degree symbol
 finish
 
 start: IBMGraphics_2
@@ -347,6 +358,10 @@ start: IBMGraphics_2
 	S_sw_mr: \xb3			# meta-3, vertical rule
 	S_expl_ml: \xb3			# meta-3, vertical rule
 	S_expl_mr: \xb3			# meta-3, vertical rule
+#	Monster symbols
+	S_ent: \xf1			# plus or minus symbol
+	S_plant: \x9c			# pound symbol (currency)
+	S_orb: \xf8			# degree symbol
 finish
 
 start: RogueIBM
@@ -533,6 +548,10 @@ start: curses
 	S_sw_mr: \xf8			# meta-3, vertical rule
 	S_expl_ml: \xf8			# meta-3, vertical rule
 	S_expl_mr: \xf8			# meta-3, vertical rule
+#	Monster symbols
+	S_ent: \xe7			# meta-g, plus or minus sign
+	S_plant: \xfd			# pound sign (currency)
+	S_orb: \xe6			# degree sign
 finish
 
 start: DECgraphics
@@ -583,6 +602,10 @@ start: DECgraphics
 	S_expl_ml: \xf8			# meta-x, vertical rule
 	S_expl_mr: \xf8			# meta-x, vertical rule
 	S_expl_bc: \xf3			# meta-s, low horizontal line
+#	Monster symbols
+	S_ent: \xe7			# meta-g, plus-or-minus
+	S_plant: \xfd			# meta-}, pound (currency)
+	S_orb: \xe6			# meta-f, degree
 finish
 
 start: MACgraphics
@@ -614,6 +637,10 @@ start: MACgraphics
 	S_puddle: \xe0
 	S_sewage: \xe0
 	S_pool: \xe0
+#	Monster symbols
+	S_ent: \xf1			# plus-or-minus
+	S_plant: \x9c			# pound symbol (currency)
+	S_orb: \xf8			# degree symbol
 finish
 
 # When using Unicode glyphs, care must be taken with how terminals
