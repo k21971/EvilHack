@@ -13,12 +13,22 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 
 ## Dashboard
 
-- Current phase: PHASE 2 IN PROGRESS (started 2026-07-13; lifecycle
-  detectors slice ported first per plan - see Phase 2 checklist
-  notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
-  PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-25, session 420: THE CALLEE CENSUS IS
-  READ TO THE END. 1,666 lines of 0.9.3: a script settled 1,006 by exact
+- Current phase: PHASE 4 IS NEXT (display and UI; the 256 colors and
+  Unicode first). PHASE 2 COMPLETE 2026-12-25 (started 2026-07-13):
+  its last row closed in session 421, 973 closed and none open. Phase
+  1 COMPLETE 2026-07-13 (gate PASSED) except roles-side follow-ups
+  logged in its section
+- Phase 2 status (closed 2026-12-25, session 421: THE ARCHIVE SWEEP IS
+  DONE AND FOUND NO LOST FIX. 0.9.3's 239 old bugs that no record of the
+  branch named were traced to their commits: 208 had been read already,
+  the other 31, the range rows and the ids without text were compared by
+  hand. Three small fixes from upstream's 2026-12-24 (3923588d8): the
+  "Slip" status condition (BUG-3852, our own line, upstream's doesn't
+  work), a finished wizard mode game marked as worth saving (BUG-3853),
+  a redraw after every pickup on the Windows console (BUG-3854). One
+  plan, one reviewer, one tester. Two rows closed (Phase 2's sweep and
+  Phase 5's twin), none minted - session 420, the same day: THE CALLEE
+  CENSUS IS READ TO THE END. 1,666 lines of 0.9.3: a script settled 1,006 by exact
   match, ten readers judged the other 660 (647 verdicts, eight findings).
   Fixed: a digester drained to level 0 crashed the game when it swallowed
   the hero (BUG-3841, vanilla's), a cursed wand that blew up didn't end
@@ -47560,17 +47570,28 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       (LARGEST_INT stays on its own row; rndvault flag shift;
       fieldorder width; cursed-unihorn deafness already upstream).
       Full audit table: doc/claude/NUMERIC_SWEEP.md (local).
-- [ ] Per-subsystem: BUGFIXES_ARCHIVE.md keyword sweep as it lands
-      KEPT OPEN by ruling 2026-12-25 (session 420), and sized by script,
-      nothing read yet. Of 0.9.3's bugs (ids below 1330) with an entry or
-      a row of their own, 514 are named on the branch side (tracker,
-      REMOVALS, a branch entry or a commit) and 364 were fixed by a
+- [x] Per-subsystem: BUGFIXES_ARCHIVE.md keyword sweep as it lands
+      CLOSED 2026-12-25 (session 421, ruled): swept, NO LOST FIX FOUND,
+      and no reader was needed. The entries name no commit, so the commit
+      was looked up first, by the words an entry shares with a commit's
+      message and diff. Of the 239, 208 were fixed by a `Fix` commit of
+      2026, which the review-fix sweep had read; the other 31, and the 83
+      ids of the range rows, were compared with the branch by hand, from
+      the commits' own hunks. The 135 ids that have no text of their own
+      belong to the fixes of June to December 2025: of the 278 units of
+      that window nobody had read, 113 left no line behind and 165 were
+      gone through by rule. A random 15 of the 208 were checked against
+      the branch: all right. Nothing was played. Method, counts and limits
+      are in doc/claude/fixcensus/archive-sweep/findings.md (local).
+      As sized the session before (420): of 0.9.3's bugs (ids below
+      1330) with an entry or a row of their own, 514 are named on the
+      branch side (tracker, REMOVALS, a branch entry or a commit) and 364
+      were fixed by a
       commit of 2026, every one of which the review-fix sweep paired. NOT
       LOOKED AT: 239, all below BUG-600 (191 entries without a commit
       hash, 48 one-line rows), and the 83 ids of the 22 rows that cover a
-      range. About 2 to 3 million reader tokens at the census's rate. The
-      pilot of 40 (about 300k) waits for the next session, by the
-      maintainer's word.
+      range. About 2 to 3 million reader tokens at the census's rate, a
+      pilot of 40 first.
 - [x] LOW: terrain-effects coverage beyond newcham / revive_corpse
       (minted 2026-10-04, session 177, by the follow-up reviewer).
       9b4a8dfb0's flag (BUG-2119 extended it to EvilHack terrain) is
@@ -49955,6 +49976,15 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       need a Windows machine or an emulator (listed above), and the
       rest of the macOS package target (osacompile, the Guidebook
       pdf, pkgbuild), which is by reading.
+      RIDER (2026-12-25, session 421): the Windows console's inventory
+      window (TTY_PERM_INVENT) also builds on this host: uncomment it in
+      include/config.h of a scratch worktree with the server hints, 0
+      warnings; a 140 by 60 terminal is enough. Pickup's redraw was
+      tested that way (BUG-3854). Two small leftovers, both upstream's:
+      picking up a single object with `,` costs one needless --More--
+      (SEEN), and a question that wraps to a second line blanks the top
+      border of a window at the right (129 columns or more; by reading,
+      upstream table).
 - [x] LOW: NetHack's name where the slice (e) rename did not reach
       (minted 2026-12-05, session 374, from the reviewer's census of
       BUG-3542). Each one line, none blocks a package: (1) Recover's
@@ -51073,9 +51103,9 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
 
 ## Phase 5 - Bugfix triage sweep
 
-- [ ] Systematic BUGFIXES_ARCHIVE.md pass for shared-logic fixes
-      (kept open by ruling 2026-12-25; its size is at Phase 2's keyword
-      sweep row, and one read serves both)
+- [x] Systematic BUGFIXES_ARCHIVE.md pass for shared-logic fixes
+      (CLOSED 2026-12-25, session 421, ruled: done together with Phase
+      2's keyword sweep row, whose text has the result: no lost fix)
       not covered by subsystem ports; verify against 5.0 body first
       (upstream fixed many independently - their fixes archive is
       doc/fixes5-0-*.txt, renamed from fixesN.N); use the
@@ -51163,7 +51193,8 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       sfctool's text export keeps one byte of a bubble's bm[]. (g)
       The sfctool build warns that files.c's whereis_file is unused.
       (h) restore_waterlevel()'s "no bubbles" arm sets
-      something_worth_saving to 1 instead of putting it back.
+      something_worth_saving to 1 instead of putting it back. FIXED
+      2026-12-25 (session 421, BUG-3853, 3923588d8).
 - [x] LOW verify: master b41d23c6d's engrave.c review fixes (minted
       2026-11-20, session 349; the commit, 0.9.3's BUG-1038..1045, had
       no mention in this tracker). BUG-1043 is carried by BUG-3240. READ
@@ -53202,6 +53233,10 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-25 | teleds() ends a swallow with set_ustuck(NULL), without unstuck()'s mspec_used pause: a fast engulfer swallows the hero again in the same turn (session 420; SEEN on the branch's old build; the same at efb2e0bfa, by reading; BUG-3843) | fixed on the branch (08c827d76); no patch cut |
 | 2026-12-25 | Riding into a pit, or falling into an earthquake's chasm, doesn't recalculate the view: trapeffect_pit() asks only without a steed, do_pit() never. Fix in set_utrap() (session 420; SEEN on the branch's old build; the same at efb2e0bfa, by reading; BUG-3849) | fixed on the branch (08c827d76); no patch cut |
 | 2026-12-25 | SEDUCE= is CNFL_S (sysconf only) although its handler lets anyone turn it off: a player's SEDUCE=0 is an unknown statement. The sysconf's comment is out of date as well, the demons claw and drain instead of charming (session 420; SEEN on the branch's old build; the same at efb2e0bfa, by reading; BUG-3851) | fixed on the branch (08c827d76); no patch cut |
+| 2026-12-25 | make_glib(): upstream's fix for the "Slip" status condition (d94c2a240, issue #1865, closed) doesn't work. It compares Glib with xtime after setting it to xtime, so the status line is never flagged, and the case that worked before, slippery fingers timing out, is lost too. The issue's own line (`!Glib ^ !xtime` before the set) misses the time-out as well, because nh_timeout() has already counted Glib down to 0 (session 421; the old fault SEEN on the branch's old build; d94c2a240 by reading and with the three forms in a test program; BUG-3852) | fixed on the branch our own way (3923588d8); CUT /root/nh50-glib-status.patch against d94c2a240, not sent; run d94c2a240 itself first |
+| 2026-12-25 | restore_waterlevel(): the "no bubbles" arm sets something_worth_saving to 1 instead of putting it back, the fault 24e1c2691 repaired in loot_xname() (session 421; the same at d94c2a240, by reading; BUG-3853) | fixed on the branch (3923588d8); no patch cut |
+| 2026-12-25 | TTY_PERM_INVENT: 5ca95deb9's `menu_used` is true for any pick list, so `,` on a single object, which shows no menu, still redraws and stops at --More-- (session 421; SEEN on a scratch build of the branch with upstream's lines); and gcc warns that the variable is set but not used in a build without the option | the branch keeps upstream's condition and has nhUse() for the warning (3923588d8); no patch cut |
+| 2026-12-25 | TTY_PERM_INVENT: tty_clear_nhwindow(WIN_MESSAGE) calls docorner() with a Null window, and docorner() repaints the inventory window only for a real one: a prompt that wrapped to a second line leaves the top border of a window at the right blank until the next full redraw (session 421 reviewer; by reading; the same at d94c2a240) | not fixed; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -54012,6 +54047,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-24 | The close-out goes on: combat and gear (Phase 2 session 418, "resume phase 2"; AskUserQuestion x2 with three questions, all as recommended; two plans, both approved, the second for what the review and the old build's games turned up). (0) START: tree clean and pushed at d34e63403, installed binary b09a9179, var/save empty; CI run 51652632097 green on eight, macOS without a machine again; upstream fetched: 2567fd5e5, two commits past a78b1f16e, both option code; open on GitHub: pull request #186 only. (1) A SHRIEKER REACHED BY THE HERO'S ZAP OR BOOMERANG shrieks AT ANY DISTANCE, as on 0.9.3; not taken: 5.0's, only next to the hero. (2) THE BLAST OF A PYROLISK EGG THE HERO THROWS, BREAKS OR EATS IS THE HERO'S, with all that follows (tree guilt, the watch, engulfers, the death line); not taken: only the shop's bill; 5.0's. (3) WHAT AN EXPLODING BAG OF HOLDING'S EGG OR OIL BURNS stays UNBILLED; not taken: billing it through scatter(). WRONG ON THE WAY: my plan's fix for the pit fiend's stomp could never do anything (the reviewer); my fix for the pits let a chained hero out of the ball's reach (the reviewer) and moved a flying hero on still held (the tester) |
 | 2026-12-25 | The close-out's last two areas, screen and terrain (Phase 2 session 419, "resume phase 2"; AskUserQuestion x2 with five questions, four as recommended; two plans, both approved, the second for what the review and the games turned up). (0) START: tree clean and pushed at c4d947673, installed binary 61534f0f, var/save empty; CI run 51678481436 green on all nine; upstream fetched: 67a6789ee, six commits past 2567fd5e5, documents and a #version line; open on GitHub: pull request #186 only. (1) READ: ui (72 points) and terrain (75); 563 of 563 have an outcome. (2) RULED: a saved fall over open air ends on the nearest solid ground, for the amulet and the Draugr (asked twice: the first question said that 0.9.3 leaves the hero hanging, but done() sends most to a random spot); what falls down a hole lands where the hero would; `_` with no way there says so and takes no turn; the callee census is read whole, all 1,084. (3) DONE: BUG-3813 to 3840 in four commits (e32d018a0 menu keys and ^A, 895f159d0 falls and movement, 6a64bc25b curses, a2b1805c0 small ones). (4) REVIEW: one reviewer, six passes: a HIGH (done()'s own chasm rescue made the first fix a no-op), four MEDIUMs, and the third fall death (the iron ball). (5) BATTERY: three testers, four to five rounds each on the old build and the new ones; every fault SEEN before and gone after, but for what BUG-3814, 3836 and 3840 say. (6) KEPT, seen on the way: a typed "yes" is still ended by a resize (the ruling on text prompts); a count in front of a command is not repeated by ^A; a cancelled tinning kit takes its turn; killing a fog cloud from inside leaves its vapor drawn over the hero; in curses the status lines stay blank behind a menu that opens right after a resized >>. |
 | 2026-12-25 | The callee census read to its end (Phase 2 session 420, "resume phase 2"; AskUserQuestion x1 with four questions, none as recommended; one plan, approved). (0) START: tree clean and pushed at afe67cfde, installed binary 27dd7604, var/save empty; CI run 51711606987 with only macOS still queued; upstream fetched: efb2e0bfa, three commits past 67a6789ee (typos, makedefs whitespace, the header of a one-item `*` list), no trigger; open on GitHub: pull request #186 only. (1) READ, as ruled the day before: 1,666 lines of 0.9.3, a script for 1,006 of them, ten readers for 660 (4.7M reader tokens, 9M quoted). (2) RULED: (a) DIGESTION TIME: 5.0's fast timer for every digester (4 to 7 attacks where 0.9.3 gave 17 to 48), over my split (0.9.3's for the 13 dragons) and over 0.9.3's for all. (b) A SCREAM'S ODDS AGAINST GLASS: 5.0's damage-scaled model, over 0.9.3's odds per class. (c) THE BLESSED SCROLL OF TELEPORTATION: 5.0's aimed teleport, over 0.9.3's random one. (d) THE TWO ARCHIVE-SWEEP ROWS stay open, a real sweep to be sized. (3) DONE: BUG-3841 to 3851 in three commits (d2c2a1371 monsters and the level 0 crash, 55b3f2365 the hero's log, theft and pack window, 08c827d76 the pit's view, engulfers after a teleport, SEDUCE); the differences kept without a question are at session 405's row. (4) REVIEW: one reviewer, two passes: a MEDIUM (a boomerang that splinters on a ghost was logged as a hit), folded. (5) BATTERY: two testers, one round on each build; every fault SEEN before and gone after. One expectation of mine was wrong: with SEDUCE=0 the demons claw and drain on all three trees, the sysconf's comment about nymphs is out of date. (6) CHECKED AND CLOSED: the 5.0-only content, X11 status, upstream interface pull and docs rows. |
+| 2026-12-25 | The archive sweep, and three small fixes from upstream (Phase 2 session 421, "resume phase 2"; AskUserQuestion x1 with two questions, both as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at b6169bcc0, installed binary fa798715, var/save empty; CI run 51725165593 green on all nine; upstream fetched: d94c2a240, eight commits past efb2e0bfa; open on GitHub: pull request #186 only. (1) THE SWEEP, in place of the agreed pilot of 40 readers: a script names the commit of each old entry, and most of those commits had been read. 239 entries, 83 ids in range rows and 135 without text: no lost fix. (2) RULED: (a) both sweep rows CLOSE, which completes Phase 2 (not taken: the reader pilot as a second opinion; keep them open). (b) UPSTREAM'S THREE FIXES of 2026-12-24 by hand now (not taken: wait for the merge; leave out the Windows one). (3) CHANGED IN THE PLAN, and said so there: upstream's "Slip" line doesn't work, ours is its own. (4) DONE: BUG-3852 to 3854 in one commit (3923588d8). (5) REVIEW: one pass, PASS; two LOWs, both upstream's, in the upstream table. (6) BATTERY: one tester, four builds; every fault SEEN before and gone after. An expectation of mine was wrong: wiping the hands with a towel shows no fault, because picking the towel redraws the status line; washing at a sink does. (7) AT THE NEXT CATCH-UP: keep our make_glib(); pickup() and loot_xname() have upstream's lines. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
