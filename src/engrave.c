@@ -279,11 +279,21 @@ wipe_engr_at(coordxy x, coordxy y, xint16 cnt, boolean magical)
     if (ep && ep->engr_type != HEADSTONE && !ep->nowipeout) {
         debugpline1("asked to erode %d characters", cnt);
         if (ep->engr_type != BURN || is_ice(x, y) || (magical && !rn2(2))) {
+            char *p, *txt = ep->engr_txt[actual_text];
+            boolean had_word = (strstri(txt, "Elbereth") != 0);
+
             if (ep->engr_type != DUST && ep->engr_type != ENGR_BLOOD) {
                 cnt = rn2(1 + 50 / (cnt + 1)) ? 0 : 1;
                 debugpline1("actually eroding %d characters", cnt);
             }
-            wipeout_text(ep->engr_txt[actual_text], (int) cnt, 0);
+            wipeout_text(txt, (int) cnt, 0);
+            /* a worn 'n' or 'm' can look like an 'r', and an 'E' like an
+               'L', but wear never makes Elbereth out of a misspelling:
+               reading it would teach the word to a hero who doesn't know
+               it; spoil its 'r' */
+            if (!had_word)
+                while ((p = strstri(txt, "Elbereth")) != 0)
+                    p[4] = '?';
             while (ep->engr_txt[actual_text][0] == ' ')
                 ep->engr_txt[actual_text]++;
             if (!ep->engr_txt[actual_text][0])
