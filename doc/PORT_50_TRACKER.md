@@ -17,7 +17,21 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   detectors slice ported first per plan - see Phase 2 checklist
   notes; landed e265bd879). Phase 1 COMPLETE 2026-07-13 (gate
   PASSED) except roles-side follow-ups logged in its section
-- Phase 2 status (refreshed 2026-12-25, session 419: THE CLOSE-OUT, THE
+- Phase 2 status (refreshed 2026-12-25, session 420: THE CALLEE CENSUS IS
+  READ TO THE END. 1,666 lines of 0.9.3: a script settled 1,006 by exact
+  match, ten readers judged the other 660 (647 verdicts, eight findings).
+  Fixed: a digester drained to level 0 crashed the game when it swallowed
+  the hero (BUG-3841, vanilla's), a cursed wand that blew up didn't end
+  the monster's turn (3842), a trapped leashed pet (3844), "'s stomach"
+  (3845; d2c2a1371); the first weapon hit's log line (BUG-3846), an Infidel's
+  log (3847), a blasted thief (3848), the inventory window of a merged
+  form (3850; 55b3f2365); an engulfer after a teleport (BUG-3843), the view
+  from a pit on a steed or in an earthquake (3849), SEDUCE= in a player's
+  config (3851; 08c827d76). RULED: 5.0's digestion time, scream odds and
+  blessed teleport scroll stay. One plan, one reviewer, two testers. Two
+  rows closed, none minted. LEFT in Phase 2: the archive keyword sweep,
+  kept open by ruling and sized at its row - session 419, the same day:
+  THE CLOSE-OUT, THE
   LAST TWO AREAS. Screen (72 points) and terrain (75) are read: all 563
   points have an outcome. Fixed: menu commands left keys behind that ran
   as commands, and ^A after them (BUG-3813 to 3816, e32d018a0); falls into a
@@ -4778,7 +4792,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       race port; latent in EvilHack master too); Druid bracers
       rewield carve-outs pending. BOOT TESTS now unblocked (gate
       still needs glyph audit first)
-- [ ] 5.0-only content adoption - DECIDED 2026-07-12 (maintainer):
+- [x] 5.0-only content adoption (DONE 2026-07-12, a9333ca76; checked and
+      closed 2026-12-25, session 420) - DECIDED 2026-07-12 (maintainer):
       ADOPT spellbook of chain lightning (cast_chain_lightning()
       still compiled; pick attack vs evocation school at re-add)
       and shields of drain/shock resistance; DECLINE wand of
@@ -42545,7 +42560,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       0.9.3: the same two lines, frozen-unfixed, no hot patch
       proposed (it fires only for a hero already dead). Upstream:
       the 2026-12-14 row of the upstream table, patch cut.
-- [ ] LOW: session 418's residue, combat, gear and the pits (minted
+- [x] LOW: session 418's residue, combat, gear and the pits (minted
       2026-12-24). Record only; nothing here is a regression of the
       session's fixes. (a) Riding into a pit doesn't narrow the view until
       something else redraws it: trapeffect_pit() asks for the redraw only
@@ -42564,6 +42579,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       UPDATE 2026-12-25 (session 419): (b) to (f) are settled, kept or
       ruled; (g): the CI run of session 418 was green on all nine. (a)
       is a one-line fix and goes with the next plan.
+      CLOSED 2026-12-25 (session 420): (a) FIXED (BUG-3849, 08c827d76) in
+      set_utrap(), which covers an earthquake's chasm too.
 - [x] LOW: session 415's residue, thieves, first screens, archers and a
       shop's bag (minted 2026-12-23). Record only; nothing here is a
       regression of the session's fixes unless it says so.
@@ -43078,7 +43095,7 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       the hero's box thrown up in the shop is sold as it lands, an
       unsold one stays the hero's. The boulders set off by monsters are
       contrived.
-- [ ] LOW: session 405's residue, the lost rules, a pet's shop goods,
+- [x] LOW: session 405's residue, the lost rules, a pet's shop goods,
       the names and the leftovers (minted 2026-12-22). Record only;
       nothing here is a regression of the session's fixes.
       (a) Shops. The hero's own sack that he drops in a shop without
@@ -43132,6 +43149,17 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       UPDATE 2026-12-25 (session 419): only (f) is left. RULED: read all
       1,084 (1,666 lines of 0.9.3 with every call counted); the frame
       and its script are in doc/claude/fixcensus/callee/tier3/.
+      CLOSED 2026-12-25 (session 420): (f) is READ, all of it; method,
+      counts and findings in tier3/findings.md. FIXED from it: BUG-3842
+      to 3848, 3850 and 3851, and the crash BUG-3841. RULED: digestion
+      time, a scream's odds against glass and the blessed scroll of
+      teleportation stay 5.0's. Kept without a question: a level teleport
+      refused late no longer frees a held hero (a side effect on 0.9.3),
+      a helpless target isn't stripped bare (5.0's), no --More-- before a
+      bribe demon leaves, the whereis file is removed at the end of a
+      game (the Hardfought fork's), the stagger lines of a scream (a deaf
+      hero) and of chest gas (a stunned one), item names cut past 240
+      columns.
 - [x] LOW: session 404's residue, the sysconf leftovers, the anger
       leftovers, the restored gem's glyph and the callee census
       (minted 2026-12-21). Record only; nothing here is a regression
@@ -47533,6 +47561,16 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       fieldorder width; cursed-unihorn deafness already upstream).
       Full audit table: doc/claude/NUMERIC_SWEEP.md (local).
 - [ ] Per-subsystem: BUGFIXES_ARCHIVE.md keyword sweep as it lands
+      KEPT OPEN by ruling 2026-12-25 (session 420), and sized by script,
+      nothing read yet. Of 0.9.3's bugs (ids below 1330) with an entry or
+      a row of their own, 514 are named on the branch side (tracker,
+      REMOVALS, a branch entry or a commit) and 364 were fixed by a
+      commit of 2026, every one of which the review-fix sweep paired. NOT
+      LOOKED AT: 239, all below BUG-600 (191 entries without a commit
+      hash, 48 one-line rows), and the 83 ids of the 22 rows that cover a
+      range. About 2 to 3 million reader tokens at the census's rate. The
+      pilot of 40 (about 300k) waits for the next session, by the
+      maintainer's word.
 - [x] LOW: terrain-effects coverage beyond newcham / revive_corpse
       (minted 2026-10-04, session 177, by the follow-up reviewer).
       9b4a8dfb0's flag (BUG-2119 extended it to EvilHack terrain) is
@@ -50548,6 +50586,15 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       "no color" is the later one, so every standard colour picked
       returns "no color" (read, not run). The branch's coloratt.c
       form is vanilla's and right.
+      RIDER (2026-12-25, session 420, the callee census): color.h's
+      stand-ins are map_color_256to16()'s, but on 16 colors 0.9.3 draws
+      from the hand-picked tables of obj_color_fallback() and
+      mon_color_fallback(). Different today (branch / 0.9.3): steel gray /
+      cyan, dragon hide red / black, copper yellow / orange, bronze brown /
+      orange, veggy brown / green, flesh orange / brown, spider silk white /
+      gray, plastic yellow / bright cyan, and for monsters plant brown /
+      bright green, water bright blue / blue. The streaks of a touchstone
+      and the color a mimic shows follow the same values.
       SWEEP ADD (2026-08-26, features-coverage sweep): flag.h
       use_256color is a DANGLING STUB (zero consumers, not an
       upstream field) - wire or remove it with this row; the HI_*
@@ -50717,6 +50764,12 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       UTF-8: the branch's curses write_char() maps every IBM byte to
       Unicode through vanilla's cp437[] table, so a CP437 terminal
       would be sent UTF-8 - read, not shown on a terminal).
+      RIDER (2026-12-25, session 420, the callee census): the text dump's
+      map. 0.9.3's dump_everything() keeps the player's symbol set across
+      init_symbols() and dump_map() writes UTF-8 terrain; the branch falls
+      back to the default symbols and writes ttychar (by reading). Without
+      the UTF-8 half the reset has to stay, or IBMgraphics bytes land in
+      the file.
 - [ ] curses/tty re-port (print_glyph glyph_info signatures; census
       note: win/tty + win/curses file sets are IDENTICAL between
       trees - pure per-file content reconciliation, no add/remove)
@@ -50728,7 +50781,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (PDCurses' small COLOR_PAIRS), 042c76e35 (builds before ncurses
       6.1) and c3b8e7634's 256-color half (a pile top in a material
       color under hilite_pile; the base-16 half is BUG-2596).
-- [ ] X11 status reconciliation (minted 2026-08-20 by the Slow-
+- [x] X11 status reconciliation (minted 2026-08-20 by the Slow-
       condition follow-up, BUG-1608): the branch's win/X11/winstat.c
       references BL_MASK_PARALYZ, which is defined NOWHERE on the
       branch (botl.h spells it BL_MASK_PARLYZ; upstream NetHack50's
@@ -50753,6 +50806,8 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       new F_ fields for the fancy status), master order AC MC TH and
       T realtime. DONE 2026-12-03 (session 366, BUG-3511; the
       PLATFORM PARITY row's "SLICE (b) DONE" note has the layout).
+      CLOSED 2026-12-25 (session 420): winstat.c knows every BL_MASK_ of
+      botl.h, Slow and Wither included.
 - [ ] HTML dumplog: NetHack50 DUMPHTML base + EvilHack enhancements
       (pet/peaceful highlighting, customcolor swatches, rider fix)
       RIDER (2026-10-21, session 248 archive sweep): master's other
@@ -50817,6 +50872,11 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       above (BUG-3502..3504). A new HTML-only routine goes under
       `#ifdef DUMPHTML` with its callers; check with a DUMPLOG-only
       compile of windows.c and end.c.
+      RIDER (2026-12-25, session 420, the callee census): in the HTML
+      dump's #overview only the "Level N:" lines are preformatted. 0.9.3
+      sends every line of print_mapseen() with ATR_PREFORM and the dungeon
+      names with ATR_SUBHEAD; the branch's other seven go through
+      add_menu_str() and come out as bullets between them (by reading).
 - [x] TILE-ART DRIFT: win/share/other.txt is behind the branch's
       cmap enum and every tile from the first branch-only symbol
       onward resolves to the WRONG ART. Own item (minted
@@ -50964,7 +51024,9 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       2026-07-17 - only [active]/[inactive] should be colored.
       Port the bracket-scoped rendering into both 5.0 window
       ports, then re-check doorder's rows)
-- [ ] POST-MIGRATION upstream interface-enhancement pull (minted
+- [x] POST-MIGRATION upstream interface-enhancement pull (CLOSED
+      2026-12-25, session 420: the catch-up merges have brought every
+      window port up to 08eef34d8, the 5.0.1 release) (minted
       2026-08-20, maintainer): the official 5.0 codebase has taken
       several updates since the adoption hash that add interface
       enhancements to X11, MSDOS and other window ports; once the
@@ -51012,6 +51074,8 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
 ## Phase 5 - Bugfix triage sweep
 
 - [ ] Systematic BUGFIXES_ARCHIVE.md pass for shared-logic fixes
+      (kept open by ruling 2026-12-25; its size is at Phase 2's keyword
+      sweep row, and one read serves both)
       not covered by subsystem ports; verify against 5.0 body first
       (upstream fixed many independently - their fixes archive is
       doc/fixes5-0-*.txt, renamed from fixesN.N); use the
@@ -52524,7 +52588,8 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
 - [ ] Long ASan/UBSan fuzzer campaign
 - [ ] sfctool/sfexpasc save-format inspection pass
 - [ ] Scripted wizmode walkthrough of every special level
-- [ ] EvilHack-only docs carried over: colors256.md,
+- [x] EvilHack-only docs carried over (checked 2026-12-25, session 420:
+      all six are byte for byte 0.9.3's): colors256.md,
       color-swatches.html, monster-colors.html,
       shop-price-matrix.md, to-do-list.txt (+ evilhack-changelog.md
       - hands-off rule, maintainer curates); lev_comp.6/dgn_comp.6
@@ -53130,6 +53195,13 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-25 | KEY_RESIZE is turned into ESC: at >> the waiting messages are lost, a y/n question is answered while it still stands there, and the role questions leave the program (session 419; SEEN on the branch's old build; the same at 67a6789ee, by reading; BUG-3835) | fixed on the branch (6a64bc25b); no patch cut |
 | 2026-12-25 | tutorial() says that armor was removed when the hero wore none (session 419; SEEN on the branch's old build; the same at 67a6789ee, by reading; BUG-3838) | fixed on the branch (a2b1805c0); no patch cut |
 | 2026-12-25 | DOGNAME= and CATNAME= skip sanitize_name() (session 419; SEEN on the branch's old build; the same at 67a6789ee, by reading; BUG-3839) | fixed on the branch (a2b1805c0); no patch cut |
+| 2026-12-25 | CRASH: gulpmu() divides by the engulfer's level (b4a3ec49e's digestion timer), and drain life can leave a living purple worm at level 0: SIGFPE when it swallows the hero. Fix: max(m_lev, 1) (session 420; SEEN on the branch's old build with the spell; the same at efb2e0bfa, by reading; BUG-3841) | fixed on the branch (d2c2a1371); no patch cut, CUT FIRST |
+| 2026-12-25 | precheck() returns 0 after a cursed wand explodes in a living monster's hands, so it still moves or attacks in that turn (session 420; SEEN on the branch's old build; the same at efb2e0bfa, by reading; BUG-3842) | fixed on the branch (d2c2a1371); no patch cut |
+| 2026-12-25 | newcham(): "'s stomach" asks digests(mdat) under !attacktype(mdat, AT_ENGL), so it never prints; the old form is meant (session 420; SEEN on the branch's old build; the same at efb2e0bfa, by reading; BUG-3845) | fixed on the branch (d2c2a1371); no patch cut |
+| 2026-12-25 | The first weapon hit is counted but never logged when a wielded boomerang splinters on it or an applied polearm passes through a ghost (session 420; SEEN on the branch's old build; the same at efb2e0bfa, by reading; BUG-3846) | fixed on the branch (55b3f2365); no patch cut |
+| 2026-12-25 | teleds() ends a swallow with set_ustuck(NULL), without unstuck()'s mspec_used pause: a fast engulfer swallows the hero again in the same turn (session 420; SEEN on the branch's old build; the same at efb2e0bfa, by reading; BUG-3843) | fixed on the branch (08c827d76); no patch cut |
+| 2026-12-25 | Riding into a pit, or falling into an earthquake's chasm, doesn't recalculate the view: trapeffect_pit() asks only without a steed, do_pit() never. Fix in set_utrap() (session 420; SEEN on the branch's old build; the same at efb2e0bfa, by reading; BUG-3849) | fixed on the branch (08c827d76); no patch cut |
+| 2026-12-25 | SEDUCE= is CNFL_S (sysconf only) although its handler lets anyone turn it off: a player's SEDUCE=0 is an unknown statement. The sysconf's comment is out of date as well, the demons claw and drain instead of charming (session 420; SEEN on the branch's old build; the same at efb2e0bfa, by reading; BUG-3851) | fixed on the branch (08c827d76); no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -53939,6 +54011,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-24 | The close-out goes on: monster behavior and magic (Phase 2 session 417, "resume phase 2"; AskUserQuestion x2 with three questions, all as recommended; two plans, both approved, the second for the Oracle). (0) START: tree clean and pushed at 9495227ad, installed binary 889764ae, var/save empty; CI run 51508930117 green on all nine; upstream fetched: a78b1f16e, fourteen commits past 5.0.1; open on GitHub: pull request #186 only. (1) WHO WAKES when the hero enters a throne room, zoo, graveyard, swamp or garden: THAT ROOM ONLY, 1 in 3 each; not taken: the whole level, 0.9.3's and 3.6's. (2) UPSTREAM: THE TWO FIXES WE LACK BY HAND, THE MERGE LATER; not taken: catch-up 11 first. (3) THE ORACLE on oracle-1 GREETS AT THE OUTER ROOM, as on the other two layouts; not taken: at the inner chamber, vanilla's way. Session calls: the review's siblings were folded (lock.c, mpickobj_core(), mk_mplayer(), the sale for credit, the black light's timer). WRONG ON THE WAY: my first plan called the Oracle "not a bug" (SPECIALIZATION is not defined), and my first fix did nothing (a room with a room inside is irregular); the tester found the one, the reviewer the other |
 | 2026-12-24 | The close-out goes on: combat and gear (Phase 2 session 418, "resume phase 2"; AskUserQuestion x2 with three questions, all as recommended; two plans, both approved, the second for what the review and the old build's games turned up). (0) START: tree clean and pushed at d34e63403, installed binary b09a9179, var/save empty; CI run 51652632097 green on eight, macOS without a machine again; upstream fetched: 2567fd5e5, two commits past a78b1f16e, both option code; open on GitHub: pull request #186 only. (1) A SHRIEKER REACHED BY THE HERO'S ZAP OR BOOMERANG shrieks AT ANY DISTANCE, as on 0.9.3; not taken: 5.0's, only next to the hero. (2) THE BLAST OF A PYROLISK EGG THE HERO THROWS, BREAKS OR EATS IS THE HERO'S, with all that follows (tree guilt, the watch, engulfers, the death line); not taken: only the shop's bill; 5.0's. (3) WHAT AN EXPLODING BAG OF HOLDING'S EGG OR OIL BURNS stays UNBILLED; not taken: billing it through scatter(). WRONG ON THE WAY: my plan's fix for the pit fiend's stomp could never do anything (the reviewer); my fix for the pits let a chained hero out of the ball's reach (the reviewer) and moved a flying hero on still held (the tester) |
 | 2026-12-25 | The close-out's last two areas, screen and terrain (Phase 2 session 419, "resume phase 2"; AskUserQuestion x2 with five questions, four as recommended; two plans, both approved, the second for what the review and the games turned up). (0) START: tree clean and pushed at c4d947673, installed binary 61534f0f, var/save empty; CI run 51678481436 green on all nine; upstream fetched: 67a6789ee, six commits past 2567fd5e5, documents and a #version line; open on GitHub: pull request #186 only. (1) READ: ui (72 points) and terrain (75); 563 of 563 have an outcome. (2) RULED: a saved fall over open air ends on the nearest solid ground, for the amulet and the Draugr (asked twice: the first question said that 0.9.3 leaves the hero hanging, but done() sends most to a random spot); what falls down a hole lands where the hero would; `_` with no way there says so and takes no turn; the callee census is read whole, all 1,084. (3) DONE: BUG-3813 to 3840 in four commits (e32d018a0 menu keys and ^A, 895f159d0 falls and movement, 6a64bc25b curses, a2b1805c0 small ones). (4) REVIEW: one reviewer, six passes: a HIGH (done()'s own chasm rescue made the first fix a no-op), four MEDIUMs, and the third fall death (the iron ball). (5) BATTERY: three testers, four to five rounds each on the old build and the new ones; every fault SEEN before and gone after, but for what BUG-3814, 3836 and 3840 say. (6) KEPT, seen on the way: a typed "yes" is still ended by a resize (the ruling on text prompts); a count in front of a command is not repeated by ^A; a cancelled tinning kit takes its turn; killing a fog cloud from inside leaves its vapor drawn over the hero; in curses the status lines stay blank behind a menu that opens right after a resized >>. |
+| 2026-12-25 | The callee census read to its end (Phase 2 session 420, "resume phase 2"; AskUserQuestion x1 with four questions, none as recommended; one plan, approved). (0) START: tree clean and pushed at afe67cfde, installed binary 27dd7604, var/save empty; CI run 51711606987 with only macOS still queued; upstream fetched: efb2e0bfa, three commits past 67a6789ee (typos, makedefs whitespace, the header of a one-item `*` list), no trigger; open on GitHub: pull request #186 only. (1) READ, as ruled the day before: 1,666 lines of 0.9.3, a script for 1,006 of them, ten readers for 660 (4.7M reader tokens, 9M quoted). (2) RULED: (a) DIGESTION TIME: 5.0's fast timer for every digester (4 to 7 attacks where 0.9.3 gave 17 to 48), over my split (0.9.3's for the 13 dragons) and over 0.9.3's for all. (b) A SCREAM'S ODDS AGAINST GLASS: 5.0's damage-scaled model, over 0.9.3's odds per class. (c) THE BLESSED SCROLL OF TELEPORTATION: 5.0's aimed teleport, over 0.9.3's random one. (d) THE TWO ARCHIVE-SWEEP ROWS stay open, a real sweep to be sized. (3) DONE: BUG-3841 to 3851 in three commits (d2c2a1371 monsters and the level 0 crash, 55b3f2365 the hero's log, theft and pack window, 08c827d76 the pit's view, engulfers after a teleport, SEDUCE); the differences kept without a question are at session 405's row. (4) REVIEW: one reviewer, two passes: a MEDIUM (a boomerang that splinters on a ghost was logged as a hit), folded. (5) BATTERY: two testers, one round on each build; every fault SEEN before and gone after. One expectation of mine was wrong: with SEDUCE=0 the demons claw and drain on all three trees, the sysconf's comment about nymphs is out of date. (6) CHECKED AND CLOSED: the 5.0-only content, X11 status, upstream interface pull and docs rows. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
