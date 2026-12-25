@@ -4103,6 +4103,8 @@ do_look(int mode, coord *click_cc)
     cc.x = 0;
     cc.y = 0;
 
+    /* ^A: an answer to "More info?" is no choice of what to look at */
+    (void) cmdq_skip_answers();
     if ((cmdq = cmdq_pop()) != 0) {
         cq = *cmdq;
         free((genericptr_t) cmdq);

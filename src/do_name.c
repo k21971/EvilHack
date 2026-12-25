@@ -648,6 +648,10 @@ docallcmd(void)
     } else
         ch = 'q';
     destroy_nhwindow(win);
+    /* so that ^A doesn't take the inventory letter that might follow for
+       the choice made here */
+    if (!gi.in_doagain && ch != 'q')
+        cmdq_add_key(CQ_REPEAT, ch);
 
  docallcmd:
     switch (ch) {

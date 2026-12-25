@@ -207,6 +207,8 @@ enum cmdq_cmdtypes {
     CMDQ_DIR,     /* direction, cmdq_add_dir() */
     CMDQ_USER_INPUT, /* placeholder for user input, cmdq_add_userinput() */
     CMDQ_INT,     /* integer value, cmdq_add_int() */
+    CMDQ_ANSWER,  /* repeat queue only: a key that answered yn_function(),
+                   * kept apart from an inventory letter */
 };
 
 struct _cmd_queue {

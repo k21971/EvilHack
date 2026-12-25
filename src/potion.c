@@ -3032,7 +3032,7 @@ dip_into(void)
     struct obj *obj, *potion;
     char qbuf[QBUFSZ];
 
-    if (!cmdq_peek(CQ_CANNED)) {
+    if (!cmdq_peek(gi.in_doagain ? CQ_REPEAT : CQ_CANNED)) {
         impossible("dip_into: where is potion?");
         return ECMD_FAIL;
     }

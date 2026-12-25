@@ -98,6 +98,8 @@ staticfn struct Cmd_bind *cmdbind_get(uchar);
 staticfn void cmdbind_add(uchar, const struct ext_func_tab *, boolean);
 staticfn void cmdbind_remove(uchar);
 staticfn void cmdbind_swapkeys(uchar, uchar);
+staticfn void cmdq_drop_answers(int);
+staticfn void cmdq_mark_answer(void);
 staticfn int doenshelling(void);
 staticfn int dosuspend_core(void);
 staticfn int dosh_core(void);
@@ -245,6 +247,9 @@ cmdq_print(int q)
             break;
         case CMDQ_INT:
             pline("(int:%i)", cq->intval);
+            break;
+        case CMDQ_ANSWER:
+            pline("(answer:%s)", key2txt(cq->key, buf));
             break;
         default:
             pline("(ERROR:%i)",cq->typ);
@@ -409,6 +414,9 @@ cmdq_copy(int q)
     return tmp;
 }
 
+/* rhack() is running a queued command which has answers queued behind it */
+static boolean record_answers = FALSE;
+
 /* pop off the topmost command from the command queue.
  * caller is responsible for freeing the returned _cmd_queue.
  */
@@ -421,6 +429,16 @@ cmdq_pop(void)
     if (tmp) {
         gc.command_queue[q] = tmp->next;
         tmp->next = NULL;
+        /* ^A should give the same answers again; typed ones are added to
+           the repeat queue by whatever asked for them */
+        if (record_answers && q == CQ_CANNED) {
+            if (tmp->typ == CMDQ_KEY)
+                cmdq_add_key(CQ_REPEAT, tmp->key);
+            else if (tmp->typ == CMDQ_DIR)
+                cmdq_add_dir(CQ_REPEAT, tmp->dirx, tmp->diry, tmp->dirz);
+            else if (tmp->typ == CMDQ_INT)
+                cmdq_add_int(CQ_REPEAT, tmp->intval);
+        }
     }
     return tmp;
 }
@@ -430,6 +448,67 @@ struct _cmd_queue *
 cmdq_peek(int q)
 {
     return gc.command_queue[q];
+}
+
+/* the key at the end of the repeat queue has answered a question of
+   yn_function()'s; mark it, so that ^A won't take it for an inventory letter
+   or a direction when that question doesn't come up again */
+staticfn void
+cmdq_mark_answer(void)
+{
+    struct _cmd_queue *cq = gc.command_queue[CQ_REPEAT];
+
+    while (cq && cq->next)
+        cq = cq->next;
+    if (cq && cq->typ == CMDQ_KEY)
+        cq->typ = CMDQ_ANSWER;
+}
+
+/* an inventory letter or a direction is wanted; during ^A, pass over the
+   answers to questions which haven't come up this time; returns TRUE if
+   there were some and nothing comes after them: the command asked for
+   neither a letter nor a direction before, so it can't be repeated here */
+boolean
+cmdq_skip_answers(void)
+{
+    struct _cmd_queue *tmp;
+    boolean skipped = FALSE;
+
+    if (!gi.in_doagain)
+        return FALSE;
+    while ((tmp = gc.command_queue[CQ_REPEAT]) != 0
+           && tmp->typ == CMDQ_ANSWER) {
+        gc.command_queue[CQ_REPEAT] = tmp->next;
+        free((genericptr_t) tmp);
+        skipped = TRUE;
+    }
+    return (skipped && !tmp);
+}
+
+/* take everything but the commands out of the repeat queue, when what has
+   been answered so far won't be asked again */
+void
+cmdq_forget_answers(void)
+{
+    struct _cmd_queue *tmp, **cqp = &gc.command_queue[CQ_REPEAT];
+
+    while ((tmp = *cqp) != 0) {
+        if (tmp->typ != CMDQ_EXTCMD) {
+            *cqp = tmp->next;
+            free((genericptr_t) tmp);
+        } else {
+            cqp = &tmp->next;
+        }
+    }
+}
+
+/* during ^A, is an answer to a question of yn_function()'s next? then what
+   wants anything else has to ask the player */
+boolean
+cmdq_answer_next(void)
+{
+    return (gi.in_doagain && gc.command_queue[CQ_REPEAT]
+            && gc.command_queue[CQ_REPEAT]->typ == CMDQ_ANSWER);
 }
 
 /* clear all commands from the command queue */
@@ -445,6 +524,20 @@ cmdq_clear(int q)
         tmp = tmp2;
     }
     gc.command_queue[q] = NULL;
+}
+
+/* discard the answers at the front of the command queue, up to the next
+   command; they were queued for prompts which the command that has just
+   been run never got to, and a leftover key would be run as a command */
+staticfn void
+cmdq_drop_answers(int q)
+{
+    struct _cmd_queue *tmp;
+
+    while ((tmp = gc.command_queue[q]) != 0 && tmp->typ != CMDQ_EXTCMD) {
+        gc.command_queue[q] = tmp->next;
+        free((genericptr_t) tmp);
+    }
 }
 
 char
@@ -2535,6 +2628,9 @@ handler_rebind_keys_add(boolean keyfirst)
                 Sprintf(querybuf, "Command %s requires a parameter:", ec->ef_txt);
                 getlin(querybuf, parambuf);
                 (void) mungspaces(parambuf);
+                /* cancelled or left empty */
+                if (*parambuf == '\033' || !*parambuf)
+                    return;
                 Snprintf(cmdstr, BUFSZ-1, "%s(%s)", ec->ef_txt, parambuf);
                 cmdstr[BUFSZ-1] = '\0';
             } else {
@@ -2856,23 +2952,25 @@ bind_key(uchar key, const char *command, boolean user)
             continue;
         if ((extcmd->flags & INTERNALCMD) != 0)
             continue;
+        /* without its parameter the command is of no use; leave the key
+           as it is */
+        if ((extcmd->flags & CMD_PARAM) != 0 && (!p || !*p)) {
+            if (!p)
+                config_error_add("'%s' requires a parameter", buf);
+            else
+                config_error_add("Required parameter cannot be empty");
+            free(buf);
+            return TRUE;
+        }
         cmdbind_add(key, extcmd, user);
 
         if ((extcmd->flags & CMD_PARAM) != 0) {
-            if (!p) {
-                config_error_add("'%s' requires a parameter", buf);
-            } else {
-                struct Cmd_bind *bind = cmdbind_get(key);
-                int maxlen = min(30, strlen(p)) + 1;
+            struct Cmd_bind *bind = cmdbind_get(key);
+            int maxlen = min(30, strlen(p)) + 1;
 
-                if (maxlen <= 1) {
-                    config_error_add("Required parameter cannot be empty");
-                } else {
-                    bind->param = (char *) alloc(maxlen);
-                    (void) strncpy(bind->param, p, maxlen);
-                    bind->param[maxlen-1] = '\0';
-                }
-            }
+            bind->param = (char *) alloc(maxlen);
+            (void) strncpy(bind->param, p, maxlen);
+            bind->param[maxlen-1] = '\0';
         } else if (p && strlen(p) > 0)
             config_error_add("'%s' does not take a parameter", buf);
 
@@ -3800,7 +3898,7 @@ rhack(int key)
     boolean bad_command, firsttime = (key == 0);
     struct _cmd_queue cq, *cmdq = NULL;
     const struct ext_func_tab *cmdq_ec = 0, *prefix_seen = 0;
-    boolean was_m_prefix = FALSE;
+    boolean was_m_prefix = FALSE, answers_queued;
     int (*func)(void) = dummyfunction;
 
     iflags.menu_requested = FALSE;
@@ -3916,7 +4014,16 @@ rhack(int key)
                 if ((tlist->flags & CMD_INSANE) != 0)
                     iflags.sanity_no_check = iflags.sanity_check;
 
+                /* a queued command might have the answers to its prompts
+                   queued behind it */
+                answers_queued = (cmdq_ec && cmdq_peek(CQ_CANNED)
+                                  && (cmdq_peek(CQ_CANNED)->typ
+                                      != CMDQ_EXTCMD));
+                record_answers = answers_queued;
                 res = (*func)(); /* perform the command */
+                record_answers = FALSE;
+                if (answers_queued)
+                    cmdq_drop_answers(CQ_CANNED);
                 /* if 'func' is doextcmd(), 'tlist' is for Cmd.commands['#']
                    rather than for the command that doextcmd() just ran;
                    doextcmd() notifies us what that was via ext_tlist;
@@ -4141,7 +4248,11 @@ getdir(const char *s)
 {
     char dirsym;
     int is_mov;
-    struct _cmd_queue *cmdq = cmdq_pop();
+    struct _cmd_queue *cmdq;
+
+    if (cmdq_skip_answers())
+        return 0;
+    cmdq = cmdq_pop();
 
     if (cmdq) {
         if (cmdq->typ == CMDQ_DIR) {
@@ -4165,7 +4276,8 @@ getdir(const char *s)
 
  retry:
     program_state.input_state = getdirInp;
-    if (gi.in_doagain || *readchar_queue) {
+    /* ^A without a direction in the repeat queue asks for one */
+    if (*readchar_queue) {
         dirsym = readchar();
     } else {
         dirsym = yn_function((s && *s != '^') ? s : "In what direction?",
@@ -4698,7 +4810,9 @@ there_cmd_menu_self(winid win, coordxy x, coordxy y, int *act UNUSED)
             Snprintf(buf, sizeof buf, "Tip %s", doname(otmp));
             mcmd_addmenu(win, MCMD_TIP, buf), ++K;
         }
-        if (otmp->oclass == FOOD_CLASS) {
+        /* not when #eat would pass over it and ask about inventory */
+        if (otmp->oclass == FOOD_CLASS && is_edible(otmp) && !u.usteed
+            && can_reach_floor(TRUE)) {
             Snprintf(buf, sizeof buf, "Eat %s", doname(otmp));
             mcmd_addmenu(win, MCMD_EAT, buf), ++K;
         }
@@ -5904,16 +6018,26 @@ yn_function(
         query = qbuf;
     }
 
-    if (addcmdq && (cmdq = cmdq_pop()) != 0) {
+    if (addcmdq && gi.in_doagain && (cmdq = cmdq_peek(CQ_REPEAT)) != 0
+        && cmdq->typ != CMDQ_ANSWER) {
+        /* ^A, and this question didn't come up the first time; decline it
+           and leave the letter or direction to what wants that */
+        cq.typ = CMDQ_ANSWER;
+        /* the default could be 'q', which ends the command */
+        cq.key = (resp && strchr(resp, 'n')) ? 'n'
+                 : (def || resp) ? def : '\033';
+    } else if (addcmdq && (cmdq = cmdq_pop()) != 0) {
         cq = *cmdq;
         free(cmdq);
+        if (record_answers && cq.typ == CMDQ_KEY)
+            cmdq_mark_answer();
     } else {
         cq.typ = CMDQ_USER_INPUT;
         cq.key = '\0'; /* lint suppression */
     }
 
     if (cq.typ != CMDQ_USER_INPUT) {
-        if (cq.typ == CMDQ_KEY)
+        if (cq.typ == CMDQ_KEY || cq.typ == CMDQ_ANSWER)
             res = cq.key;
         else
             cmdq_clear(CQ_CANNED); /* 'res' is ESC */
@@ -5950,8 +6074,10 @@ yn_function(
             res = (*windowprocs.win_yn_function)(query, resp, def);
         }
     }
-    if (addcmdq)
+    if (addcmdq && !gi.in_doagain) {
         cmdq_add_key(CQ_REPEAT, res);
+        cmdq_mark_answer();
+    }
 
 #if defined(DUMPLOG) || defined(DUMPHTML) || defined(DUMPLOG_CORE)
     if (idx == gs.saved_pline_index) {

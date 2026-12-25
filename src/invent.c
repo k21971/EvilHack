@@ -2045,6 +2045,9 @@ getobj(
     struct _cmd_queue cq, *cmdq;
     boolean need_more_cq = FALSE;
 
+    if (cmdq_skip_answers())
+        return (struct obj *) 0;
+
  need_more_cq:
     if ((cmdq = cmdq_pop()) != 0) {
         cq = *cmdq;
@@ -2196,9 +2199,9 @@ getobj(
             Strcpy(qbuf, contbuf);
         else
             Sprintf(qbuf, "What do you want to %s?", word);
-        if (gi.in_doagain) {
-            ilet = readchar();
-        } else if (iflags.force_invmenu) {
+        /* ^A gets here too, when the letter given before isn't in the repeat
+           queue (cancelled); the player has to be asked then */
+        if (iflags.force_invmenu) {
             /* don't overwrite a possible quitchars */
             if (!oneloop)
                 ilet = (*lets || *altlets) ? '?' : '*';
@@ -3828,7 +3831,9 @@ display_pickinv(
 char
 display_inventory(const char *lets, boolean want_reply)
 {
-    struct _cmd_queue *cmdq = cmdq_pop();
+    /* refreshing a permanent inventory window isn't the command that the
+       queued keys are for */
+    struct _cmd_queue *cmdq = gi.in_sync_perminvent ? 0 : cmdq_pop();
 
     if (cmdq) {
         if (cmdq->typ == CMDQ_KEY) {

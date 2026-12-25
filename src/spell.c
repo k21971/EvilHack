@@ -810,6 +810,10 @@ getspell(int *spell_no)
     if (rejectcasting())
         return FALSE; /* no spell chosen */
 
+    /* a letter typed at the prompt below is in the repeat queue twice, as
+       its answer and from docast(); the second is the one to use */
+    if (cmdq_skip_answers())
+        return FALSE;
     if ((cmdq = cmdq_pop()) != 0) {
         cq = *cmdq;
         free(cmdq);

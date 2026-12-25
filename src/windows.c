@@ -2934,7 +2934,7 @@ getlin(const char *query, char *bufp)
     boolean got_cmdq = FALSE;
     struct _cmd_queue *cmdq = NULL;
 
-    while ((cmdq = cmdq_pop()) != 0) {
+    while (!cmdq_answer_next() && (cmdq = cmdq_pop()) != 0) {
         if (cmdq->typ == CMDQ_KEY) {
             got_cmdq = TRUE;
             *bufp = (cmdq->key != '\n') ? cmdq->key : '\0';

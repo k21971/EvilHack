@@ -505,6 +505,9 @@ extern struct _cmd_queue *cmdq_reverse(struct _cmd_queue *);
 extern struct _cmd_queue *cmdq_copy(int);
 extern struct _cmd_queue *cmdq_pop(void);
 extern struct _cmd_queue *cmdq_peek(int);
+extern boolean cmdq_skip_answers(void);
+extern boolean cmdq_answer_next(void);
+extern void cmdq_forget_answers(void);
 extern void cmdq_clear(int);
 extern char pgetchar(void);
 extern char extcmd_initiator(void);
@@ -3871,6 +3874,8 @@ extern boolean rnd_nextto_goodpos(coordxy *, coordxy *,
                                   struct monst *) NONNULLPTRS;
 extern void back_on_ground(boolean);
 extern void rescued_from_terrain(int);
+extern boolean rescued_from_open_air(void);
+extern void ball_lands_hero(void);
 extern boolean drown(void);
 extern void drain_en(int, boolean);
 extern int dountrap(void);

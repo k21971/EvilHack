@@ -205,12 +205,14 @@ itemactions_pushkeys(struct obj *otmp, int act)
         cmdq_add_key(CQ_CANNED, otmp->invlet);
         break;
     case IA_SACRIFICE:
+        /* start with m-prefix; for #offer, it means ignore floor corpses */
+        cmdq_add_ec(CQ_CANNED, do_reqmenu);
         cmdq_add_ec(CQ_CANNED, dosacrifice);
         cmdq_add_key(CQ_CANNED, otmp->invlet);
         break;
     case IA_BUY_OBJ:
+        /* #pay never asks for an inventory letter */
         cmdq_add_ec(CQ_CANNED, dopay);
-        cmdq_add_key(CQ_CANNED, otmp->invlet);
         break;
     case IA_QUAFF_OBJ:
         /* start with m-prefix; for #quaff, it means ignore fountain

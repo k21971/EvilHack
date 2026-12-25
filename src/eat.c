@@ -4822,6 +4822,11 @@ floorfood(
     }
 
  skipfloor:
+    /* the here menu queues a 'y' for the question about the floor; when
+       that wasn't asked it must not pick inventory item y. After an m
+       prefix what is queued is the letter of the item to use */
+    if (!iflags.menu_requested)
+        cmdq_clear(CQ_CANNED);
     /* We cannot use GETOBJ_PROMPT since we don't want a prompt in the case
        where nothing edible is being carried. */
     if (feeding) {

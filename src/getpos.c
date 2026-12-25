@@ -811,8 +811,10 @@ getpos(coord *ccp, boolean force, const char *goal)
     boolean rushrun = FALSE;
 
     /* temporary? if we have a queued direction, return the adjacent spot
-       in that direction */
-    if (!gi.in_doagain) {
+       in that direction; ^A only has one when a menu queued it */
+    if (!gi.in_doagain
+        || (cmdq_peek(CQ_REPEAT)
+            && cmdq_peek(CQ_REPEAT)->typ == CMDQ_DIR)) {
         if ((cmdq = cmdq_pop()) != 0) {
             cq = *cmdq;
             free((genericptr_t) cmdq);
@@ -868,10 +870,11 @@ getpos(coord *ccp, boolean force, const char *goal)
 
         rushrun = FALSE;
 
-        if ((cmdq = cmdq_pop()) != 0) {
+        if (!cmdq_answer_next() && (cmdq = cmdq_pop()) != 0) {
             if (cmdq->typ == CMDQ_KEY) {
                 c = cmdq->key;
             } else {
+                free((genericptr_t) cmdq);
                 cmdq_clear(CQ_CANNED);
                 result = -1;
                 goto exitgetpos;
