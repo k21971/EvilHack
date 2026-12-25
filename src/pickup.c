@@ -2175,9 +2175,9 @@ able_to_loot(
         else
             cant_reach_floor(x, y, FALSE, TRUE, FALSE);
         return FALSE;
-    } else if ((is_pool(x, y) && (looting || !Underwater)) || is_lava(x, y)) {
-        /* at present, can't loot in water even when Underwater;
-           can tip underwater, but not when over--or stuck in--lava */
+    } else if ((is_pool(x, y) && !Underwater) || is_lava(x, y)) {
+        /* can loot and tip underwater, but not from above the water nor
+           when over--or stuck in--lava */
         You("cannot %s things that are deep in the %s.", verb,
             hliquid(is_lava(x, y) ? "lava" : "water"));
         return FALSE;
@@ -2303,6 +2303,13 @@ do_loot_cont(
         Sprintf(kbuf, "opening %s container",
                 an(materialnm[cobj->material]));
         losehp(rnd(sear_damage(cobj->material)), kbuf, KILLED_BY);
+        /* losing a form that needs no air under water sends the hero
+           ashore, and armor falling off on stairs can take the container
+           down with it: either way it is out of reach */
+        if (cobj != gm.mchest && !obj_here(cobj, u.ux, u.uy)) {
+            ga.abort_looting = TRUE;
+            return ECMD_TIME;
+        }
     }
 
     if (cobj->otyp == BAG_OF_TRICKS) {
@@ -3012,8 +3019,11 @@ bag_devours_invent(struct obj *container)
 {
     struct obj *otmp, *nextobj;
     int devoured = 0, want = rnd(3), eligible, n;
+    coordxy ux0 = u.ux, uy0 = u.uy;
 
-    while (devoured < want) {
+    /* a floor bag stops once the hero is out of its reach: eating what
+       let the hero breathe under water ends with a crawl ashore */
+    while (devoured < want && (carried(container) || u_at(ux0, uy0))) {
         /* recount each pass: objects and worn slots vanish as we go */
         eligible = 0;
         for (otmp = gi.invent; otmp; otmp = otmp->nobj) {

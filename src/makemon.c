@@ -3633,9 +3633,8 @@ makemon(
         mtmp = christen_monst(mtmp, rndghostname());
     } else if (mndx == gu.urole.ldrnum) {
         mtmp->isqldr = TRUE;
-    } else if (mndx == PM_CROESUS) {
-        mitem = TWO_HANDED_SWORD;
-    } else if (ptr->msound == MS_NEMESIS) {
+    } else if (mndx == gu.urole.neminum) {
+        /* the hero's own nemesis only, not every role's */
         mitem = BELL_OF_OPENING;
         mitem2 = SCR_CONSECRATION;
     } else if (mndx == PM_PESTILENCE) {

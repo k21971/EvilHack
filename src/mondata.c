@@ -932,8 +932,7 @@ breakarm(struct monst *mon)
     return (boolean) (bigmonst(ptr)
                       || (ptr->msize > MZ_SMALL && !humanoid(ptr))
                       /* special cases of humanoids that cannot wear suits */
-                      || ptr == &mons[PM_MARILITH]
-                      || ptr == &mons[PM_WINGED_GARGOYLE]);
+                      || ptr == &mons[PM_MARILITH]);
 }
 
 /* creature sticks other creatures it hits */
