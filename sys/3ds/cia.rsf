@@ -1,16 +1,16 @@
-# ROM spec for the NetHack 3DS Home-menu title (CIA).
+# ROM spec for the EvilHack 3DS Home-menu title (CIA).
 # Used by "make CROSS_TO_3DS=1 3dscia"; values follow the usual
 # homebrew CIA conventions (see the makerom documentation).
 BasicInfo:
-  Title       : "NetHack 3DS"
+  Title       : "EvilHack 3DS"
   CompanyCode : "00"
-  ProductCode : "CTR-H-NH501"
+  ProductCode : "CTR-H-EH100"
   ContentType : "Application"
   Logo        : Nintendo
 
 TitleInfo:
   Category     : Application
-  UniqueId     : 0xF5010
+  UniqueId     : 0xE8100
 
 Option:
   UseOnSD         : true

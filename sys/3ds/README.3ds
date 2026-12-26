@@ -1,23 +1,23 @@
-NetHack 5.0 for Nintendo 3DS
-============================
+EvilHack for Nintendo 3DS
+=========================
 
 Install
 -------
-Copy the contents of the "nethack" folder in this package to
-    sdmc:/3ds/nethack/
-on the 3DS SD card, and copy NetHack3ds.3dsx anywhere the Homebrew
-Launcher can see it (e.g. sdmc:/3ds/NetHack3ds.3dsx).  The game keeps
+Copy the contents of the "evilhack" folder in this package to
+    sdmc:/3ds/evilhack/
+on the 3DS SD card, and copy EvilHack3ds.3dsx anywhere the Homebrew
+Launcher can see it (e.g. sdmc:/3ds/EvilHack3ds.3dsx).  The game keeps
 its data files (nhdat, sysconf, record, save files, bones, ...) in
-sdmc:/3ds/nethack, so that folder must be writable.
+sdmc:/3ds/evilhack, so that folder must be writable.
 
-If the package (or the build) includes NetHack3ds.cia, installing
-that with a title manager such as FBI puts NetHack in the HOME menu
-instead; it needs the same sdmc:/3ds/nethack folder and a custom
+If the package (or the build) includes EvilHack3ds.cia, installing
+that with a title manager such as FBI puts EvilHack in the HOME menu
+instead; it needs the same sdmc:/3ds/evilhack folder and a custom
 firmware console.
 
 Play
 ----
-Launch the Homebrew Loader and start NetHack3ds.
+Launch the Homebrew Loader and start EvilHack3ds.
 
 The bottom screen is the control surface: the libctru console shows
 messages and menus, the D-pad walks (hjkl), L+pad runs, R+pad travels,
@@ -25,6 +25,16 @@ A/B/X/Y are rest/inventory/grab/search (remappable -- hold SELECT),
 START saves, a SELECT tap opens help, and the touch screen presses the
 verb buttons (the k:keys verb opens the full keyboard for prompts and
 menus).  ^P browses the full message history on the top screen.
+
+A text or a list that is longer than the screen is shown in pages:
+A (or a tap) turns the page, B closes it.  At "In what direction?"
+the D-pad or the circle pad answers when you let it go; hold two
+directions for a diagonal.
+
+The three status lines are who you are and how healthy, where you
+are and your attributes, and what is wrong with you followed by the
+rest.  A value that finds no room is left out; the attributes (^X)
+have all of them.
 
 The top screen renders the map in stereoscopic 3D: push the 3DS 3D
 slider up and the level becomes a diorama -- walls sit at the glass,

@@ -31,7 +31,7 @@ endif
 ifdef CROSS_TO_3DS
 CROSS=1
 BUILD_TARGET_LUA=1
-HACKDIR=sdmc:/3ds/nethack
+HACKDIR=sdmc:/3ds/evilhack
 PREFIX=
 override TARGET = 3ds
 override TARGETDIR=../targets/$(TARGET)

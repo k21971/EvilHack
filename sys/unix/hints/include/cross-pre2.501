@@ -486,7 +486,7 @@ endif
 	-DSYSCF -DSYSCF_FILE=\"sysconf\" -DNONHUUID \
 	-DDLB -DHACKDIR=\"$(HACKDIR)\" -DDEFAULT_WINDOW_SYS=\"shim\" \
 	-DNOMAIL -DNO_SIGNAL -DNO_FILE_LINKS -DNOTTYGRAPHICS \
-	-DNOSUSPEND -DNOSHELL \
+	-DNOSUSPEND -DNOSHELL -DOS_HAS_NO_CREDENTIALS \
 	-DSHIM_GRAPHICS -DLIBNH -DNOPANICTRACE \
 	-DCROSSCOMPILE -DCROSSCOMPILE_TARGET -DCROSS_TO_3DS -D__3DS__ \
 	-Wall -Wextra -Wno-missing-field-initializers -Wreturn-type \
@@ -518,7 +518,7 @@ override UUIDOBJ=
 override DLLIB=
 # don't bother Making a host NetHack executable
 override GAME=
-override GAMEBIN = $(TARGETPFX)NetHack3ds.3dsx
+override GAMEBIN = $(TARGETPFX)EvilHack3ds.3dsx
 3DS_DAT = bogusmon data engrave epitaph oracles quest.lua rumors
 3DSDEP = include/nhlua.h $(3DS_DAT) spec_levs check-dlb
 override ALLDEP = $(3DSDEP) 3ds

@@ -1,10 +1,11 @@
-# NetHack for Nintendo 3DS
+# EvilHack for Nintendo 3DS
 
-Native port of NetHack 5.0 to the Nintendo 3DS using devkitARM + libctru,
+Native port of EvilHack to the Nintendo 3DS using devkitARM + libctru,
 cross-compiled from a Linux/macOS host through NetHack 5.0's built-in
-cross-compile framework (`CROSS_TO_3DS`).
+cross-compile framework (`CROSS_TO_3DS`).  It is NetHack 5.0's 3DS port
+by Joris Goosen with EvilHack's status fields, terrain and colors.
 
-Playable on hardware and in the Azahar emulator: console messages and
+Played in the Azahar emulator, not yet on a console: console messages,
 menus, touch verb buttons and a letter keyboard, save/restore, and a
 stereoscopic 3D map on the top screen.  The game core is unmodified --
 the port drives it through the built-in "shim" windowport.  See
@@ -23,10 +24,10 @@ and put `DEVKITPRO` and `DEVKITARM` in the environment (e.g.
     make CROSS_TO_3DS=1 all
     make CROSS_TO_3DS=1 3dspkg
 
-The last step produces targets/3ds/nh5013ds.zip: the .3dsx plus the data
-files to install into sdmc:/3ds/nethack on the SD card (see README.3ds).
+The last step produces targets/3ds/EH1003DS.ZIP: the .3dsx plus the data
+files to install into sdmc:/3ds/evilhack on the SD card (see README.3ds).
 `make CROSS_TO_3DS=1 3dscia` additionally wraps the build as an
-installable Home-menu title, targets/3ds/NetHack3ds.cia; that target
+installable Home-menu title, targets/3ds/EvilHack3ds.cia; that target
 needs makerom (github.com/3DSGuy/Project_CTR) on PATH or in
 $DEVKITPRO/tools/bin, and sys/3ds/cia.rsf is its ROM spec.  The build
 flags and toolchain notes live in

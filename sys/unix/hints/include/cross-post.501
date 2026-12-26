@@ -200,13 +200,13 @@ $(TARGETPFX)nh3ds.o : ../sys/3ds/nh3ds.c $(HACK_H)
 $(TARGETPFX)nh3dslib.o : ../sys/3ds/nh3dslib.c $(HACK_H)
 
 3DS_DATA_DIR = $(TARGETPFX)3ds-data
-3DS_TARGET = $(TARGETPFX)NetHack3ds.3dsx
+3DS_TARGET = $(TARGETPFX)EvilHack3ds.3dsx
 
 # SYSOBJ (nh3ds.o, nh3dslib.o, winshim.o, libnhmain.o, unixunix.o) and
 # REGEXOBJ (cppregex.o) are already part of HOBJ, and LUACROSSLIB rides
 # in TARGET_LIBS (see cross-pre2), so the link line only needs to add
 # date.o and the core archive.
-$(TARGETPFX)NetHack3ds.elf: pregame $(TARGET_HACKLIB) \
+$(TARGETPFX)EvilHack3ds.elf: pregame $(TARGET_HACKLIB) \
 		$(TARGETPFX)date.o $(HOSTOBJ) $(HOBJ) $(LUACROSSLIB) \
 		$(3DS_DATA_DIR)
 	-rm $@
@@ -214,14 +214,14 @@ $(TARGETPFX)NetHack3ds.elf: pregame $(TARGET_HACKLIB) \
 		$(HOBJ) $(TARGETPFX)date.o $(TARGET_HACKLIB) \
 		$(TARGET_LIBS)
 
-$(3DS_TARGET): $(TARGETPFX)NetHack3ds.elf $(TARGETPFX)nh3ds.smdh
+$(3DS_TARGET): $(TARGETPFX)EvilHack3ds.elf $(TARGETPFX)nh3ds.smdh
 	$(DEVKITPRO)/tools/bin/3dsxtool $< $@ --smdh=$(TARGETPFX)nh3ds.smdh
 
 # the homebrew-menu icon (SMDH: titles + 48x48 png) is appended to the
 # .3dsx; hbmenu displays it on the launcher grid
 $(TARGETPFX)nh3ds.smdh: ../sys/3ds/icon.png
-	$(DEVKITPRO)/tools/bin/smdhtool --create "NetHack 3DS" \
-		"NetHack for the Nintendo 3DS" "nethack" $< $@
+	$(DEVKITPRO)/tools/bin/smdhtool --create "EvilHack 3DS" \
+		"EvilHack for the Nintendo 3DS" "evilhack" $< $@
 
 $(3DS_DATA_DIR): $(3DS_DATA_DIR)/nhdat
 	touch $(3DS_DATA_DIR)/perm $(3DS_DATA_DIR)/record \
@@ -241,24 +241,24 @@ else
 # there that must not be packaged (cf. amigapkg/ataripkg).
 3dspkg: $(3DS_TARGET) $(3DS_DATA_DIR)
 	rm -rf $(TARGETPFX)pkg
-	rm -f $(TARGETPFX)nh$(NHV)3ds.zip
-	mkdir -p $(TARGETPFX)pkg/nethack
+	rm -f $(TARGETPFX)EH$(NHV)3DS.ZIP
+	mkdir -p $(TARGETPFX)pkg/evilhack
 	cp $(3DS_TARGET) $(TARGETPFX)pkg/
 	cp $(3DS_DATA_DIR)/nhdat $(3DS_DATA_DIR)/sysconf \
-		$(TARGETPFX)pkg/nethack/
-	touch $(TARGETPFX)pkg/nethack/record \
-		$(TARGETPFX)pkg/nethack/logfile $(TARGETPFX)pkg/nethack/perm
-	cp ../sys/3ds/defaults.nh $(TARGETPFX)pkg/nethack/defaults.nh
-	cp ../sys/3ds/defaults.nh $(TARGETPFX)pkg/nethack/.nethackrc
-	cp ../dat/license ../dat/symbols $(TARGETPFX)pkg/nethack/
+		$(TARGETPFX)pkg/evilhack/
+	touch $(TARGETPFX)pkg/evilhack/record \
+		$(TARGETPFX)pkg/evilhack/logfile $(TARGETPFX)pkg/evilhack/perm
+	cp ../sys/3ds/defaults.nh $(TARGETPFX)pkg/evilhack/defaults.nh
+	cp ../sys/3ds/defaults.nh $(TARGETPFX)pkg/evilhack/.evilhackrc
+	cp ../dat/license ../dat/symbols $(TARGETPFX)pkg/evilhack/
 	cp ../sys/3ds/README.3ds $(TARGETPFX)pkg/
-	cd $(TARGETPFX)pkg && zip -9r ../nh$(NHV)3ds.zip *
-	@echo 3DS package zip file $(TARGETPFX)nh$(NHV)3ds.zip
+	cd $(TARGETPFX)pkg && zip -9r ../EH$(NHV)3DS.ZIP *
+	@echo 3DS package zip file $(TARGETPFX)EH$(NHV)3DS.ZIP
 endif  # MAKEFILE_TOP
 
 # Installable Home-menu title (CIA): the same ELF wrapped by makerom
 # (sys/3ds/cia.rsf is the ROM spec).  The title needs the same
-# sdmc:/3ds/nethack data folder as the .3dsx (cf. README.3ds) and a
+# sdmc:/3ds/evilhack data folder as the .3dsx (cf. README.3ds) and a
 # CFW console (install with FBI).  The .3dsx zip above is the primary
 # distribution and needs no extra tools.
 MAKEROM = $(firstword $(wildcard $(DEVKITPRO)/tools/bin/makerom) makerom)
@@ -268,19 +268,19 @@ ifdef MAKEFILE_TOP
 3dscia:
 	( cd src ; $(MAKE) CROSS_TO_3DS=1 3dscia )
 else
-3dscia: $(TARGETPFX)NetHack3ds.cia
+3dscia: $(TARGETPFX)EvilHack3ds.cia
 
-$(TARGETPFX)NetHack3ds.cia: $(TARGETPFX)NetHack3ds.elf \
+$(TARGETPFX)EvilHack3ds.cia: $(TARGETPFX)EvilHack3ds.elf \
 		$(TARGETPFX)nh3ds.smdh ../sys/3ds/cia.rsf
 	@if ! command -v $(MAKEROM) >/dev/null 2>&1; then \
 		echo "*** 3dscia needs makerom (github.com/3DSGuy/Project_CTR)," ; \
 		echo "***   on PATH or in \$\$DEVKITPRO/tools/bin" ; \
 		exit 1 ; fi
 	-rm $@
-	$(MAKEROM) -f cia -o $@ -elf $(TARGETPFX)NetHack3ds.elf \
+	$(MAKEROM) -f cia -o $@ -elf $(TARGETPFX)EvilHack3ds.elf \
 		-rsf ../sys/3ds/cia.rsf -target t -exefslogo \
-		-icon $(TARGETPFX)nh3ds.smdh -major 5 -minor 0
-	@echo 3DS cia file $(TARGETPFX)NetHack3ds.cia
+		-icon $(TARGETPFX)nh3ds.smdh -major 1 -minor 0
+	@echo 3DS cia file $(TARGETPFX)EvilHack3ds.cia
 endif  # MAKEFILE_TOP
 endif  # CROSS_TO_3DS
 #

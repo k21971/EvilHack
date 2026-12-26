@@ -2,7 +2,7 @@
 /* Copyright (c) Joris Goosen 2026.                                      */
 /* NetHack may be freely redistributed.  See license for details.        */
 
-/* Nintendo 3DS front-end for NetHack 5.0 (libctru + shim windowport).
+/* Nintendo 3DS front-end for EvilHack (libctru + shim windowport).
  *
  * The game core never touches the 3DS: it runs through win/shim/winshim.c,
  * which forwards every windowing call to the single variadic callback
@@ -11,8 +11,8 @@
  *
  * Menus and text entry: add_menu streams are buffered per window;
  * select_menu renders them on the bottom screen (d-pad navigate, A
- * select/toggle, B cancel, START confirm; PICK_NONE lists wait for a
- * key like a tty).  getlin/askname use the libctru software keyboard;
+ * select/toggle, B cancel, START confirm; PICK_NONE lists and texts are
+ * paged, A next, B close).  getlin/askname use the software keyboard;
  * #commands run through the core's own extcmd menu.  Character creation
  * uses the core's generic setup menus once a button press is seen.
  *
@@ -24,7 +24,7 @@
  *
  * Rendering: the top screen (50x30 with the 8x8 font) shows the message
  * area (3 rows), the map viewport (21 rows x 50 cols, horizontally
- * scrolled via cliparound), a field-driven 2-row status bar fed by
+ * scrolled via cliparound), a field-driven 3-row status bar fed by
  * status_update events, and a key legend.  The bottom screen (40x30)
  * shows the message-history tail, or the contents of a blocking menu/
  * text window while the game waits for a key.  The top screen is a
@@ -70,11 +70,16 @@ extern void shim_graphics_set_callback(shim_callback_t cb);
 
 /* playground on the SD card; the front-end chdir()s here because the
  * SHIM_GRAPHICS configuration has no CHDIR (include/config.h) */
-static const char *nh3ds_hackdir = "sdmc:/3ds/nethack";
+static const char *nh3ds_hackdir = HACKDIR;
 
 /* fallback name when the software keyboard is cancelled (a role name
  * would pre-select that role in the core's name parsing) */
 static const char *nh3ds_plname = "Adventurer";
+
+/* libctru reads this at startup.  Its default is 32 KB, and travel uses 19
+ * of them; the same margin as StackSize in cia.rsf */
+extern u32 __stacksize__;
+u32 __stacksize__ = 256 * 1024;
 
 /* ----------------------------------------------------------------------*/
 /* hold-on-exit error capture                                             */
@@ -104,9 +109,9 @@ static boolean nh3ds_lastwords_sticky;
 #define MAP_ROW0 3              /* 21 map rows: full ROWNO */
 #define MAP_ROWS 21
 #define MAP_VIEW_COLS 50        /* COLNO is 80: horizontal scroll */
-#define ST_ROW0 24              /* 2 status rows */
-#define ST_ROWS 2
-#define LEG_ROW0 26             /* 4 legend rows */
+#define ST_ROW0 24              /* 3 status rows */
+#define ST_ROWS 3
+#define LEG_ROW0 27             /* 3 legend rows */
 
 /* bottom-screen layout: message tail, then the touch verb grid (see
  * the touch section below) */
@@ -116,6 +121,8 @@ static boolean nh3ds_lastwords_sticky;
 struct nh3ds_cell {
     char c;                     /* ttychar from glyph_info */
     signed char color;          /* gm.sym.color, -1 = default */
+    u32 rgb;                    /* gm.customcolor as C2D_Color32, 0 = none:
+                                 * draw the basic color above */
     int glyph;                  /* the display entity (glyph_is_* tests) */
     unsigned short gflags;      /* gm.glyphflags (MG_HERO, ...) */
 };
@@ -147,8 +154,9 @@ enum {
                          * bars -- and all the UI text */
     NH3DS_D_LEV,        /* the hero while levitating or flying */
     NH3DS_D_ENTITY,     /* hero, monsters, objects (chests etc.) */
-    NH3DS_D_FURNITURE,  /* altar, grave, throne, sink, fountain, webs,
-                         * stairs/ladders up: raised above the floor */
+    NH3DS_D_FURNITURE,  /* altar, grave, throne, sink, fountain, forge,
+                         * magic chest, webs, stairs/ladders up: raised
+                         * above the floor */
     NH3DS_D_UNDER,      /* what the hero stands on */
     NH3DS_D_FLOOR,      /* floor terrain: room, corridor, ice, water,
                          * lava, air, cloud, open drawbridges */
@@ -216,7 +224,7 @@ static unsigned char nh3ds_wintype[NH3DS_MAXWINID]; /* NHW_* + 1, 0 = none */
 
 /* popup content buffer: the one MENU/TEXT window whose blocking display
  * we render on the bottom screen */
-#define NH3DS_POPLINES 80
+#define NH3DS_POPLINES 512
 #define NH3DS_POPLINELEN 128
 /* display_file page budget: content rows that fit between the prompt
  * row and the "[A] continue" row of the bottom-screen popup */
@@ -225,18 +233,20 @@ static winid nh3ds_pop_win = -1;
 static char nh3ds_pop_lines[NH3DS_POPLINES][NH3DS_POPLINELEN];
 static int nh3ds_pop_n;
 static boolean nh3ds_pop_trunc;
+static boolean nh3ds_pop_more; /* a file goes on after the buffered lines */
 static char nh3ds_pop_prompt[NH3DS_POPLINELEN];
 
 /* one buffered menu window; items are the add_menu() stream between
  * start_menu and end_menu.  ch == 0 marks non-selectable text
  * (headings, blank filler).  (Declared here, before the render/refresh
  * code below needs nh3ds_menu.active.) */
-#define NH3DS_MAXMENU 128
+#define NH3DS_MAXMENU 512
+#define NH3DS_MENUROWS 26       /* items on one page of the top screen */
 struct nh3ds_menuitem {
     ANY_P id;
     char ch, gch;
     int attr, clr;
-    char str[96];
+    char str[BUFSZ];
     unsigned itemflags;
 };
 static struct nh3ds_menu {
@@ -245,53 +255,20 @@ static struct nh3ds_menu {
     int n;
     int top;                     /* first visible item row */
     int cursor;                  /* highlighted item (-1 = display only) */
+    int how;                     /* PICK_ONE or PICK_ANY, with a cursor */
     boolean trunc;               /* add_menu dropped items: say so */
     struct nh3ds_menuitem item[NH3DS_MAXMENU];
     char prompt[128];
 } nh3ds_menu;
 
-/* status bar state, fed by status_update; field labels are ours (the
- * core's genl_status_enablefield stores fmts for its own use and never
- * forwards them to the window port -- curses and wintty keep their own
- * copies too) */
+/* status bar state, fed by status_update.  The formats and which fields
+ * are switched on come from genl_status_enablefield() in windows.c */
+extern const char *status_fieldfmt[MAXBLSTATS];
+extern boolean status_activefields[MAXBLSTATS];
 static char nh3ds_st_val[MAXBLSTATS][MAXVALWIDTH];
-static char nh3ds_st_fmt[MAXBLSTATS][16];
 static int nh3ds_st_color[MAXBLSTATS];
-static boolean nh3ds_st_active[MAXBLSTATS];
 static unsigned long nh3ds_st_cond;
 static boolean nh3ds_st_dirty;
-
-/* per-field printf format for the value string, mirroring
- * initblstats[] in src/botl.c */
-static const char *const nh3ds_st_initfmt[MAXBLSTATS] = {
-    "%s",       /* BL_TITLE (role/rank) */
-    " St:%s",   /* BL_STR */
-    " Dx:%s",   /* BL_DX */
-    " Co:%s",   /* BL_CO */
-    " In:%s",   /* BL_IN */
-    " Wi:%s",   /* BL_WI */
-    " Ch:%s",   /* BL_CH */
-    " %s",      /* BL_ALIGN (value: "Chaotic") */
-    " S:%s",    /* BL_SCORE */
-    " %s",      /* BL_CAP (value: "Burdened") */
-    " %s",      /* BL_GOLD (value: "$:0", already labelled) */
-    " Pw:%s",   /* BL_ENE */
-    "(%s)",     /* BL_ENEMAX (follows Pw) */
-    " Xp:%s",   /* BL_XP */
-    " AC:%s",   /* BL_AC */
-    " HD:%s",   /* BL_HD */
-    " T:%s",    /* BL_TIME */
-    " %s",      /* BL_HUNGER (value: "Hungry") */
-    " HP:%s",   /* BL_HP */
-    "(%s)",     /* BL_HPMAX (follows HP) */
-    "%s",       /* BL_LEVELDESC (value: "Dlvl:1") */
-    "/%s",      /* BL_EXP (follows Xp) */
-    "%s",       /* BL_CONDITION (via bitmask, not text) */
-    " %s",      /* BL_WEAPON */
-    " %s",      /* BL_ARMOR */
-    " %s",      /* BL_TERRAIN */
-    " %s",      /* BL_VERS */
-};
 
 /* ----------------------------------------------------------------------*/
 /* console helpers (bottom screen only -- the top screen is citro2d)      */
@@ -420,10 +397,9 @@ nh3ds_dim_rgb(u32 c)
 
 /* one 8x8 glyph sprite at pixel position (px,py); spaces and unknown
  * characters draw nothing (the atlas background is transparent, so
- * deeper layers show through the gaps); `dim` picks the reduced-
- * brightness tint (under-the-hero layer) */
+ * deeper layers show through the gaps) */
 static void
-nh3ds_glyph(char chr, int clr, float px, float py, boolean dim)
+nh3ds_glyph(char chr, const C2D_ImageTint *tint, float px, float py)
 {
     unsigned ch = (unsigned char) chr;
     C2D_Image img;
@@ -432,10 +408,48 @@ nh3ds_glyph(char chr, int clr, float px, float py, boolean dim)
         return;
     img.tex = &nh3ds_glyph_tex;
     img.subtex = &nh3ds_glyph_sub[ch];
-    (void) C2D_DrawImageAt(img, px, py, 0.5f,
-                           dim ? &nh3ds_tints_dim[nh3ds_tintidx(clr)]
-                               : &nh3ds_tints[nh3ds_tintidx(clr)],
-                           1.0f, 1.0f);
+    (void) C2D_DrawImageAt(img, px, py, 0.5f, tint, 1.0f, 1.0f);
+}
+
+/* the glyph of a map cell, in its own RGB color if it has one; `dim`
+ * picks the reduced brightness (under-the-hero layer) */
+static void
+nh3ds_cell_glyph(const struct nh3ds_cell *cell, float px, float py,
+                 boolean dim)
+{
+    C2D_ImageTint tint;
+
+    if (cell->rgb)
+        C2D_PlainImageTint(&tint,
+                           dim ? nh3ds_dim_rgb(cell->rgb) : cell->rgb, 1.0f);
+    else
+        tint = dim ? nh3ds_tints_dim[nh3ds_tintidx(cell->color)]
+                   : nh3ds_tints[nh3ds_tintidx(cell->color)];
+    nh3ds_glyph(cell->c, &tint, px, py);
+}
+
+/* store what print_glyph delivered */
+static void
+nh3ds_set_cell(struct nh3ds_cell *cell, const glyph_info *gip)
+{
+    uint32 custom = gip->gm.customcolor;
+
+    cell->c = (char) gip->ttychar;
+    /* < 0, not <= 0: CLR_BLACK is a real color */
+    cell->color = (signed char) (gip->gm.sym.color < 0
+                                    ? -1 : gip->gm.sym.color);
+    cell->rgb = 0;
+    /* a color of the 256-color palette, or the player's own */
+    if (custom && iflags.use_color) {
+        if ((custom & NH_BASIC_COLOR) != 0)
+            cell->color = (signed char) COLORVAL(custom);
+        else
+            cell->rgb = C2D_Color32((custom >> 16) & 0xFF,
+                                    (custom >> 8) & 0xFF,
+                                    custom & 0xFF, 255);
+    }
+    cell->glyph = gip->glyph;
+    cell->gflags = gip->gm.glyphflags;
 }
 
 /* a text run on the UI plane (screen depth): col/row in 8x8 cells */
@@ -446,7 +460,7 @@ nh3ds_text(int col, int row, const char *s, int clr)
     float py = (float) (row * 8);
 
     for (; *s; ++s, px += 8.0f)
-        nh3ds_glyph(*s, clr, px, py, FALSE);
+        nh3ds_glyph(*s, &nh3ds_tints[nh3ds_tintidx(clr)], px, py);
 }
 
 /* is this glyph flat terrain that belongs on the floor plane? */
@@ -461,7 +475,8 @@ nh3ds_flat_glyph(int glyph)
     return is_cmap_room(c) || c == S_corr || c == S_litcorr || c == S_stone
            || c == S_engroom || c == S_engrcorr || c == S_ice || c == S_air
            || c == S_cloud || c == S_pool || c == S_water || c == S_lava
-           || c == S_ndoor || c == S_vodbridge || c == S_hodbridge;
+           || c == S_ndoor || c == S_vodbridge || c == S_hodbridge
+           || c == S_grass || c == S_sand || c == S_puddle || c == S_sewage;
 }
 
 /* which depth layer does a foreground glyph belong to?  (The hero's
@@ -471,26 +486,27 @@ nh3ds_glyph_layer(int glyph)
 {
     int c, tt;
 
+    if (glyph_is_trap(glyph)) { /* before cmap, which includes them */
+        tt = glyph_to_trap(glyph);
+        if (is_pit(tt) || is_hole(tt))
+            return NH3DS_D_DOWN;    /* an opening below the floor */
+        return (tt == WEB) ? NH3DS_D_FURNITURE : NH3DS_D_FLOOR;
+    }
     if (glyph_is_cmap(glyph)) {
         c = glyph_to_cmap(glyph);
         if (is_cmap_stairs(c))
             return (c == S_upstair || c == S_upladder || c == S_brupstair
                     || c == S_brupladder) ? NH3DS_D_FURNITURE : NH3DS_D_DOWN;
-        if (is_cmap_wall(c) || c == S_tree || c == S_bars || c == S_lavawall
+        if (is_cmap_wall(c) || c == S_tree || c == S_deadtree
+            || c == S_bars || c == S_lavawall
             || c == S_vcdbridge || c == S_hcdbridge
             || c == S_hcdoor || c == S_vcdoor || c == S_hodoor
             || c == S_vodoor)
             return NH3DS_D_WALL;
         if (c == S_altar || c == S_grave || c == S_throne || c == S_sink
-            || c == S_fountain)
+            || c == S_fountain || c == S_forge || c == S_magic_chest)
             return NH3DS_D_FURNITURE;
         return NH3DS_D_FLOOR;
-    }
-    if (glyph_is_trap(glyph)) {
-        tt = glyph_to_trap(glyph);
-        if (is_pit(tt) || is_hole(tt))
-            return NH3DS_D_DOWN;    /* an opening below the floor */
-        return (tt == WEB) ? NH3DS_D_FURNITURE : NH3DS_D_FLOOR;
     }
     if (glyph_is_object(glyph) || glyph_is_monster(glyph)
         || glyph_is_swallow(glyph) || glyph_is_explosion(glyph)
@@ -554,7 +570,7 @@ nh3ds_draw_map_eye(float eye, float slider)
                 lay = nh3ds_cell_layer(cell);
                 px = (float) (mx * 8) + dx;
                 if (lay == layer)
-                    nh3ds_glyph(cell->c, cell->color, px, py, FALSE);
+                    nh3ds_cell_glyph(cell, px, py, FALSE);
                 /* terrain behind whatever stands on it -- not behind
                  * walls (they have no floor footprint), not under
                  * the floor's own glyphs (that would double-draw) and
@@ -566,7 +582,7 @@ nh3ds_draw_map_eye(float eye, float slider)
                     /* the tty shows the primary (above) glyph on this
                      * cell, so the terrain behind it is "under
                      * something" -- keep it well out of its way */
-                    nh3ds_glyph(bg->c, bg->color, px, py, TRUE);
+                    nh3ds_cell_glyph(bg, px, py, TRUE);
                 /* what the hero stands on, one plane above the floor;
                  * stays put while the hero levitates away from it.
                  * Floor-like glyphs are skipped (the background terrain
@@ -579,7 +595,7 @@ nh3ds_draw_map_eye(float eye, float slider)
                     && !glyph_is_swallow(un->glyph)
                     && !glyph_is_explosion(un->glyph)
                     && !glyph_is_warning(un->glyph))
-                    nh3ds_glyph(un->c, un->color, px, py, TRUE);
+                    nh3ds_cell_glyph(un, px, py, TRUE);
             }
         }
     }
@@ -631,26 +647,24 @@ nh3ds_draw_messages(void)
     }
 }
 
-/* append one message line to the ring; word-wrap s at the bottom-screen
- * width (40) so long messages stay readable on both screens instead of
- * being truncated */
+/* append one message to the ring; word-wrap s at the bottom-screen width
+ * (40) so long messages stay readable on both screens instead of being
+ * truncated, and start a new line where s does */
 
 static void
 nh3ds_msg_add(const char *s)
 {
-    char buf[NH3DS_MSGLEN];
-    const char *p;
+    const char *p = s ? s : "";
 
-    if (!s)
-        s = "";
-    (void) strncpy(buf, s, NH3DS_MSGLEN - 1);
-    buf[NH3DS_MSGLEN - 1] = '\0';
-    p = buf;
     while (*p) {
         char chunk[BOT_COLS + 1];
-        int len = (int) strlen(p);
+        int len = (int) strcspn(p, "\r\n");
         const char *cut;
 
+        if (!len) {
+            ++p;
+            continue;
+        }
         if (len <= BOT_COLS) {
             cut = p + len;
         } else {
@@ -685,96 +699,134 @@ nh3ds_trim(char *s)
         s[--n] = '\0';
 }
 
-/* condition bits -> compact tags for the status line */static const struct {
-    unsigned long mask;
-    const char *tag;
-} nh3ds_cond[] = {
-    { BL_MASK_BAREH, "Bare" },       { BL_MASK_BLIND, "Blind" },
-    { BL_MASK_BUSY, "Busy" },        { BL_MASK_CONF, "Conf" },
-    { BL_MASK_DEAF, "Deaf" },        { BL_MASK_ELF_IRON, "ElfIron" },
-    { BL_MASK_FLY, "Fly" },          { BL_MASK_FOODPOIS, "FoodPois" },
-    { BL_MASK_GLOWHANDS, "Glow" },   { BL_MASK_GRAB, "Grab" },
-    { BL_MASK_HALLU, "Hallu" },      { BL_MASK_HELD, "Held" },
-    { BL_MASK_ICY, "Icy" },          { BL_MASK_INLAVA, "Lava" },
-    { BL_MASK_LEV, "Lev" },          { BL_MASK_PARLYZ, "Parlyz" },
-    { BL_MASK_RIDE, "Ride" },        { BL_MASK_SLEEPING, "Sleep" },
-    { BL_MASK_SLIME, "Slime" },      { BL_MASK_SLIPPERY, "Slip" },
-    { BL_MASK_STONE, "Stone" },      { BL_MASK_STRNGL, "Strngl" },
-    { BL_MASK_STUN, "Stun" },        { BL_MASK_SUBMERGED, "Subm" },
-    { BL_MASK_TERMILL, "TermIll" },  { BL_MASK_TETHERED, "Teth" },
-    { BL_MASK_TRAPPED, "Trap" },     { BL_MASK_UNCONSC, "Uncon" },
-    { BL_MASK_WOUNDEDL, "WoundedL" },{ BL_MASK_HOLDING, "Hold" },
-};
-
-/* build one status row from an ordered list of fields; a field only
- * lands if its formatted form fits in the remaining space */
+/* the text of a status field as it is drawn; empty if the field is
+ * switched off, not reported yet or has nothing to say */
 static void
-nh3ds_st_row(int row, const int *flds, int nflds, boolean use_cond)
+nh3ds_st_field(int fld, char *seg, size_t seglen)
 {
-    int col = 0, i;
+    *seg = '\0';
+    if (!status_activefields[fld] || !status_fieldfmt[fld]
+        || !nh3ds_st_val[fld][0])
+        return;
+    (void) snprintf(seg, seglen, status_fieldfmt[fld], nh3ds_st_val[fld]);
+    nh3ds_trim(seg);
+}
+
+/* draw one piece of a status row if it fits into what is left of it */
+static boolean
+nh3ds_st_put(int row, int *col, const char *seg, int clr)
+{
+    int len;
+
+    if (!*col && *seg == ' ')
+        ++seg; /* no gap at the start of a row */
+    len = (int) strlen(seg);
+    if (!len || *col + len > TOP_COLS)
+        return FALSE;
+    nh3ds_text(*col, ST_ROW0 + row, seg, clr);
+    *col += len;
+    return TRUE;
+}
+
+/* draw the fields of a list that fit.  One that doesn't is passed over,
+ * not the rest of the row.  A maximum, or the points after Xp, needs its
+ * partner, which is the field before it in the list */
+static void
+nh3ds_st_row(int row, int *col, const int *flds, int nflds, boolean *shown)
+{
+    char seg[TOP_COLS + 1];
+    int i, fld;
 
     for (i = 0; i < nflds; ++i) {
-        int fld = flds[i];
-        char seg[TOP_COLS + 1];
-
-        if (fld < 0 || fld >= MAXBLSTATS || !nh3ds_st_active[fld])
+        fld = flds[i];
+        if (shown[fld])
             continue;
-        if (!nh3ds_st_val[fld][0])
-            continue; /* field disabled or not (yet) reported */
-        if (nh3ds_st_fmt[fld][0])
-            (void) snprintf(seg, sizeof seg, nh3ds_st_fmt[fld],
-                            nh3ds_st_val[fld]);
-        else
-            (void) snprintf(seg, sizeof seg, "%s", nh3ds_st_val[fld]);
-        if (!*seg || !strcmp(seg, " "))
+        if ((fld == BL_HPMAX || fld == BL_ENEMAX || fld == BL_EXP)
+            && !shown[flds[i - 1]])
             continue;
-        if (col + (int) strlen(seg) > TOP_COLS)
-            break;
-        nh3ds_text(col, ST_ROW0 + row, seg, nh3ds_st_color[fld]);
-        col += (int) strlen(seg);
+        nh3ds_st_field(fld, seg, sizeof seg);
+        shown[fld] = nh3ds_st_put(row, col, seg, nh3ds_st_color[fld]);
     }
-    if (use_cond) {
-        int k;
+}
 
-        for (k = 0; k < (int) (sizeof nh3ds_cond / sizeof nh3ds_cond[0]);
-             ++k) {
-            char seg[16];
+/* draw the active conditions, the deadliest first, with the longest of
+ * their three names that leaves `reserve` columns of the row free */
+static void
+nh3ds_st_conditions(int row, int *col, int reserve)
+{
+    const struct conditions_t *cnd;
+    char seg[16];
+    int i, lvl, width;
 
-            if ((nh3ds_st_cond & nh3ds_cond[k].mask) == 0L)
-                continue;
-            (void) snprintf(seg, sizeof seg, " %s", nh3ds_cond[k].tag);
-            if (col + (int) strlen(seg) > TOP_COLS)
-                break;
-            nh3ds_text(col, ST_ROW0 + row, seg, 11 /* yellow */);
-            col += (int) strlen(seg);
-        }
+    for (lvl = 0; lvl < 2; ++lvl) {
+        width = *col - 1 + reserve; /* the first one has no gap */
+        for (i = 0; i < CONDITION_COUNT; ++i)
+            if (nh3ds_st_cond & (unsigned long) conditions[i].mask)
+                width += 1 + (int) strlen(conditions[i].text[lvl]);
+        if (width <= TOP_COLS)
+            break;
+    }
+    for (i = 0; i < CONDITION_COUNT; ++i) {
+        cnd = &conditions[cond_idx[i]];
+        if (!(nh3ds_st_cond & (unsigned long) cnd->mask))
+            continue;
+        (void) snprintf(seg, sizeof seg, " %s", cnd->text[lvl]);
+        (void) nh3ds_st_put(row, col, seg, CLR_YELLOW);
     }
 }
 
 static void
 nh3ds_draw_status(void)
 {
-    /* row 1: vitals; row 2: world + attributes + conditions */
+    /* row 1: who and how healthy; row 2: where and the attributes; row 3:
+     * what is wrong, then the rest in order of use */
     static const int row1flds[] = {
-        BL_TITLE, BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_XP, BL_EXP,
-        BL_AC, BL_HD, BL_GOLD, BL_ALIGN, BL_SCORE, BL_CAP,
+        BL_HP, BL_HPMAX, BL_ENE, BL_ENEMAX, BL_XP, BL_EXP, BL_HD, BL_AC,
     };
     static const int row2flds[] = {
-        BL_LEVELDESC, BL_STR, BL_DX, BL_CO, BL_IN, BL_WI, BL_CH,
-        BL_TIME, BL_HUNGER, BL_WEAPON, BL_ARMOR, BL_TERRAIN,
+        BL_LEVELDESC, BL_STR, BL_DX, BL_CO, BL_IN, BL_WI, BL_CH, BL_TIME,
     };
+    static const int row3flds[] = {
+        BL_HUNGER, BL_CAP, BL_TIME, BL_GOLD, BL_ALIGN, BL_MC, BL_TOHIT,
+        BL_REALTIME, BL_SCORE, BL_WEAPON, BL_ARMOR, BL_TERRAIN, BL_VERS,
+    };
+    boolean shown[MAXBLSTATS];
+    char seg[TOP_COLS + 1];
+    int i, col, width;
 
-    nh3ds_st_row(0, row1flds, (int) (sizeof row1flds / sizeof row1flds[0]),
-                 FALSE);
-    nh3ds_st_row(1, row2flds, (int) (sizeof row2flds / sizeof row2flds[0]),
-                 TRUE);
+    (void) memset((genericptr_t) shown, 0, sizeof shown);
+
+    /* the title gets what the other fields of its row leave */
+    for (width = 0, i = 0; i < SIZE(row1flds); ++i) {
+        nh3ds_st_field(row1flds[i], seg, sizeof seg);
+        width += (int) strlen(seg);
+    }
+    if (width > TOP_COLS)
+        width = TOP_COLS;
+    nh3ds_st_field(BL_TITLE, seg, sizeof seg);
+    seg[TOP_COLS - width] = '\0';
+    nh3ds_trim(seg);
+    col = 0;
+    (void) nh3ds_st_put(0, &col, seg, nh3ds_st_color[BL_TITLE]);
+    nh3ds_st_row(0, &col, row1flds, SIZE(row1flds), shown);
+
+    col = 0;
+    nh3ds_st_row(1, &col, row2flds, SIZE(row2flds), shown);
+
+    /* hunger and burden stay visible next to the conditions */
+    nh3ds_st_field(BL_HUNGER, seg, sizeof seg);
+    width = (int) strlen(seg);
+    nh3ds_st_field(BL_CAP, seg, sizeof seg);
+    width += (int) strlen(seg);
+    col = 0;
+    nh3ds_st_conditions(2, &col, width);
+    nh3ds_st_row(2, &col, row3flds, SIZE(row3flds), shown);
 }
 
 static const char *const nh3ds_legend[TOP_ROWS - LEG_ROW0] = {
     "pad=hjkl 2=diag L+pad=run R+pad=travel",
     "A=rest B=inv X=grab Y=search L=shift",
     "START=save SEL=help hold=opts touch=btns",
-    "k:keys = full keyboard digits ^cmds",
 };
 
 static void
@@ -807,7 +859,7 @@ static struct {
 static void
 nh3ds_draw_menu(void)
 {
-    int rows = 26, row, i, top = nh3ds_menu.top;
+    int rows = NH3DS_MENUROWS, row, i, top = nh3ds_menu.top;
     char line[128];
 
     nh3ds_text(0, 0, nh3ds_menu.prompt, 15);
@@ -829,7 +881,20 @@ nh3ds_draw_menu(void)
     }
     if (nh3ds_menu.trunc)
         nh3ds_text(0, TOP_ROWS - 3, "(list truncated)", 1);
-    nh3ds_text(0, TOP_ROWS - 2, "pad=move A=ok B=cancel letter=select", 6);
+    if (nh3ds_menu.cursor >= 0) {
+        (void) strcpy(line,
+                      (nh3ds_menu.how == PICK_ANY)
+                          ? "pad=move A=mark START or B=done letter=mark"
+                          : "pad=move A=ok B=cancel letter=select");
+    } else if (nh3ds_menu.n > rows) { /* a list that is only read */
+        (void) snprintf(line, sizeof line, "%s (%d of %d)",
+                        (top + rows < nh3ds_menu.n) ? "A=next page B=close"
+                                                    : "A=continue",
+                        top / rows + 1, (nh3ds_menu.n + rows - 1) / rows);
+    } else {
+        (void) strcpy(line, "A=continue");
+    }
+    nh3ds_text(0, TOP_ROWS - 2, line, 6);
 }
 
 /* ext-command list (rows: 0 "#filter_", 1..26 matches, 28 footer) */
@@ -953,12 +1018,25 @@ static void
 nh3ds_draw_exit(void)
 {
     char line[TOP_COLS + 1];
+    const char *s = nh3ds_lastwords;
+    int row, n;
 
-    if (nh3ds_lastwords[0]) {
-        (void) snprintf(line, sizeof line, "%.50s", nh3ds_lastwords);
-        nh3ds_text(0, 26, line, 1);
+    /* two rows for the reason, broken at a space if there is one */
+    for (row = LEG_ROW0; *s && row < TOP_ROWS - 1; ++row) {
+        n = (int) strlen(s);
+        if (n > TOP_COLS) {
+            for (n = TOP_COLS; n > 0 && s[n] != ' '; --n)
+                ;
+            if (!n)
+                n = TOP_COLS;
+        }
+        (void) snprintf(line, sizeof line, "%.*s", n, s);
+        nh3ds_text(0, row, line, CLR_RED);
+        for (s += n; *s == ' '; ++s)
+            ;
     }
-    nh3ds_text(0, 28, "exit -- press START to return to the launcher", 6);
+    nh3ds_text(0, TOP_ROWS - 1,
+               "exit -- press START to return to the launcher", CLR_CYAN);
 }
 
 static void
@@ -1069,9 +1147,13 @@ nh3ds_gpu_init(void)
     nh3ds_gpu_ok = TRUE;
 }
 
-/* render the popup buffer (wrapped to BOT_COLS) onto the bottom screen */
-static void
-nh3ds_draw_popup(void)
+static int nh3ds_wrap_rows(const char *); /* defined below */
+
+/* render one page of the popup buffer (wrapped to BOT_COLS) onto the
+ * bottom screen, starting with line `top`; returns the first line of the
+ * next page, or nh3ds_pop_n after the last one */
+static int
+nh3ds_draw_popup(int top)
 {
     int row = 0, i;
 
@@ -1081,10 +1163,12 @@ nh3ds_draw_popup(void)
         printf("\x1b[1;1H\x1b[37;1m%-40.40s", nh3ds_pop_prompt);
         row = 1;
     }
-    for (i = 0; i < nh3ds_pop_n && row < BOT_ROWS - 1; ++i) {
+    for (i = top; i < nh3ds_pop_n; ++i) {
         const char *s = nh3ds_pop_lines[i];
 
-        while (*s && row < BOT_ROWS - 1) {
+        if (i > top && row + nh3ds_wrap_rows(s) > NH3DS_PAGEROWS)
+            break;
+        while (*s) {
             char chunk[NH3DS_POPLINELEN];
             int n = 0;
 
@@ -1107,10 +1191,13 @@ nh3ds_draw_popup(void)
                 ++s;
         }
     }
-    if (nh3ds_pop_trunc)
+    if (nh3ds_pop_trunc && i >= nh3ds_pop_n)
         printf("\x1b[%d;1H\x1b[0m%-40.40s", BOT_ROWS - 1,
                "(list truncated)");
-    printf("\x1b[%d;1H\x1b[0m%-40.40s", BOT_ROWS, "[A] continue");
+    printf("\x1b[%d;1H\x1b[0m%-40.40s", BOT_ROWS,
+           (i < nh3ds_pop_n || nh3ds_pop_more)
+               ? "[A] next page  [B] close" : "[A] continue");
+    return i;
 }
 
 /* the touch letter-keyboard overlay is open (it owns the taps) */
@@ -1129,13 +1216,17 @@ nh3ds_draw_bot_msgs(void)
     nh3ds_keys_open = FALSE;
     nh3ds_scr();
     printf("\x1b[2J\x1b[0m");
-    n = (nh3ds_msg_count < TBOT_MSGROWS) ? nh3ds_msg_count : TBOT_MSGROWS;
+    /* the exit screen has no use for the buttons */
+    n = (nh3ds_view == NH3DS_VM_EXIT) ? BOT_ROWS - 1 : TBOT_MSGROWS;
+    if (n > nh3ds_msg_count)
+        n = nh3ds_msg_count;
     oldest = (nh3ds_msg_head - nh3ds_msg_count + NH3DS_NMSGS) % NH3DS_NMSGS;
     oldest = (oldest + nh3ds_msg_count - n) % NH3DS_NMSGS;
     for (i = 0; i < n; ++i)
         printf("\x1b[%d;1H\x1b[0m%-40.40s", i + 1,
                nh3ds_msgs[(oldest + i) % NH3DS_NMSGS]);
-    nh3ds_bot_buttons();
+    if (nh3ds_view != NH3DS_VM_EXIT)
+        nh3ds_bot_buttons();
 }
 
 /* aptMainLoop() turns FALSE when the system wants the process gone
@@ -1148,6 +1239,16 @@ nh3ds_apt_check(void)
     if (!aptMainLoop())
         exit(EXIT_SUCCESS); /* atexit: nh3ds_cleanup */
 }
+
+/* the buttons (and the touch screen) that answer a menu or a prompt */
+#define NH3DS_MENUWAIT_MASK \
+    (KEY_A | KEY_B | KEY_X | KEY_Y | KEY_START | KEY_SELECT \
+     | KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT | KEY_TOUCH)
+
+/* the press that closed a page, picked from a menu or answered a prompt
+ * may still be held when the next command is read: nh3ds_next_key()
+ * reports nothing until the buttons in this set are let go */
+static u32 nh3ds_drain;
 
 /* wait for any button press (edge-triggered: must be released first);
  * returns the button bits */
@@ -1166,9 +1267,22 @@ nh3ds_wait_button(void)
         hidScanInput();
         gspWaitForVBlank();
         held = hidKeysHeld();
-        if (held != 0)
+        if (held != 0) {
+            nh3ds_drain = held & NH3DS_MENUWAIT_MASK;
             return held;
+        }
     }
+}
+
+/* show the popup buffer page by page; B closes it early */
+static void
+nh3ds_show_popup(void)
+{
+    int top = 0;
+
+    do {
+        top = nh3ds_draw_popup(top);
+    } while (!(nh3ds_wait_button() & KEY_B) && top < nh3ds_pop_n);
 }
 
 /* ----------------------------------------------------------------------*/
@@ -1292,7 +1406,9 @@ nh3ds_display_file(const char *fname, boolean complain)
         if (!nh3ds_pop_n)
             break; /* nothing left to show */
         nh3ds_refresh();
-        nh3ds_draw_popup();
+        nh3ds_pop_more = held;
+        (void) nh3ds_draw_popup(0);
+        nh3ds_pop_more = FALSE;
         if (nh3ds_wait_button() & KEY_B)
             stop = TRUE; /* skip the rest of the file */
     }
@@ -1300,18 +1416,13 @@ nh3ds_display_file(const char *fname, boolean complain)
     nh3ds_full_redraw();
 }
 
-/* prime the status formatter table (labels are port-owned; see the
- * comment above nh3ds_st_initfmt) */
+/* no status field has a value yet */
 static void
 nh3ds_st_init(void)
 {
     int i;
 
     for (i = 0; i < MAXBLSTATS; ++i) {
-        (void) strncpy(nh3ds_st_fmt[i], nh3ds_st_initfmt[i],
-                       sizeof nh3ds_st_fmt[i] - 1);
-        nh3ds_st_fmt[i][sizeof nh3ds_st_fmt[i] - 1] = '\0';
-        nh3ds_st_active[i] = TRUE;
         nh3ds_st_val[i][0] = '\0';
         nh3ds_st_color[i] = -1;
     }
@@ -1324,12 +1435,14 @@ nh3ds_st_init(void)
 /* the bottom screen is 40x30 console cells (8x8 px each); hidTouchRead
  * gives pixels, so the tapped cell is (px / 8, py / 8) */
 
+/* the screen was being touched when last looked at */
+static boolean nh3ds_touch_down;
+
 /* edge-detected touch tap; returns TRUE once per fresh press and fills
  * the tapped console cell (0-based col/row) */
 static boolean
 nh3ds_tap(int *tcol, int *trow)
 {
-    static boolean was_down;
     touchPosition tp;
     boolean down;
 
@@ -1338,12 +1451,12 @@ nh3ds_tap(int *tcol, int *trow)
     *tcol = *trow = -1;
     if (down) {
         hidTouchRead(&tp);
-        if (!was_down) {
+        if (!nh3ds_touch_down) {
             *tcol = tp.px / 8;
             *trow = tp.py / 8;
         }
     }
-    was_down = down;
+    nh3ds_touch_down = down;
     return *tcol >= 0;
 }
 
@@ -1516,8 +1629,8 @@ nh3ds_detail(const char *s)
 /* ----------------------------------------------------------------------*/
 
 /* Five rows x 10 keys of 4x4-cell blocks: digits, the qwerty rows,
- * then NetHack specials ('>' '<' '^' '_' '$' '\' '=' '@' '!' and Esc
- * shown as "Es").  L = shift, R = ctrl, B closes; the newest messages
+ * then NetHack specials ('>' '<' '^' '_' '$' '\' '=' '@' '!' and
+ * Esc).  L = shift, R = ctrl, B closes; the newest messages
  * stay visible below so the prompt being answered can be read. */
 #define OV_ROW0 2               /* 0-based console row of the first key */
 #define OV_STEP 4
@@ -1548,7 +1661,7 @@ nh3ds_overlay_draw(void)
                    c * 4 + 1);
             for (i = 1; i < OV_STEP - 1; ++i) {
                 if (k == '\033')
-                    printf("\x1b[%d;%dH\x1b[44m \x1b[7m Es \x1b[0m",
+                    printf("\x1b[%d;%dH\x1b[44m \x1b[7mEsc\x1b[0m",
                            row0 + i, c * 4 + 1);
                 else
                     printf("\x1b[%d;%dH\x1b[44m \x1b[7m %c \x1b[0m",
@@ -1599,6 +1712,19 @@ nh3ds_overlay_map(int cx, int cy)
  *   touch               verb buttons on the bottom screen (nh3ds_verbs)
  * Directions and A auto-repeat while held; the rest are edge-triggered.
  */
+#define NH3DS_DIR_MASK (KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT)
+
+/* the direction key for a set of d-pad and circle pad bits */
+static int
+nh3ds_dir_key(u32 dir)
+{
+    if (dir & KEY_UP)
+        return (dir & KEY_LEFT) ? 'y' : (dir & KEY_RIGHT) ? 'u' : 'k';
+    if (dir & KEY_DOWN)
+        return (dir & KEY_LEFT) ? 'b' : (dir & KEY_RIGHT) ? 'n' : 'j';
+    return (dir & KEY_LEFT) ? 'h' : 'l';
+}
+
 static int
 nh3ds_next_key(void) /* 0 = nothing to report this frame */
 {
@@ -1627,26 +1753,18 @@ nh3ds_next_key(void) /* 0 = nothing to report this frame */
     hidScanInput();
     gspWaitForVBlank();
     held = hidKeysHeld(); /* KEY_UP.. include the circle pad */
+    nh3ds_drain &= held;
+    if (nh3ds_drain) {
+        /* the same as a frame without a key */
+        last_key = 0, last_mask = 0, frames_since = 0;
+        travel_armed = FALSE;
+        return 0;
+    }
     btns = held & (KEY_A | KEY_B | KEY_X | KEY_Y | KEY_START | KEY_SELECT);
-    dir = held & (KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT);
+    dir = held & NH3DS_DIR_MASK;
 
     if (dir) {
-        if ((dir & KEY_UP) && (dir & KEY_LEFT))
-            key = 'y';
-        else if ((dir & KEY_UP) && (dir & KEY_RIGHT))
-            key = 'u';
-        else if ((dir & KEY_DOWN) && (dir & KEY_LEFT))
-            key = 'b';
-        else if ((dir & KEY_DOWN) && (dir & KEY_RIGHT))
-            key = 'n';
-        else if (dir & KEY_LEFT)
-            key = 'h';
-        else if (dir & KEY_RIGHT)
-            key = 'l';
-        else if (dir & KEY_UP)
-            key = 'k';
-        else
-            key = 'j';
+        key = nh3ds_dir_key(dir);
         if (held & KEY_L)
             key = key - 'a' + 'A'; /* run: HJKL / YUBN (L = shift too) */
         else if (held & KEY_R && !travel_armed) {
@@ -1702,6 +1820,7 @@ nh3ds_next_key(void) /* 0 = nothing to report this frame */
         if (btns & KEY_B) {
             nh3ds_keys_open = FALSE;
             nh3ds_draw_bot_msgs();
+            nh3ds_drain = KEY_B; /* it isn't the inventory key as well */
             last_key = 0;
             last_mask = 0;
             frames_since = 0;
@@ -1763,6 +1882,9 @@ nh3ds_next_key(void) /* 0 = nothing to report this frame */
     last_key = key;
     last_mask = held;
     frames_since = 0;
+    /* a button answers getpos once; only the pad repeats there */
+    if (!dir && program_state.input_state == getposInp)
+        nh3ds_drain = btns;
     return key;
 }
 
@@ -1838,7 +1960,7 @@ nh3ds_menu_assign_accels(void)
 static void
 nh3ds_menu_render(int cursor)
 {
-    int rows = 26;
+    int rows = NH3DS_MENUROWS;
 
     nh3ds_keys_open = FALSE; /* the menu owns the bottom screen now */
     if (cursor >= 0) {
@@ -1853,7 +1975,9 @@ nh3ds_menu_render(int cursor)
 
     if (cursor < 0) {
         nh3ds_scr();
-        printf("\x1b[2J\x1b[0m\x1b[29;1H\x1b[0m%-40.40s", "[A] continue");
+        printf("\x1b[2J\x1b[0m\x1b[29;1H\x1b[0m%-40.40s",
+               (nh3ds_menu.top + rows < nh3ds_menu.n)
+                   ? "[A] next page  [B] close" : "[A] continue");
     } else {
         nh3ds_scr();
         printf("\x1b[2J\x1b[0m");
@@ -1862,13 +1986,24 @@ nh3ds_menu_render(int cursor)
     }
 }
 
+/* show a menu that is only read, page by page; B closes it early */
+static void
+nh3ds_menu_show(void)
+{
+    nh3ds_menu.top = 0;
+    for (;;) {
+        nh3ds_menu_render(-1);
+        if ((nh3ds_wait_button() & KEY_B)
+            || nh3ds_menu.top + NH3DS_MENUROWS >= nh3ds_menu.n)
+            break;
+        nh3ds_menu.top += NH3DS_MENUROWS;
+    }
+}
+
 /* wait for one edge-triggered button press or touch tap; returns the
  * hid keys-down bits (0 for a tap, with the tapped cell in *tcol and
  * *trow).  L/R are excluded from the release wait: L is the shift
  * modifier for the touch keyboard and must stay holdable. */
-#define NH3DS_MENUWAIT_MASK \
-    (KEY_A | KEY_B | KEY_X | KEY_Y | KEY_START | KEY_SELECT \
-     | KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT | KEY_TOUCH)
 static u32
 nh3ds_menu_input(int *tcol, int *trow)
 {
@@ -1889,12 +2024,14 @@ nh3ds_menu_input(int *tcol, int *trow)
         if (nh3ds_tap(&tc, &tr)) {
             *tcol = tc;
             *trow = tr;
+            nh3ds_drain = KEY_TOUCH;
             return 0; /* tap: caller reads *tcol / *trow */
         }
         down = hidKeysDown();
         if (down)
             break;
     }
+    nh3ds_drain = down & NH3DS_MENUWAIT_MASK;
     return down;
 }
 
@@ -1907,6 +2044,7 @@ nh3ds_menu_pick(int how, MENU_ITEM_P **menulist)
     int cursor = -1, i, n;
     MENU_ITEM_P *out;
 
+    nh3ds_menu.how = how;
     nh3ds_menu_assign_accels();
     for (i = 0; i < nh3ds_menu.n; ++i)
         if (nh3ds_menu_selectable(i)) {
@@ -2147,6 +2285,7 @@ nh3ds_ext_menu(void)
                 && nh3ds_ext.flen < (int) sizeof nh3ds_ext.filter - 1) {
                 nh3ds_ext.filter[nh3ds_ext.flen++] =
                     nh3ds_lower((char) ch);
+                nh3ds_ext.filter[nh3ds_ext.flen] = '\0';
                 filter_changed = TRUE;
             }
         } else if (down & KEY_DUP) {
@@ -2210,7 +2349,7 @@ nh3ds_cfg_save(void)
     if (!f)
         return;
     (void) fprintf(f,
-                   "# NetHack 3DS front-end options\n"
+                   "# EvilHack 3DS front-end options\n"
                    "# A/B/X/Y/SELECT -> game key; the d-pad, L/R and\n"
                    "# START are fixed (movement, run/travel, save)\n");
     for (b = 0; b < NH3DS_NBTNS; ++b)
@@ -2338,14 +2477,33 @@ nh3ds_swkbd(const char *hint, char *buf, size_t buflen)
 {
     SwkbdState sw;
     static char tmp[256];
+    char shorthint[SWKBD_MAX_HINT_TEXT_LEN + 1];
     SwkbdButton res;
 
     if (buflen > sizeof tmp)
         buflen = sizeof tmp;
+    if (!hint)
+        hint = "";
+    /* swkbdSetHintText() doesn't cut a hint that is too long: it ends it
+     * inside the fields that follow, and with 77 characters, for one,
+     * swkbdInputText() then reads through a null pointer.  Such a question
+     * is shown in full among the messages */
+    if (strlen(hint) > SWKBD_MAX_HINT_TEXT_LEN) {
+        nh3ds_msg_add(hint);
+        nh3ds_refresh();
+    }
+    (void) strncpy(shorthint, hint, sizeof shorthint - 1);
+    shorthint[sizeof shorthint - 1] = '\0';
     swkbdInit(&sw, SWKBD_TYPE_NORMAL, 2, (int) buflen - 1);
-    swkbdSetHintText(&sw, hint ? hint : "");
+    swkbdSetHintText(&sw, shorthint);
     swkbdSetValidation(&sw, SWKBD_ANYTHING, 0, 0);
     res = swkbdInputText(&sw, tmp, sizeof tmp);
+    /* the press on OK isn't a command as well.  A touch only counts as
+     * already seen: an emulator that shows its own text dialog can miss
+     * the end of the tap that opened it, and waiting for that would leave
+     * the buttons dead */
+    nh3ds_drain = NH3DS_MENUWAIT_MASK & ~KEY_TOUCH;
+    nh3ds_touch_down = TRUE;
     if (res != SWKBD_BUTTON_CONFIRM) {
         buf[0] = '\0';
         return FALSE;
@@ -2400,6 +2558,9 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
          * objects, monsters and the hero (the stereo floor plane and
          * the terrain under the hero) */
         iflags.use_background_glyph = TRUE;
+        /* the top ten list goes into a text window, which can be paged */
+        iflags.toptenwin = TRUE;
+        set_option_mod_status("toptenwin", set_in_config);
     } else if (!strcmp(name, "shim_player_selection")) {
         /* generic role/race/gender/alignment menus (the core's
          * genl setup drives this windowport's own menus) */
@@ -2415,7 +2576,10 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
     } else if (!strcmp(name, "shim_get_nh_event")) {
         /* phase 2b: poll hid here */
     } else if (!strcmp(name, "shim_exit_nhwindows")) {
-        /* nothing */
+        /* a config file error from the start isn't why the game ends;
+         * panic() and error() print their reason after this */
+        if (!nh3ds_lastwords_sticky)
+            nh3ds_lastwords[0] = '\0';
     } else if (!strcmp(name, "shim_suspend_nhwindows")) {
         /* nothing */
     } else if (!strcmp(name, "shim_resume_nhwindows")) {
@@ -2462,6 +2626,13 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
         boolean blocking = (args[1].i != 0);
         int ty = (w > 0 && w < NH3DS_MAXWINID) ? nh3ds_wintype[w] - 1 : -1;
 
+        /* a text or menu can't stay up while the game goes on, so it
+         * always waits, as on tty; an empty window has nothing to show */
+        if (w == nh3ds_pop_win && (ty == NHW_MENU || ty == NHW_TEXT)
+            && (nh3ds_pop_n > 0
+                || (nh3ds_menu.active && nh3ds_menu.win == w
+                    && nh3ds_menu.n > 0)))
+            blocking = TRUE;
         nh3ds_refresh();
         if (blocking) {
             nh3ds_keys_open = FALSE; /* the popup owns the bottom now */
@@ -2469,15 +2640,18 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
                 if (nh3ds_menu.active && nh3ds_menu.win == w
                     && nh3ds_menu.n > 0) {
                     /* a menu that is displayed rather than selected */
-                    nh3ds_menu_render(-1);
+                    nh3ds_menu_show();
                 } else {
-                    nh3ds_draw_popup();
+                    nh3ds_show_popup();
                 }
-                nh3ds_wait_button();
                 nh3ds_full_redraw();
             } else {
                 /* --More-- style pause (message window, map, ...) */
-                nh3ds_wait_button();
+                nh3ds_scr();
+                printf("\x1b[%d;1H\x1b[0m%-40.40s", BOT_ROWS,
+                       "[A] continue");
+                (void) nh3ds_wait_button();
+                nh3ds_draw_bot_msgs();
             }
         }
     } else if (!strcmp(name, "shim_destroy_nhwindow")) {
@@ -2587,9 +2761,7 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
         if (w != nh3ds_menu.win || !nh3ds_menu.active) {
             rint = -1; /* stale or unbuffered window: cancelled */
         } else if (how == PICK_NONE) {
-            /* display-only list: show it and wait for a key (tty-like) */
-            nh3ds_menu_render(-1);
-            nh3ds_wait_button();
+            nh3ds_menu_show();
             nh3ds_full_redraw();
             nh3ds_menu.active = FALSE;
             rint = 0;
@@ -2628,35 +2800,15 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
         coordxy y = (coordxy) args[2].i;
         const glyph_info *gip = (const glyph_info *) args[3].p;
         const glyph_info *bgip = (const glyph_info *) args[4].p;
-        struct nh3ds_cell *cell, *bg, *un;
-        signed char clr;
 
         if (x >= 0 && x < COLNO && y >= 0 && y < ROWNO && gip) {
-            cell = &nh3ds_map[y][x];
-            bg = &nh3ds_mapbg[y][x];
-            un = &nh3ds_mapunder[y][x];
-            /* < 0, not <= 0: CLR_BLACK is a real color */
-            clr = (signed char) (gip->gm.sym.color < 0
-                                    ? -1 : gip->gm.sym.color);
             /* keep the last non-hero foreground glyph per cell: on the
              * hero's tile it is what the hero stands on */
-            if (!(gip->gm.glyphflags & MG_HERO)) {
-                un->c = (char) gip->ttychar;
-                un->color = clr;
-                un->glyph = gip->glyph;
-                un->gflags = gip->gm.glyphflags;
-            }
-            cell->c = (char) gip->ttychar;
-            cell->color = clr;
-            cell->glyph = gip->glyph;
-            cell->gflags = gip->gm.glyphflags;
-            if (bgip) {
-                bg->c = (char) bgip->ttychar;
-                bg->color = (signed char) (bgip->gm.sym.color < 0
-                                              ? -1 : bgip->gm.sym.color);
-                bg->glyph = bgip->glyph;
-                bg->gflags = bgip->gm.glyphflags;
-            }
+            if (!(gip->gm.glyphflags & MG_HERO))
+                nh3ds_set_cell(&nh3ds_mapunder[y][x], gip);
+            nh3ds_set_cell(&nh3ds_map[y][x], gip);
+            if (bgip)
+                nh3ds_set_cell(&nh3ds_mapbg[y][x], bgip);
             nh3ds_map_dirty = TRUE;
         }
     } else if (!strcmp(name, "shim_raw_print")
@@ -2687,6 +2839,10 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
         const char *resp = args[1].s;
         char def = (char) args[2].i;
         char ans = 0;
+        /* no response set: getdir(), the role setup, or an item letter
+         * or other key, for which A and START have no answer */
+        boolean pad = (program_state.input_state == getdirInp),
+                setup = (!resp && !strncmp(query, "Shall I pick", 12));
 
         /* real play: the query wraps in the detail pane, the touch
          * keyboard answers with the exact choice letter, and the
@@ -2698,7 +2854,9 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
         nh3ds_detail(query);
         nh3ds_kbd_render();
         printf("\x1b[29;1H\x1b[36m%-40.40s",
-               "A=yes B=no START=def tap=key");
+               pad ? "pad=direction A=here B=cancel tap=key"
+               : (!resp && !setup) ? "tap=key B=cancel"
+                 : "A=yes B=no START=def tap=key");
         for (;;) {
             u32 down;
             int tcol, trow;
@@ -2723,25 +2881,20 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
                     ans = c;
                     break;
                 }
-            } else if (!resp
-                       && (down & (KEY_DUP | KEY_DDOWN | KEY_DLEFT
-                                   | KEY_DRIGHT))) {
-                /* direction prompt (no response set): the d-pad
-                 * answers directly with the direction char (same
-                 * map as the main input).  Gated on !resp: on a
-                 * yes/no or lettered prompt a direction char is an
-                 * invalid answer and the core flags "program in
-                 * disorder". */
-                ans = (char) ((down & KEY_DUP)
-                                  ? ((down & KEY_DLEFT)
-                                         ? 'y'
-                                         : (down & KEY_DRIGHT) ? 'u'
-                                                               : 'k')
-                                  : (down & KEY_DLEFT)
-                                      ? ((down & KEY_DRIGHT) ? 'b' : 'h')
-                                      : (down & KEY_DRIGHT) ? 'n' : 'j');
+            } else if (pad && (down & NH3DS_DIR_MASK)) {
+                /* the pad answers a direction prompt directly, once it
+                 * is let go, so that both halves of a diagonal count.
+                 * Any other prompt would take the direction char for
+                 * an inventory letter or a wrong answer. */
+                for (; hidKeysHeld() & NH3DS_DIR_MASK; hidScanInput()) {
+                    down |= hidKeysHeld();
+                    nh3ds_apt_check();
+                    gspWaitForVBlank();
+                }
+                nh3ds_drain &= ~NH3DS_DIR_MASK; /* it was let go */
+                ans = (char) nh3ds_dir_key(down);
                 break;
-            } else if (!resp && !strncmp(query, "Shall I pick", 12)
+            } else if (setup
                        && (down & (KEY_A | KEY_START | KEY_Y | KEY_B))) {
                 /* the generic role-setup prompt ("Shall I pick a
                  * role, race, ...? [ynaq]") arrives with resp NULL
@@ -2751,6 +2904,8 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
                  * role.  A/START/Y = yes (random pick + confirm). */
                 ans = (down & KEY_B) ? 'n' : 'y';
                 break;
+            } else if (!resp && !pad && (down & (KEY_A | KEY_START))) {
+                continue;
             } else if (down & KEY_A) {
                 /* yes/no prompts: A = yes (console convention);
                  * otherwise the default or first choice */
@@ -2806,7 +2961,7 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
                || !strcmp(name, "shim_change_background")
                || !strcmp(name, "shim_preference_update")
                || !strcmp(name, "shim_status_init")) {
-        /* nothing (status field labels come from nh3ds_st_initfmt[]) */
+        /* nothing (status field labels come from the core) */
     } else if (!strcmp(name, "shim_status_update")) {
         int fldidx = args[0].i;
         void *ptr = args[1].p;
@@ -2843,7 +2998,7 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
                                    nh3ds_st_val[fldidx] + 10,
                                    strlen(nh3ds_st_val[fldidx] + 10) + 1);
                 }
-                nh3ds_st_color[fldidx] = color;
+                nh3ds_st_color[fldidx] = color & 0x00FF; /* no attribute */
             }
         }
     } else if (!strcmp(name, "shim_update_inventory")) {
@@ -2923,6 +3078,7 @@ nh3ds_cleanup(void)
     /* hold-on-exit screen: keep the exit reason visible until the user
      * acknowledges it (the screen is wiped on return to the launcher) */
     nh3ds_view = NH3DS_VM_EXIT;
+    nh3ds_draw_bot_msgs();
     nh3ds_render_frame();
     for (;;) {
         u32 kdown;
@@ -2956,13 +3112,13 @@ main(int argc, char *argv[])
     nh3ds_gpu_init();
     nh3ds_st_init();
     nh3ds_scr();
-    printf("\x1b[2J\x1b[0m\x1b[1;1HNetHack 3DS booting...\x1b[0m");
+    printf("\x1b[2J\x1b[0m\x1b[1;1HEvilHack 3DS booting...\x1b[0m");
 
     if (chdir(nh3ds_hackdir) < 0) {
         printf("nh3ds: cannot chdir to %s\n", nh3ds_hackdir);
         (void) snprintf(nh3ds_lastwords, sizeof nh3ds_lastwords,
-                        "cannot chdir to %s -- is the nethack/ data folder "
-                        "(from the zip) on the SD card?", nh3ds_hackdir);
+                        "no folder %s -- copy evilhack/ "
+                        "from the zip to the SD card", nh3ds_hackdir);
         nh3ds_lastwords_sticky = TRUE;
     } else {
         /* CHDIR is disabled in the SHIM_GRAPHICS configuration, so
@@ -2980,7 +3136,7 @@ main(int argc, char *argv[])
 
     (void) atexit(nh3ds_cleanup);
 
-    nh_argv[0] = (char *) "NetHack3ds";
+    nh_argv[0] = (char *) "EvilHack3ds";
     nh_argv[1] = (char *) 0;
     (void) argc;
     (void) argv;

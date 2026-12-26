@@ -761,12 +761,12 @@ Cross-compiler url:  https://devkitpro.org/wiki/Getting_Started
          DEVKITPRO=$PWD/opt/devkitpro and
          DEVKITARM=$DEVKITPRO/devkitARM.
 
-    The GitHub Actions cross-3ds job in .github/workflows/build.yml
-    instead runs inside devkitPro's devkitpro/devkitarm docker image,
-    pinned by digest, which comes with the toolchain preinstalled at
-    /opt/devkitpro.  (Direct tarball downloads in CI turned out to be
-    unreliable: the package server's bot filtering rejects some
-    perfectly ordinary curl versions.)
+    The GitHub Actions cross-3ds job in
+    .github/workflows/evilhack-cpp.yml instead runs inside devkitPro's
+    devkitpro/devkitarm docker image, pinned by digest, which comes with
+    the toolchain preinstalled at /opt/devkitpro.  (Direct tarball
+    downloads in CI turned out to be unreliable: the package server's
+    bot filtering rejects some perfectly ordinary curl versions.)
 
     On your linux host, prepare to cross-compile NetHack as follows:
         cd sys/unix ; sh setup.sh hints/linux.501 ; cd ../..
@@ -775,8 +775,8 @@ Cross-compiler url:  https://devkitpro.org/wiki/Getting_Started
         make CROSS_TO_3DS=1 all
         make CROSS_TO_3DS=1 3dspkg
 
-    The last step produces targets/3ds/nh5013ds.zip (the .3dsx plus the
-    data files to install into sdmc:/3ds/nethack on the SD card);
+    The last step produces targets/3ds/EH1003DS.ZIP (the .3dsx plus the
+    data files to install into sdmc:/3ds/evilhack on the SD card);
     make CROSS_TO_3DS=1 3dscia additionally wraps the build as an
     installable Home-menu title and needs makerom on PATH.  See
     sys/3ds/README.md and sys/3ds/README.3ds for details.
