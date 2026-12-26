@@ -1335,21 +1335,16 @@ extern boolean gather_locs_interesting(coordxy, coordxy, int);
 
 /* ### glyphs.c ### */
 
-extern int glyphrep_to_custom_map_entries(const char *op,
-                                          int *glyph) NONNULLPTRS;
+extern int glyphrep_to_custom_map_entries(const char *op, int *glyph,
+                                          boolean) NONNULLPTRS;
 extern int add_custom_urep_entry(const char *symset_name, int glyphidx,
                                  uint32 utf32ch, const uint8 *utf8str,
-                                 enum graphics_sets which_set) NONNULLARG1;
+                                 enum graphics_sets which_set,
+                                 boolean) NONNULLARG1;
 extern int add_custom_nhcolor_entry(const char *customization_name,
                                     int glyphidx, uint32 nhcolor,
-                                    enum graphics_sets which_set) NONNULLARG1;
-extern struct customization_detail *take_default_colors(enum graphics_sets);
-extern void return_default_colors(enum graphics_sets,
-                                  struct customization_detail *);
-struct customization_detail *find_matching_customization(
-                                             const char *customization_name,
-                                             enum customization_types custtype,
-                                             enum graphics_sets which_set);
+                                    enum graphics_sets which_set,
+                                    boolean) NONNULLARG1;
 int set_map_customcolor(glyph_map *gm, uint32 nhcolor) NONNULLARG1;
 extern int unicode_val(const char *);
 extern int glyphrep(const char *) NONNULLARG1;
@@ -1361,7 +1356,7 @@ extern void empty_glyphname_hash_indices(void);
 extern boolean glyphname_hash_indices_loaded(void);
 extern void apply_customizations(enum graphics_sets which_set,
                                  enum do_customizations docustomize);
-extern void purge_custom_entries(enum graphics_sets which_set);
+extern void purge_custom_entries(enum graphics_sets which_set, boolean);
 extern void purge_all_custom_entries(void);
 extern void dump_glyphnames(void);
 extern void clear_all_glyphmap_colors(void);

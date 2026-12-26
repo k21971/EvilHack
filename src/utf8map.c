@@ -158,7 +158,8 @@ add_custom_urep_entry(
     int glyphidx,
     uint32 utf32ch,
     const uint8 *utf8str,
-    enum graphics_sets which_set)
+    enum graphics_sets which_set,
+    boolean from_options)
 {
     struct symset_customization *gdc
         = &gs.sym_customizations[which_set][custom_ureps];
@@ -171,26 +172,24 @@ add_custom_urep_entry(
         gdc->details = 0;
         gdc->details_end = 0;
     }
-    details = find_matching_customization(customization_name,
-                                          custom_ureps, which_set); /* FIXME */
-    if (details) {
-        while (details) {
-            if (details->content.urep.glyphidx == glyphidx) {
-                if (details->content.urep.u.utf8str)
-                    free(details->content.urep.u.utf8str);
-                if (utf32ch) {
-                    details->content.urep.u.utf8str =
-                        (uint8 *) dupstr((const char *) utf8str);
-                    details->content.urep.u.utf32ch = utf32ch;
-                } else {
-                    details->content.urep.u.utf8str = (uint8 *) 0;
-                    details->content.urep.u.utf32ch = 0;
-                }
+    for (details = gdc->details; details; details = details->next)
+        if (details->content.urep.glyphidx == glyphidx) {
+            /* the player's symbol goes before the symset's */
+            if (details->from_options && !from_options)
                 return 1;
+            if (details->content.urep.u.utf8str)
+                free(details->content.urep.u.utf8str);
+            if (utf32ch) {
+                details->content.urep.u.utf8str =
+                    (uint8 *) dupstr((const char *) utf8str);
+                details->content.urep.u.utf32ch = utf32ch;
+            } else {
+                details->content.urep.u.utf8str = (uint8 *) 0;
+                details->content.urep.u.utf32ch = 0;
             }
-            details = details->next;
+            details->from_options = from_options;
+            return 1;
         }
-    }
     /* create new details entry */
     newdetails = (struct customization_detail *) alloc(
                                         sizeof (struct customization_detail));
@@ -203,6 +202,7 @@ add_custom_urep_entry(
             (uint8 *) 0;
     }
     newdetails->content.urep.u.utf32ch = utf32ch;
+    newdetails->from_options = from_options;
     newdetails->next = (struct customization_detail *) 0;
     if (gdc->details == NULL) {
         gdc->details = newdetails;

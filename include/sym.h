@@ -158,6 +158,7 @@ union customization_content {
 };
 struct customization_detail {
     union customization_content content;
+    boolean from_options; /* the player's own, not a line of the symset */
     struct customization_detail *next;
 };
 

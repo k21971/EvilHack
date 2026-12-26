@@ -21,6 +21,7 @@ struct find_struct {
     int *extraval;
     uint32 color;
     const char *unicode_val; /* U+NNNN format */
+    boolean from_options;    /* the player's own line */
     void (*callback)(int glyph, struct find_struct *);
     enum reserved_activities restype;
     genericptr_t reserved;
@@ -79,7 +80,8 @@ to_custom_symset_entry_callback(
          */
         if (gs.symset[idx].name) {
             add_custom_urep_entry(gs.symset[idx].name, glyph, uval,
-                              utf8str, gs.symset_which_set);
+                              utf8str, gs.symset_which_set,
+                              findwhat->from_options);
         } else {
             static int glyphnag = 0;
 
@@ -90,12 +92,12 @@ to_custom_symset_entry_callback(
     }
 #endif
     if (findwhat->color) {
-        /* a color works with the default symbols too, which have no symset;
-           it stays when one is loaded, see take_default_colors() */
+        /* a color works with the default symbols too, which have no symset */
         add_custom_nhcolor_entry(gs.symset[idx].name ? gs.symset[idx].name
                                                      : "default",
                                  glyph, findwhat->color,
-                                 gs.symset_which_set);
+                                 gs.symset_which_set,
+                                 findwhat->from_options);
     }
 }
 
@@ -107,7 +109,9 @@ to_custom_symset_entry_callback(
 int
 glyphrep_to_custom_map_entries(
     const char *op,
-    int *glyphptr)
+    int *glyphptr,
+    boolean from_options) /* True: the player's line, which stays when
+                           * another symset is loaded; False: the symset's */
 {
     to_custom_symbol_find = zero_find;
     char buf[BUFSZ], *c_glyphname, *c_unicode, *c_colorval, *cp;
@@ -171,6 +175,7 @@ glyphrep_to_custom_map_entries(
     if (c_unicode)
         to_custom_symbol_find.unicode_val = c_unicode;
     to_custom_symbol_find.extraval = glyphptr;
+    to_custom_symbol_find.from_options = from_options;
     to_custom_symbol_find.callback = to_custom_symset_entry_callback;
     reslt = glyph_find_core(c_glyphname, &to_custom_symbol_find);
     return reslt;
@@ -657,7 +662,7 @@ glyphrep(const char *op)
     if (!glyphname_hash_indices_ptr)
         reslt = 1;      /* for debugger use only; no cache available */
     nhUse(reslt);
-    reslt = glyphrep_to_custom_map_entries(op, &glyph);
+    reslt = glyphrep_to_custom_map_entries(op, &glyph, FALSE);
     if (reslt)
         return 1;
     return 0;
@@ -668,7 +673,8 @@ add_custom_nhcolor_entry(
     const char *customization_name,
     int glyphidx,
     uint32 nhcolor,
-    enum graphics_sets which_set)
+    enum graphics_sets which_set,
+    boolean from_options)
 {
     struct symset_customization *gdc
                         = &gs.sym_customizations[which_set][custom_nhcolor];
@@ -684,21 +690,20 @@ add_custom_nhcolor_entry(
         gdc->details = 0;
         gdc->details_end = 0;
     }
-    details = find_matching_customization(customization_name,
-                                          custom_nhcolor, which_set);
-    if (details) {
-        while (details) {
-            if (details->content.ccolor.glyphidx == glyphidx) {
+    for (details = gdc->details; details; details = details->next)
+        if (details->content.ccolor.glyphidx == glyphidx) {
+            /* the player's color goes before the symset's */
+            if (from_options || !details->from_options) {
                 details->content.ccolor.nhcolor = nhcolor;
-                return 1;
+                details->from_options = from_options;
             }
-            details = details->next;
+            return 1;
         }
-    }
     /* create new details entry */
     newdetails = (struct customization_detail *) alloc(sizeof *newdetails);
-    newdetails->content.urep.glyphidx = glyphidx;
+    newdetails->content.ccolor.glyphidx = glyphidx;
     newdetails->content.ccolor.nhcolor = nhcolor;
+    newdetails->from_options = from_options;
     newdetails->next = (struct customization_detail *) 0;
     if (gdc->details == NULL) {
         gdc->details = newdetails;
@@ -708,47 +713,6 @@ add_custom_nhcolor_entry(
     gdc->details_end = newdetails;
     gdc->count++;
     return 1;
-}
-
-/* Loading a symset discards the customizations of the one before it. The
-   player's colors for glyphs that came while the default symbols were in
-   use don't belong to any symset: the 'glyph' line was above the 'symset'
-   one, or the window port loads a symset of its own later on. Take them
-   out before the loading starts, ... */
-struct customization_detail *
-take_default_colors(enum graphics_sets which_set)
-{
-    struct symset_customization *gdc
-                        = &gs.sym_customizations[which_set][custom_nhcolor];
-    struct customization_detail *details = gdc->details;
-
-    if (gs.symset[which_set].name || !details)
-        return (struct customization_detail *) 0;
-
-    if (gdc->customization_name)
-        free((genericptr_t) gdc->customization_name);
-    gdc->customization_name = (const char *) 0;
-    gdc->details = gdc->details_end = (struct customization_detail *) 0;
-    gdc->count = 0;
-    return details;
-}
-
-/* ... and put them back afterwards, in front of the symset's own */
-void
-return_default_colors(
-    enum graphics_sets which_set,
-    struct customization_detail *details)
-{
-    struct customization_detail *next;
-    const char *name = gs.symset[which_set].name;
-
-    for (; details; details = next) {
-        next = details->next;
-        add_custom_nhcolor_entry(name ? name : "default",
-                                 details->content.ccolor.glyphidx,
-                                 details->content.ccolor.nhcolor, which_set);
-        free((genericptr_t) details);
-    }
 }
 
 void
@@ -998,43 +962,44 @@ shuffle_customizations(void)
 }
 #endif
 
-struct customization_detail *
-find_matching_customization(
-    const char *customization_name,
-    enum customization_types custtype,
-    enum graphics_sets which_set)
-{
-    struct symset_customization *gdc
-        = &gs.sym_customizations[which_set][custtype];
-
-    if ((gdc->custtype == custtype) && gdc->customization_name
-        && (strcmp(customization_name, gdc->customization_name) == 0))
-        return gdc->details;
-    return (struct customization_detail *) 0;
-}
-
 void
 purge_all_custom_entries(void)
 {
     int i;
 
     for (i = 0; i < NUM_GRAPHICS + 1; ++i) {
-        purge_custom_entries(i);
+        purge_custom_entries(i, TRUE);
     }
 }
 
+/* discard a symset's customizations; the player's own (a 'glyph' option)
+   belong to no symset and stay for the next one, unless 'players_too' */
 void
-purge_custom_entries(enum graphics_sets which_set)
+purge_custom_entries(enum graphics_sets which_set, boolean players_too)
 {
     enum customization_types custtype;
     struct symset_customization *gdc;
-    struct customization_detail *details, *next;
+    struct customization_detail *details, *next, *kept, *kept_end;
+    int kept_count;
 
     for (custtype = custom_none; custtype < custom_count; ++custtype) {
         gdc = &gs.sym_customizations[which_set][custtype];
         details = gdc->details;
+        kept = kept_end = (struct customization_detail *) 0;
+        kept_count = 0;
         while (details) {
             next = details->next;
+            if (details->from_options && !players_too) {
+                details->next = (struct customization_detail *) 0;
+                if (kept_end)
+                    kept_end->next = details;
+                else
+                    kept = details;
+                kept_end = details;
+                ++kept_count;
+                details = next;
+                continue;
+            }
             if (gdc->custtype == custom_ureps) {
                 if (details->content.urep.u.utf8str)
                     free(details->content.urep.u.utf8str);
@@ -1049,13 +1014,13 @@ purge_custom_entries(enum graphics_sets which_set)
             free(details);
             details = next;
         }
-        gdc->details = 0;
-        gdc->details_end = 0;
-        if (gdc->customization_name) {
+        gdc->details = kept;
+        gdc->details_end = kept_end;
+        if (!kept && gdc->customization_name) {
             free((genericptr_t) gdc->customization_name);
             gdc->customization_name = 0;
         }
-        gdc->count = 0;
+        gdc->count = kept_count;
     }
 }
 

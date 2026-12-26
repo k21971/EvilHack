@@ -1407,16 +1407,12 @@ optfn_cursesgraphics(
             if (gs.symset[PRIMARYSET].name) {
                 badflag = TRUE;
             } else {
-                struct customization_detail *colors
-                                           = take_default_colors(PRIMARYSET);
-
                 gs.symset[PRIMARYSET].name = dupstr(allopt[optidx].name);
                 if (!read_sym_file(PRIMARYSET)) {
                     badflag = TRUE;
                     clear_symsetentry(PRIMARYSET, TRUE);
                 } else
                     switch_symbols(TRUE);
-                return_default_colors(PRIMARYSET, colors);
             }
             if (badflag) {
                 config_error_add("Failure to load symbol set %s.",
@@ -1460,16 +1456,12 @@ optfn_DECgraphics(
             if (gs.symset[PRIMARYSET].name) {
                 badflag = TRUE;
             } else {
-                struct customization_detail *colors
-                                           = take_default_colors(PRIMARYSET);
-
                 gs.symset[PRIMARYSET].name = dupstr(allopt[optidx].name);
                 if (!read_sym_file(PRIMARYSET)) {
                     badflag = TRUE;
                     clear_symsetentry(PRIMARYSET, TRUE);
                 } else
                     switch_symbols(TRUE);
-                return_default_colors(PRIMARYSET, colors);
             }
             if (badflag) {
                 config_error_add("Failure to load symbol set %s.",
@@ -1888,7 +1880,7 @@ optfn_glyph(
         mungspaces(op);
         /* not the Rogue level's, if its symset was the last one loaded */
         gs.symset_which_set = PRIMARYSET;
-        if (!glyphrep_to_custom_map_entries(op, &glyph))
+        if (!glyphrep_to_custom_map_entries(op, &glyph, TRUE))
             return optn_err;
         return optn_ok;
     }
@@ -1999,19 +1991,14 @@ optfn_IBMgraphics(
                 if (gs.symset[i].name) {
                     badflag = TRUE;
                 } else {
-                    struct customization_detail *colors
-                                                   = take_default_colors(i);
-
                     if (i == ROGUESET)
                         sym_name = "RogueIBM";
                     gs.symset[i].name = dupstr(sym_name);
                     if (!read_sym_file(i)) {
                         badflag = TRUE;
                         clear_symsetentry(i, TRUE);
-                    }
-                    return_default_colors(i, colors);
-                    if (badflag)
                         break;
+                    }
                 }
             }
             if (badflag) {
@@ -4492,22 +4479,17 @@ optfn_symset(
     }
     if (req == do_set) {
         if (op != empty_optstr) {
-            struct customization_detail *colors
-                                           = take_default_colors(PRIMARYSET);
-
             if (gs.symset[PRIMARYSET].name)
                 free((genericptr_t) gs.symset[PRIMARYSET].name),
                      gs.symset[PRIMARYSET].name = 0;
             gs.symset[PRIMARYSET].name = dupstr(op);
             if (!read_sym_file(PRIMARYSET)) {
                 clear_symsetentry(PRIMARYSET, TRUE);
-                return_default_colors(PRIMARYSET, colors);
                 config_error_add(
                     "Unable to load symbol set \"%s\" from \"%s\"", op,
                     SYMBOLS);
                 return optn_err;
             } else {
-                return_default_colors(PRIMARYSET, colors);
                 if (gs.symset[PRIMARYSET].handling) {
 #ifndef ENHANCED_SYMBOLS
                     if (gs.symset[PRIMARYSET].handling == H_UTF8) {

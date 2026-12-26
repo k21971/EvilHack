@@ -372,7 +372,7 @@ clear_symsetentry(int which_set, boolean name_too)
         && !iflags.in_dumplog)
         free_all_glyphmap_u();
 #endif
-    purge_custom_entries(which_set);
+    purge_custom_entries(which_set, FALSE);
     /* keep the player's custom map colors when writing a dumplog: the
        end-of-game dump reverts to the default symbol set via
        init_symbols(), but the HTML map should still show the colors
@@ -671,14 +671,14 @@ parse_sym_line(char *buf, int which_set)
 #ifdef ENHANCED_SYMBOLS
             } else {
                 if (gc.chosen_symset_start) {
-                    (void) glyphrep_to_custom_map_entries(buf, &glyph);
+                    (void) glyphrep_to_custom_map_entries(buf, &glyph, FALSE);
                 }
 #endif
             }
         }
     } else if (gc.chosen_symset_start) {
         /* glyph, not symbol */
-        (void) glyphrep_to_custom_map_entries(buf, &glyph);
+        (void) glyphrep_to_custom_map_entries(buf, &glyph, FALSE);
     }
 #ifndef ENHANCED_SYMBOLS
     nhUse(glyph);
@@ -705,25 +705,22 @@ set_symhandling(char *handling, int which_set)
 int
 load_symset(const char *s, int which_set)
 {
-    struct customization_detail *colors = take_default_colors(which_set);
-    boolean loaded;
-
     clear_symsetentry(which_set, TRUE);
 
     if (gs.symset[which_set].name)
         free((genericptr_t) gs.symset[which_set].name);
     gs.symset[which_set].name = dupstr(s);
 
-    loaded = (read_sym_file(which_set) != 0);
-    if (!loaded)
-        clear_symsetentry(which_set, TRUE);
-    return_default_colors(which_set, colors);
-    if (loaded) {
+    if (read_sym_file(which_set)) {
         switch_symbols(TRUE);
         apply_customizations(gc.currentgraphics,
                              do_custom_symbols | do_custom_colors);
+    } else {
+        clear_symsetentry(which_set, TRUE);
+        reset_customcolors(); /* the player's own are still good */
+        return 0;
     }
-    return loaded;
+    return 1;
 }
 
 void
@@ -886,7 +883,7 @@ parsesymbols(char *opts, int which_set)
                 int glyph;
 
                 Snprintf(buf, sizeof buf, "%s:%s", opts, strval);
-                glyphrep_to_custom_map_entries(buf, &glyph);
+                glyphrep_to_custom_map_entries(buf, &glyph, TRUE);
             } else {
                     val = sym_val(strval);
                     if (which_set == ROGUESET)
@@ -1221,6 +1218,7 @@ do_symset(boolean rogueflag)
             ready_to_switch = TRUE;
         } else {
             clear_symsetentry(which_set, TRUE);
+            reset_customcolors();
             return TRUE;
         }
     }
@@ -1234,8 +1232,9 @@ do_symset(boolean rogueflag)
         assign_graphics(ROGUESET);
     else if (!rogueflag)
         assign_graphics(PRIMARYSET);
-    apply_customizations(rogueflag ? ROGUESET : PRIMARYSET,
-                         (do_custom_symbols | do_custom_colors));
+    /* clearing either set has emptied glyphmap[], which holds the primary
+       set's customizations and the player's */
+    reset_customcolors();
     preference_update("symset");
     return TRUE;
 }
