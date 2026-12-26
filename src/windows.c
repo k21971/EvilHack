@@ -2918,8 +2918,11 @@ add_menu(
     }
 
     if (iflags.use_menu_color) {
-        if ((itemflags & MENU_ITEMFLAGS_SKIPMENUCOLORS) == 0)
-            (void) get_menu_coloring(str, &color, &attr);
+        if ((itemflags & MENU_ITEMFLAGS_SKIPMENUCOLORS) == 0
+            && get_menu_coloring(str, &color, &attr)) {
+            /* the player's own rule colors the whole line */
+            itemflags &= ~MENU_ITEMFLAGS_COLORBRACKETS;
+        }
     }
     /* this is the only function that cared about this flag; remove it now */
     itemflags &= ~MENU_ITEMFLAGS_SKIPMENUCOLORS;

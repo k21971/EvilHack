@@ -2881,7 +2881,7 @@ doorder(void)
             currently_set ? "active" : "inactive");
     add_menu(win, &nul_glyphinfo, &any, 'b', 0, ATR_NONE,
              currently_set ? CLR_BRIGHT_GREEN : CLR_ORANGE, buf,
-             MENU_ITEMFLAGS_NONE);
+             MENU_ITEMFLAGS_COLORBRACKETS);
 
     any.a_int = 3;
     currently_set = (EDOG(mtmp)->petstrat & PETSTRAT_NOAPPORT) != 0;
@@ -2889,7 +2889,7 @@ doorder(void)
             currently_set ? "active" : "inactive");
     add_menu(win, &nul_glyphinfo, &any, 'c', 0, ATR_NONE,
              currently_set ? CLR_BRIGHT_GREEN : CLR_ORANGE, buf,
-             MENU_ITEMFLAGS_NONE);
+             MENU_ITEMFLAGS_COLORBRACKETS);
 
     any.a_int = 4;
     currently_set = (EDOG(mtmp)->petstrat & PETSTRAT_NODROP) != 0;
@@ -2897,7 +2897,7 @@ doorder(void)
             currently_set ? "active" : "inactive");
     add_menu(win, &nul_glyphinfo, &any, 'd', 0, ATR_NONE,
              currently_set ? CLR_BRIGHT_GREEN : CLR_ORANGE, buf,
-             MENU_ITEMFLAGS_NONE);
+             MENU_ITEMFLAGS_COLORBRACKETS);
 
     any.a_int = 5;
     add_menu(win, &nul_glyphinfo, &any, 'e', 0, ATR_NONE, NO_COLOR,
@@ -2915,7 +2915,7 @@ doorder(void)
                 currently_set ? "active" : "inactive");
         add_menu(win, &nul_glyphinfo, &any, 'g', 0, ATR_NONE,
                  currently_set ? CLR_BRIGHT_GREEN : CLR_ORANGE, buf,
-                 MENU_ITEMFLAGS_NONE);
+                 MENU_ITEMFLAGS_COLORBRACKETS);
 
         any.a_int = 8;
         add_menu(win, &nul_glyphinfo, &any, 'h', 0, ATR_NONE, NO_COLOR,
@@ -2934,7 +2934,7 @@ doorder(void)
                 currently_set ? "active" : "inactive");
         add_menu(win, &nul_glyphinfo, &any, 'j', 0, ATR_NONE,
                  currently_set ? CLR_BRIGHT_GREEN : CLR_ORANGE, buf,
-                 MENU_ITEMFLAGS_NONE);
+                 MENU_ITEMFLAGS_COLORBRACKETS);
 
         any.a_int = 11;
         currently_set = (EDOG(mtmp)->petstrat & PETSTRAT_COWED) != 0;
@@ -2942,7 +2942,7 @@ doorder(void)
                 currently_set ? "active" : "inactive");
         add_menu(win, &nul_glyphinfo, &any, 'k', 0, ATR_NONE,
                  currently_set ? CLR_BRIGHT_GREEN : CLR_ORANGE, buf,
-                 MENU_ITEMFLAGS_NONE);
+                 MENU_ITEMFLAGS_COLORBRACKETS);
 
         any.a_int = 12;
         currently_set = (EDOG(mtmp)->petstrat & PETSTRAT_IGNORETRAPS) != 0;
@@ -2950,7 +2950,7 @@ doorder(void)
                 currently_set ? "active" : "inactive");
         add_menu(win, &nul_glyphinfo, &any, 'l', 0, ATR_NONE,
                  currently_set ? CLR_BRIGHT_GREEN : CLR_ORANGE, buf,
-                 MENU_ITEMFLAGS_NONE);
+                 MENU_ITEMFLAGS_COLORBRACKETS);
     }
 
     /* Expert skill required for these advanced orders */
@@ -2961,7 +2961,7 @@ doorder(void)
                 currently_set ? "active" : "inactive");
         add_menu(win, &nul_glyphinfo, &any, 'm', 0, ATR_NONE,
                  currently_set ? CLR_BRIGHT_GREEN : CLR_ORANGE, buf,
-                 MENU_ITEMFLAGS_NONE);
+                 MENU_ITEMFLAGS_COLORBRACKETS);
 
         any.a_int = 14;
         add_menu(win, &nul_glyphinfo, &any, 'n', 0, ATR_NONE, NO_COLOR,
@@ -2973,7 +2973,7 @@ doorder(void)
                 currently_set ? "active" : "inactive");
         add_menu(win, &nul_glyphinfo, &any, 'o', 0, ATR_NONE,
                  currently_set ? CLR_BRIGHT_GREEN : CLR_ORANGE, buf,
-                 MENU_ITEMFLAGS_NONE);
+                 MENU_ITEMFLAGS_COLORBRACKETS);
     }
 
     Sprintf(buf, "What do you want %s to do?", mon_nam(mtmp));

@@ -1201,15 +1201,18 @@ set_item_state(
     tty_menu_item *item)
 {
     char ch = item->selected ? (item->count == -1L ? '+' : '#') : '-';
+    /* a color for the text inside [] isn't for the selection mark */
+    int color = ((item->itemflags & MENU_ITEMFLAGS_COLORBRACKETS) != 0)
+                    ? NO_COLOR : item->color;
 
     HUPSKIP();
     tty_curs(window, 4, lineno);
     term_start_attr(item->attr);
-    if (item->color != NO_COLOR)
-        term_start_color(item->color);
+    if (color != NO_COLOR)
+        term_start_color(color);
     (void) putchar(ch);
     ttyDisplay->curx++;
-    if (item->color != NO_COLOR)
+    if (color != NO_COLOR)
         term_end_color();
     term_end_attr(item->attr);
 }
@@ -1441,7 +1444,8 @@ process_menu_window(winid window, struct WinDesc *cw)
                 page_end = cw->plist[curr_page + 1];
                 for (page_lines = 0, curr = page_start; curr != page_end;
                      page_lines++, curr = curr->next) {
-                    int attr, color = NO_COLOR;
+                    int attr, color = NO_COLOR, bracket_color = NO_COLOR;
+                    boolean in_brackets = FALSE;
 
                     if (curr->selector)
                         *rp++ = curr->selector;
@@ -1455,6 +1459,12 @@ process_menu_window(winid window, struct WinDesc *cw)
 
                     attr = curr->attr;
                     color = curr->color;
+                    if ((curr->itemflags & MENU_ITEMFLAGS_COLORBRACKETS)
+                        != 0) {
+                        /* the color is for the text inside [] only */
+                        bracket_color = color;
+                        color = NO_COLOR;
+                    }
 
                     /* which character to start attribute highlighting;
                        whole line for headers and such, after the selector
@@ -1504,9 +1514,23 @@ process_menu_window(winid window, struct WinDesc *cw)
                             (void) putchar(curr->glyphinfo.ttychar);
                             toggle_menu_attr(FALSE, gcolor, ATR_NONE);
                         } else {
+                            if (in_brackets && *cp == ']') {
+                                in_brackets = FALSE;
+                                /* this ends the attribute as well */
+                                term_end_color();
+                                if (attr != ATR_NONE)
+                                    term_start_attr(attr);
+                            }
                             (void) putchar(*cp);
+                            if (bracket_color != NO_COLOR && !in_brackets
+                                && n >= attr_n && *cp == '[') {
+                                in_brackets = TRUE;
+                                term_start_color(bracket_color);
+                            }
                         }
                     } /* for *cp */
+                    if (in_brackets) /* the line was cut off before the ']' */
+                        term_end_color();
                     if (n > attr_n && (color != NO_COLOR || attr != ATR_NONE))
                         toggle_menu_attr(FALSE, color, attr);
                 } /* if npages > 0 */

@@ -126,6 +126,12 @@ staticfn void lookaround_known_room(coordxy, coordxy);
 #if defined(__BORLANDC__) && !defined(_WIN32)
 extern void show_borlandc_stats(winid);
 #endif
+#ifdef TTY_GRAPHICS
+extern void tty_show_colors(void); /* wintty.h */
+#endif
+#ifdef CURSES_GRAPHICS
+extern void curses_show_colors(void); /* wincurs.h */
+#endif
 staticfn boolean accept_menu_prefix(const struct ext_func_tab *);
 staticfn void reset_cmd_vars(boolean);
 
@@ -1325,16 +1331,12 @@ doshowcolors(void)
 
 #ifdef TTY_GRAPHICS
     if (WINDOWPORT(tty)) {
-        extern void tty_show_colors(void); /* wintty.h */
-
         tty_show_colors();
         shown = TRUE;
     }
 #endif
 #ifdef CURSES_GRAPHICS
     if (WINDOWPORT(curses)) {
-        extern void curses_show_colors(void); /* wincurs.h */
-
         curses_show_colors();
         shown = TRUE;
     }

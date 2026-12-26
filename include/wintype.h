@@ -207,6 +207,10 @@ struct menucmd_map {
 #define MENU_ITEMFLAGS_SELECTED       0x0000001U
 #define MENU_ITEMFLAGS_SKIPINVERT     0x0000002U
 #define MENU_ITEMFLAGS_SKIPMENUCOLORS 0x0000004U
+/* EvilHack: the entry's color is meant for the text inside [] only; tty and
+   curses honor it, other window ports color the whole line. The value is set
+   apart from the ones above to stay clear of new ones from upstream */
+#define MENU_ITEMFLAGS_COLORBRACKETS  0x0000100U
 
 /* 5.0+ enhanced menu flags that not all window ports are likely to
  * support initially.

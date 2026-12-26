@@ -86,6 +86,8 @@ static void menu_win_size(nhmenu *menu) NONNULLARG1;
 static nhmenu_item *get_menuitem_y(WINDOW *win UNUSED, nhmenu *menu,
                                         int page_num, int liney) NONNULLARG12;
 #endif /*NCURSES_MOUSE_VERSION*/
+static void menu_put_brackets(WINDOW *win, const char *str, int color,
+                              int attr, boolean *in_brackets) NONNULLPTRS;
 static void menu_display_page(WINDOW *win, nhmenu *menu, int page_num,
                               char *, char *) NONNULLARG12;
 static int menu_get_selections(WINDOW *win, nhmenu *menu,
@@ -1311,6 +1313,43 @@ get_menuitem_y(
 }
 #endif /*NCURSES_MOUSE_VERSION*/
 
+/* Write one line of a menu entry at the cursor, with 'color' on the text
+   inside [] only; 'in_brackets' carries over to the entry's next line */
+
+static void
+menu_put_brackets(
+    WINDOW *win,
+    const char *str,
+    int color,
+    int attr, /* the entry's own attribute, already turned on */
+    boolean *in_brackets)
+{
+    int len;
+    boolean colored;
+
+    while (*str) {
+        colored = *in_brackets;
+        len = (int) strcspn(str, colored ? "]" : "[");
+        if (str[len]) {
+            *in_brackets = !colored;
+            if (!colored)
+                len++; /* the '[' itself is not colored */
+        }
+        if (len > 0) {
+            if (colored)
+                curses_menu_color_attr(win, color, NONE, ON);
+            waddnstr(win, str, len);
+            if (colored) {
+                curses_menu_color_attr(win, color, NONE, OFF);
+                /* that can end bold or inverse as well */
+                if (attr != A_NORMAL)
+                    wattron(win, attr);
+            }
+            str += len;
+        }
+    }
+}
+
 /* Displays menu selections in the given window */
 
 extern color_attr curses_menu_promptstyle; /*cursmain.c */
@@ -1326,8 +1365,8 @@ menu_display_page(
     nhmenu_item *menu_item_ptr;
     int count, curletter, entry_cols, start_col, num_lines;
     char *tmpstr;
-    boolean first_accel = TRUE;
-    int color = NO_COLOR, attr;
+    boolean first_accel = TRUE, in_brackets;
+    int color = NO_COLOR, attr, bracket_color;
 
     /* letters assigned to entries on current page */
     if (selectors)
@@ -1435,6 +1474,13 @@ menu_display_page(
 	color = menu_item_ptr->color;
         if (color == NO_COLOR)
             color = NONE;
+        bracket_color = NONE;
+        in_brackets = FALSE;
+        if ((menu_item_ptr->itemflags & MENU_ITEMFLAGS_COLORBRACKETS) != 0) {
+            /* the color is for the text inside [] only */
+            bracket_color = color;
+            color = NONE;
+        }
 	attr = menu_item_ptr->attr;
 	/* attr is already a curses attr (A_ not ATR_) */
 	if (color != NONE || attr != A_NORMAL)
@@ -1448,8 +1494,15 @@ menu_display_page(
             if (menu_item_ptr->str && *menu_item_ptr->str) {
                 tmpstr = curses_break_str(menu_item_ptr->str,
                                           entry_cols, count + 1);
-                mvwprintw(win, menu_item_ptr->line_num + count + 1, start_col,
-                          "%s", tmpstr);
+                if (bracket_color != NONE) {
+                    wmove(win, menu_item_ptr->line_num + count + 1,
+                          start_col);
+                    menu_put_brackets(win, tmpstr, bracket_color, attr,
+                                      &in_brackets);
+                } else {
+                    mvwprintw(win, menu_item_ptr->line_num + count + 1,
+                              start_col, "%s", tmpstr);
+                }
                 free(tmpstr);
             }
         }

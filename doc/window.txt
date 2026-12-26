@@ -395,6 +395,9 @@ add_menu(windid window, glyphinfo, const anything identifier, char accelerator,
                 -- clr is color and is one of the NetHack CLR_ defines.
                 -- str is a pointer to the menu item text.
 		-- itemflags on this item (such as MENU_ITEMFLAGS_SELECTED etc.).
+		   With MENU_ITEMFLAGS_COLORBRACKETS, clr is meant for the
+		   text inside [] only.  A window-port that can't do that
+		   may color the whole line.
 
 end_menu(window, prompt)
 		-- Stop adding entries to the menu and flushes the window
