@@ -56,6 +56,7 @@ to_custom_symset_entry_callback(
     struct find_struct *findwhat)
 {
     int idx = gs.symset_which_set;
+    const char *set_name;
 #ifdef ENHANCED_SYMBOLS
     uint8 utf8str[6] = { 0, 0, 0, 0, 0, 0 };
     int uval = 0;
@@ -65,37 +66,21 @@ to_custom_symset_entry_callback(
         *findwhat->extraval = glyph;
 
     assert(idx >= 0 && idx < NUM_GRAPHICS);
+    /* the default symbols have no symset; a player's entry is kept all the
+       same, since the symset can be picked later */
+    set_name = gs.symset[idx].name ? gs.symset[idx].name : "default";
 #ifdef ENHANCED_SYMBOLS
     if (findwhat->unicode_val)
         uval = unicode_val(findwhat->unicode_val);
     if (uval && unicodeval_to_utf8str(uval, utf8str, sizeof utf8str)) {
-        /* presently the customizations are affiliated with a particular
-         * symset but if we don't have any symset context, ignore it for now
-         * in order to avoid a segfault.
-         * FIXME:
-         * One future idea might be to store the U+ entries under "UTF8"
-         * and apply those customizations to any current symset if it has
-         * a UTF8 handler. Similar approach for unaffiliated glyph/symbols
-         * non-UTF color customizations
-         */
-        if (gs.symset[idx].name) {
-            add_custom_urep_entry(gs.symset[idx].name, glyph, uval,
-                              utf8str, gs.symset_which_set,
-                              findwhat->from_options);
-        } else {
-            static int glyphnag = 0;
-
-            if (!glyphnag++)
-                config_error_add("Unimplemented customization feature,"
-                                 " ignoring for now");
-        }
+        /* drawn while a symset with a UTF8 handler is in use, see
+           apply_customizations() */
+        add_custom_urep_entry(set_name, glyph, uval, utf8str,
+                              gs.symset_which_set, findwhat->from_options);
     }
 #endif
     if (findwhat->color) {
-        /* a color works with the default symbols too, which have no symset */
-        add_custom_nhcolor_entry(gs.symset[idx].name ? gs.symset[idx].name
-                                                     : "default",
-                                 glyph, findwhat->color,
+        add_custom_nhcolor_entry(set_name, glyph, findwhat->color,
                                  gs.symset_which_set,
                                  findwhat->from_options);
     }
@@ -177,7 +162,39 @@ glyphrep_to_custom_map_entries(
     to_custom_symbol_find.extraval = glyphptr;
     to_custom_symbol_find.from_options = from_options;
     to_custom_symbol_find.callback = to_custom_symset_entry_callback;
+
+    /* the player is told what is wrong with a line of theirs; when one of
+       its two values is good, that one still counts */
+    if (from_options) {
+#ifdef ENHANCED_SYMBOLS
+        uint8 utf8str[6];
+        int uval = c_unicode ? unicode_val(c_unicode) : 0;
+
+        if (c_unicode
+            && (!uval
+                || !unicodeval_to_utf8str(uval, utf8str, sizeof utf8str))) {
+            config_error_add("Unknown U+ value '%s' for glyph '%s'",
+                             c_unicode, c_glyphname);
+            if (!c_colorval)
+                return 0;
+            c_unicode = 0;
+        }
+#endif
+        if (c_colorval && !to_custom_symbol_find.color) {
+            config_error_add("Unknown color '%s' for glyph '%s'",
+                             c_colorval, c_glyphname);
+            if (!c_unicode)
+                return 0;
+        }
+        if (!c_unicode && !c_colorval) {
+            config_error_add("No U+ value or color for glyph '%s'",
+                             c_glyphname);
+            return 0;
+        }
+    }
     reslt = glyph_find_core(c_glyphname, &to_custom_symbol_find);
+    if (!reslt && from_options)
+        config_error_add("Unknown glyph name '%s'", c_glyphname);
     return reslt;
 }
 

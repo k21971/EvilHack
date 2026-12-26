@@ -685,8 +685,10 @@ parseoptions(
 #endif
 
     if (!got_match) {
-        /* Is it a symbol? */
-        if (strstr(opts, "S_") == opts && parsesymbols(opts, PRIMARYSET)) {
+        /* Is it a symbol? When the rc file is read again for one option
+           only, the line and any error in it have been dealt with */
+        if (!config_unmatched_ignored()
+            && strstr(opts, "S_") == opts && parsesymbols(opts, PRIMARYSET)) {
             switch_symbols(TRUE);
             check_gold_symbol();
             optresult = optn_ok;
@@ -1882,6 +1884,9 @@ optfn_glyph(
         gs.symset_which_set = PRIMARYSET;
         if (!glyphrep_to_custom_map_entries(op, &glyph, TRUE))
             return optn_err;
+        /* set in play, it has to reach the map */
+        if (!go.opt_initial)
+            go.opt_reset_customcolors = TRUE;
         return optn_ok;
     }
     if (req == get_val) {
@@ -7799,12 +7804,10 @@ initoptions_finish(void)
         && wc_supported("perm_invent"))
         iflags.perminv_mode = InvOptOn;
 
-#ifdef ENHANCED_SYMBOLS
     if (glyphname_hash_indices_loaded())
         empty_glyphname_hash_indices();
     apply_customizations(gc.currentgraphics,
                          do_custom_symbols | do_custom_colors);
-#endif
     go.opt_initial = FALSE;
     return;
 }

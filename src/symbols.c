@@ -812,7 +812,7 @@ parsesymbols(char *opts, int which_set)
     char *symname, *strval, *ch,
          *first_unquoted_comma = 0, *first_unquoted_colon = 0;
     const struct symparse *symp;
-    boolean is_glyph = FALSE;
+    boolean is_glyph = FALSE, is_uval;
 
     /* a glyph's entry goes to this set, not to the one loaded last */
     gs.symset_which_set = which_set;
@@ -875,15 +875,23 @@ parsesymbols(char *opts, int which_set)
     }
     if (!symp && !is_glyph)
         return FALSE;
-    if (symp) {
-        if (symp->range && symp->range != SYM_CONTROL) {
-            if (gs.symset[which_set].handling == H_UTF8
-                || (lowc(strval[0]) == 'u' && strval[1] == '+')) {
+    is_uval = (lowc(strval[0]) == 'u' && strval[1] == '+');
+    /* a glyph has no plain character of its own */
+    if (is_glyph && !is_uval) {
+        config_error_add("Glyph '%s' needs a U+ value", symname);
+        return TRUE; /* reported; not a reason to drop the entries before it */
+    }
+    if (is_glyph || symp) {
+        if (is_glyph || (symp->range && symp->range != SYM_CONTROL)) {
+            /* a plain character goes to the overrides with a UTF8 symset
+               too; one the set has a U+ value for still shows that */
+            if (is_uval) {
                 char buf[BUFSZ];
                 int glyph;
 
                 Snprintf(buf, sizeof buf, "%s:%s", opts, strval);
-                glyphrep_to_custom_map_entries(buf, &glyph, TRUE);
+                if (!glyphrep_to_custom_map_entries(buf, &glyph, TRUE))
+                    return TRUE; /* has reported why */
             } else {
                     val = sym_val(strval);
                     if (which_set == ROGUESET)
