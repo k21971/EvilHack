@@ -75,6 +75,8 @@ staticfn mapseen *load_mapseen(NHFILE *);
 staticfn void save_mapseen(NHFILE *, mapseen *);
 staticfn mapseen *find_mapseen(d_level *);
 staticfn mapseen *find_mapseen_by_str(const char *);
+staticfn void add_overview_line(winid, const anything *,
+                                const char *) NONNULLPTRS;
 staticfn void print_mapseen(winid, mapseen *, int, int, boolean);
 staticfn boolean interest_mapseen(mapseen *);
 staticfn void count_feat_lastseentyp(mapseen *, coordxy, coordxy);
@@ -3718,6 +3720,65 @@ tunesuffix(
     } while (0)
 #define ADDNTOBUF(nam, var) ADDNTOBUF_CORE(nam, var, FALSE)
 #define ADDNTOBUF_MASS(nam, var) ADDNTOBUF_CORE(nam, var, TRUE)
+
+/* longest line of the overview that fits on 80 columns in every window
+   port, next to the border; and the room a selection letter takes */
+#define OVERVIEW_WIDTH 78
+#define OVERVIEW_LETTER 4
+
+/* Add one line to the overview. A dump gets it whole, with its indentation
+   kept in the HTML one. On the screen a menu may cut a long line off, so
+   the rest of it goes on the next line, two columns further in */
+staticfn void
+add_overview_line(
+    winid win,
+    const anything *id, /* what picking the line returns; 0: can't pick it */
+    const char *line)
+{
+    char buf[BUFSZ];
+    const char *mark;
+    anything any;
+    int lead, letter, pad, room, len;
+
+    any = *id;
+    letter = any.a_void ? OVERVIEW_LETTER : 0;
+    pad = 0;
+    lead = (int) strspn(line, " ");
+    if (lead > OVERVIEW_WIDTH / 2) /* not an indentation */
+        lead = 0;
+    if (!iflags.in_dumplog) {
+        room = OVERVIEW_WIDTH - letter;
+        while ((int) strlen(line) > room) {
+            /* break at the last space that fits, but keep the marker for
+               the hero's level in one piece; spaces that indent the line
+               don't count, nor is there one in a very long word */
+            len = room;
+            mark = strstr(line, " <- You ");
+            if (mark && (int) (mark - line) < len)
+                len = (int) (mark - line);
+            while (len > 0 && line[len] != ' ')
+                --len;
+            if (len <= (pad ? 0 : lead))
+                len = room;
+            Snprintf(buf, sizeof buf, "%*s%.*s", pad, "", len, line);
+            add_menu(win, &nul_glyphinfo, &any, 0, 0, ATR_NONE, NO_COLOR,
+                     buf, MENU_ITEMFLAGS_NONE);
+            line += len;
+            while (*line == ' ')
+                ++line;
+            /* only the first part can be picked and has a letter */
+            any = cg.zeroany;
+            pad = letter + lead + 2;
+            room = OVERVIEW_WIDTH - pad;
+        }
+        if (pad && !*line)
+            return;
+    }
+    Snprintf(buf, sizeof buf, "%*s%s", pad, "", line);
+    add_menu(win, &nul_glyphinfo, &any, 0, 0, ATR_PREFORM, NO_COLOR,
+             buf, MENU_ITEMFLAGS_NONE);
+}
+
 staticfn void
 print_mapseen(
     winid win, mapseen *mptr,
@@ -3800,8 +3861,8 @@ print_mapseen(
     any = cg.zeroany;
     if (final == -1)
         any.a_int = ledger_no(&(mptr->lev)) + 1;
-    add_menu(win, &nul_glyphinfo, &any, 0, 0, ATR_PREFORM, NO_COLOR,
-             buf, MENU_ITEMFLAGS_NONE);
+    add_overview_line(win, &any, buf);
+    any = cg.zeroany; /* the lines below it can't be picked */
 
     if (mptr->flags.forgot)
         return;
@@ -3896,7 +3957,7 @@ print_mapseen(
         buf[i] = highc(buf[i]);
         /* capitalizing it makes it a sentence; terminate with '.' */
         Snprintf(eos(buf), sizeof buf - strlen(buf), "%s", ".");
-        add_menu_str(win, buf);
+        add_overview_line(win, &any, buf);
     }
 
     /* we assume that these are mutually exclusive */
@@ -3937,12 +3998,12 @@ print_mapseen(
         Sprintf(buf, "%sMoloch's Sanctum.", PREFIX);
     }
     if (*buf) {
-        add_menu_str(win, buf);
+        add_overview_line(win, &any, buf);
     }
     /* quest entrance is not mutually-exclusive with bigroom or rogue level */
     if (mptr->flags.quest_summons) {
         Sprintf(buf, "%sSummoned by %s.", PREFIX, ldrname());
-        add_menu_str(win, buf);
+        add_overview_line(win, &any, buf);
     }
 
     /* print out branches */
@@ -3957,7 +4018,7 @@ print_mapseen(
         if (mptr->br->end1_up && !In_endgame(&(mptr->br->end2)))
             Sprintf(eos(buf), ", level %d", depth(&(mptr->br->end2)));
         Strcat(buf, ".");
-        add_menu_str(win, buf);
+        add_overview_line(win, &any, buf);
     }
 
     /* maybe print out bones details */
@@ -3970,7 +4031,7 @@ print_mapseen(
                 ++kncnt;
         if (kncnt) {
             Sprintf(buf, "%s%s", PREFIX, "Final resting place for");
-            add_menu_str(win, buf);
+            add_overview_line(win, &any, buf);
             if (died_here) {
                 /* disclosure occurs before bones creation, so listing dead
                    hero here doesn't give away whether bones are produced */
@@ -3982,13 +4043,13 @@ print_mapseen(
                 (void) strsubst(tmpbuf, " her ", " your ");
                 Snprintf(buf, sizeof(buf), "%s%syou, %s%c", PREFIX, TAB,
                          tmpbuf, --kncnt ? ',' : '.');
-                add_menu_str(win, buf);
+                add_overview_line(win, &any, buf);
             }
             for (bp = mptr->final_resting_place; bp; bp = bp->next) {
                 if (bp->bonesknown || wizard || final > 0) {
                     Sprintf(buf, "%s%s%s, %s%c", PREFIX, TAB, bp->who,
                             bp->how, --kncnt ? ',' : '.');
-                    add_menu_str(win, buf);
+                    add_overview_line(win, &any, buf);
                 }
             }
         }
@@ -3996,6 +4057,8 @@ print_mapseen(
 }
 #endif /* !SFCTOOL */
 #undef OF_INTEREST
+#undef OVERVIEW_WIDTH
+#undef OVERVIEW_LETTER
 #undef ADDNTOBUF
 #undef ADDTOBUF
 
