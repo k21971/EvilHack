@@ -29,6 +29,13 @@
 #define CLR_WHITE 15
 #define CLR_MAX 16
 
+/* the 256-color palette of xterm: 0 to 15 are the colors above, 16 to 231
+   are a 6x6x6 cube and 232 to 255 are shades of gray */
+#define CLR_EXT_MAX 256
+#define IS_EXT_COLOR(c) ((c) >= CLR_MAX && (c) < CLR_EXT_MAX)
+/* iflags.colorcount for 24-bit color */
+#define TRUECOLOR_COUNT 16777216
+
 /* The "half-way" point for tty-based color systems.  This is used in */
 /* the tty color setup code.  (IMHO, it should be removed - dean).    */
 #define BRIGHT 8
@@ -41,44 +48,46 @@
 /* these can be configured */
 #define HI_OBJ CLR_MAGENTA
 #define HI_METAL CLR_CYAN
-#define HI_COPPER CLR_YELLOW
-#define HI_SILVER CLR_GRAY
-#define HI_GOLD CLR_YELLOW
 #define HI_LEATHER CLR_BROWN
-#define HI_CLOTH CLR_BROWN
 #define HI_ORGANIC CLR_BROWN
-#define HI_WOOD CLR_BROWN
+#define HI_LIQUID CLR_BROWN
 #define HI_PAPER CLR_WHITE
-#define HI_GLASS CLR_BRIGHT_CYAN
-#define HI_MINERAL CLR_GRAY
+#define HI_IRON CLR_CYAN
 #define DRAGON_SILVER CLR_BRIGHT_CYAN
 #define HI_ZAP CLR_BRIGHT_BLUE
 
-/* EvilHack color aliases for materials and monster families. On the
- * 3.6 tree these are 256-color palette indices; until the customcolor
- * registry ports, each stands in as the base-16 color that EvilHack's
- * own map_color_256to16() fallback resolves it to */
-#define HI_WAX CLR_WHITE
-#define HI_VEGGY CLR_BROWN
-#define HI_FLESH CLR_ORANGE
-#define HI_SPIDER_SILK CLR_WHITE
-#define HI_BONE CLR_WHITE
-#define HI_DRAGON_HIDE CLR_RED
-#define HI_STEEL CLR_GRAY
-#define HI_BRONZE CLR_BROWN
-#define HI_PLATINUM CLR_WHITE
-#define HI_MITHRIL CLR_GRAY
-#define HI_ADAMANTINE CLR_BLACK
-#define HI_PLASTIC CLR_YELLOW
-#define HI_GEMSTONE CLR_RED
-#define HI_LIQUID CLR_BROWN
-#define HI_IRON CLR_CYAN
-#define HI_MPLAYER CLR_YELLOW
-#define HI_ORANGE CLR_ORANGE
-#define HI_PURPLE CLR_MAGENTA
-#define HI_TREE CLR_BRIGHT_GREEN
-#define HI_PLANT CLR_BROWN
-#define HI_WATER CLR_BRIGHT_BLUE
+/* EvilHack's colors for materials, from the 256-color palette;
+   obj_color_fallback() in display.c has the ones drawn in their place
+   where only sixteen are available */
+#define HI_WAX 229         /* lemon chiffon */
+#define HI_VEGGY 64        /* olive green */
+#define HI_FLESH 167       /* indian red */
+#define HI_CLOTH 180       /* medium burlywood */
+#define HI_SPIDER_SILK 253 /* very light gray */
+#define HI_WOOD 94         /* dark goldenrod */
+#define HI_BONE 230        /* cornsilk */
+#define HI_DRAGON_HIDE 52  /* dark maroon */
+#define HI_STEEL 67        /* steel blue */
+#define HI_COPPER 166      /* rust */
+#define HI_BRONZE 172      /* dark orange */
+#define HI_SILVER 249      /* silver */
+#define HI_GOLD 220        /* gold */
+#define HI_PLATINUM 254    /* near white */
+#define HI_MITHRIL 110     /* light steel blue */
+#define HI_ADAMANTINE 236  /* dark gray */
+#define HI_PLASTIC 156     /* pale green */
+#define HI_GLASS 195       /* azure */
+#define HI_GEMSTONE 196    /* bright red */
+#define HI_MINERAL 244     /* gray */
+
+/* and for some kinds of monsters; mon_color_fallback() has the ones for
+   sixteen colors */
+#define HI_MPLAYER 228 /* player monsters */
+#define HI_ORANGE 208  /* orange fur or scales */
+#define HI_PURPLE 93   /* purple creatures */
+#define HI_TREE 76     /* tree creatures */
+#define HI_PLANT 106   /* plants */
+#define HI_WATER 27    /* aquatic or blue */
 
 #define NH_BASIC_COLOR  0x1000000
 #define NH_ALTPALETTE   0x2000000

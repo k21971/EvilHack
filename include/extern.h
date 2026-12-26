@@ -415,6 +415,7 @@ extern void rcfile_only_some_mswin_options(void);
 
 /* ### coloratt.c ### */
 
+extern const char *const color_sample_names[CLR_MAX];
 extern char *color_attr_to_str(color_attr *);
 extern boolean color_attr_parse_str(color_attr *, char *);
 extern int32 colortable_to_int32(const struct nethack_color *);
@@ -438,6 +439,9 @@ extern boolean closest_color(uint32_t lcolor, uint32_t *closecolor, uint16 *clri
 extern int color_distance(uint32_t, uint32_t);
 extern boolean onlyhexdigits(const char *buf);
 extern uint32 get_nhcolor_from_256_index(int idx);
+extern int map_color_256to16(int);
+extern void set_map_palettecolor(glyph_map *, int) NONNULLARG1;
+extern int glyphinfo_color(const glyph_info *) NONNULLARG1;
 #ifdef CHANGE_COLOR
 extern int count_alt_palette(void);
 extern int alternative_palette(char *);
@@ -721,6 +725,8 @@ extern void xy_set_wall_state(coordxy, coordxy);
 extern void set_wall_state(void);
 extern void unset_seenv(struct rm *, coordxy, coordxy, coordxy, coordxy);
 extern int warning_of(struct monst *) NONNULLARG1;
+extern int obj_color_fallback(int);
+extern int mon_color_fallback(int, int);
 extern void map_glyphinfo(coordxy, coordxy, int, unsigned, glyph_info *) NONNULLPTRS;
 extern void material_glyphinfo(struct obj *, glyph_info *) NONNULLPTRS;
 extern void reset_glyphmap(enum glyphmap_change_triggers trigger);
@@ -1337,6 +1343,9 @@ extern int add_custom_urep_entry(const char *symset_name, int glyphidx,
 extern int add_custom_nhcolor_entry(const char *customization_name,
                                     int glyphidx, uint32 nhcolor,
                                     enum graphics_sets which_set) NONNULLARG1;
+extern struct customization_detail *take_default_colors(enum graphics_sets);
+extern void return_default_colors(enum graphics_sets,
+                                  struct customization_detail *);
 struct customization_detail *find_matching_customization(
                                              const char *customization_name,
                                              enum customization_types custtype,
@@ -4439,6 +4448,8 @@ extern void dump_close_log(void);
 extern void dump_redirect(boolean);
 extern void dump_forward_putstr(winid, int, const char*, int) NONNULLARG3;
 extern int has_color(int);
+extern int port_color(int);
+extern unsigned long *port_cond_hilites(void) NONNULL;
 extern int glyph2ttychar(int);
 extern int glyph2symidx(int);
 extern char *encglyph(int);

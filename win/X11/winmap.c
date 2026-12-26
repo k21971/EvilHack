@@ -1782,7 +1782,6 @@ X11_make_gc(
     boolean cur_inv = inverted;
     GC ggc;
 
-#ifdef ENHANCED_SYMBOLS
     if ((color & NH_ENHANCED_COLOR) != 0) {
         /* We need a new GC */
         if ((color & NH_INVERSE_COLOR) != 0) {
@@ -1819,9 +1818,7 @@ X11_make_gc(
         } else {
             ggc = (cur_inv ? text_map->inv_copy_gc : text_map->copy_gc);
         }
-    } else
-#endif
-    {
+    } else {
         uint32 nhcolor = COLORVAL(color); /* strip flag bits */
 
         if (nhcolor >= CLR_MAX) {
@@ -1842,12 +1839,10 @@ X11_make_gc(
 static void
 X11_free_gc(struct xwindow *wp, GC ggc, X11_color color)
 {
-#ifdef ENHANCED_SYMBOLS
     if ((color & NH_ENHANCED_COLOR) != 0 && iflags.use_color) {
         /* X11_make_gc allocated a new GC */
         XtReleaseGC(wp->w, ggc);
     }
-#endif
 }
 
 static void

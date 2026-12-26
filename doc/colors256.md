@@ -383,7 +383,8 @@ MENUCOLOR="uncursed"=100&bold
 
 ## Tips
 
-- To see all 256 colors in your terminal, run:
+- To see all 256 colors in your terminal, use the `#showcolors`
+  command in the game, or run:
   ```
   for i in $(seq 0 255); do
     printf "\033[38;5;%dm%4d " $i $i

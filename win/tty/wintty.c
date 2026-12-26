@@ -1496,7 +1496,7 @@ process_menu_window(winid window, struct WinDesc *cw)
                         } else if (n == 2 && curr->identifier.a_void != 0
                                    && show_obj_syms
                                    && curr->glyphinfo.glyph != NO_GLYPH) {
-                            int gcolor = curr->glyphinfo.gm.sym.color;
+                            int gcolor = glyphinfo_color(&curr->glyphinfo);
 
                             /* tty_print_glyph could be used, but is overkill
                                and requires referencing the cursor location */
@@ -4104,6 +4104,8 @@ tty_print_glyph(
                                       glyphinfo->gm.color256idx);
                 ttyDisplay->colorflags = 0;
                 colordone = TRUE;
+                /* the closest basic color, for the test below */
+                color = map_color_256to16(glyphinfo->gm.color256idx);
             }
         }
         if (!colordone) {
@@ -4123,7 +4125,7 @@ tty_print_glyph(
        into it, so that one falls through to inverse below */
     if (framecolor == NO_COLOR && (special & MG_STAIRS) != 0
         && iflags.hilite_hidden_stairs
-        && (colordone || color % BRIGHT != CLR_RED))
+        && color % BRIGHT != CLR_RED)
         framecolor = CLR_RED;
     if (iflags.use_color && framecolor != NO_COLOR) {
         ttyDisplay->framecolor = framecolor;
@@ -5200,7 +5202,7 @@ condcolor(long bm, unsigned long *bmarray)
     int i;
 
     if (bm && bmarray)
-        for (i = 0; i < CLR_MAX; ++i) {
+        for (i = 0; i < CLR_EXT_MAX; ++i) {
             if ((bm & bmarray[i]) != 0)
                 return i;
         }
@@ -5590,6 +5592,169 @@ render_status(void)
 #undef StatusRows
 
 #endif /* STATUS_HILITES */
+
+/* one line of text for tty_show_colors(), cut off at the right edge */
+static void
+colors_text(int row, const char *str)
+{
+    char buf[BUFSZ];
+
+    Snprintf(buf, sizeof buf, "%s", str);
+    if ((int) strlen(buf) >= ttyDisplay->cols)
+        buf[ttyDisplay->cols - 1] = '\0';
+    tty_curs(BASE_WINDOW, 1, row);
+    xputs(buf);
+    ttyDisplay->curx += (int) strlen(buf);
+}
+
+/* a blank in inverse video, filled with the color that has been started */
+static void
+colors_cell(void)
+{
+    (void) putchar(' ');
+    ttyDisplay->curx++;
+}
+
+/* the color wheel at full strength, for 0 to 359 degrees */
+static uint32
+hue_to_rgb(int hue)
+{
+    int up = (hue % 60) * 255 / 60, down = 255 - up;
+
+    switch (hue / 60) {
+    case 0: /* red to yellow */
+        return 0xff0000 | (up << 8);
+    case 1: /* yellow to green */
+        return 0x00ff00 | (down << 16);
+    case 2: /* green to cyan */
+        return 0x00ff00 | up;
+    case 3: /* cyan to blue */
+        return 0x0000ff | (down << 8);
+    case 4: /* blue to magenta */
+        return 0x0000ff | (up << 16);
+    default: /* magenta to red */
+        return 0xff0000 | down;
+    }
+}
+
+/* the 24-bit part of tty_show_colors(): five rows, starting at 'row' */
+static void
+colors_gradients(int row)
+{
+    static const char *const names[] = {
+        "   Hue:   ", "   Gray:  ", "   Red:   ", "   Green: ", "   Blue:  "
+    };
+    int i, x, v;
+    uint32 rgb, closecolor;
+    uint16 clridx;
+
+    for (i = 0; i < SIZE(names); i++) {
+        colors_text(row + i, names[i]);
+        term_start_attr(ATR_INVERSE);
+        for (x = 0; x < 65; x++) {
+            v = x * 255 / 64;
+            rgb = (i == 0) ? hue_to_rgb(x * 360 / 65)
+                  : (i == 1) ? (uint32) ((v << 16) | (v << 8) | v)
+                    : (uint32) (v << (8 * (4 - i)));
+            clridx = CLR_MAX;
+            (void) closest_color(rgb, &closecolor, &clridx);
+            term_start_extracolor(rgb, clridx);
+            colors_cell();
+        }
+        term_end_attr(ATR_INVERSE);
+        term_end_extracolor();
+    }
+}
+
+/* #showcolors: fill the screen with the basic colors, the 256-color palette
+   and some 24-bit colors, then wait for a key; the caller redraws */
+void
+tty_show_colors(void)
+{
+    const char *envterm = nh_getenv("TERM"),
+               *colorterm = nh_getenv("COLORTERM");
+    char buf[BUFSZ];
+    int row = 0, i, j, x;
+
+    if (ttyDisplay->rows < 23 || ttyDisplay->cols < 76) {
+        pline("Your screen is too small for that.");
+        return;
+    }
+    term_clear_screen();
+
+    /* the player's environment can be of any length */
+    Snprintf(buf, sizeof buf, "  TERM = %.100s  COLORTERM = %.100s",
+             envterm ? envterm : "(unset)",
+             colorterm ? colorterm : "(unset)");
+    colors_text(row++, buf);
+    Sprintf(buf, "  Colors in use: %s",
+            (iflags.colorcount > CLR_EXT_MAX) ? "24-bit"
+            : (iflags.colorcount == CLR_EXT_MAX) ? "256"
+              : "the basic ones");
+    colors_text(row++, buf);
+    row++;
+
+    colors_text(row++, "  The basic colors, 0 to 7 and 8 to 15:");
+    for (i = 0; i < CLR_MAX; i += 8) {
+        /* characters and not filled cells: the default color has no value */
+        colors_text(row++, "   ");
+        for (x = 0; x < 8; x++) {
+            term_start_color(i + x);
+            for (j = 0; j < 7; j++) {
+#ifdef ENHANCED_SYMBOLS
+                if ((tty_procs.wincap2 & WC2_U_UTF8STR)
+                    && SYMHANDLING(H_UTF8)) {
+                    uint8 block[] = { 0xe2, 0x96, 0x88, 0 }; /* U+2588 */
+
+                    g_pututf8(block);
+                } else
+#endif
+                    (void) putchar('#');
+                ttyDisplay->curx++;
+            }
+            term_end_color();
+            colors_cell();
+        }
+        Strcpy(buf, "   ");
+        for (x = 0; x < 8; x++)
+            Sprintf(eos(buf), "%-8.7s", color_sample_names[i + x]);
+        colors_text(row++, buf);
+    }
+    Sprintf(buf, "   (black is dark gray with use_darkgray, else blue;"
+                 " it is %s now)",
+            iflags.wc2_darkgray ? "on" : "off");
+    colors_text(row++, buf);
+    row++;
+
+    if (iflags.colorcount < CLR_EXT_MAX) {
+        colors_text(row++, "  This terminal does not have the 256-color"
+                           " palette; the closest basic color is");
+        colors_text(row++, "  used for a number above 15.");
+    } else {
+        colors_text(row++, "  The 256-color palette, 16 to 231 in rows of"
+                           " 72, and the grays 232 to 255:");
+        for (i = CLR_MAX; i < CLR_EXT_MAX; i += 72) {
+            colors_text(row++, "   ");
+            term_start_attr(ATR_INVERSE);
+            for (j = i; j < i + 72 && j < CLR_EXT_MAX; j++) {
+                term_start_color(j);
+                colors_cell();
+                if (i >= 232)
+                    colors_cell();
+            }
+            term_end_attr(ATR_INVERSE);
+            term_end_color();
+        }
+        row++;
+        colors_text(row++, (iflags.colorcount > CLR_EXT_MAX)
+                    ? "  24-bit colors:"
+                    : "  24-bit colors, drawn as the closest of the palette:");
+        colors_gradients(row);
+        row += 5;
+    }
+    colors_text(row, "  --Press any key to return--");
+    (void) tty_nhgetch();
+}
 
 #if defined(USER_SOUNDS) && defined(TTY_SOUND_ESCCODES)
 void

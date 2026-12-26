@@ -513,6 +513,8 @@ term_start_raw_bold(void)
 void
 term_start_color(int color)
 {
+    if (IS_EXT_COLOR(color))
+        color = map_color_256to16(color);
     if (color >= 0 && color < CLR_MAX) {
         _mt_set_colors(_mt_colors[color]);
     }

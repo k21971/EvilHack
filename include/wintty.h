@@ -271,6 +271,7 @@ extern void tty_print_glyph(winid, coordxy, coordxy, const glyph_info *,
                             const glyph_info *);
 extern void tty_raw_print(const char *);
 extern void tty_raw_print_bold(const char *);
+extern void tty_show_colors(void);
 extern int tty_nhgetch(void);
 extern int tty_nh_poskey(coordxy *, coordxy *, int *);
 extern void tty_nhbell(void);

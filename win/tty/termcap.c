@@ -23,6 +23,8 @@ void nocmov(int, int);
 void term_start_extracolor(uint32, uint16);
 void term_end_extracolor(void);
 
+static void emit24bit(long mcolor);
+static void emit256(int u256coloridx);
 #if defined(TERMLIB)
 #if (!defined(UNIX) || !defined(TERMINFO)) && !defined(TOS)
 static void analyze_seq(char *, int *, int *);
@@ -945,6 +947,34 @@ typedef struct {
 
 static char nilstring[] = "";
 
+/* how many colors $COLORTERM and $TERM promise, 0 if they don't say; the
+   terminfo entry of a terminal that has 24-bit color often admits to 256
+   colors only. tmux and screen are not in the list, as they have it only
+   if the terminal around them does */
+static uint32
+env_colorcount(void)
+{
+    static const char *const truecolor_terms[] = {
+        "direct", "truecolor", "alacritty", "kitty", "wezterm", "contour",
+        "foot", "mlterm", "mintty", "iTerm", "iterm"
+    };
+    const char *envterm = nh_getenv("TERM"),
+               *colorterm = nh_getenv("COLORTERM");
+    int i;
+
+    if (colorterm
+        && (!strcmp(colorterm, "truecolor") || !strcmp(colorterm, "24bit")))
+        return TRUECOLOR_COUNT;
+    if (envterm) {
+        for (i = 0; i < SIZE(truecolor_terms); i++)
+            if (strstr(envterm, truecolor_terms[i]))
+                return TRUECOLOR_COUNT;
+        if (strstr(envterm, "256color"))
+            return CLR_EXT_MAX;
+    }
+    return (colorterm && *colorterm) ? CLR_EXT_MAX : 0;
+}
+
 static void
 init_hilite(void)
 {
@@ -952,7 +982,8 @@ init_hilite(void)
     char *setf, *scratch;
 
     colors = tgetnum(nhStr("Co"));
-    iflags.colorcount = colors;
+    /* -1 means that the terminal has no color */
+    iflags.colorcount = (colors > 0) ? colors : 0;
 #ifdef NCURSES_VERSION
     /* The standard ncurses terminfo entries that support 24-bit colors
        (*-direct) map the standard 8/16/256 colors onto the beginning
@@ -962,6 +993,14 @@ init_hilite(void)
        take the available indexed colors into consieration. */
     colors = indexed_color_count();
 #endif
+    if (colors >= 8) {
+        uint32 envcolors = iflags.use_truecolor ? TRUECOLOR_COUNT
+                                                : env_colorcount();
+
+        if (iflags.colorcount < envcolors)
+            iflags.colorcount = envcolors;
+    }
+
     int md_len = 0;
 
     if (colors < 8 || !MD || !*MD
@@ -1514,8 +1553,13 @@ term_end_color(void)
 void
 term_start_color(int color)
 {
+    if (IS_EXT_COLOR(color) && iflags.colorcount < CLR_EXT_MAX)
+        color = map_color_256to16(color);
+
     if (color == NO_COLOR)
         xputs(nh_HE); /* inline term_end_color() */
+    else if (IS_EXT_COLOR(color))
+        emit256(color);
     else if (color < CLR_MAX && hilites[color] && *hilites[color])
         xputs(hilites[color]);
 }
@@ -1589,9 +1633,6 @@ tty_change_color(int color, long rgb, int reverse UNUSED)
 #define tcfmtstr256 "\033[38;5;%dm"
 #endif
 
-static void emit24bit(long mcolor);
-static void emit256(int u256coloridx);
-
 static void emit24bit(long mcolor)
 {
     static char tcolorbuf[QBUFSZ];
@@ -1617,7 +1658,12 @@ term_start_extracolor(uint32 customcolor, uint16 color256idx)
 {
     /* color 0 has bit 0x1000000 set */
     long mcolor = (customcolor & 0xFFFFFF);
-    if (iflags.colorcount == 256)
+    long palettecolor
+                = (long) COLORVAL(get_nhcolor_from_256_index(color256idx));
+
+    /* a color of the 256-color palette, as the game's own are, needs no
+       more than that; it also shows if 24-bit color was claimed wrongly */
+    if (iflags.colorcount == CLR_EXT_MAX || mcolor == palettecolor)
         emit256(color256idx);
     else
         emit24bit(mcolor);

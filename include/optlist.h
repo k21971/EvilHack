@@ -861,6 +861,9 @@ static int optfn_##a(int, int, boolean, char *, char *);
     NHOPTB(underline_peacefuls, Map, 0, opt_in, set_in_game,
            Off, Yes, No, No, NoAlias, &iflags.wc2_underline_peacefuls,
            Term_False, "underline peaceful monsters")
+    NHOPTB(use_256color, Map, 0, opt_out, set_in_game,
+           On, Yes, No, No, "use_256colour", &iflags.use_256color,
+           Term_False, "use the 256-color palette in map")
     NHOPTB(use_darkgray, Advanced, 0, opt_out, set_in_config,
            On, Yes, No, No, NoAlias, &iflags.wc2_darkgray, Term_False,
            "use bold black color instead of blue")

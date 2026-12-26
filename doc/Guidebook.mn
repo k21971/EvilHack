@@ -62,7 +62,7 @@
 .ds f0 \*(vr
 .ds f1 \" empty
 .\"DO NOT REMOVE NH_DATESUB .ds f2 Date(%B %-d, %Y)
-.ds f2 December 23, 2026
+.ds f2 December 25, 2026
 .
 .\" A note on some special characters:
 .\" \(lq = left double quote
@@ -1791,6 +1791,11 @@ Default key is \(oq!\(cq.
 Toggle wearing a shield (sword and board) on or off.
 Autocompletes.
 Default key is \(oq{\(cq.
+.lp #showcolors
+Show the basic colors and the 256-color palette the way your terminal
+draws them.
+The numbers can be used for menu colors and status highlights.
+Autocompletes.
 .lp "#showgold"
 Report the gold in your inventory, including gold you know about in
 containers you're carrying.  If you are inside a shop, report any credit
@@ -4199,6 +4204,12 @@ new players if it detects some anticipated mistakes (default on).
 .lp "confirm "
 Have user confirm attacks on pets, shopkeepers, and other
 peaceable creatures (default on).  Persistent.
+.lp customcolors
+Use the colors that the symset and your \f(CRglyph\fP options give to
+individual glyphs (default on).
+.lp customsymbols
+Use the Unicode characters that the symset and your \f(CRglyph\fP options
+give to individual glyphs (default on).
 .lp dark_room
 Show out-of-sight areas of lit rooms (default on).  Persistent.
 .lp "deaf    "
@@ -5433,10 +5444,18 @@ to \fITrue\fP forces
 to be \fIFalse\fP.
 .lp underline_peacefuls
 Underline peaceful monsters shown on the map (default off).
+.lp use_256color
+Color materials, monsters, and terrain from the 256-color palette on
+terminals that have it (default on).
+When off, only the basic colors are used.
 .lp use_darkgray
 Use bold black instead of blue for black glyphs (TTY only).
 .lp use_inverse
 If EvilHack can, it should display inverse when the game specifies it.
+.lp use_truecolor
+Draw the colors of \f(CRglyph\fP options in 24-bit color even if the
+terminal doesn't tell that it can (default off, TTY only).
+Can only be set in the configuration file.
 .lp vary_msgcount
 If EvilHack can, it should display this number of messages at a time in
 the message window.
@@ -5880,6 +5899,10 @@ orange, light-green, yellow, light-blue, light-magenta, light-cyan, and white.
 And \f(CRno-color\fP, the default foreground color, which isn't necessarily
 the same as any of the other colors.
 .lp ""
+A number from 0 to 255 is a color of the 256-color palette.
+The #showcolors command shows them.
+If your terminal doesn't have that palette, the closest basic color is used.
+.lp ""
 Allowed attributes are none, bold, dim, italic, underline, blink, and inverse.
 \(lqNormal\(rq is a synonym for \(lqnone\(rq.
 Note that the platform used may interpret the attributes any way it
@@ -5986,6 +6009,10 @@ Allowed colors are black, red, green, brown, blue, magenta, cyan, gray,
 orange, light-green, yellow, light-blue, light-magenta, light-cyan, and white.
 And \(lqno-color\(rq, the default foreground color on the display, which
 is not necessarily the same as black or white or any of the other colors.
+.pg
+A number from 0 to 255 is a color of the 256-color palette.
+The #showcolors command shows them.
+If your terminal doesn't have that palette, the closest basic color is used.
 .pg
 Allowed attributes are none, bold, dim, underline, italic, blink, and inverse.
 \(lqNormal\(rq is a synonym for \(lqnone\(rq; they should not be used in
@@ -6438,8 +6465,17 @@ or you can use an S_ symbol for a glyphname and store the custom
 representation for all EvilHack glyphs that would map to that
 particular symbol.
 .pg
-You will need to select a symset with a UTF8 handler to enable the
-display of the customizations, such as the Enhanced symset.
+You will need to select a symset with a UTF8 handler, such as Enhanced1,
+to enable the display of the Unicode characters.
+Its line has to come before the glyph lines that give them.
+.pg
+A color by itself works with every symset, and with the default symbols
+too:
+.SD n
+.ft CR
+OPTIONS=glyph:G_pool/0-0-160
+.ft
+.ED
 .hn 2
 Configuring EvilHack for Play by the Blind
 .pg

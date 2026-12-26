@@ -73,6 +73,7 @@ staticfn struct win_choices *win_choices_find(const char *s) NONNULLARG1;
 staticfn void def_raw_print(const char *s) NONNULLARG1;
 staticfn void def_wait_synch(void);
 staticfn boolean get_menu_coloring(const char *, int *, int *) NONNULLPTRS;
+staticfn boolean port_has_palette(void);
 
 #if defined(DUMPLOG) || defined(DUMPHTML)
 staticfn FILE *dump_create_file(const char *) NONNULLARG1;
@@ -91,6 +92,7 @@ staticfn void html_write_tags(FILE *, int, boolean);
 staticfn void html_dump_char(FILE *, char);
 staticfn void html_dump_str(FILE *, const char *);
 staticfn void html_dump_line(FILE *, int, const char *);
+staticfn void html_start_color(int, boolean);
 staticfn void dump_set_color_attr(int, int, boolean);
 staticfn void html_init_sym(void);
 staticfn unsigned mg_hl_attr(unsigned);
@@ -1469,6 +1471,22 @@ dump_end_screendump(void)
         fprintf(dumphtml_file, "%s\n", PREF_E);
 }
 
+/* start a span in one of the 256 colors; the style sheet has a class for
+   each of the basic ones, the rest bring their value along */
+staticfn void
+html_start_color(int color, boolean inverse)
+{
+    if (!IS_EXT_COLOR(color)) {
+        fprintf(dumphtml_file, "<span class=\"nh_%s_%d\">",
+                inverse ? "inv" : "color", color);
+    } else {
+        unsigned long rgb = COLORVAL(get_nhcolor_from_256_index(color));
+
+        fprintf(dumphtml_file, "<span style=\"%scolor:#%06lX;\">",
+                inverse ? "color:#000;background-" : "", rgb);
+    }
+}
+
 /* Status and map highlighting */
 void
 dump_set_color_attr(
@@ -1486,9 +1504,9 @@ dump_set_color_attr(
         if (attrmask & HL_BLINK)
             fprintf(dumphtml_file, BLNK_S);
         if (attrmask & HL_INVERSE)
-            fprintf(dumphtml_file, "<span class=\"nh_inv_%d\">", coloridx);
+            html_start_color(coloridx, TRUE);
         else if (coloridx != NO_COLOR)
-            fprintf(dumphtml_file, "<span class=\"nh_color_%d\">", coloridx);
+            html_start_color(coloridx, FALSE);
         /* ignore HL_DIM */
     } else {
         /* reverse order for nesting */
@@ -1598,12 +1616,12 @@ html_print_glyph(
     if (desc_found)
         fprintf(dumphtml_file, "<div class=\"tooltip\">");
     attr = mg_hl_attr(glyphinfo->gm.glyphflags);
-    /* honor CUSTOMCOLOR: NH50 stores the resolved colour directly in the
-       glyph_map.  A non-zero customcolor with NH_BASIC_COLOR set is just a
-       0-15 override; without it, the low 24 bits are a raw RGB which HTML
-       can render exactly via an inline style. */
+    /* the game's own color from the 256-color palette or the player's own
+       for the glyph: with NH_BASIC_COLOR set it is one of the sixteen basic
+       colors, without it the low 24 bits are an RGB value, which HTML can
+       render exactly by an inline style */
     color = glyphinfo->gm.sym.color;
-    custclr = iflags.customcolors ? glyphinfo->gm.customcolor : 0;
+    custclr = glyphinfo->gm.customcolor;
     if (custclr != 0) {
         if ((custclr & NH_BASIC_COLOR) != 0)
             color = (int) COLORVAL(custclr);
@@ -1729,7 +1747,7 @@ condcolor(
     int i;
 
     if (bm && bmarray)
-        for (i = 0; i < CLR_MAX; ++i) {
+        for (i = 0; i < CLR_EXT_MAX; ++i) {
             if ((bmarray[i] & bm) != 0)
                 return i;
         }
@@ -2298,7 +2316,7 @@ dump_add_menu(winid win UNUSED,
         html_write_tags(dumphtml_file, attr, TRUE);
         if (iflags.use_menu_color && get_menu_coloring(str, &color, &attr)) {
             iscolor = TRUE;
-            fprintf(dumphtml_file, "<span class=\"nh_color_%d\">", color);
+            html_start_color(color, FALSE);
         }
         if (glyphinfo->glyph != NO_GLYPH) {
             fprintf(dumphtml_file, "<span class=\"nh_item_letter\">%c</span> - ", ch);
@@ -2391,6 +2409,43 @@ has_color(int color)
 #endif
 #endif
     );
+}
+
+/* can the text of menus and of the status lines have a color of the
+   256-color palette? (The HTML dump can always do it) */
+staticfn boolean
+port_has_palette(void)
+{
+    return (iflags.in_dumplog
+            || ((WINDOWPORT(tty) || WINDOWPORT(curses))
+                && iflags.colorcount >= CLR_EXT_MAX));
+}
+
+/* a color for a menu entry or a status field, as the player wrote it,
+   turned into one that the window port can draw */
+int
+port_color(int clr)
+{
+    return (IS_EXT_COLOR(clr) && !port_has_palette()) ? map_color_256to16(clr)
+                                                      : clr;
+}
+
+/* the same for the colors of the status conditions */
+unsigned long *
+port_cond_hilites(void)
+{
+    static unsigned long hilites16[BL_ATTCLR_MAX];
+    int i;
+
+    if (port_has_palette())
+        return gc.cond_hilites;
+
+    for (i = 0; i < BL_ATTCLR_MAX; i++)
+        hilites16[i] = IS_EXT_COLOR(i) ? 0UL : gc.cond_hilites[i];
+    for (i = CLR_MAX; i < CLR_EXT_MAX; i++)
+        if (gc.cond_hilites[i])
+            hilites16[map_color_256to16(i)] |= gc.cond_hilites[i];
+    return hilites16;
 }
 
 #ifdef EXTRAINFO_FN
@@ -2831,7 +2886,7 @@ void
 adjust_menu_promptstyle(winid window, color_attr *style)
 {
     win_request_info wri = zerowri;
-    wri.fromcore.menu_promptstyle.color = style->color;
+    wri.fromcore.menu_promptstyle.color = port_color(style->color);
     wri.fromcore.menu_promptstyle.attr = style->attr;
     /*  relay the style change to the window port */
     (void) ctrl_nhwindow(window, set_menu_promptstyle, &wri);
@@ -2870,7 +2925,8 @@ add_menu(
     itemflags &= ~MENU_ITEMFLAGS_SKIPMENUCOLORS;
 
     (*windowprocs.win_add_menu)(window, glyphinfo, identifier,
-                                ch, gch, attr, color, str, itemflags);
+                                ch, gch, attr, port_color(color), str,
+                                itemflags);
 }
 
 /* insert a non-selectable, possibly highlighted line of text into a menu */

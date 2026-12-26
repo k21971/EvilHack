@@ -417,6 +417,8 @@ term_start_attr(int attr)
 void
 term_start_color(int color)
 {
+    if (IS_EXT_COLOR(color))
+        color = map_color_256to16(color);
     if (monoflag) {
         g_attribute = attrib_text_normal;
     } else {

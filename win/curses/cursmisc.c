@@ -165,6 +165,25 @@ curses_has_256color(void)
 #endif
 }
 
+/* the color pair of a window's background: 0, the default one, unless
+   'windowcolors' has given it another */
+static short
+background_pair(WINDOW *win)
+{
+    short pair = 0;
+#ifdef CURSES_WIDE_PAIRS
+    cchar_t bkgd;
+    wchar_t wch[CCHARW_MAX + 1];
+    attr_t attrs;
+
+    if (wgetbkgrnd(win, &bkgd) == OK)
+        (void) getcchar(&bkgd, wch, &attrs, &pair, NULL);
+#else
+    pair = (short) PAIR_NUMBER(getbkgd(win));
+#endif
+    return pair;
+}
+
 /* Turn on or off the specified color and / or attribute */
 
 void
@@ -245,8 +264,8 @@ curses_toggle_color_attr(WINDOW *win, int color, int attr, int onoff)
             }
 # endif/* DARKGRAY */
             /* COLOR_PAIR() only carries 8 bits of pair number, so it
-               cannot clear a pair above 255; select the default pair */
-            (void) wcolor_set(win, 0, NULL);
+               cannot clear a pair above 255; go back to the window's own */
+            (void) wcolor_set(win, background_pair(win), NULL);
         }
 
         if (attr != NONE) {
@@ -765,6 +784,86 @@ curses_posthousekeeping(void)
     curses_clear_unhighlight_message_window();
 }
 
+
+/* #showcolors: the basic colors and the 256-color palette in a window of
+   their own, until a key is pressed; the caller redraws */
+void
+curses_show_colors(void)
+{
+    const char *envterm = nh_getenv("TERM"),
+               *colorterm = nh_getenv("COLORTERM");
+    boolean save_guicolor = iflags.wc2_guicolor;
+    const int wid = 76, hgt = 18;
+    WINDOW *win;
+    char buf[BUFSZ];
+    int row = 1, i, j, x;
+
+    if (term_cols < wid + 2 || term_rows < hgt + 2) {
+        pline("Your screen is too small for that.");
+        return;
+    }
+    win = curses_create_window(TEXT_WIN, wid, hgt, CENTER);
+    /* curses_toggle_color_attr() has no color outside of the map
+       without this */
+    iflags.wc2_guicolor = TRUE;
+
+    /* the player's environment can be of any length */
+    Snprintf(buf, sizeof buf, "TERM = %.100s  COLORTERM = %.100s",
+             envterm ? envterm : "(unset)",
+             colorterm ? colorterm : "(unset)");
+    mvwprintw(win, row++, 2, "%.*s", wid - 2, buf);
+    mvwprintw(win, row++, 2, "Colors in use: %s",
+              curses_has_256color() ? "256" : "the basic ones");
+    row++;
+
+    mvwprintw(win, row++, 2, "The basic colors, 0 to 7 and 8 to 15:");
+    for (i = 0; i < CLR_MAX; i += 8) {
+        /* characters and not filled cells: the default color has no value */
+        wmove(win, row++, 3);
+        for (x = 0; x < 8; x++) {
+            curses_toggle_color_attr(win, i + x, NONE, ON);
+            for (j = 0; j < 7; j++)
+                waddch(win, '#');
+            curses_toggle_color_attr(win, i + x, NONE, OFF);
+            waddch(win, ' ');
+        }
+        wmove(win, row++, 3);
+        for (x = 0; x < 8; x++)
+            wprintw(win, "%-8.7s", color_sample_names[i + x]);
+    }
+    mvwprintw(win, row++, 3,
+              "(black is dark gray with use_darkgray, else blue; it is %s"
+              " now)",
+              iflags.wc2_darkgray ? "on" : "off");
+    row++;
+
+    if (!curses_has_256color()) {
+        mvwprintw(win, row++, 2, "This terminal does not have the 256-color"
+                                 " palette; the closest basic");
+        mvwprintw(win, row++, 2, "color is used for a number above 15.");
+    } else {
+        mvwprintw(win, row++, 2, "The 256-color palette, 16 to 231 in rows"
+                                 " of 72, and the grays 232 to 255:");
+        for (i = CLR_MAX; i < CLR_EXT_MAX; i += 72) {
+            wmove(win, row++, 3);
+            for (j = i; j < i + 72 && j < CLR_EXT_MAX; j++) {
+                curses_toggle_color_attr(win, j, A_REVERSE, ON);
+                waddch(win, ' ');
+                if (i >= 232)
+                    waddch(win, ' ');
+                curses_toggle_color_attr(win, j, A_REVERSE, OFF);
+            }
+        }
+        mvwprintw(win, row++, 2, "A 24-bit color is drawn as the closest one"
+                                 " of these.");
+    }
+    mvwprintw(win, hgt, 2, "--Press any key to return--");
+    iflags.wc2_guicolor = save_guicolor;
+
+    wrefresh(win);
+    (void) curses_read_char();
+    curses_destroy_win(win);
+}
 
 void
 curses_view_file(const char *filename, boolean must_exist)

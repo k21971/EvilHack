@@ -152,11 +152,11 @@
                                   "raised drawbridge", CLR_BROWN)
     PCHAR( 51, ' ',  S_air,    "air", CLR_CYAN)
     PCHAR( 52, '#',  S_cloud,  "cloud", CLR_GRAY)
-    PCHAR( 53, '}',  S_puddle, "shallow water", CLR_BRIGHT_CYAN)
-    PCHAR( 54, '}',  S_sewage, "sewage", CLR_BROWN)
+    PCHAR( 53, '}',  S_puddle, "shallow water", CLR_CYAN)
+    PCHAR( 54, '}',  S_sewage, "sewage", CLR_GREEN)
     /* the S_water symbol is used for WATER terrain: wall of water in the
        dungeon and Plane of Water in the endgame */
-    PCHAR( 55, '}',  S_water,  "water", CLR_BRIGHT_BLUE)
+    PCHAR( 55, '}',  S_water,  "water", CLR_BLUE)
     /* end dungeon characters                                          */
     /*                                                                 */
     /* begin traps                                                     */

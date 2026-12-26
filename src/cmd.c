@@ -116,6 +116,7 @@ staticfn void yn_func_menu_opt(winid, char, const char *, char);
 staticfn boolean yn_function_menu(const char *, const char *, char, char *);
 staticfn int domouseaction(void);
 staticfn int doterrain(void);
+staticfn int doshowcolors(void);
 staticfn boolean u_have_seen_whole_selection(struct selectionvar *);
 staticfn boolean u_have_seen_bounds_selection(struct selectionvar *);
 staticfn boolean u_can_see_whole_selection(struct selectionvar *);
@@ -1314,6 +1315,38 @@ levltyp_to_name(int typ)
     return NULL;
 }
 
+/* #showcolors command -- show the basic colors and the 256-color palette,
+   whose numbers status highlights and menu colors accept, the way the
+   terminal draws them */
+staticfn int
+doshowcolors(void)
+{
+    boolean shown = FALSE;
+
+#ifdef TTY_GRAPHICS
+    if (WINDOWPORT(tty)) {
+        extern void tty_show_colors(void); /* wintty.h */
+
+        tty_show_colors();
+        shown = TRUE;
+    }
+#endif
+#ifdef CURSES_GRAPHICS
+    if (WINDOWPORT(curses)) {
+        extern void curses_show_colors(void); /* wincurs.h */
+
+        curses_show_colors();
+        shown = TRUE;
+    }
+#endif
+    if (shown)
+        docrt();
+    else
+        pline("Showing the colors is not supported by the %s interface.",
+              windowprocs.name);
+    return ECMD_OK;
+}
+
 /* #terrain command -- show known map, inspired by crawl's '|' command */
 staticfn int
 doterrain(void)
@@ -2100,6 +2133,8 @@ struct ext_func_tab extcmdlist[] = {
                         ), NULL },
     { '{',    "shield", "toggle shield use (sword and board)",
               doshield, AUTOCOMPLETE, NULL },
+    { '\0',   "showcolors", "show the terminal's colors and their numbers",
+              doshowcolors, IFBURIED | AUTOCOMPLETE | GENERALCMD, NULL },
     /* $ is like ),=,&c but is not included with *, so not called "seegold" */
     { GOLD_SYM, "showgold", "show gold, possibly shop credit or debt",
               doprgold, IFBURIED | GENERALCMD | CMD_M_PREFIX, NULL },

@@ -173,6 +173,7 @@ extern void curses_move_cursor(winid wid, int x, int y);
 extern void curses_update_stdscr_cursor(void);
 extern void curses_prehousekeeping(void);
 extern void curses_posthousekeeping(void);
+extern void curses_show_colors(void);
 extern void curses_view_file(const char *filename, boolean must_exist);
 extern void curses_rtrim(char *str);
 extern long curses_get_count(int first_digit, int *lastkey);

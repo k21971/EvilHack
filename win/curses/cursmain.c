@@ -992,7 +992,7 @@ curses_print_glyph(
     const glyph_info *bkglyphinfo)
 {
     int glyph;
-    int ch;
+    int ch, nearcolor;
     struct glyph_attributes attr;
     unsigned int special;
 
@@ -1003,20 +1003,20 @@ curses_print_glyph(
     attr.basic_color = glyphinfo->gm.sym.color;
     attr.color256 = 0;
     attr.framecolor = bkglyphinfo->framecolor;
-    /*  Extra color handling
-     *  FIQ: The curses library does not support truecolor, only the more limited 256
-     *  color mode. On top of this, the windowport only supports 16 color mode.
-     *  Thus, we only allow users to customize glyph colors to the basic NetHack
-     *  colors. */
+    /* a color of the player's own or of the game's 256-color palette; a
+       24-bit color becomes the closest one of the palette, and without
+       the palette the basic color stays */
     if (glyphinfo->gm.customcolor != 0
         && (curses_procs.wincap2 & WC2_EXTRACOLORS) != 0) {
         if ((glyphinfo->gm.customcolor & NH_BASIC_COLOR) != 0) {
             attr.basic_color = COLORVAL(glyphinfo->gm.customcolor);
-        } else {
-            /* 24-bit color, NH_BASIC_COLOR == 0 */
+        } else if (curses_has_256color()) {
             attr.color256 = glyphinfo->gm.color256idx;
         }
     }
+    /* the basic color that it looks most like */
+    nearcolor = attr.color256 ? map_color_256to16(attr.color256)
+                              : attr.basic_color;
     if ((special & MG_PET) && iflags.hilite_pet) {
         attr.attribute_flags = curses_convert_attr(iflags.wc2_petattr);
     }
@@ -1034,8 +1034,7 @@ curses_print_glyph(
             if (iflags.wc_color) {
                 /* unless the core framed the spot itself */
                 if (attr.framecolor == NO_COLOR) {
-                    if (!attr.color256
-                        && attr.basic_color % BRIGHT == CLR_RED)
+                    if (nearcolor % BRIGHT == CLR_RED)
                         attr.attribute_flags = A_REVERSE;
                     else
                         attr.framecolor = CLR_RED;
@@ -1044,8 +1043,7 @@ curses_print_glyph(
                 attr.attribute_flags = A_REVERSE;
         } else if ((special & MG_OBJPILE) && iflags.hilite_pile) {
             if (iflags.wc_color) {
-                if (!attr.color256
-                    && attr.basic_color % BRIGHT == CLR_BLUE)
+                if (nearcolor % BRIGHT == CLR_BLUE)
                     attr.attribute_flags = A_REVERSE;
                 else
                     attr.framecolor = CLR_BLUE;
@@ -1055,8 +1053,7 @@ curses_print_glyph(
         /* a rider on a mount, the hero included */
         if (special & MG_RIDDEN) {
             if (iflags.use_inverse || !iflags.wc_color
-                || (!attr.color256
-                    && attr.basic_color % BRIGHT == CLR_BLUE))
+                || nearcolor % BRIGHT == CLR_BLUE)
                 attr.attribute_flags = A_REVERSE;
             else if (attr.framecolor == NO_COLOR)
                 attr.framecolor = CLR_BLUE;

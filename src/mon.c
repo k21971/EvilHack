@@ -10263,7 +10263,8 @@ mimic_hit_msg(struct monst *mtmp, short otyp)
             || otyp == SPE_CRITICAL_HEALING) {
             pline_mon(mtmp, "%s seems a more vivid %s than before.",
                   The(simple_typename(ap)),
-                  c_obj_colors[objects[ap].oc_color]);
+                  /* there are names for the basic colors only */
+                  c_obj_colors[obj_color_fallback(objects[ap].oc_color)]);
         }
         break;
     }

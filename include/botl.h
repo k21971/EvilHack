@@ -236,7 +236,7 @@ extern int cond_idx[CONDITION_COUNT];
 #define BL_HILITE_ULINE   -5    /* underline hilite */
 #define BL_HILITE_BLINK   -6    /* blink hilite */
 #define BL_HILITE_INVERSE -7    /* inverse hilite */
-                                /* or any CLR_ index (0 - 15) */
+                                /* or any color number (0 - 255) */
 #endif
 
 #define BL_TH_NONE 0
@@ -248,14 +248,16 @@ extern int cond_idx[CONDITION_COUNT];
 #define BL_TH_ALWAYS_HILITE 105  /* highlight regardless of value */
 #define BL_TH_CRITICALHP 106     /* highlight critically low HP */
 
-#define HL_ATTCLR_NONE    (CLR_MAX + 1)
-#define HL_ATTCLR_BOLD    (CLR_MAX + 2)
-#define HL_ATTCLR_DIM     (CLR_MAX + 3)
-#define HL_ATTCLR_ITALIC  (CLR_MAX + 4)
-#define HL_ATTCLR_ULINE   (CLR_MAX + 5)
-#define HL_ATTCLR_BLINK   (CLR_MAX + 6)
-#define HL_ATTCLR_INVERSE (CLR_MAX + 7)
-#define BL_ATTCLR_MAX     (CLR_MAX + 8)
+/* cond_hilites[] has a slot for every color of the 256-color palette, and
+   these for the attributes after them */
+#define HL_ATTCLR_NONE    (CLR_EXT_MAX + 1)
+#define HL_ATTCLR_BOLD    (CLR_EXT_MAX + 2)
+#define HL_ATTCLR_DIM     (CLR_EXT_MAX + 3)
+#define HL_ATTCLR_ITALIC  (CLR_EXT_MAX + 4)
+#define HL_ATTCLR_ULINE   (CLR_EXT_MAX + 5)
+#define HL_ATTCLR_BLINK   (CLR_EXT_MAX + 6)
+#define HL_ATTCLR_INVERSE (CLR_EXT_MAX + 7)
+#define BL_ATTCLR_MAX     (CLR_EXT_MAX + 8)
 
 enum hlattribs {
     HL_UNDEF   = 0x00,

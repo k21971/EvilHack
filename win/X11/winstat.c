@@ -378,7 +378,7 @@ X11_status_update_tty(
                     }
                 }
             }
-            for (unsigned i = CLR_MAX; i < BL_ATTCLR_MAX; ++i) {
+            for (unsigned i = HL_ATTCLR_BOLD; i < BL_ATTCLR_MAX; ++i) {
                 unsigned long mask = colormasks[i];
                 for (unsigned j = 0; j < SIZE(tt_condorder); ++j) {
                     if ((mask & tt_condorder[j].mask) != 0) {

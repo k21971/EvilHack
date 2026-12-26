@@ -1518,6 +1518,8 @@ term_start_raw_bold(void)
 void
 term_start_color(int color)
 {
+    if (IS_EXT_COLOR(color) && iflags.colorcount < CLR_EXT_MAX)
+        color = map_color_256to16(color);
     /* without use_darkgray black is drawn as blue, as the termcap
        code does */
     if (color == CLR_BLACK && !iflags.wc2_darkgray)
@@ -1525,8 +1527,11 @@ term_start_color(int color)
     if (console.WindowsTerminal) {
         if (color == NO_COLOR)
             emit_HE(); /* inline term_end_color() */
-        buffer_write_wt((uint8_t *) esc_seq_colors[color],
-                        strlen(esc_seq_colors[color]));
+        if (IS_EXT_COLOR(color))
+            emit256(color);
+        else
+            buffer_write_wt((uint8_t *) esc_seq_colors[color],
+                            strlen(esc_seq_colors[color]));
     } else {
         /* console.ConsoleAPI */
         if (color == NO_COLOR) {
@@ -1630,7 +1635,12 @@ term_start_extracolor(uint32 customcolor, uint16 color256idx)
 {
     /* color 0 has bit 0x1000000 set */
     long mcolor = (customcolor & 0xFFFFFF);
-    if (iflags.colorcount == 256)
+    long palettecolor
+                = (long) COLORVAL(get_nhcolor_from_256_index(color256idx));
+
+    /* a color of the 256-color palette, as the game's own are, needs no
+       more than that */
+    if (iflags.colorcount == CLR_EXT_MAX || mcolor == palettecolor)
         emit256(color256idx);
     else
         emit24bit(mcolor);
@@ -2020,6 +2030,10 @@ nethack_enter_consoletty(void)
         console.WindowsTerminal = FALSE;
     }
     console.ConsoleAPI = !console.WindowsTerminal;
+    /* the older console interface has the basic colors only; the count
+       so far is what the display can do */
+    if (console.ConsoleAPI)
+        iflags.colorcount = CLR_MAX;
     gn.no_terms = console.ConsoleAPI;
 
     CONSOLE_SCREEN_BUFFER_INFO csbi;

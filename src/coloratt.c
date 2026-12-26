@@ -276,19 +276,19 @@ color_attr_parse_str(color_attr *ca, char *str)
         a = match_str2attr(amp, TRUE);
         /* FIXME: match_str2clr & match_str2attr give config_error_add(),
            so this is useless */
-        if (c >= CLR_MAX && a == -1) {
+        if (c >= CLR_EXT_MAX && a == -1) {
             /* try other way around */
             c = match_str2clr(amp, FALSE);
             a = match_str2attr(buf, TRUE);
         }
-        if (c >= CLR_MAX || a == -1)
+        if (c >= CLR_EXT_MAX || a == -1)
             return FALSE;
     } else {
         /* one param only */
         tmp = match_str2attr(buf, FALSE);
         if (tmp == -1) {
             tmp = match_str2clr(buf, FALSE);
-            if (tmp >= CLR_MAX)
+            if (tmp >= CLR_EXT_MAX)
                 return FALSE;
             c = tmp;
         } else {
@@ -337,18 +337,26 @@ attr2attrname(int attr)
 const char *
 clr2colorname(int clr)
 {
+    static char numbuf[sizeof "255"];
     int i;
 
     for (i = 0; i < SIZE(colornames); i++)
         if (colornames[i].name && colornames[i].color == clr)
             return colornames[i].name;
+    /* the rest of the 256-color palette goes by number */
+    if (IS_EXT_COLOR(clr)) {
+        Snprintf(numbuf, sizeof numbuf, "%d", clr);
+        return numbuf;
+    }
     return (char *) 0;
 }
 
+/* a color's name, or its number in the 256-color palette; CLR_EXT_MAX if
+   it's neither. Callers that take a basic color only have to check */
 int
 match_str2clr(char *str, boolean suppress_msg)
 {
-    int i, c = CLR_MAX;
+    int i, c = CLR_EXT_MAX;
 
     /* allow "lightblue", "light blue", and "light-blue" to match "light blue"
        (also junk like "_l i-gh_t---b l u e" but we won't worry about that);
@@ -362,10 +370,10 @@ match_str2clr(char *str, boolean suppress_msg)
     if (i == SIZE(colornames) && digit(*str))
         c = atoi(str);
 
-    if (c < 0 || c >= CLR_MAX) {
+    if (c < 0 || c >= CLR_EXT_MAX) {
         if (!suppress_msg)
             config_error_add("Unknown color '%.60s'", str);
-        c = CLR_MAX; /* "none of the above" */
+        c = CLR_EXT_MAX; /* "none of the above" */
     }
     return c;
 }
@@ -476,24 +484,39 @@ query_color(const char *prompt, int dflt_color)
 {
     winid tmpwin;
     anything any;
-    int i, pick_cnt;
+    int i, pick_cnt, preselected;
+    const int custom = SIZE(colornames) + 1; /* menu entry for a number */
     menu_item *picks = (menu_item *) 0;
+    char buf[BUFSZ];
 
+ choose_again:
     /* replace user patterns with color name ones and force 'menucolors' On */
     basic_menu_colors(TRUE);
 
     tmpwin = create_nhwindow(NHW_MENU);
     start_menu(tmpwin, MENU_BEHAVE_STANDARD);
     any = cg.zeroany;
+    preselected = 0;
     for (i = 0; i < SIZE(colornames); i++) {
         if (!colornames[i].name)
             break;
         any.a_int = i + 1;
+        if (colornames[i].color == dflt_color)
+            preselected = any.a_int;
         add_menu(tmpwin, &nul_glyphinfo, &any, 0, 0,
                  ATR_NONE, NO_COLOR, colornames[i].name,
                  (colornames[i].color == dflt_color) ? MENU_ITEMFLAGS_SELECTED
                                                      : MENU_ITEMFLAGS_NONE);
     }
+    /* never preselected, even if a number is the current color: tty would
+       take Enter for choosing it and choosing it for turning it off; with
+       nothing preselected Enter keeps the current color */
+    any.a_int = custom;
+    Strcpy(buf, "custom color (0-255)");
+    if (IS_EXT_COLOR(dflt_color))
+        Sprintf(eos(buf), ", %d now", dflt_color);
+    add_menu(tmpwin, &nul_glyphinfo, &any, 0, 0,
+             ATR_NONE, NO_COLOR, buf, MENU_ITEMFLAGS_NONE);
     end_menu(tmpwin, (prompt && *prompt) ? prompt : "Pick a color");
     pick_cnt = select_menu(tmpwin, PICK_ONE, &picks);
     destroy_nhwindow(tmpwin);
@@ -503,13 +526,25 @@ query_color(const char *prompt, int dflt_color)
     basic_menu_colors(FALSE);
 
     if (pick_cnt > 0) {
-        i = colornames[picks[0].item.a_int - 1].color;
+        i = picks[0].item.a_int;
         /* pick_cnt==2: explicitly picked something other than the
-           preselected entry */
-        if (pick_cnt == 2 && i == NO_COLOR)
-            i = colornames[picks[1].item.a_int - 1].color;
+           preselected entry; the two come in the menu's order */
+        if (pick_cnt == 2 && i == preselected)
+            i = picks[1].item.a_int;
         free((genericptr_t) picks);
-        return i;
+        if (i != custom)
+            return colornames[i - 1].color;
+
+        buf[0] = '\0'; /* for EDIT_GETLIN */
+        getlin("Enter color number (0-255):", buf);
+        if (buf[0] == '\033')
+            return -1;
+        i = match_str2clr(mungspaces(buf), TRUE);
+        if (i < CLR_EXT_MAX)
+            return i;
+        picks = (menu_item *) 0;
+        pline("That is not a color number.");
+        goto choose_again;
     } else if (pick_cnt == 0) {
         /* pick_cnt==0: explicitly picking preselected entry toggled it off */
         return dflt_color;
@@ -636,7 +671,7 @@ add_menu_coloring(char *tmpstr) /* never Null but could be empty */
         *amp = '\0';
 
     c = match_str2clr(tmps, FALSE);
-    if (c >= CLR_MAX)
+    if (c >= CLR_EXT_MAX)
         return FALSE;
 
     if (amp) {
@@ -728,7 +763,8 @@ check_enhanced_colors(char *buf)
     unsigned r, g, b;
     int32 retcolor = -1, color;
 
-    if ((color = match_str2clr(buf, TRUE)) != CLR_MAX)  {
+    /* a number above the basic colors isn't one that can be used here */
+    if ((color = match_str2clr(buf, TRUE)) < CLR_MAX)  {
         retcolor = color | NH_BASIC_COLOR;
     } else if (sscanf(buf, "#%02x%02x%02x%c", &r, &g, &b, &xtra) >= 3) {
         retcolor = !xtra ? (int32) ((r << 16) | (g << 8) | b) : -1;
@@ -1023,14 +1059,87 @@ closest_color(uint32 lcolor, uint32 *closecolor, uint16 *clridx)
     return retbool;
 }
 
+/* the RGB value of a color of the 256-color palette; the table starts at
+   16, the basic colors below that have no fixed value */
 uint32
 get_nhcolor_from_256_index(int idx)
 {
     uint32 retcolor = NO_COLOR | NH_BASIC_COLOR;
 
-    if (IndexOk(idx, color_256_definitions))
-        retcolor = color_256_definitions[idx].value;
+    if (IS_EXT_COLOR(idx))
+        retcolor = color_256_definitions[idx - CLR_MAX].value;
     return retcolor;
+}
+
+/* names for the basic colors that fit under a color sample 7 wide, for
+   #showcolors */
+const char *const color_sample_names[CLR_MAX] = {
+    "black",   "red",    "green",  "brown",
+    "blue",    "magenta", "cyan",  "gray",
+    "default", "orange", "br-grn", "yellow",
+    "br-blu",  "br-mag", "br-cyn", "white"
+};
+
+/* the basic color that comes closest to a color of the 256-color palette;
+   a basic color is its own match */
+int
+map_color_256to16(int clr)
+{
+    /* the values of dat/NHdump.css */
+    static const uint32 basic_rgb[CLR_MAX] = {
+        0x555555, 0xaa0000, 0x00aa00, 0xaa5500,
+        0x0000aa, 0xaa00aa, 0x00aaaa, 0xaaaaaa,
+        0x555555, 0xff5555, 0x55ff55, 0xffff55,
+        0x5555ff, 0xff55ff, 0x55ffff, 0xfcfcfc
+    };
+    uint32 rgb;
+    int i, current, similar = INT_MAX, best = NO_COLOR;
+
+    if (clr < 0 || clr >= CLR_EXT_MAX)
+        return NO_COLOR;
+    if (clr < CLR_MAX)
+        return clr;
+    rgb = get_nhcolor_from_256_index(clr);
+    for (i = 0; i < CLR_MAX; i++) {
+        current = color_distance(rgb, basic_rgb[i]);
+        if (current < similar) {
+            similar = current;
+            best = i;
+        }
+    }
+    return best;
+}
+
+/* give a map cell a color of the 256-color palette, in the form that a
+   player's own colors have, so that every port which draws those draws
+   this one too */
+void
+set_map_palettecolor(glyph_map *gmap, int clr)
+{
+    uint32 rgb = IS_EXT_COLOR(clr) ? get_nhcolor_from_256_index(clr) : 0;
+
+    /* zero, the palette's black, would mean that there is no such color */
+    if (rgb != 0) {
+        gmap->customcolor = rgb;
+        gmap->color256idx = (uint16) clr;
+    }
+}
+
+/* a glyph's color as one number, for text such as a menu entry: a basic
+   color or, if the terminal has them, one of the 256-color palette */
+int
+glyphinfo_color(const glyph_info *glyphinfo)
+{
+    uint32 custom = glyphinfo->gm.customcolor;
+
+    /* with 'color' off sym.color is NO_COLOR, but the player's own stays */
+    if (custom != 0 && iflags.use_color) {
+        if ((custom & NH_BASIC_COLOR) != 0)
+            return (int) COLORVAL(custom);
+        if (iflags.colorcount >= CLR_EXT_MAX)
+            return (int) glyphinfo->gm.color256idx;
+    }
+    return glyphinfo->gm.sym.color;
 }
 
 #ifdef CHANGE_COLOR

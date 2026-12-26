@@ -130,8 +130,10 @@ staticfn int swallow_to_glyph(int, int);
 staticfn void display_warning(struct monst *) NONNULLARG1;
 staticfn boolean mon_overrides_region(struct monst *, coordxy, coordxy);
 staticfn void map_uv_location(coordxy, coordxy);
-staticfn int material_color(int);
-staticfn int themed_color(coordxy, coordxy, int);
+staticfn int cmap_palette_color(int);
+staticfn int material_color(int, int *) NONNULLPTRS;
+staticfn int themed_color(coordxy, coordxy, int, int *) NONNULLPTRS;
+staticfn void set_cell_color(glyph_info *, int, int, int) NONNULLPTRS;
 staticfn int check_pos(coordxy, coordxy, int);
 staticfn void get_bkglyph_and_framecolor(coordxy x, coordxy y, int *,
                                          uint32 *);
@@ -2854,12 +2856,170 @@ get_bkglyph_and_framecolor(
     (gc.currentgraphics == ROGUESET && SYMHANDLING(H_IBM))
 #endif
 
+/* objects and monsters have their color from the 256-color palette; these
+   two give the one of the sixteen basic colors that is drawn where the
+   palette can't be. It is picked by hand and not always the closest one.
+   A basic color stays as it is */
+int
+obj_color_fallback(int color)
+{
+    switch (color) {
+    case HI_WAX:
+    case HI_BONE:
+    case HI_PLATINUM:
+        return CLR_WHITE;
+    case HI_VEGGY:
+        return CLR_GREEN;
+    case HI_FLESH:
+    case HI_CLOTH:
+    case HI_WOOD:
+        return CLR_BROWN;
+    case HI_SPIDER_SILK:
+    case HI_SILVER:
+    case HI_MITHRIL:
+    case HI_MINERAL:
+        return CLR_GRAY;
+    case HI_DRAGON_HIDE:
+    case HI_ADAMANTINE:
+        return CLR_BLACK;
+    case HI_STEEL:
+        return CLR_CYAN;
+    case HI_COPPER:
+    case HI_BRONZE:
+    case HI_ORANGE:
+        return CLR_ORANGE;
+    case HI_GOLD:
+        return CLR_YELLOW;
+    case HI_PLASTIC:
+    case HI_GLASS:
+        return CLR_BRIGHT_CYAN;
+    case HI_GEMSTONE:
+        return CLR_RED;
+    case HI_PURPLE:
+        return CLR_MAGENTA;
+    default:
+        break;
+    }
+    return map_color_256to16(color);
+}
+
+int
+mon_color_fallback(int mndx, int color)
+{
+    /* these are the color of a material, but another one of the sixteen
+       than an object of it is */
+    switch (mndx) {
+    case PM_HAWK:
+    case PM_LARGE_HAWK:
+    case PM_GIANT_HAWK:
+        return CLR_YELLOW;
+    case PM_WEREJACKAL:
+    case PM_CLAY_GOLEM:
+        return CLR_BROWN;
+    case PM_FLESH_GOLEM:
+        return CLR_RED;
+    case PM_GLASS_PIERCER:
+        return CLR_WHITE;
+    case PM_GLASS_GOLEM:
+        return CLR_CYAN;
+    case PM_BONE_DEVIL:
+        return CLR_GRAY;
+    default:
+        break;
+    }
+
+    switch (color) {
+    case HI_MPLAYER:
+        return CLR_YELLOW;
+    case HI_TREE:
+    case HI_PLANT:
+        return CLR_BRIGHT_GREEN;
+    case HI_WATER:
+        return CLR_BLUE;
+    default:
+        break;
+    }
+    return obj_color_fallback(color);
+}
+
+/* the color of a map symbol in the 256-color palette; defsyms[] has the
+   basic one. 0 if there is none */
+staticfn int
+cmap_palette_color(int cmap)
+{
+    int color = defsyms[cmap].color;
+
+    switch (cmap) {
+    case S_vodoor:
+    case S_hodoor:
+    case S_vcdoor:
+    case S_hcdoor:
+    case S_vodbridge:
+    case S_hodbridge:
+    case S_vcdbridge:
+    case S_hcdbridge:
+        return HI_WOOD;
+    case S_tree:
+        return 28; /* forest green */
+    case S_forge:
+        return 202; /* orange red */
+    case S_pool:
+    case S_water:
+        return 21; /* bright blue */
+    case S_ice:
+        return 159; /* pale cyan */
+    case S_grass:
+        return 118; /* bright green */
+    case S_sand:
+        return 227; /* light yellow */
+    case S_lava:
+        return 88; /* dark red */
+    case S_puddle:
+        return 51; /* cyan */
+    case S_sewage:
+        return 100; /* olive */
+    case S_web:
+        return HI_SPIDER_SILK;
+    default:
+        break;
+    }
+    /* a throne and a boomerang are in the color of their material */
+    return IS_EXT_COLOR(color) ? color : 0;
+}
+
 /* the color a material is drawn in when it is not the usual one for
    the thing it makes, in the order of the obj_material_types enum;
-   these are the choices made for sixteen colors */
+   'palclr' gets the one from the 256-color palette, 0 if there is none */
 staticfn int
-material_color(int mat)
+material_color(int mat, int *palclr)
 {
+    static const uchar materialpal[] = {
+        0,               /*  0: unused */
+        0,               /*  1: LIQUID */
+        HI_WAX,          /*  2: WAX */
+        HI_VEGGY,        /*  3: VEGGY */
+        HI_FLESH,        /*  4: FLESH */
+        0,               /*  5: PAPER */
+        HI_CLOTH,        /*  6: CLOTH */
+        HI_SPIDER_SILK,  /*  7: SPIDER_SILK */
+        0,               /*  8: LEATHER */
+        HI_WOOD,         /*  9: WOOD */
+        HI_BONE,         /* 10: BONE */
+        HI_DRAGON_HIDE,  /* 11: DRAGON_HIDE */
+        0,               /* 12: IRON */
+        HI_STEEL,        /* 13: STEEL */
+        HI_COPPER,       /* 14: COPPER */
+        HI_BRONZE,       /* 15: BRONZE */
+        HI_SILVER,       /* 16: SILVER */
+        HI_GOLD,         /* 17: GOLD */
+        HI_PLATINUM,     /* 18: PLATINUM */
+        HI_MITHRIL,      /* 19: MITHRIL */
+        HI_ADAMANTINE,   /* 20: ADAMANTINE */
+        HI_PLASTIC,      /* 21: PLASTIC */
+        HI_GLASS,        /* 22: GLASS */
+        HI_GEMSTONE,     /* 23: GEMSTONE */
+        HI_MINERAL,      /* 24: MINERAL */
+    };
     static const int materialclr[] = {
         CLR_BLACK,       /*  0: unused */
         CLR_BROWN,       /*  1: LIQUID */
@@ -2888,8 +3048,10 @@ material_color(int mat)
         CLR_GRAY,        /* 24: MINERAL */
     };
 
+    *palclr = 0;
     if (!iflags.use_color || mat < 0 || mat >= SIZE(materialclr))
         return NO_COLOR;
+    *palclr = materialpal[mat];
     return materialclr[mat];
 }
 
@@ -2897,13 +3059,15 @@ material_color(int mat)
    thing is made of: a wall from the place or the kind of room it
    belongs to, lit floor in Gehennom, a door that is not wood, an
    object that is not made of its usual stuff, a Sokoban prize;
-   NO_COLOR means the glyph keeps its own */
+   NO_COLOR means the glyph keeps its own. 'palclr' gets the color from
+   the 256-color palette, 0 if only the basic one is wanted */
 staticfn int
-themed_color(coordxy x, coordxy y, int glyph)
+themed_color(coordxy x, coordxy y, int glyph, int *palclr)
 {
     int cmap, otyp;
     struct obj *otmp, *top;
 
+    *palclr = 0;
     if (glyph_is_normal_object(glyph)) {
         otyp = glyph_to_obj(glyph);
         top = vobj_at(x, y);
@@ -2919,7 +3083,7 @@ themed_color(coordxy x, coordxy y, int glyph)
             return CLR_BRIGHT_GREEN;
         if (otmp && otmp->otyp == otyp
             && otmp->material != objects[otyp].oc_material)
-            return material_color(otmp->material);
+            return material_color(otmp->material, palclr);
         return NO_COLOR;
     }
     if (!glyph_is_cmap(glyph))
@@ -2927,8 +3091,10 @@ themed_color(coordxy x, coordxy y, int glyph)
 
     cmap = glyph_to_cmap(glyph);
     if (cmap >= S_vwall && cmap <= S_trwall) {
-        if (In_V_tower(&u.uz))
+        if (In_V_tower(&u.uz)) {
+            *palclr = 166; /* rust */
             return CLR_ORANGE;
+        }
         if (In_sokoban(&u.uz))
             return CLR_CYAN;
         if (Is_valley(&u.uz) || In_hell(&u.uz))
@@ -2971,9 +3137,28 @@ themed_color(coordxy x, coordxy y, int glyph)
             return Is_hella_level(&u.uz) ? CLR_GREEN : CLR_ORANGE;
     } else if (is_cmap_door(cmap)) {
         if (door_material(&levl[x][y]) != WOOD)
-            return material_color(door_material(&levl[x][y]));
+            return material_color(door_material(&levl[x][y]), palclr);
     }
     return NO_COLOR;
+}
+
+/* the 256-color palette's color of each glyph, 0 for none; glyphmap[]
+   has the basic color, and customcolor there is the player's alone */
+static uchar glyph_palette[MAX_GLYPH];
+
+/* set the color a glyph is about to be drawn in, 'color' from the sixteen
+   basic ones and 'palclr' from the 256-color palette or 0; the latter goes
+   where the player's own color would be, unless there is one */
+staticfn void
+set_cell_color(glyph_info *glyphinfo, int glyph, int color, int palclr)
+{
+    glyphinfo->gm.sym.color = color;
+    if (!glyphmap[glyph].customcolor) {
+        glyphinfo->gm.customcolor = 0;
+        glyphinfo->gm.color256idx = 0;
+        if (iflags.use_256color)
+            set_map_palettecolor(&glyphinfo->gm, palclr);
+    }
 }
 
 /* masks for per-level variances kept in gg.glyphmap_perlevel_flags */
@@ -2987,7 +3172,7 @@ map_glyphinfo(
     unsigned mgflags,
     glyph_info *glyphinfo)
 {
-    int offset;
+    int offset, color, palclr;
     boolean is_you;
     const glyph_map *gmap;
 
@@ -3008,6 +3193,8 @@ map_glyphinfo(
     gmap = &glyphmap[glyph];
 
     glyphinfo->gm = *gmap; /* glyphflags, sym.symidx, sym.color, tileidx */
+    color = gmap->sym.color;
+    palclr = glyph_palette[glyph];
     /* an object, body or statue over stairs or a ladder the hero has
        seen or felt (menus pass <0,0>, which isok() rejects) */
     if (glyph_is_object(glyph) && isok(x, y) && levl[x][y].seenv
@@ -3017,10 +3204,12 @@ map_glyphinfo(
        its own for this square; the Rogue level keeps its scheme */
     if (iflags.use_color && isok(x, y)
         && !(gg.glyphmap_perlevel_flags & GMAP_ROGUELEVEL)) {
-        int tcolor = themed_color(x, y, glyph);
+        int tpalclr, tcolor = themed_color(x, y, glyph, &tpalclr);
 
-        if (tcolor != NO_COLOR)
-            glyphinfo->gm.sym.color = tcolor;
+        if (tcolor != NO_COLOR) {
+            color = tcolor;
+            palclr = tpalclr;
+        }
     }
     /*
      * Only hero tinkering permitted on-the-fly (who).
@@ -3037,7 +3226,8 @@ map_glyphinfo(
         } else if (HAS_ROGUE_IBM_GRAPHICS
                    && gs.symset[gc.currentgraphics].nocolor == 0) {
             /* actually player should be yellow-on-gray if in corridor */
-            glyphinfo->gm.sym.color = CLR_YELLOW;
+            color = CLR_YELLOW;
+            palclr = 0;
         } else if (flags.showrace
                    /* player monsters have a color of their own, so the
                       hero in normal form is always drawn as below; the
@@ -3046,7 +3236,8 @@ map_glyphinfo(
             /* for showrace, non-human hero is displayed by the symbol of
                corresponding type of monster rather than by '@' (handled
                by newsym()); we change the color to same as human hero */
-            glyphinfo->gm.sym.color = HI_DOMESTIC;
+            color = HI_DOMESTIC;
+            palclr = 0;
         }
         /* accessibility
           This unchanging display character for hero was requested by
@@ -3067,6 +3258,7 @@ map_glyphinfo(
            turn off override symbol if caller has specified NOOVERRIDE */
         glyphinfo->gm.sym.symidx = mons[glyph_to_mon(glyph)].mlet + SYM_OFF_M;
     }
+    set_cell_color(glyphinfo, glyph, color, palclr);
     glyphinfo->ttychar = gs.showsyms[glyphinfo->gm.sym.symidx];
     glyphinfo->glyph = glyph;
 }
@@ -3077,16 +3269,16 @@ map_glyphinfo(
 void
 material_glyphinfo(struct obj *otmp, glyph_info *glyphinfo)
 {
-    int glyph = glyphinfo->glyph, color;
+    int glyph = glyphinfo->glyph, color, palclr;
 
     if (iflags.use_color
         && !(gg.glyphmap_perlevel_flags & GMAP_ROGUELEVEL)
         && glyph_is_normal_object(glyph)
         && glyph_to_obj(glyph) == otmp->otyp
         && otmp->material != objects[otmp->otyp].oc_material) {
-        color = material_color(otmp->material);
+        color = material_color(otmp->material, &palclr);
         if (color != NO_COLOR)
-            glyphinfo->gm.sym.color = color;
+            set_cell_color(glyphinfo, glyph, color, palclr);
     }
 }
 
@@ -3117,12 +3309,20 @@ int wallcolors[sokoban_walls + 1] = {
     /* CLR_GRAY, CLR_BROWN, CLR_RED, CLR_GRAY, CLR_BRIGHT_BLUE, */
 };
 
+/* the ones with a 'palclr' can have a color of the 256-color palette; the
+   end of reset_glyphmap() drops it when it is just the basic color again */
 #define zap_color(n) color = iflags.use_color ? zapcolors[n] : NO_COLOR
-#define cmap_color(n) color = iflags.use_color ? defsyms[n].color : NO_COLOR
-#define obj_color(n) color = iflags.use_color ? objects[n].oc_color : NO_COLOR
-#define mon_color(n) color = iflags.use_color ? mons[n].mcolor : NO_COLOR
+#define cmap_color(n) \
+    (color = obj_color_fallback(defsyms[n].color), \
+     palclr = cmap_palette_color(n))
+#define obj_color(n) \
+    (color = obj_color_fallback(objects[n].oc_color), \
+     palclr = objects[n].oc_color)
+#define mon_color(n) \
+    (color = mon_color_fallback(n, mons[n].mcolor), \
+     palclr = mons[n].mcolor)
 #define invis_color(n) color = NO_COLOR
-#define pet_color(n) color = iflags.use_color ? mons[n].mcolor : NO_COLOR
+#define pet_color(n) mon_color(n)
 #define warn_color(n) \
     color = iflags.use_color ? def_warnsyms[n].color : NO_COLOR
 #define explode_color(n) \
@@ -3177,7 +3377,7 @@ reset_glyphmap(enum glyphmap_change_triggers trigger)
 {
     int glyph;
     int offset;
-    int color = NO_COLOR;
+    int color = NO_COLOR, palclr;
 
     /* condense multiple tests in macro version down to single */
     boolean has_rogue_ibm_graphics = HAS_ROGUE_IBM_GRAPHICS,
@@ -3202,6 +3402,7 @@ reset_glyphmap(enum glyphmap_change_triggers trigger)
         glyph_map *gmap = &glyphmap[glyph];
 
         gmap->glyphflags = 0U;
+        palclr = 0;
         /*
          *  Map the glyph to a character and color.
          *
@@ -3524,6 +3725,10 @@ reset_glyphmap(enum glyphmap_change_triggers trigger)
                  && !has_rogue_color)) || !iflags.use_color)
             color = NO_COLOR;
         gmap->sym.color = color;
+        /* no color, the Rogue level's own scheme, or a basic color */
+        if (color == NO_COLOR || has_rogue_color || !IS_EXT_COLOR(palclr))
+            palclr = 0;
+        glyph_palette[glyph] = (uchar) palclr;
     }
     gg.glyph_reset_timestamp = svm.moves;
 }

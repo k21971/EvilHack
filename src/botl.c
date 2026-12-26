@@ -1898,12 +1898,14 @@ eval_notify_windowport_field(
                 }
             }
 #endif /* STATUS_HILITES */
+            /* the attributes are in the bits above the color */
+            color = (color & ~0x00FF) | port_color(color & 0x00FF);
             status_update(fld, (genericptr_t) curr->val,
                           chg, pc, color, (unsigned long *) 0);
         } else {
             /* Color for conditions is done through gc.cond_hilites[] */
             status_update(fld, (genericptr_t) &curr->a.a_ulong,
-                          chg, pc, color, gc.cond_hilites);
+                          chg, pc, color, port_cond_hilites());
         }
         curr->chg = prev->chg = TRUE;
         updated = TRUE;
@@ -3387,7 +3389,7 @@ parse_status_hl2(char (*s)[QBUFSZ], boolean from_configfile)
             else {
                 int c = match_str2clr(subfields[i], FALSE);
 
-                if (c >= CLR_MAX || coloridx != -1) {
+                if (c >= CLR_EXT_MAX || coloridx != -1) {
                     config_error_add("bad color '%d %d'", c, coloridx);
                     return FALSE;
                 }
@@ -3604,7 +3606,7 @@ parse_condition(char (*s)[QBUFSZ], int sidx)
          * each ailment we want in a particular color and/or
          * attribute, but we need to assign it to an array of
          * bitmasks indexed by the color chosen
-         *        (0 to (CLR_MAX - 1))
+         *        (0 to (CLR_EXT_MAX - 1))
          * and/or attributes chosen
          *        (HL_ATTCLR_NONE to (BL_ATTCLR_MAX - 1))
          * We still have to parse the colors and attributes out.
@@ -3631,7 +3633,7 @@ parse_condition(char (*s)[QBUFSZ], int sidx)
          *
          * We have the following additional array offsets to
          * use for storing the attributes beyond the end of
-         * the color indexes, all of which are less than CLR_MAX.
+         * the color indexes, all of which are less than CLR_EXT_MAX.
          *
          */
 
@@ -3660,7 +3662,7 @@ parse_condition(char (*s)[QBUFSZ], int sidx)
             } else {
                 int k = match_str2clr(subfields[i], FALSE);
 
-                if (k >= CLR_MAX) {
+                if (k >= CLR_EXT_MAX) {
                     config_error_add("bad color %d", k);
                     return FALSE;
                 }
@@ -3831,7 +3833,7 @@ status_hilite_linestr_gather_conditions(void)
         int atr = HL_NONE;
         int j;
 
-        for (j = 0; j < CLR_MAX; j++)
+        for (j = 0; j < CLR_EXT_MAX; j++)
             if (gc.cond_hilites[j] & conditions[i].mask) {
                 clr = j;
                 break;
@@ -4657,7 +4659,7 @@ status_hilite_remove(int id)
     if (hlstr->fld == BL_CONDITION) {
         int i;
 
-        for (i = 0; i < CLR_MAX; i++)
+        for (i = 0; i < CLR_EXT_MAX; i++)
             gc.cond_hilites[i] &= ~hlstr->mask;
         gc.cond_hilites[HL_ATTCLR_BOLD] &= ~hlstr->mask;
         gc.cond_hilites[HL_ATTCLR_DIM] &= ~hlstr->mask;

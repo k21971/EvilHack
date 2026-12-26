@@ -1423,7 +1423,7 @@ menu_display_page(
         }
         if (menu_item_ptr->glyphinfo.glyph != NO_GLYPH
             && menu->show_obj_syms) {
-            color = menu_item_ptr->glyphinfo.gm.sym.color;
+            color = glyphinfo_color(&menu_item_ptr->glyphinfo);
             curses_toggle_color_attr(win, color, NONE, ON);
             mvwaddch(win, menu_item_ptr->line_num + 1, start_col,
                      menu_item_ptr->glyphinfo.ttychar);

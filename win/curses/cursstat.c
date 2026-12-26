@@ -617,7 +617,7 @@ draw_horizontal(boolean border)
                         wattron(win, attrmask);
                     }
                     coloridx &= 0x00FF;
-                    if (coloridx != NO_COLOR && coloridx != CLR_MAX)
+                    if (coloridx != NO_COLOR)
                         curses_toggle_color_attr(win, coloridx, NONE, ON);
                 }
 #endif /* STATUS_HILITES */
@@ -992,7 +992,7 @@ draw_vertical(boolean border)
                     wattron(win, attrmask);
                 }
                 coloridx &= 0x00FF;
-                if (coloridx != NO_COLOR && coloridx != CLR_MAX)
+                if (coloridx != NO_COLOR)
                     curses_toggle_color_attr(win, coloridx, NONE, ON);
             } /* highlighting active */
 #endif /* STATUS_HILITES */
@@ -1391,7 +1391,7 @@ condcolor(long bm, unsigned long *bmarray)
     int i;
 
     if (bm && bmarray)
-        for (i = 0; i < CLR_MAX; ++i) {
+        for (i = 0; i < CLR_EXT_MAX; ++i) {
             if ((bmarray[i] & bm) != 0)
                 return i;
         }

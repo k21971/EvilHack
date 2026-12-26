@@ -3326,7 +3326,8 @@ use_stone(struct obj **optr)
                 break;
             }
         }
-        streak_color = c_obj_colors[objects[obj->otyp].oc_color];
+        streak_color
+            = c_obj_colors[obj_color_fallback(objects[obj->otyp].oc_color)];
         break; /* gem or ring */
 
     default:
@@ -3365,7 +3366,8 @@ use_stone(struct obj **optr)
                scratch a stone.  They will leave streaks on
                non-touchstones and touchstones alike. */
             if (is_flimsy(obj))
-                streak_color = c_obj_colors[objects[obj->otyp].oc_color];
+                streak_color = c_obj_colors[
+                             obj_color_fallback(objects[obj->otyp].oc_color)];
             else
                 do_scratch = (tstone->otyp != TOUCHSTONE);
             break;

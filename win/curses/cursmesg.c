@@ -161,7 +161,7 @@ curses_message_win_puts(const char *message, boolean recursed)
         int leadin_color;
         attr_t leadin_attr;
 
-        leadin_color = curscolor(mesg_gi.gm.sym.color, &adjustbold);
+        leadin_color = curscolor(glyphinfo_color(&mesg_gi), &adjustbold);
         leadin_attr = (bold || adjustbold) ? A_BOLD : A_NORMAL;
         /*
          * curses_putmixed() skipped past the \GNNNNNNNN encoding

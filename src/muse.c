@@ -5803,10 +5803,14 @@ staticfn boolean
 green_mon(struct monst *mon)
 {
     struct permonst *ptr = mon->data;
+    int color;
 
     if (Hallucination)
         return FALSE;
-    return (ptr->mcolor == CLR_GREEN || ptr->mcolor == CLR_BRIGHT_GREEN);
+    /* the table can have a color of the 256-color palette; an ent and
+       a plant count as green */
+    color = mon_color_fallback(monsndx(ptr), ptr->mcolor);
+    return (color == CLR_GREEN || color == CLR_BRIGHT_GREEN);
 #if 0
     if (iflags.use_color)
         return (ptr->mcolor == CLR_GREEN || ptr->mcolor == CLR_BRIGHT_GREEN);

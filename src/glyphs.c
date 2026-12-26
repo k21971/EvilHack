@@ -90,16 +90,12 @@ to_custom_symset_entry_callback(
     }
 #endif
     if (findwhat->color) {
-        if (gs.symset[idx].name) {
-            add_custom_nhcolor_entry(gs.symset[idx].name, glyph,
-                                 findwhat->color, gs.symset_which_set);
-        } else {
-            static int colornag = 0;
-
-            if (!colornag++)
-                config_error_add("Unimplemented customization feature,"
-                                 " ignoring for now");
-        }
+        /* a color works with the default symbols too, which have no symset;
+           it stays when one is loaded, see take_default_colors() */
+        add_custom_nhcolor_entry(gs.symset[idx].name ? gs.symset[idx].name
+                                                     : "default",
+                                 glyph, findwhat->color,
+                                 gs.symset_which_set);
     }
 }
 
@@ -712,6 +708,47 @@ add_custom_nhcolor_entry(
     gdc->details_end = newdetails;
     gdc->count++;
     return 1;
+}
+
+/* Loading a symset discards the customizations of the one before it. The
+   player's colors for glyphs that came while the default symbols were in
+   use don't belong to any symset: the 'glyph' line was above the 'symset'
+   one, or the window port loads a symset of its own later on. Take them
+   out before the loading starts, ... */
+struct customization_detail *
+take_default_colors(enum graphics_sets which_set)
+{
+    struct symset_customization *gdc
+                        = &gs.sym_customizations[which_set][custom_nhcolor];
+    struct customization_detail *details = gdc->details;
+
+    if (gs.symset[which_set].name || !details)
+        return (struct customization_detail *) 0;
+
+    if (gdc->customization_name)
+        free((genericptr_t) gdc->customization_name);
+    gdc->customization_name = (const char *) 0;
+    gdc->details = gdc->details_end = (struct customization_detail *) 0;
+    gdc->count = 0;
+    return details;
+}
+
+/* ... and put them back afterwards, in front of the symset's own */
+void
+return_default_colors(
+    enum graphics_sets which_set,
+    struct customization_detail *details)
+{
+    struct customization_detail *next;
+    const char *name = gs.symset[which_set].name;
+
+    for (; details; details = next) {
+        next = details->next;
+        add_custom_nhcolor_entry(name ? name : "default",
+                                 details->content.ccolor.glyphidx,
+                                 details->content.ccolor.nhcolor, which_set);
+        free((genericptr_t) details);
+    }
 }
 
 void

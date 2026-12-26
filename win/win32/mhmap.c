@@ -989,6 +989,11 @@ paintGlyph(PNHMapWindow data, int i, int j, RECT * rect)
             if ((glyphinfo->gm.customcolor & NH_BASIC_COLOR) != 0) {
                 color = (int) COLORVAL(glyphinfo->gm.customcolor);
                 rgbcolor = nhcolor_to_RGB(color);
+            } else {
+                uint32 rgb = COLORVAL(glyphinfo->gm.customcolor);
+
+                rgbcolor = RGB((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF,
+                               rgb & 0xFF);
             }
         }
         if ((((data->map[i][j].gm.glyphflags & MG_PET) && iflags.hilite_pet)

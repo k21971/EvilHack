@@ -705,21 +705,25 @@ set_symhandling(char *handling, int which_set)
 int
 load_symset(const char *s, int which_set)
 {
+    struct customization_detail *colors = take_default_colors(which_set);
+    boolean loaded;
+
     clear_symsetentry(which_set, TRUE);
 
     if (gs.symset[which_set].name)
         free((genericptr_t) gs.symset[which_set].name);
     gs.symset[which_set].name = dupstr(s);
 
-    if (read_sym_file(which_set)) {
+    loaded = (read_sym_file(which_set) != 0);
+    if (!loaded)
+        clear_symsetentry(which_set, TRUE);
+    return_default_colors(which_set, colors);
+    if (loaded) {
         switch_symbols(TRUE);
         apply_customizations(gc.currentgraphics,
                              do_custom_symbols | do_custom_colors);
-    } else {
-        clear_symsetentry(which_set, TRUE);
-        return 0;
     }
-    return 1;
+    return loaded;
 }
 
 void
@@ -812,6 +816,9 @@ parsesymbols(char *opts, int which_set)
          *first_unquoted_comma = 0, *first_unquoted_colon = 0;
     const struct symparse *symp;
     boolean is_glyph = FALSE;
+
+    /* a glyph's entry goes to this set, not to the one loaded last */
+    gs.symset_which_set = which_set;
 
     /* are there any commas or colons that aren't quoted? */
     for (ch = opts + 1; *ch; ++ch) {

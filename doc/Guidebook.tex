@@ -29,7 +29,7 @@ itemsep=1mm, labelwidth=28mm, labelsep=2mm}
 \author{Original version - Eric S. Raymond\\
 (Edited and expanded for EvilHack by Keith Simpson and others)}
 %DO NOT REMOVE NH_DATESUB \date{Date(%B %-d, %Y)}
-\date{December 23, 2026}
+\date{December 25, 2026}
 
 \maketitle
 
@@ -1885,6 +1885,12 @@ Default key is `\texttt{!}'.
 \item[\#shield]
 Toggle wearing a shield (sword and board) on or off. Autocompletes.
 Default key is `\texttt{\{}'.
+%.lp
+\item[\#showcolors]
+Show the basic colors and the 256-color palette the way your terminal
+draws them.
+The numbers can be used for menu colors and status highlights.
+Autocompletes.
 %.lp
 \item[\#showgold]
 Report the gold in your inventory, including gold you know about in
@@ -4576,6 +4582,14 @@ players if it detects some anticipated mistakes (default on).
 Have user confirm attacks on pets, shopkeepers, and other
 peaceable creatures (default on).  Persistent.
 %.lp
+\item[customcolors]
+Use the colors that the symset and your \texttt{glyph} options give to
+individual glyphs (default on).
+%.lp
+\item[customsymbols]
+Use the Unicode characters that the symset and your \texttt{glyph} options
+give to individual glyphs (default on).
+%.lp
 \item[dark\textunderscore room]
 Show out-of-sight areas of lit rooms (default on).  Persistent.
 %.lp
@@ -5976,6 +5990,11 @@ Setting \texttt{tiled\textunderscore map} to \textit{True} forces
 \item[underline\textunderscore peacefuls]
 Underline peaceful monsters shown on the map (default off).
 %.lp
+\item[use\textunderscore 256color]
+Color materials, monsters, and terrain from the 256-color palette on
+terminals that have it (default on).
+When off, only the basic colors are used.
+%.lp
 \item[use\textunderscore darkgray]
 Use bold black instead of blue for black glyphs (TTY only).
 %.lp
@@ -5985,6 +6004,11 @@ If \textit{EvilHack} can, it should display inverse when the game specifies it.
 \item[use\textunderscore menu\textunderscore glyphs]
 If \textit{EvilHack} can, it should display glyphs next to objects in the
 inventory.
+%.lp
+\item[use\textunderscore truecolor]
+Draw the colors of \texttt{glyph} options in 24-bit color even if the
+terminal doesn't tell that it can (default off, TTY only).
+Can only be set in the configuration file.
 %.lp
 \item[vary\textunderscore msgcount]
 If \textit{EvilHack} can, it should display this number of messages at a time
@@ -6508,6 +6532,10 @@ Allowed colors are \textit{black}, \textit{red}, \textit{green}, \textit{brown},
 And \textit{no-color}, the default foreground color, which isn't necessarily
 the same as any of the other colors.
 
+A number from 0 to 255 is a color of the 256-color palette.
+The \#showcolors command shows them.
+If your terminal doesn't have that palette, the closest basic color is used.
+
 %.lp ""
 Allowed attributes are \textit{none}, \textit{bold}, \textit{dim}, \textit{italic},
 \textit{underline},\textit{blink}, and \textit{inverse}.
@@ -6621,6 +6649,10 @@ Allowed colors are black, red, green, brown, blue, magenta, cyan, gray,
 orange, light-green, yellow, light-blue, light-magenta, light-cyan, and white.
 And \textit{no-color}, the default foreground color on the display, which
 is not necessarily the same as black or white or any of the other colors.
+
+A number from 0 to 255 is a color of the 256-color palette.
+The \#showcolors command shows them.
+If your terminal doesn't have that palette, the closest basic color is used.
 
 Allowed attributes are none, bold, dim, underline, italic, blink, and inverse.
 ``Normal'' is a synonym for ``none''; they should not be used in
@@ -7073,8 +7105,15 @@ or you can use an S\textunderscore symbol for a glyphname and store the custom
 representation for all EvilHack glyphs that would map to that
 particular symbol.
 
-You will need to select a symset with a UTF8 handler to enable the
-display of the customizations, such as the Enhanced symset.
+You will need to select a symset with a UTF8 handler, such as Enhanced1,
+to enable the display of the Unicode characters.
+Its line has to come before the glyph lines that give them.
+
+A color by itself works with every symset, and with the default symbols
+too:
+\begin{verbatim}
+OPTIONS=glyph:G_pool/0-0-160
+\end{verbatim}
 
 %.pg
 %.hn 2

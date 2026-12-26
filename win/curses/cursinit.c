@@ -326,13 +326,58 @@ curses_init_rgb(int r, int g, int b)
     return -1;
 }
 
+/* ncurses 6.1 brought init_extended_pair(), whether or not the library
+   has the extended colors */
+#if defined(NCURSES_VERSION_MAJOR)                               \
+    && (NCURSES_VERSION_MAJOR > 6                                \
+        || (NCURSES_VERSION_MAJOR == 6 && NCURSES_VERSION_MINOR >= 1))
+#define CURSES_EXTENDED_PAIRS
+#endif
+
+#ifdef CURSES_EXTENDED_PAIRS
+/* what a color number stands for on a terminal whose terminfo entry has
+   direct color (xterm-direct and the like): a number there is an RGB
+   value, except for the first eight, which are the usual colors */
+static int
+direct_color(int clr)
+{
+    static const int bright_rgb[8] = {
+        0x555555, 0xff5555, 0x55ff55, 0xffff55,
+        0x5555ff, 0xff55ff, 0x55ffff, 0xfcfcfc
+    };
+    int rgb;
+
+    if (clr < 8 || clr >= CLR_EXT_MAX) /* -1 is the default color */
+        return clr;
+    if (clr < CLR_MAX)
+        return bright_rgb[clr - 8];
+    rgb = (int) COLORVAL(get_nhcolor_from_256_index(clr));
+    /* some entries have 256 numbers that are not RGB values; a trace of
+       green keeps a dark blue out of that range */
+    return (rgb > 0 && rgb < CLR_EXT_MAX) ? rgb + 0x100 : rgb;
+}
+#endif /* CURSES_EXTENDED_PAIRS */
+
+/* init_pair() for colors of the 256-color palette; every pair goes
+   through here */
+static int
+nh_init_pair(int pair, int fg, int bg)
+{
+#ifdef CURSES_EXTENDED_PAIRS
+    /* only direct color has more colors than the palette */
+    if (COLORS > CLR_EXT_MAX)
+        return init_extended_pair(pair, direct_color(fg), direct_color(bg));
+#endif
+    return init_pair((short) pair, (short) fg, (short) bg);
+}
+
 /* create a new foreground/background combination; returns the default
    pair 0 if that isn't possible */
 int
 curses_init_pair(int fg, int bg)
 {
     if (pairs_used < COLOR_PAIRS - 1
-        && init_pair(pairs_used + 1, fg, bg) == OK)
+        && nh_init_pair(pairs_used + 1, fg, bg) == OK)
         return ++pairs_used;
     return 0;
 }
@@ -357,6 +402,9 @@ curses_init_nhcolors(void)
     int bg, nhclr;
     int maxc = curses_has_256color() ? 256 : (COLORS >= 16) ? 16 : 8;
 
+    /* a 24-bit color is drawn as the closest one of the palette, so more
+       than 256 are of no use */
+    iflags.colorcount = maxc;
     if (!has_colors())
         return;
 
@@ -365,14 +413,14 @@ curses_init_nhcolors(void)
     for (nhclr = CLR_BLACK; nhclr < maxc; nhclr++) {
         for (bg = 0; bg < CURSES_NUM_BACKGROUND_COLORS; bg++) {
             int fg_color = (nhclr < 16) ? basic_fg_clr[nhclr] : nhclr;
-            init_pair((maxc * bg) + nhclr + 1, fg_color, bg_clr[bg]);
+            nh_init_pair((maxc * bg) + nhclr + 1, fg_color, bg_clr[bg]);
         }
     }
 
 #ifdef USE_DARKGRAY
     if (COLORS >= 16) {
         if (iflags.wc2_darkgray) {
-            init_pair(CLR_BLACK + 1, COLOR_BLACK + 8, -1);
+            nh_init_pair(CLR_BLACK + 1, COLOR_BLACK + 8, -1);
         }
     }
 #endif
