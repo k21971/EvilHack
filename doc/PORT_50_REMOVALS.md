@@ -1235,7 +1235,7 @@ tracker; sNNN = port session.
   BUG-3864, a4e260c58).
 - [x] The 3DS port's two status rows, its fourth help line, one-page texts
   and 16 map colors -> three rows, pages and the 256-color palette (ruled
-  s428, BUG-3902, BUG-3903, commit pending).
+  s428, BUG-3902, BUG-3903, f247a1458).
 
 ### 2.5 Levels and content
 

@@ -21,8 +21,18 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 428: Phase 4 seven, 5 two, 6 three,
+- Open rows by phase after session 429: Phase 4 seven, 5 two, 6 three,
   7 five
+- Session 429 (2026-12-26), GAMES THAT ARE CUT OFF: the 3DS asks about a
+  game whose battery died, in place of deleting it (BUG-3911). Testing
+  that showed that a cut in the middle of a write loses the game, on
+  Linux as well: half a file was left, a save deleted each level as soon
+  as it was copied, a restore had neither save nor checkpoint for a
+  moment (BUG-3916 to 3920). Files are now written beside the old ones
+  and swapped. Beside it four faults of the start: choosing another name
+  asked about your own new game, two windows could lose one old game
+  (3913 to 3915). The MED row closed, a LOW minted. Three rounds of
+  rulings, two plans, two reviewers, eleven testers
 - Session 428 (2026-12-26), THE NINTENDO 3DS PORT: it builds, is called
   EvilHack and was played in the Azahar emulator, never on a console. It
   has EvilHack's status fields on three rows, terrain and 256 colors
@@ -49154,7 +49164,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       by digest; upstream's build.yml stays deleted here); (5) a
       run in an emulator if one can be had. Ask the names and the
       emulator question when the slice is picked.
-      CLOSED 2026-12-26 (session 428, BUG-3900 to 3910, commit pending;
+      CLOSED 2026-12-26 (session 428, BUG-3900 to 3910, f247a1458;
       plan "feature: the Nintendo 3DS port, built, named and played").
       (1) TOOLCHAIN: /opt/devkitpro, unpacked from the image upstream's CI
       pins by digest (devkitPro's package server answers 403 here); its
@@ -49181,7 +49191,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       at the deepest (travel) of the 256 KB it has now; libctru's 32 KB
       had not overflowed.
       NEVER DONE: a run on a console; the .cia is built, not installed.
-- [ ] MED: on the 3DS a game cut off by a dead battery or a crash is
+- [x] MED: on the 3DS a game cut off by a dead battery or a crash is
       deleted at the next start, without a question (minted 2026-12-26,
       session 428; SEEN twice; vanilla's too). getlock() finds the old
       level files, and veryold() takes any file older than three days for
@@ -49196,24 +49206,77 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       10, and then getlock() just takes the next free slot. Test with the
       emulator killed in play: recover, destroy, cancel, and a game killed
       while a level is written.
+      CLOSED 2026-12-26 (session 429, BUG-3911 and 3912, cd39a5160;
+      the general half BUG-3916 to 3921, a3170c0f4; the lock faults
+      beside it BUG-3913 to 3915, ba64b73cf). THE ROW'S FIX, and
+      what it lacked: libnhmain.c never cleared in_self_recover, and A
+      answers y on the 3DS, which would have destroyed the game. RULED: at
+      that question A recovers, B and START cancel, only a tap on y
+      destroys; a lock without a game in it (battery died while choosing a
+      role) is dropped without a question. THE LAST TEST THE ROW ASKED FOR
+      failed: a game killed while a level is written was lost 9 times of 9,
+      and 5 times the recovered save panicked at every later start. RULED:
+      write each file as "<name>.new" and rename it (commit_nhfile()), on
+      Unix systems; delete the save last on a restore. Found while planning
+      that and larger than all of it: dosave0() deleted each level file as
+      soon as it was copied, 10 of the 12 seconds that a save with six
+      levels takes on the 3DS. CHECKED: 19 kills at gdb breakpoints on
+      Linux (old build: 9 cut points, every one cost levels or the game),
+      28 timed cuts in the emulator, two windows, a full disk, a hangup
+      without a writable save directory, the way to the Planes, the
+      tutorial, bones, util/recover, ten levels with pets and a steed under
+      ASan and UBSan. Times on the 3DS unchanged (level change 2.45 s, save
+      12.3 s, restore 21 s).
+- [ ] LOW: games that are cut off, what is left (minted 2026-12-26, session
+      429, reviewers and testers; vanilla's too). (a) A level change writes
+      three files; a cut after the first pairs the old checkpoint with the
+      newer level: what you dropped there is on the floor and in your pack,
+      a pet is gone (SEEN, 8 of 11 cuts on the 3DS; playable). On the way
+      to a known level that is a window of 2.4 s there. Idea: keep the left
+      level as ".new" until the checkpoint is written, then rename all
+      three. (b) With a limit on the number of players (MAXPLAYERS=10 on
+      the desktop) nobody is asked, and a restore that was cut off leaves
+      the save unreadable: a new hero starts without a word and later
+      overwrites it. (c) Windows, MS-DOS, Amiga, Atari, the classic Mac and
+      VMS still write in place; they have the two order changes only. (d)
+      util/recover writes the save in place and deletes each level as it
+      goes. (e) nh_compress() leaves half a .gz beside a good save if game
+      and gzip both die, and the next start unpacks it over that. (f)
+      save_currentstate() doesn't tell its callers when it couldn't write;
+      dorecover() deletes the save all the same. (g) A write that fails
+      while a level is being left (full disk): the panic save reads freed
+      monsters (SEEN, a signal in icequeen_pending()) and the panic isn't
+      in the paniclog; the level files survive. (h) For one step, between
+      the finished save and the removal of #0, the next start still asks: r
+      goes back to the last checkpoint, y loads the save (SEEN). (i) An
+      idle checkpoint during goto_level() would write the same ".new" and
+      make it panic; IDLECHECKPOINT is off on Unix. Don't raise
+      in_checkpoint there: savegamestate() follows u.usteed and u.ustuck
+      when it is set.
 - [ ] LOW: the 3DS front end, what is left (minted 2026-12-26, session
       428, testers; vanilla's too). (a) The letter keyboard of prompts and
       menus has no digits, `-` or `*`: fingers for engraving go through
       `?`, and a menu takes no count. (b) MENUCOLOR and the colors of menu
       lines aren't drawn. (c) Lines over 50 columns are cut in lists that
-      are only read (^X, the farlook tip, the # list), and a question is
-      broken in the middle of a word. (d) After 52 entries a menu's letters
+      are only read (^X, the farlook tip, the # list). (The second half,
+      questions broken inside a word: FIXED 2026-12-26, session 429,
+      BUG-3911.) (d) After 52 entries a menu's letters
       run on through `[ \ ] ^ _` and start again; a letter picks the first
       entry that has it, the pad reaches all. (e) A count shows only after
       the next key, which also closes the full keyboard; after a command
       that prints nothing it stays up and takes the taps. (f) #panic in
-      wizard mode ends without the exit screen, because abort() skips it.
+      wizard mode ends without the exit screen, because abort() skips it
+      (session 429: so does any panic during a restore; the reason is only
+      in the paniclog).
       (g) A restore takes 10 to 20 seconds in the emulator, a save after
-      six levels 14, with no sign of work: they are read and written field
-      by field, each a request to the SD card. (h) A diagonal
+      six levels 12, with no sign of work: they are read field by field,
+      each a request to the SD card, 2.4 s for each level (measured in
+      session 429; writing is buffered and takes 0.03). (h) A diagonal
       on the map needs both directions in the same moment, or the first
       one is a step of its own. (i) Help's movement diagram is wider than
-      the screen and wraps.
+      the screen and wraps. (j) ADDED 2026-12-26 (session 429, by reading):
+      closing the game from the HOME menu doesn't save; the next start
+      offers it as it was at the last level change.
 - [ ] PLATFORM PARITY (maintainer directive 2026-09-03: when the
       latest 5.0 is pulled in, EvilHack must reach FULL support on
       every platform 5.0 supports - not just tty/curses on Linux).
@@ -53233,7 +53296,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-10-01 | hacklib.c nh_snprintf(): on truncation it writes `str[size - 1] = '\0'` even when size is 0, i.e. one byte before the buffer; Concat-family callers pass spaceleft 0 when a name fills its region, chopping its last character. Branch fixed by BUG-2078 (guard size > 0). | branch-fixed (BUG-2078); sent as PR #1720 (2026-10-27, fix-snprintf-size-zero); triage 2026-10-26 @60a39eb52: C (memory, normal play), live; landed upstream 2026-11-16 as dd4850d00 (our commit as sent; recorded 2026-11-21) |
 | 2026-10-01 | NetHack50 fork (Hardfought, 4fae45220 "Remember price quotes"): doname_base() passes bp to append_price_quote(), whose `len2 < BUFSZ - len - 1` room test measures from that pointer rather than the obuf's name-region end, so the " {buy ...}" quote can run past the obufs[] slot (the fork's region is 175 bytes at +80), and bpspaceleft stays stale for the following wizweight suffix. Branch fixed by BUG-2076 (pass the region start, then ConcUpdate). Battery: PRE broke the quote ("{buy 100-200" with no "}" or weight). | branch-fixed (BUG-2076); fix belongs in the maintainer's NetHack50 fork; triage 2026-10-26 @60a39eb52: X, not upstream code |
 | 2026-10-01 | spell.c learn() dereferences svc.context.spbook.book with no NULL test (Official_nh50 src/spell.c ~384 `booktype = book->otyp;`). obfree() calls book_disappears(), which clears spbook.book and o_id, but nothing stops the running `learn` occupation, so a book destroyed mid-study without an interrupt reaches the NULL dereference on the next turn. Path: a flaming sphere's AT_EXPL explmu() -> mon_explodes() -> explode() -> destroy_items(AD_FIRE) burns the book; none of explmu(), explode() or losehp() calls stop_occupation(), and an unseen sphere never trips monster_nearby(). Branch fixed by BUG-2062 (master a5ff4bd84's guard at the top of learn(): clear delay / o_id and return 0). Battery: useup() of the book from `break learn` gives PRE SIGSEGV at `booktype = book->otyp`, POST a silent stop. | branch-fixed (BUG-2062); sent as PR #1721 (2026-10-27, fix-learn-burnt-book); triage 2026-10-26 @60a39eb52: C (memory, normal play), live; landed upstream 2026-11-16 as 01b4ce9ad (our commit as sent; recorded 2026-11-21) |
-| 2026-10-01 | spell.c learn() calls cursed_book() on a book that has just faded to blank paper (Official_nh50 src/spell.c ~450 `if (book->cursed)`), and cursed_book() rolls `rn2(objects[bp->otyp].oc_level)` = rn2(0). Reach: book_cursed() slams a cursed book shut with stop_occupation() but keeps spbook.book / delay, the re-read takes study_book()'s "You continue your efforts" arm (~501) and skips the cursed => too_hard gate, and learn() fades the book (spestudied > MAX_SPELL_STUDY, or a polymorphed book at the limit). POSTRELEASE builds print impossible("rn2(0) attempted") and teleport the hero (case 0); a RELEASED build divides by zero. Branch fixed by BUG-2063 (master BUG-750's `&& book->otyp != SPE_BLANK_PAPER`). Battery: PRE impossible + "You feel a wrenching sensation.", POST neither. | branch-fixed (BUG-2063); upstream-reportable; triage 2026-10-26 @60a39eb52: C (impossible, known producer), live |
+| 2026-10-01 | spell.c learn() calls cursed_book() on a book that has just faded to blank paper (Official_nh50 src/spell.c ~450 `if (book->cursed)`), and cursed_book() rolls `rn2(objects[bp->otyp].oc_level)` = rn2(0). Reach: book_cursed() slams a cursed book shut with stop_occupation() but keeps spbook.book / delay, the re-read takes study_book()'s "You continue your efforts" arm (~501) and skips the cursed => too_hard gate, and learn() fades the book (spestudied > MAX_SPELL_STUDY, or a polymorphed book at the limit). POSTRELEASE builds print impossible("rn2(0) attempted") and teleport the hero (case 0); a RELEASED build divides by zero. Branch fixed by BUG-2063 (master BUG-750's `&& book->otyp != SPE_BLANK_PAPER`). Battery: PRE impossible + "You feel a wrenching sensation.", POST neither. | branch-fixed (BUG-2063); SENT 2026-12-23 as PR #1864; triage 2026-10-26 @60a39eb52: C (impossible, known producer), live |
 | 2026-09-30 | zap.c makewish() resumes a wish across a hangup only when `iflags.term_gone` is set (Official_nh50 src/zap.c:6353, from e240efa10 "Restoring a game can return to the wishing prompt"), and only tty's EOF read sets it. A SAFERHANGUP hangup that lands while the game is not in the terminal read runs nhwindows_hangup() first, so the wish getlin() is hup_getlin(), which returns ESC without setting term_gone: the empty answer reaches readobjnam("") and a random object is granted before the hangup save. Seen on the branch's pre-fix binary (SIGHUP queued at makewish() entry: "a fortune cookie", saved with resume_wish 0). Fix: also test program_state.done_hup (under HANGUPHANDLING) in that early return. | fixed on branch (BUG-2034, 8bfa2121b); patch artifact not cut yet; triage 2026-10-26 @60a39eb52: G, live |
 | 2026-09-28 | 07fc4904c ("Add a new wand, the wand of stasis") put a covetous exemption into noteleport_level() (Official_nh50 src/teleport.c:38, `svl.level.flags.noteleport && !is_covetous(mon->data)`) so that tactics() kept warping on no-teleport levels, but the predicate also answers for the hero. noteleport_level(&gy.youmonst) reads gy.youmonst.data, and master lich and arch-lich are polyok with M3_WANTSBOOK, so a hero polymorphed into either one teleports in Sokoban, Vlad's Tower, the Castle and on Medusa's island, where the unpolymorphed hero gets "A mysterious force prevents you from teleporting!" (the Wizard's Tower levels still stop it through scrolltele()'s later On_W_tower_level() arm). Sites: scrolltele() :854, tele_trap() :1502, the cursed magic whistle apply.c:503. The exemption also reaches every monster self-teleport caller (m_tele(), the m_move() blink, steal escapes, mbhitm()). Minimal upstream fix: exempt only a monster, `&& mon != &gy.youmonst`; the branch instead drops the exemption and gives tactics() its own court/stasis predicate (master's shape) | fixed on branch (BUG-1985/1986, 0f66f9596); patch artifact not cut yet; triage 2026-10-26 @60a39eb52: G, live |
 | 2026-09-28 | 38cda5ad5's seen-resistance forgetting misses non-base-property sources (Official_nh50). set_artifact_intrinsic() clears an artifact's defn/cary resistance or its SPFX_REFLECT with no monstunseesu(), so unwielding Fire Brand or dropping a carried MR artifact leaves watchers skipping that element forever. Cloak_off()'s ALCHEMY_SMOCK arm clears EAcid_resistance silently, and mcastu.c's acid-blast check reads M_SEEN_ACID. set_uasmon() drops FROMFORM resistances when the hero leaves a form (rehumanize from a red dragon) with no forget. Branch fix: forget only a grant whose slot bit was actually set (artifact.c per-mask snapshots; do_wear.c lose_extrinsic(); a before/after FROMFORM mask in set_uasmon() via form_seenres(), skipped while restoring). Battery-confirmed (session 152: Fire Brand, Gauntlets of Purity, the card, the smock, rehumanize) | fixed on branch (BUG-1981/1982, 72f7c9312); patch artifact not cut yet; triage 2026-10-26 @60a39eb52: G, live |
@@ -53667,13 +53730,20 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-26 | region_danger() counts a cloud that does no damage: fog or a steam vortex's trail is major trouble, so a prayer with a timeout of 1 to 200 works, and an amulet of magical breathing taken off there says "You are breathing poison gas!" (session 427 reviewer; SEEN on the branch's old build; the same at 08eef34d8, by reading; BUG-3894) | fixed on the branch (2f6bea7bc); not sent; triage pending; no patch cut |
 | 2026-12-26 | glyph: and SYMBOLS lines: a U+ value above the first symset line is dropped, SYMBOLS=G_name:U+nnnn does nothing, and so does a plain character below a symset with the UTF8 handler, such as config.nh's own S_boulder:0 (session 427; SEEN on the branch's old build; the same at 08eef34d8, by reading; BUG-3895, 3896) | fixed on the branch (d1aba1d74); not sent; triage pending; no patch cut |
 | 2026-12-26 | A glyph: line with an unknown name, color or U+ value is skipped without a message, one set with the O menu doesn't show until customcolors is toggled, and a build without ENHANCED_SYMBOLS applies none at the start (session 427; SEEN on the branch's old build; the same at 08eef34d8, by reading; BUG-3897 to 3899) | fixed on the branch (d1aba1d74); not sent; triage pending; no patch cut |
-| 2026-12-26 | 3DS: a question of 77 characters, such as the second one of ^V after an empty answer, makes swkbdInputText() copy 68 bytes from a null pointer. libctru's swkbdSetHintText() writes the terminating zero at the full length, not at SWKBD_MAX_HINT_TEXT_LEN, into initial_status_offset; 72 to 79 characters hit it or a neighbour. Cut the hint first (session 428; SEEN as unmapped reads in Azahar, a crash on a console by reading; BUG-3907) | fixed on the branch (commit pending); not sent; triage pending; no patch cut; cut this one first |
-| 2026-12-26 | 3DS: a text window displayed with blocking FALSE is never shown, which is 21 calls: the encyclopedia, #version, the key list, the tribute passages (session 428; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading; BUG-3904) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
-| 2026-12-26 | 3DS: at a direction prompt the d-pad's Right answers 'n' and Down+Left 'h', and every prompt without a response set takes the pad, so it picks inventory letters (session 428; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading; BUG-3905) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
-| 2026-12-26 | 3DS: the press that closes a page or picks from a menu is read again as a command, A rests a turn (session 428; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading; BUG-3906) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
-| 2026-12-26 | 3DS: a text window ends after one page of 29 rows, a read-only menu after 26 lines, a menu after 128 entries, a message after 127 characters (session 428; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading; BUG-3903) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
-| 2026-12-26 | 3DS: a status row ends at the first field that doesn't fit, with the conditions last, so Stone can be invisible; a field that was switched off keeps its value (session 428; by reading; BUG-3902) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
-| 2026-12-26 | 3DS: the top ten list is raw text of which three lines stay visible; "Fork to compress save/... failed." on every save; the # list keeps letters of the command before; pits, holes and webs lie on the floor layer, because glyph_is_cmap() includes traps (session 428; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading; BUG-3908, 3910) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
+| 2026-12-26 | 3DS: a question of 77 characters, such as the second one of ^V after an empty answer, makes swkbdInputText() copy 68 bytes from a null pointer. libctru's swkbdSetHintText() writes the terminating zero at the full length, not at SWKBD_MAX_HINT_TEXT_LEN, into initial_status_offset; 72 to 79 characters hit it or a neighbour. Cut the hint first (session 428; SEEN as unmapped reads in Azahar, a crash on a console by reading; BUG-3907) | fixed on the branch (f247a1458); not sent; triage pending; no patch cut; cut this one first |
+| 2026-12-26 | 3DS: a text window displayed with blocking FALSE is never shown, which is 21 calls: the encyclopedia, #version, the key list, the tribute passages (session 428; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading; BUG-3904) | fixed on the branch (f247a1458); not sent; triage pending; no patch cut |
+| 2026-12-26 | 3DS: at a direction prompt the d-pad's Right answers 'n' and Down+Left 'h', and every prompt without a response set takes the pad, so it picks inventory letters (session 428; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading; BUG-3905) | fixed on the branch (f247a1458); not sent; triage pending; no patch cut |
+| 2026-12-26 | 3DS: the press that closes a page or picks from a menu is read again as a command, A rests a turn (session 428; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading; BUG-3906) | fixed on the branch (f247a1458); not sent; triage pending; no patch cut |
+| 2026-12-26 | 3DS: a text window ends after one page of 29 rows, a read-only menu after 26 lines, a menu after 128 entries, a message after 127 characters (session 428; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading; BUG-3903) | fixed on the branch (f247a1458); not sent; triage pending; no patch cut |
+| 2026-12-26 | 3DS: a status row ends at the first field that doesn't fit, with the conditions last, so Stone can be invisible; a field that was switched off keeps its value (session 428; by reading; BUG-3902) | fixed on the branch (f247a1458); not sent; triage pending; no patch cut |
+| 2026-12-26 | 3DS: the top ten list is raw text of which three lines stay visible; "Fork to compress save/... failed." on every save; the # list keeps letters of the command before; pits, holes and webs lie on the floor layer, because glyph_is_cmap() includes traps (session 428; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading; BUG-3908, 3910) | fixed on the branch (f247a1458); not sent; triage pending; no patch cut |
+| 2026-12-26 | 3DS: a game cut off (dead battery, crash, closed from HOME) is deleted at the next start without a question (session 429; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading): stat() has no dates there, so veryold() takes every lock for older than three days; the package has MAXPLAYERS=10, with which nobody is asked; SELF_RECOVER isn't defined. With it on, libnhmain.c must clear in_self_recover, and the front end's A must not answer y (BUG-3911). Names with " * : < > ? \\ \| or cut inside a UTF-8 character can't be saved (BUG-3912) | fixed on the branch (cd39a5160); not sent; triage pending; no patch cut |
+| 2026-12-26 | "Not yet; choose another name" at role selection takes the lock twice: with MAXPLAYERS=0 the game asks about an old game that is your own new one, and r or n ends it; with a limit alock.0 is left behind (session 429; SEEN on the branch's old build; unixmain.c and libnhmain.c the same at 0d6c7cf1e, since fe9762d1c, 2017). Fix: take it once (BUG-3913) | fixed on the branch (ba64b73cf); not sent; triage pending; no patch cut |
+| 2026-12-26 | getlock() releases "perm" twice after the question, so after y and a rename it stays locked for the whole game and every other start gives up (session 429; SEEN on the branch's old build; the same at 0d6c7cf1e). Fix: lock_file() again after the answer (BUG-3914). And the same old game answered with r in two windows is lost or played twice (SEEN). Fix: compare the lock file after the answer (BUG-3915) | fixed on the branch (ba64b73cf); not sent; triage pending; no patch cut |
+| 2026-12-26 | DATA LOSS: a game killed while a level, checkpoint or save file is written leaves half of it; recovering that gives "Error restoring old game." or a save that panics at every later start (session 429; SEEN on the branch's old build, 6 of 6 cuts on Linux, 9 of 9 on the 3DS; the same at 0d6c7cf1e, by reading). Fix: write beside and rename (BUG-3916) | fixed on the branch (a3170c0f4); not sent; triage pending; no patch cut |
+| 2026-12-26 | DATA LOSS, cut this one first: dosave0() deletes each level file as soon as it is copied into a save that isn't complete; killed in between, the recovered game ends with "trickery" on the first visit to a missing level (session 429; SEEN on the branch's old build, Linux and 3DS; the same at 0d6c7cf1e, by reading). Fix: delete them when the save is complete, #0 first (BUG-3917) | fixed on the branch (a3170c0f4); not sent; triage pending; no patch cut |
+| 2026-12-26 | DATA LOSS, three more moments (session 429; SEEN on the branch's old build; the same at 0d6c7cf1e, by reading): dorecover() deletes the save before the first checkpoint is written (BUG-3918); goto_level() deletes all level files on the way to the Planes and out of the tutorial, up to a --More-- before #0 is written again (BUG-3919); a hangup whose save can't be written goes on to clearlocks() (BUG-3920) | fixed on the branch (a3170c0f4); not sent; triage pending; no patch cut |
+| 2026-12-26 | savegamestate() follows u.ustuck and u.usteed when in_checkpoint is set, also in a panic save that has interrupted a checkpoint and freed them (session 429; by reading, the same at 0d6c7cf1e). Fix: not with FREEING (BUG-3921) | fixed on the branch (a3170c0f4); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -53803,7 +53873,8 @@ C tier, send order:
 29. BUG-2097 (2026-10-02 row; impossible / known producer):
     mhitm_ad_tlpt() clamps damage on a steed rloc() killed - to cut.
 30. BUG-2063 (2026-10-01 row; impossible / known producer): learn()
-    calls cursed_book() on a faded book: rn2(0) - to cut.
+    calls cursed_book() on a faded book: rn2(0); sent as PR #1864
+    (2026-12-23).
 31. BUG-1823 (2026-09-10 row; impossible / known producer): a knockback
     dismount's land mine kills the attacker; mattacku() goes on - to
     cut.
@@ -54494,6 +54565,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-26 | The feature table's last three lines, and the dungeon numbers (Phase 4 session 426, "resume phase 4 please"; AskUserQuestion x1 with two questions; one plan, approved with the test games). (0) START: tree clean and pushed at 0c09d8bbd, installed binary c176c7eb, var/save empty; CI run 51880397109 green on all nine; upstream fetched: 8e8b53a21, unchanged; open on GitHub: pull request #186 only. (1) READ: livelog, crash logging, extended player names, and the xlogfile fields against beholder and Junethack. Nothing of 0.9.3 missing but the dungeon numbers. (2) RULED: (a) 5.0'S OWN LIVELOG EVENTS STAY LOGGED FOR THE SERVER, as recommended: Mine Town, the Oracle, Sokoban, the Bigroom, ranks from level 14, quest levels, planes, artifacts found, shopkeepers killed, declined wishes and genocides, a first pet, the game's start (not taken: all but the start line; only 0.9.3's events). (b) THREE SMALL ROWS RIDE ALONG: the gas cloud in a bubble, the lost bag of devouring (both recommended) and the symset change (added by the maintainer). (3) IN THE PLAN, approved as written: 0.9.3's order in dat/dungeon.lua with the Tutorial last; a player's glyph entries, colors and U+ symbols, are marked and outlive any symset, which made session 424's take_default_colors() pair needless (src/options.c and load_symset() are vanilla's again but for one call). (4) REVIEW: one reviewer, PASS; one LOW folded (an unreadable symbols file), four put on the glyph color row, one minted as a Phase 5 row (other ways of being carried and gas clouds). (5) BATTERY: four testers at once on 7d540668, control on c176c7eb, a sanitizer build for the symsets with no report; every leg PASS. WRONG IN MY BRIEFS: ga.abort_looting is 1 when a container is gone; a human hero's fall down a hole is only scheduled, so the floor bag is still there; a second symset line always gets the "specified multiple times" message; plain -s shows no scores of another version, -s -v does. |
 | 2026-12-26 | Gas clouds, and the player's own glyph lines (Phase 4 session 427, "resume phase 4"; AskUserQuestion x2 with five questions; one plan, approved with the test games). (0) START: tree clean and pushed at be603f076, installed binary 7d540668, var/save empty; CI run 51893116567 green on all nine; upstream fetched: 8e8b53a21, unchanged; open on GitHub: pull request #186 only. (1) THE PICK: the gas cloud row of Phase 5 with the glyph notes (recommended); not taken: the 3DS port, both. (2) RULED, all as recommended: (a) GAS AND AN ENGULFED HERO: BODIES BLOCK IT, WINDS DON'T (not taken: every engulfer blocks it; it reaches you everywhere). (b) THE HERO'S STEED IS HURT BY GAS like any monster, monsters' steeds are not (not taken: never while ridden). (c) AN UNKNOWN NAME ON A glyph: LINE IS A CONFIG ERROR (not taken: silent, as vanilla). (3) RULED AFTER THE REVIEW, in one multiSelect, all four taken, three of them recommended: harmless fog is no trouble for prayer; S_boulder:0 works below a Unicode symset; bad colors and U+ values are reported too; the cloud messages inside a vortex, text only. (4) IN THE PLAN, approved as written: one check by position in run_regions() instead of a call at five sites, and BUG-3889's call taken out. (5) REVIEW: one reviewer, two passes. First pass: prayer reads the same state (region_danger()), which the plan had said nothing else does; fixed. Second pass, on the folds: an error in an OPTIONS=S_ line would have been printed on every pass over the rc file, and a line lost its good half; fixed. (6) BATTERY: four testers at once on b2c435e7, control on 7d540668, sanitizer builds for the steeds and the glyph lines, a pair of builds without Unicode; every leg PASS. T1 found a side effect, "You are enveloped in a cloud of steam!" 13 times in 12 turns inside a fleeing steam vortex; fixed and replayed on 0cf04762. WRONG IN MY BRIEFS: a prayer that works is p_type 3, not 2; the Cloud room is a fill (THEMERMFILL, not THEMERM); deltrap() on a bear trap with ammunition complains, deltrap_with_ammo() doesn't. |
 | 2026-12-26 | The Nintendo 3DS port (Phase 4 session 428, "resume phase 4"; AskUserQuestion x4 with eight questions; one plan, approved with the test games). (0) START: tree clean and pushed at e6f0657a8, installed binary 0cf04762, var/save empty; CI run 51902738390 eight green, macOS cancelled twice without ever getting a machine; upstream fetched: 0d6c7cf1e, three commits on, one of them for makewish(), which stays the branch's; open on GitHub: pull request #186 only. (1) THE PICK: the 3DS port (recommended); not taken: the short slice (glyph note (o) and long worms in gas), both. (2) RULED before the plan, all as recommended: (a) EVILHACK'S NAMES EVERYWHERE, the data folder and the title id included (not taken: only what the player sees; upstream's names). (b) TESTS IN THE AZAHAR EMULATOR (not taken: compile only). (c) THREE STATUS ROWS, the third in place of a help line, a field that doesn't fit is passed over (not taken: upstream's two rows with the labels right). (d) IN ONE MULTISELECT, all three taken: long texts in pages, lists of 512 lines, the 256-color palette on the map. (3) RULED DURING THE WORK: the pad's Right at a direction prompt is fixed here, not recorded. Folded in under the same reason and reported: a press that answers a prompt isn't a command as well, and the pad answers only direction prompts. (4) RULED AFTER THE BATTERY, in one multiSelect, all four taken, three of them recommended: texts that never appear; the exit screen and the save message; wrong button hints; a sign when the game waits. A GAME CUT OFF BY A DEAD BATTERY gets its own MED row (recommended), not this slice. (5) REVIEW: one reviewer, three passes: CONDITIONAL PASS, PASS, PASS; every note folded in, two of them side effects of the slice itself. (6) BATTERY: four testers at once, then a replay by three on the finished build, each with its own emulator; the page hint of help files came after that and was checked by paging through one; control: upstream's front end with only the lines changed that kept it from building. WRONG IN MY PLAN: a job name that begins with a digit (GitHub refuses it), and the 32 KB stack as a fault: 19 KB is the deepest use measured. WRONG IN MY BRIEFS: the port has no realtime clock (not built in), and Odin's story fits one page. |
+| 2026-12-26 | Games that are cut off (Phase 4 session 429, "resume phase 4"; AskUserQuestion x3 with eight questions; two plans, both approved with the test games by purpose). (0) START: tree clean and pushed at 85f0b8a44, CI green on all ten, upstream 0d6c7cf1e unchanged, GitHub #186 only; the slice was the port state's first offer, the MED row of the dead battery. (1) THE BUTTONS at "Destroy, Recover or Cancel": A recovers, destroying takes a tap on y (recommended; not taken: A does nothing, or A destroys as everywhere). (2) THE LOCK TAKEN TWICE on a rename: fixed here, own commit (recommended). (3) After the first review: an EMPTY LOCK is dropped without a question where files have no dates (recommended; not taken: ask as Linux does); the "perm" count fixed now (recommended); characters a FAT card refuses become _ in file names only (recommended). (4) After the first battery: HALF-WRITTEN FILES are cured at the cause, write beside and swap, on all Unix systems (recommended; not taken: only prevent the lock-out, or a row); the save goes last on a restore (recommended); the lock is checked again after the answer (recommended). (5) SECOND PLAN, wider than (4) and said so in it: dosave0()'s order. Session calls: "Please wait..."; the way to the Planes, a hangup without a writable save directory and the steed in a panic save folded from the second review; y also removes a save that a cut-off restore had left unreadable; NOT folded: in_checkpoint during goto_level() (it would read freed monsters). WRONG IN MY FIRST PLAN: it called a cut during a write a small risk that "every port has"; measured, it was the larger fault. WRONG IN MY SECOND: moving the deletion of the save below the checkpoint; the checkpoint had to move up, or a panic in between would have found the save unreadable. BUG-3911 to 3921; cd39a5160, ba64b73cf and a3170c0f4. | maintainer (1-4, the plans); session, plan-approved (rest) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
