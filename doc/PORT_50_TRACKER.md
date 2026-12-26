@@ -21,8 +21,16 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 425: Phase 4 six, 5 three, 6 three,
+- Open rows by phase after session 426: Phase 4 six, 5 two, 6 three,
   7 five
+- Session 426 (2026-12-26), THE FEATURE TABLE IS AUDITED: livelog, crash
+  logging and long player names have everything 0.9.3 had. The check of
+  the log files against the bot and Junethack found the dungeons
+  numbered in another order (BUG-3887). Beside it: your glyph: lines
+  outlive a change of symset (BUG-3888), a drifting bubble takes you out
+  of a gas cloud (3889), a bag of devouring you have lost stops eating
+  (3890). Two Phase 5 LOW rows closed, one minted. One ruling, one plan,
+  one reviewer, four testers
 - Session 425 (2026-12-26), second slice, THE HTML DUMP IS DONE: class
   and dungeon headings, 0.9.3's map symbols, skill columns, and a
   MENUCOLOR rule no longer breaks a table (BUG-3883 to 3885); long
@@ -50794,10 +50802,12 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       session 424, reviewer and testers; vanilla's too unless noted).
       (a) Picking another symset in play, primary or Rogue, drops the
       player's glyph: colors until customcolors is toggled:
-      do_symset() clears glyphmap[] and re-applies one set. (b) On
+      do_symset() clears glyphmap[] and re-applies one set. FIXED
+      2026-12-26 (session 426, BUG-3888). (b) On
       Windows and MS-DOS IBMGraphics_2 is loaded before the rc file,
       so glyph: lines above a symset line are lost there, and with
-      two symset lines the ones above the first are. (c) A glyph:
+      two symset lines the ones above the first are. FIXED with (a).
+      (c) A glyph:
       line with an unknown name is ignored without a word; names of
       things EvilHack renamed or took out are such names. (d) curses
       with windowcolors at 256 colors: the border and cells with a
@@ -50817,6 +50827,15 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       again. 0.9.3, vanilla and the build before are the same. (j) The
       same day: in the HTML dump a doorway that was mapped but never
       seen has the hover text "dark part of a room" (0.9.3 the same).
+      ADDED 2026-12-26 (session 426, reviewer, by reading): (k) a
+      glyph: line with a U+ value above the first symset line keeps its
+      color and loses its symbol ("Unimplemented customization
+      feature"). The Guidebook says so, but the reason is gone since
+      BUG-3888: a player's entry belongs to no symset. (l)
+      SYMBOLS=G_pool:U+224B is accepted and does nothing; S_ names
+      work. (m) A glyph set with the O menu shows only after
+      customcolors is toggled or a symset picked. (n) A build without
+      ENHANCED_SYMBOLS doesn't apply glyph: colors at the start.
 - [x] MED: master's themed wall and floor colors unported (minted
       2026-11-11 by the audit; master mapglyph.c). Every wall on the
       branch is gray (display.c wallcolors[] holds 5.0's defaults).
@@ -51404,7 +51423,21 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (h) restore_waterlevel()'s "no bubbles" arm sets
       something_worth_saving to 1 instead of putting it back. FIXED
       2026-12-25 (session 421, BUG-3853, 3923588d8).
-- [ ] LOW: a gas cloud and a drifting air bubble (minted 2026-12-25,
+- [ ] LOW: other ways of being carried don't look at gas clouds (minted
+      2026-12-26, session 426, reviewer; by reading; vanilla's too but
+      for the drawbridge and the ball). The siblings of BUG-3889: the
+      hero is moved with u_on_newpos() and update_player_regions() isn't
+      called when an engulfer walks or is moved with the hero inside
+      (monmove.c postmov(), teleport.c rloc_to_core()), when a
+      drawbridge throws a rider aside (dbridge.c do_entity()), when the
+      ball pulls a hero down (trap.c float_down_core()) and on a step
+      into a trap on purpose (trap.c move_into_trap()). Until the next
+      step the cloud goes on hurting a hero who has left it. A swallowed
+      hero has no protection from a cloud either (m_poisongas_ok()
+      doesn't ask), so decide first whether gas reaches into an
+      engulfer. SEEN beside it: a ridden steed is never in a cloud's
+      list, so it isn't hurt. Fix: the call at the five sites.
+- [x] LOW: a gas cloud and a drifting air bubble (minted 2026-12-25,
       session 422, reviewer; by reading, vanilla's too). On the Plane of
       Water mv_bubble() moves the hero with u_on_newpos() and never calls
       update_player_regions(), so a hero who waits in a moving bubble goes
@@ -51412,15 +51445,28 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       until the next step. A poison blast makes the clouds, a skilled one
       many of them (BUG-3856 allows that there again); fire's steam is
       left out there for the same reason. Fix: the call in the CONS_HERO
-      arm.
-- [ ] LOW: a carried cursed bag of devouring that the hero has lost
+      arm. CLOSED 2026-12-26 (session 426, BUG-3889, commit pending) as
+      described. In play, 130 turns on the Plane of Water with a cloud,
+      on foot, riding and punished: the game's idea of "inside" was wrong
+      on 106 of them on the old build and on none on the new one. The
+      Plane of Air is unchanged.
+- [x] LOW: a carried cursed bag of devouring that the hero has lost
       (minted 2026-12-25, session 422, reviewer; by reading; EvilHack's own
       code, older than the session). In use_container() the test after the
       bag has eaten asks only about a bag on the floor. If it ate the
       levitation boots over lava or the breathing amulet under water, the
       carried bag can be burned or left behind, and its menu still opens.
       No crash found. Fix: the same way out when a carried bag is no
-      longer carried.
+      longer carried. CLOSED 2026-12-26 (session 426, BUG-3890, commit
+      pending): that, and the eating itself stops
+      (bag_devours_invent()). SEEN on the old build: over lava with full
+      fire resistance the bag burned, ate two more daggers and opened its
+      menu; the fall without resistance and the crawl out of water that
+      drops the bag opened the menu too. The new build ends each of them
+      with the first bite. A floor bag that falls down a hole with a
+      giant hero standing there ate two more things from below, now it
+      stops. A bag that is kept eats on and opens as before. 0.9.3 has
+      the fault as well (frozen-unfixed).
 - [x] LOW verify: master b41d23c6d's engrave.c review fixes (minted
       2026-11-20, session 349; the commit, 0.9.3's BUG-1038..1045, had
       no mention in this tracker). BUG-1043 is carried by BUG-3240. READ
@@ -52683,6 +52729,21 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       dgldir/extrainfo-evil. config.h's EXTRAINFO_FN is
       "/dgldir/extrainfo-evil/%n.extrainfo", as on master. The xlogfile
       field-set check is still open.
+      RIDER (2026-12-26, session 426), THE FIELD-SET CHECK against the
+      two readers on this host, beholder (the announcer bot) and
+      Junethack. Every field of 0.9.3 is there under its name, bones=
+      and rerolls= are new, the names in killed_uniques are the same.
+      deathdnum had other numbers: fixed (BUG-3887). FOR THE CUTOVER:
+      (1) beholder has 0.9.3's paths (var/xlogfile, var/livelog,
+      whereis, inprogress) and must get 1.0.0's; it takes the livelog's
+      name= for player= already. (2) Its list of dungeons has fourteen
+      names, the Tutorial is a fifteenth (number 14), so !whereis would
+      fail for a player in it. (3) Junethack reads EvilHack's conducts
+      and achievements by name (conductX, achieveX) and only the low 12
+      bits by number, which are the same. (4) Whatever else reads
+      numbers has to know that conduct= and achieve= differ from bit 12
+      up and that flags= holds the bones count no more. STILL OPEN: the
+      server's own web scoreboard, whose code isn't here.
       install-to-chroot.sh now installs COMPRESSBIN (/bin/gzip, which
       the hints' COMPRESS runs for every save and bones file) and its
       libraries into the chroot (TNNT ee1334741 ported).
@@ -53465,7 +53526,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-25 | TTY_PERM_INVENT: tty_clear_nhwindow(WIN_MESSAGE) calls docorner() with a Null window, and docorner() repaints the inventory window only for a real one: a prompt that wrapped to a second line leaves the top border of a window at the right blank until the next full redraw (session 421 reviewer; by reading; the same at d94c2a240) | not fixed; no patch cut |
 | 2026-12-25 | sys/windows/nethackrc.template still suggests symset:NHAccess, the set that 99ffd027a took out of dat/symbols (session 422; the same at d94c2a240, by reading; BUG-3866) | line removed on the branch (a4e260c58); no patch cut |
 | 2026-12-25 | Acid on a shop door: dobuzz() passes "damage" to pay_for_damage(), and getcad() takes that word for a wall, so the shopkeeper says "How dare you damage my shop?" where fire gives "burn away my door" (session 422; SEEN on the branch's old build; the same at d94c2a240, by reading; BUG-3861) | fixed on the branch ("dissolve", a4e260c58); no patch cut |
-| 2026-12-25 | mv_bubble() moves the hero without update_player_regions(): in a drifting bubble a gas cloud goes on hurting a hero who has left it, until the next step (session 422 reviewer; the same at d94c2a240, by reading) | not fixed, LOW row in Phase 5; no patch cut |
+| 2026-12-25 | mv_bubble() moves the hero without update_player_regions(): in a drifting bubble a gas cloud goes on hurting a hero who has left it, until the next step (session 422 reviewer; SEEN on the branch's old build in session 426; the same at d94c2a240, by reading; BUG-3889) | fixed on the branch (session 426, commit pending); no patch cut. The other places that move the hero without it (an engulfer's step, rloc_to_core(), do_entity(), float_down_core(), move_into_trap()) are the branch's LOW row in Phase 5 |
 | 2026-12-25 | check_shop_obj(): the hero's own container thrown inside a shop with an unpaid thing in it goes through subfrombill() alone and becomes the shop's, with everything of his in it; a drop goes through sellobj() (session 423; SEEN on the branch's old build; the same in Official_nh50 at 08eef34d8, by reading; BUG-3867) | fixed on the branch (7d044573c); no patch cut |
 | 2026-12-25 | sellobj(), "seems uninterested" with a full bill (200): unpaid goods in a dropped container stay on the bill, and an unpaid container is marked no_charge (session 423; SEEN on the branch's old build with the count set by gdb; the same in Official_nh50 at 08eef34d8, by reading; BUG-3868) | fixed on the branch (7d044573c); no patch cut |
 | 2026-12-25 | "You put <container> into <bag>": the container is OBJ_FREE at that moment, which contained_cost() takes for the shop's floor, so the price in the message includes the hero's own things in it; the bill is right (session 423; SEEN on the branch as 540 for a 500 zorkmid scroll; the cause and vanilla's copy by reading) | not fixed, one message; no patch cut |
@@ -53478,7 +53539,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-25 | get_nhcolor_from_256_index() uses the color number as an index into a table that starts at 16 (session 424; by reading at 08eef34d8; its one caller is X11 with 256 colors; BUG-3880) | fixed on the branch (4c96581df); no patch cut |
 | 2026-12-25 | X11: X11_status_update_tty() shifts by -1 (its loop starts at CLR_MAX, HL_ATTCLR_NONE is CLR_MAX + 1), and X11_make_gc() without ENHANCED_SYMBOLS indexes color_gcs[] with an RGB value (session 424 reviewer; by reading at 08eef34d8; BUG-3880) | fixed on the branch (4c96581df); no patch cut |
 | 2026-12-25 | Windows: paintGlyph() in mhmap.c uses a custom color only if it is a basic one, and the console's older mode (!windowsterminal) gets escape codes for the others (session 424; by reading at 08eef34d8; BUG-3880) | fixed on the branch (4c96581df), compiled in CI only; no patch cut |
-| 2026-12-25 | do_symset(): another symset picked in play, primary or Rogue, drops the player's glyph: colors until customcolors is toggled (session 424 reviewer; by reading at 08eef34d8) | not fixed, LOW row in Phase 4; no patch cut |
+| 2026-12-25 | do_symset(): another symset picked in play, primary or Rogue, drops the player's glyph: colors until customcolors is toggled (session 424 reviewer; by reading at 08eef34d8; a primary pick purges the entries, so for that one they are gone for good) | fixed on the branch: the player's entries are marked and outlive the symset (session 426, BUG-3888, commit pending); no patch cut |
 | 2026-12-26 | #overview is a menu now, and tty cuts a menu line at the edge of the screen: a long annotation or a long list of features loses its end, where 3.6 wrapped it (session 425; SEEN on the branch's old build; the same calls at 08eef34d8, by reading) | fixed on the branch (BUG-3886); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
@@ -53865,14 +53926,14 @@ trees, different content - Phase 0 rename).
 | Feature | Upstream/NetHack50 has | EvilHack extras to re-add | status |
 |---------|------------------------|---------------------------|--------|
 | HTML dumplog | DUMPHTML (fork) | DONE 2026-12-26 (session 425): highlights, colors, headings, symbols and the overview as on 0.9.3 | x |
-| livelog | fork livelog | EvilHack event extras - diff the sets | |
+| livelog | fork livelog | DONE 2026-12-26 (session 426): every call of 0.9.3 matched against the branch's by text and type, no event missing; same bits, mask and turn gate; 5.0's own events stay logged (ruled) | x |
 | server hints | hints/hardfought (fork) | EvilHack hints deltas (pkg-config WINTTYLIB etc.) | |
 | recover | fork recover.c changes | EvilHack recover tweaks: 5821f87e7's NO_MAIN link into the game is superseded by 5.0's in-process SELF_RECOVER (2026-10-25 verdict, BUG-2585); 3ce940b8c's privilege-drop check rides the Phase 6 LOW hardening row | |
 | themed rooms | themerms.lua (origin) | DONE 2026-08-16 with the vaults.des row: 18 unique rndvaults live as themerooms entries + Massacre role parity; rndvault C registry retired unported (ratified 2026-07-18) | x |
 | color/truecolor | coloratt/utf8map/glyphs.c | DONE 2026-12-25 (session 424): 5.0's own layer carries the palette; the registry dropped by ruling | x |
-| crash logging | CRASHREPORT (report.c) | crash-log infra, paniclog extras | |
+| crash logging | CRASHREPORT (report.c) | DONE 2026-12-26 (session 426), by reading: the dated paniclog line, the curses reset before a trace, the weak-seed note and tty's status checks are all on the branch. New against 0.9.3 and kept: a panic in an ordinary game leaves a trace and a core too, since CRASHREPORT defines PANICTRACE and panic() aborts for everybody | x |
 | self-recovery | SELF_RECOVER | emergency .e.gz save + in-game recovery: DONE 2026-10-25 (BUG-2585), master's prompt rebuilt on 5.0's CHECK_PANIC_SAVE; level-file recovery stays 5.0's | x |
-| extended player names | fork | verify parity | |
+| extended player names | fork | DONE 2026-12-26 (session 426), by reading: PL_NSIZ is 32 and the score file's NAMSZ follows it, as on 0.9.3 (vanilla's score file keeps 10); the names of player monsters are the same list | x |
 
 ## Decisions log
 
@@ -54296,7 +54357,8 @@ trees, different content - Phase 0 rename).
 | 2026-12-25 | Whose Unicode and color settings 1.0.0 uses (session 424, asked and answered in conversation before the Phase 4 colors and Unicode plan; an exception to 2026-06-12's "port everything"). RULED: (a) 0.9.3's UTF8graphics symbol set is DROPPED; 5.0's Enhanced1 / Enhanced2 and its rc settings (symset, SYMBOLS, glyph:, palette, customcolors, customsymbols, use_truecolor) are the ones players use, so a NetHack 5.0 rc file's display settings carry over for the most part. (b) Enhanced1 / 2 get symbols for EvilHack's own things only: ent, plant, orb, forge, magic chest; the sink stays as 5.0 draws it, and Enhanced2's ent is U+2660 like its live trees. (c) `symset:UTF8graphics` in an old rc loads Enhanced1 instead of failing. (d) 0.9.3's CUSTOMCOLOR= lines are DROPPED for 5.0's OPTIONS=glyph:. STILL TO PORT, said with the recommendation: the built-in 256-color palette (a player's glyph: color draws over it), color numbers 16-255 in status hilites and menu colors, #showcolors. OPEN: glyph: colors with no symset loaded, which 5.0 refuses - only if it turns out simple. DONE the same day. |
 | 2026-12-25 | The 256 colors and Unicode (Phase 4 session 424, begun from "what's left to do with all of the phases?"; the ruling above, then one plan, approved with the test games). (0) START: tree clean and pushed at 32b9828ae, installed binary 2fb53c0b, var/save empty; CI run 51851589343 green on all nine in the end; upstream fetched: 8e8b53a21, unchanged; open on GitHub: pull request #186 only. (1) OTHER THAN PLANNED: no new field in glyph_map (a static table in display.c, so the tile tools and every initializer stay as they are); glyph: colors above a symset line are carried over, not dropped with a message; two code commits, not four, because the first three share their files. (2) REVIEW: one reviewer, two passes, PASS; folded: curses lost the colors of a player without a symset line (HIGH), the picker's preselected number under tty, the Rogue set, X11 without ENHANCED_SYMBOLS, five LOWs. (3) BATTERY: four testers (tty beside a scratch 0.9.3, curses, Unicode with dumps and rc files, X11) on 76a3325d, controls on the old build 64cf5da1, two more fixes retested on 8b8fb1bf. (4) PORTS: X11, Qt6, MS-DOS, Amiga, Atari, both classic Macs and the desktop build compiled here. (5) KEPT AS 0.9.3's: brown on red for a wooden thing on stairs. RULED after the commits: a suppress_alert version newer than the game (a NetHack 5.0 player's suppress_alert:5.0.1) stays a config error; nobody on the server is known to use one. (6) AT THE NEXT CATCH-UP: keep set_cell_color() at the end of map_glyphinfo(), HL_ATTCLR_* above 255 (a new port loop must not assume CLR_MAX), the take / return pair around every read_sym_file(); new vanilla objects or monsters whose HI_ color is a palette number need nothing. |
 | 2026-12-26 | The word in brackets (Phase 4 session 425, "resume phase 4 please"; the maintainer's ruling of 2026-07-17 carried out; no new question, one plan, approved with the test games). (0) START: tree clean and pushed at 8393c5dfd, installed binary 8b8fb1bf, var/save empty; CI run 51871244822 green on all nine; upstream 8e8b53a21, unchanged; open on GitHub: pull request #186 only. (1) HOW: a flag in 5.0's item flags, not 0.9.3's global. APPROVED WITH THE PLAN: only tty and curses honor it, as on 0.9.3; the other ports go on coloring the whole line; curses keeps 5.0's rule that menu colors show with guicolor off (0.9.3 drew the word plain then). BETTER THAN 0.9.3: a bracket that wraps onto the next line keeps its color. (2) ALSO: doshowcolors()'s two extern lines at file scope (MSVC C4210, session 424's leftover). (3) REVIEW: one reviewer, two passes, PASS; two LOWs folded (tty's selection mark took the color; curses lost an entry's own attribute after the bracket). (4) BATTERY: two testers at once, tty and curses, on 82f081b3, control on 8b8fb1bf, every leg PASS; a small harness around the real curses helper for the wrap inside a bracket, which no menu shows today. (5) doc/Guidebook.txt: only the title date, which the build takes from the last commit to Guidebook.mn. (6) AT THE NEXT CATCH-UP: MENU_ITEMFLAGS_COLORBRACKETS is 0x100; check that no new vanilla flag has that value. |
-| 2026-12-26 | The rest of the HTML dump, and long overview lines (Phase 4 session 425's second slice; AskUserQuestion x1 with two questions, both as recommended; one plan, approved with the test games, and before it leave for two games to make reference dumps). RULED: (a) an #overview line too long for 80 columns wraps on the screen, in this slice; the dumps keep it whole, as on 0.9.3; (b) the Skills section of the HTML dump, which 0.9.3 doesn't have, gets aligned columns. APPROVED WITH THE PLAN: the "Inventory: x/y weight" line stays plain (0.9.3 has it as a list of one bullet); 5.0's sections and their order stay. (0) CI run 51874854983 on e247d58a9 green on all nine, MSVC's C4210 gone. (1) OTHER THAN PLANNED: the two commits are split by file, the dump and the overview, so none had to be cut in two. (2) REVIEW: one reviewer, two passes, PASS; five LOWs folded (the indent beside a selection letter, an endless loop on a line of spaces that no caller can pass, the marker for the hero's level kept in one piece, three comments). (3) BATTERY: two testers at once on c176c7eb, control on 82f081b3, every leg PASS. (4) CHECKED AND LEFT: stealth at level 3 and the wish count (ruled), the server's status clock counts while a game is saved because its sysconf asks for wall-clock time. (5) OFFERED: patch files for the NetHack50 fork and TNNT (the headings and the MENUCOLOR line). |
+| 2026-12-26 | The rest of the HTML dump, and long overview lines (Phase 4 session 425's second slice; AskUserQuestion x1 with two questions, both as recommended; one plan, approved with the test games, and before it leave for two games to make reference dumps). RULED: (a) an #overview line too long for 80 columns wraps on the screen, in this slice; the dumps keep it whole, as on 0.9.3; (b) the Skills section of the HTML dump, which 0.9.3 doesn't have, gets aligned columns. APPROVED WITH THE PLAN: the "Inventory: x/y weight" line stays plain (0.9.3 has it as a list of one bullet); 5.0's sections and their order stay. (0) CI run 51874854983 on e247d58a9 green on all nine, MSVC's C4210 gone. (1) OTHER THAN PLANNED: the two commits are split by file, the dump and the overview, so none had to be cut in two. (2) REVIEW: one reviewer, two passes, PASS; five LOWs folded (the indent beside a selection letter, an endless loop on a line of spaces that no caller can pass, the marker for the hero's level kept in one piece, three comments). (3) BATTERY: two testers at once on c176c7eb, control on 82f081b3, every leg PASS. (4) CHECKED AND LEFT: stealth at level 3 and the wish count (ruled), the server's status clock counts while a game is saved because its sysconf asks for wall-clock time. (5) Patches for the NetHack50 fork and TNNT (the headings and the MENUCOLOR line), both applied by the maintainer: 65491dc41 and 4ca99ab8e. |
+| 2026-12-26 | The feature table's last three lines, and the dungeon numbers (Phase 4 session 426, "resume phase 4 please"; AskUserQuestion x1 with two questions; one plan, approved with the test games). (0) START: tree clean and pushed at 0c09d8bbd, installed binary c176c7eb, var/save empty; CI run 51880397109 green on all nine; upstream fetched: 8e8b53a21, unchanged; open on GitHub: pull request #186 only. (1) READ: livelog, crash logging, extended player names, and the xlogfile fields against beholder and Junethack. Nothing of 0.9.3 missing but the dungeon numbers. (2) RULED: (a) 5.0'S OWN LIVELOG EVENTS STAY LOGGED FOR THE SERVER, as recommended: Mine Town, the Oracle, Sokoban, the Bigroom, ranks from level 14, quest levels, planes, artifacts found, shopkeepers killed, declined wishes and genocides, a first pet, the game's start (not taken: all but the start line; only 0.9.3's events). (b) THREE SMALL ROWS RIDE ALONG: the gas cloud in a bubble, the lost bag of devouring (both recommended) and the symset change (added by the maintainer). (3) IN THE PLAN, approved as written: 0.9.3's order in dat/dungeon.lua with the Tutorial last; a player's glyph entries, colors and U+ symbols, are marked and outlive any symset, which made session 424's take_default_colors() pair needless (src/options.c and load_symset() are vanilla's again but for one call). (4) REVIEW: one reviewer, PASS; one LOW folded (an unreadable symbols file), four put on the glyph color row, one minted as a Phase 5 row (other ways of being carried and gas clouds). (5) BATTERY: four testers at once on 7d540668, control on c176c7eb, a sanitizer build for the symsets with no report; every leg PASS. WRONG IN MY BRIEFS: ga.abort_looting is 1 when a container is gone; a human hero's fall down a hole is only scheduled, so the floor bag is still there; a second symset line always gets the "specified multiple times" message; plain -s shows no scores of another version, -s -v does. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
