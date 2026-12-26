@@ -223,10 +223,13 @@ $(TARGETPFX)nh3ds.smdh: ../sys/3ds/icon.png
 	$(DEVKITPRO)/tools/bin/smdhtool --create "EvilHack 3DS" \
 		"EvilHack for the Nintendo 3DS" "evilhack" $< $@
 
+# MAXPLAYERS=0 names the level files after the hero: only then does the game
+# ask about one that was cut off. With a number it takes the next free letter.
 $(3DS_DATA_DIR): $(3DS_DATA_DIR)/nhdat
 	touch $(3DS_DATA_DIR)/perm $(3DS_DATA_DIR)/record \
 		$(3DS_DATA_DIR)/logfile $(3DS_DATA_DIR)/xlogfile
-	cp ../sys/libnh/sysconf $(3DS_DATA_DIR)/sysconf
+	sed -e 's/^MAXPLAYERS=.*/MAXPLAYERS=0/' ../sys/libnh/sysconf \
+		> $(3DS_DATA_DIR)/sysconf
 
 $(3DS_DATA_DIR)/nhdat:
 	( cd ..; $(MAKE) INSTDIR='$(3DS_DATA_DIR)' $(3DSDEP) dofiles-dlb )

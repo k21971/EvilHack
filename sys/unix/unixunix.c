@@ -45,6 +45,11 @@ veryold(int fd)
     if (buf.st_size != sizeof (int))
         return 0; /* not an xlock file */
 #endif
+    /* where the system reports no file dates, a game cut off a minute ago
+       would look decades old; only a lock without a game in it (just the
+       pid, or not even that) can go unasked there */
+    if (!buf.st_mtime)
+        return buf.st_size <= (off_t) sizeof (int);
 #if defined(BSD) && !defined(POSIX_TYPES)
     (void) time((long *) (&date));
 #else
@@ -287,6 +292,11 @@ regularize(char *s)
     while ((lp = strchr(s, '.')) != 0 || (lp = strchr(s, '/')) != 0
            || (lp = strchr(s, ' ')) != 0)
         *lp = '_';
+#ifdef CROSS_TO_3DS
+    /* and a FAT file system doesn't like these */
+    while ((lp = strpbrk(s, "\"*:<>?\\|")) != 0)
+        *lp = '_';
+#endif
 #if defined(SYSV) && !defined(AIX_31) && !defined(SVR4) && !defined(LINUX) \
     && !defined(__APPLE__)
 /* avoid problems with 14 character file name limit */

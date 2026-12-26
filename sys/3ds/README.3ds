@@ -26,6 +26,13 @@ START saves, a SELECT tap opens help, and the touch screen presses the
 verb buttons (the k:keys verb opens the full keyboard for prompts and
 menus).  ^P browses the full message history on the top screen.
 
+If a game is cut off -- a dead battery, a crash, or closed from the HOME
+menu without saving -- start EvilHack again and give the same name.  It
+finds the old game and asks what to do: A recovers it as it was when you
+last arrived on a level, B leaves it alone and returns to the launcher,
+and a tap on the y key destroys it.  If the game says that it can't be
+recovered, start it once more and tap y.
+
 A text or a list that is longer than the screen is shown in pages:
 A (or a tap) turns the page, B closes it.  At "In what direction?"
 the D-pad or the circle pad answers when you let it go; hold two

@@ -1013,6 +1013,22 @@ nh3ds_draw_opts(void)
     nh3ds_text(0, TOP_ROWS - 2, "kept in nh3ds.cfg", 6);
 }
 
+/* how much of s goes on a row of that width: up to the last space that
+ * fits, or a full row if there is none */
+static int
+nh3ds_wrap(const char *s, int width)
+{
+    int n = (int) strlen(s);
+
+    if (n > width) {
+        for (n = width; n > 0 && s[n] != ' '; --n)
+            ;
+        if (!n)
+            n = width;
+    }
+    return n;
+}
+
 /* hold-on-exit lines, written over the (frozen) game view */
 static void
 nh3ds_draw_exit(void)
@@ -1021,15 +1037,9 @@ nh3ds_draw_exit(void)
     const char *s = nh3ds_lastwords;
     int row, n;
 
-    /* two rows for the reason, broken at a space if there is one */
+    /* two rows for the reason */
     for (row = LEG_ROW0; *s && row < TOP_ROWS - 1; ++row) {
-        n = (int) strlen(s);
-        if (n > TOP_COLS) {
-            for (n = TOP_COLS; n > 0 && s[n] != ' '; --n)
-                ;
-            if (!n)
-                n = TOP_COLS;
-        }
+        n = nh3ds_wrap(s, TOP_COLS);
         (void) snprintf(line, sizeof line, "%.*s", n, s);
         nh3ds_text(0, row, line, CLR_RED);
         for (s += n; *s == ' '; ++s)
@@ -1597,30 +1607,19 @@ nh3ds_kbd_map(int cx, int cy)
 static void
 nh3ds_detail(const char *s)
 {
-    int row, col;
+    int row, n;
 
     nh3ds_scr();
     for (row = 1; row <= 11; ++row)
         printf("\x1b[%d;1H\x1b[0m\x1b[K", row);
-    row = 2;
-    col = 0;
-    while (*s && row <= 11) {
-        if (*s == ' ') {
-            if (col && ++col >= BOT_COLS) {
-                ++row;
-                col = 0;
-            }
+    for (row = 2; row <= 11; ++row) {
+        while (*s == ' ')
             ++s;
-            continue;
-        }
-        if (col >= BOT_COLS) {
-            if (++row > 11)
-                break;
-            col = 0;
-        }
-        printf("\x1b[%d;%dH\x1b[0m%c", row, col + 1, *s);
-        ++col;
-        ++s;
+        if (!*s)
+            break;
+        n = nh3ds_wrap(s, BOT_COLS);
+        printf("\x1b[%d;1H\x1b[0m%.*s", row, n, s);
+        s += n;
     }
 }
 
@@ -2478,6 +2477,7 @@ nh3ds_swkbd(const char *hint, char *buf, size_t buflen)
     SwkbdState sw;
     static char tmp[256];
     char shorthint[SWKBD_MAX_HINT_TEXT_LEN + 1];
+    size_t n;
     SwkbdButton res;
 
     if (buflen > sizeof tmp)
@@ -2510,6 +2510,15 @@ nh3ds_swkbd(const char *hint, char *buf, size_t buflen)
     }
     (void) strncpy(buf, tmp, buflen - 1);
     buf[buflen - 1] = '\0';
+    /* the keyboard counts characters and buf holds bytes: if the cut went
+     * through a UTF-8 character, drop the rest of it; a file name that
+     * ends in half a character is refused */
+    n = strlen(buf);
+    if ((tmp[n] & 0xc0) == 0x80) {
+        while (n > 0 && (buf[n - 1] & 0xc0) == 0x80)
+            --n;
+        buf[n > 0 ? n - 1 : 0] = '\0';
+    }
     return TRUE;
 }
 
@@ -2842,7 +2851,10 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
         /* no response set: getdir(), the role setup, or an item letter
          * or other key, for which A and START have no answer */
         boolean pad = (program_state.input_state == getdirInp),
-                setup = (!resp && !strncmp(query, "Shall I pick", 12));
+                setup = (!resp && !strncmp(query, "Shall I pick", 12)),
+                /* getlock()'s question about a game that was cut off,
+                 * where a yes destroys it: only a tap on 'y' does that */
+                oldgame = (resp && !strcmp(resp, "ynr"));
 
         /* real play: the query wraps in the detail pane, the touch
          * keyboard answers with the exact choice letter, and the
@@ -2856,7 +2868,8 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
         printf("\x1b[29;1H\x1b[36m%-40.40s",
                pad ? "pad=direction A=here B=cancel tap=key"
                : (!resp && !setup) ? "tap=key B=cancel"
-                 : "A=yes B=no START=def tap=key");
+                 : oldgame ? "A=recover B=cancel tap y=destroy"
+                   : "A=yes B=no START=def tap=key");
         for (;;) {
             u32 down;
             int tcol, trow;
@@ -2909,7 +2922,9 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
             } else if (down & KEY_A) {
                 /* yes/no prompts: A = yes (console convention);
                  * otherwise the default or first choice */
-                if (resp && strchr(resp, 'y'))
+                if (oldgame)
+                    ans = 'r';
+                else if (resp && strchr(resp, 'y'))
                     ans = 'y';
                 else
                     ans = (def && resp && strchr(resp, def))
@@ -2928,7 +2943,7 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
                 ans = (resp && strchr(resp, 'n')) ? 'n' : '\033';
                 break;
             } else if (down & KEY_Y) {
-                if (resp && strchr(resp, 'y')) {
+                if (resp && strchr(resp, 'y') && !oldgame) {
                     ans = 'y';
                     break;
                 }
@@ -2939,6 +2954,8 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
                 }
             }
         }
+        if (oldgame && ans != 'n') /* half a minute with ten levels */
+            nh3ds_msg_add("Please wait...");
         nh3ds_full_redraw();
         rint = ans;
     } else if (!strcmp(name, "shim_getlin")) {

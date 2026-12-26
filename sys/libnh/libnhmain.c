@@ -302,6 +302,11 @@ nhmain(int argc, char *argv[])
             }
         }
     }
+    /* also when the recovered file could not be restored: a new game needs
+       its checkpoints too */
+    if (program_state.in_self_recover) {
+        program_state.in_self_recover = FALSE;
+    }
 
     if (!resuming) {
         boolean neednewlock = (!*svp.plname);
