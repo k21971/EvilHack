@@ -316,7 +316,7 @@ Lucifer reaches out a clawed hand for the Idol...]],
          text = [[Before you lies a majestic meadow, dotted with lush trees, and a
 lazy slow-moving river flows through it.  Far off in the distance,
 an old structure resides, overgrown with vines.  You have entered
-Purgatory, a seemingly beautful, peaceful place.  But not all is as
+Purgatory, a seemingly beautiful, peaceful place.  But not all is as
 it seems...]],
       },
       pauper_legacy = {
@@ -2372,10 +2372,10 @@ for it is vitally important both to our faith and the ultimate plan
 of our %GC %d.  But the church of %D has learned
 of our efforts and has sponsored a team of professional
 archeologists to find %O first.  Unfortunately, it seems
-they were succesful.
+they were successful.
 
 "A week ago, the Cult had received a message from a prominent %nt
-of %D.  %nH claims that %O is in %nj posession, and challenges
+of %D.  %nH claims that %O is in %nj possession, and challenges
 you to a 'honorable duel' for the artifact.  %nC was adamant in dueling
 you specifically, so it's clearly a ploy to obtain the Amulet of Yendor
 that was entrusted to you.
@@ -2392,7 +2392,7 @@ to enter the sanctum and rendezvous with our High Priest.
 "%dC be your strength, %p.  Go with %dJ blessing."]],
       },
       badalign = {
-         synopsis = "[Your faith is too weak.  Return when you're sufficently %a.]",
+         synopsis = "[Your faith is too weak.  Return when you're sufficiently %a.]",
          output = "text",
          text = [["No, that will not do.  The fire of %d within you is too weak.
 Only with the support of our faith can you hope to prevail!
@@ -2642,7 +2642,7 @@ It seems that your vile cult has at least some recognition of honor.
 I will destroy %o once and for all, and your cult
 shall soon follow!
 
-"Prepare yourself, villian, for your final judgement!"]],
+"Prepare yourself, villain, for your final judgement!"]],
       },
       nemesis_next = {
          text = "\"Again you return, %p.  Did you think running away could help you somehow?\"",
@@ -4111,7 +4111,7 @@ become a monk.  Your fief and family are forfeit.  As long as I live,
 being my vassal?"]],
       },
       leader_other = {
-         synopsis = "[Are you truely a samurai?]",
+         synopsis = "[Are you truly a samurai?]",
          output = "text",
          text = [["You begin to test my matsu, %p-san.
 If you cannot determine what I want in a samurai, how can I rely on you
