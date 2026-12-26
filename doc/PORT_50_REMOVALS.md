@@ -930,6 +930,9 @@ tracker; sNNN = port session.
   4c96581df).
 - [x] Color numbers above 15 refused in status highlights, menu colors
   and menu_headings -> taken, as on 0.9.3 (s424, BUG-3879, 4c96581df).
+- [x] The #order menu's toggles colored over the whole line -> only the
+  word in brackets, on tty and curses, as on 0.9.3 (s425, BUG-3882,
+  776df4d7d).
 - [x] glyph: colors refused with the default symbols -> they work with
   any symbols and in any order of the lines (s424, BUG-3876,
   4c96581df).

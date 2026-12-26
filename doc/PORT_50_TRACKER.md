@@ -14,14 +14,19 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 ## Dashboard
 
 - Current phase: PHASE 4 (display and UI) since session 424; the 256
-  colors and Unicode are done. PHASE 2 COMPLETE 2026-12-25 (started
+  colors, Unicode and the tty and curses ports are done. PHASE 2
+  COMPLETE 2026-12-25 (started
   2026-07-13): 974 closed and none open; session 422 went over all of
   0.9.3 once more. PHASE 3 COMPLETE 2026-08-20, and since session 423
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 424: Phase 4 nine, 5 three, 6 three,
+- Open rows by phase after session 425: Phase 4 seven, 5 three, 6 three,
   7 five
+- Session 425 (2026-12-26), THE WORD IN BRACKETS: in the #order menu only
+  [active] / [inactive] is colored, not the whole line (BUG-3882). Two
+  rows closed, menuitemcolor and the curses/tty re-port. One plan, one
+  reviewer, two testers. NEXT: the rest of the HTML dump
 - Session 424 (2026-12-25), THE 256 COLORS AND UNICODE: 0.9.3's palette
   for materials, monsters and terrain, color numbers in status
   highlights and menus, #showcolors, EvilHack's symbols in Enhanced1 and
@@ -9417,8 +9422,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       bracket text is colored because the window ports render the
       programmatic item color bracket-scoped (win/curses
       cursdial.c bracket_color "text inside [] only" + win/tty
-      twin). Fix rides the Phase 4 menuitemcolor/UI-extras sweep -
-      port the bracket-scoped rendering, then doorder inherits it;
+      twin). DONE 2026-12-26, session 425 (BUG-3882, Phase 4's
+      menuitemcolor row);
       ECMD returns - master 1 ->
       ECMD_TIME incl. "ignores you", refusals ECMD_OK, cancels
       ECMD_CANCEL; skill-gated menu breadth byte-parity with
@@ -50800,7 +50805,10 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       leaves the epitaph, "engraving sanity: illegal surface". (h)
       Farlook's list of what a symbol can be goes by the default
       character: U+2320 gives "a plant-like creature or a sink or a
-      forge or a fountain (forge)".
+      forge or a fountain (forge)". (i) Not a color, noted 2026-12-26
+      (session 425): on tty a `:` search in a menu types its prompt over
+      the menu's title, and the title stays blank until a page is drawn
+      again. 0.9.3, vanilla and the build before are the same.
 - [x] MED: master's themed wall and floor colors unported (minted
       2026-11-11 by the audit; master mapglyph.c). Every wall on the
       branch is gray (display.c wallcolors[] holds 5.0's defaults).
@@ -50944,7 +50952,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       0.9.3's encoders (5.0's utf8map.c does it) and its IBMgraphics
       through curses' ACS characters: 5.0 turns the bytes into
       Unicode there, and tty sends them raw as 0.9.3 does.
-- [ ] curses/tty re-port (print_glyph glyph_info signatures; census
+- [x] curses/tty re-port (print_glyph glyph_info signatures; census
       note: win/tty + win/curses file sets are IDENTICAL between
       trees - pure per-file content reconciliation, no add/remove)
       RIDER (2026-11-27, session 360, the review-fix sweep): 0.9.3's
@@ -50959,6 +50967,13 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       the customcolor row (BUG-3871, 3877, 3879). 5.0 has a pair for
       every color and background, so 0.9.3's pairs on demand are not
       needed; terminals with direct color have nh_init_pair().
+      CLOSED 2026-12-26 (session 425): 0.9.3's 88 own commits to win/tty
+      and win/curses were listed. What a player can see of them is here
+      (alerts and <TAB>, the splash screen, the flush after a
+      full-screen menu, bright colors, peacefuls, pets, riders and
+      hidden stairs, MC, TH and the clock, menu glyphs, #showcolors) or
+      came with BUG-3882; the fixes among them were read in Phase 5's
+      sweep and in session 422. The fuzzer's part has its own row.
 - [x] X11 status reconciliation (minted 2026-08-20 by the Slow-
       condition follow-up, BUG-1608): the branch's win/X11/winstat.c
       references BL_MASK_PARALYZ, which is defined NOWHERE on the
@@ -51198,7 +51213,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       as the extra set (tried: it reproduces today's three files
       byte for byte). For 1.0.0 an outside tileset keyed to tile
       numbers follows this order.
-- [ ] menuitemcolor / status branch-labels / UI extras sweep
+- [x] menuitemcolor / status branch-labels / UI extras sweep
       (master menuitemcolor renders BRACKET-SCOPED: item color
       applies only to text inside [] - win/curses cursdial.c
       bracket_color + win/tty wintty.c twin. First consumer
@@ -51207,6 +51222,20 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       2026-07-17 - only [active]/[inactive] should be colored.
       Port the bracket-scoped rendering into both 5.0 window
       ports, then re-check doorder's rows)
+      CLOSED 2026-12-26, session 425 (BUG-3882, 776df4d7d). A menu
+      item flag, MENU_ITEMFLAGS_COLORBRACKETS (0x100, apart from
+      vanilla's), in place of 0.9.3's global: tty and curses color only
+      the text inside [], add_menu() clears the flag when a MENUCOLOR
+      rule matches, the nine toggles of doorder() set it. X11, Qt, the
+      Windows GUI, Amiga, Atari, Mac and 3DS color the whole line as
+      before (0.9.3: no color there). Of 256 add_menu() calls only those
+      nine pass a color of their own. STATUS BRANCH-LABELS: here since
+      Phase 2, every arm of 0.9.3's describe_level(). UI EXTRAS: see the
+      curses/tty re-port row's closing note.
+      EVIDENCE: two testers, tty and curses, old build as control: 8, 16
+      and 256 colors, toggling, three MENUCOLOR rules, a line cut off
+      (44 columns) and wrapped (40), several pages, guicolor off; every
+      leg PASS, paniclogs empty.
 - [x] POST-MIGRATION upstream interface-enhancement pull (CLOSED
       2026-12-25, session 420: the catch-up merges have brought every
       window port up to 08eef34d8, the 5.0.1 release) (minted
@@ -54238,6 +54267,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-25 | The last Phase 3 row (session 423, begun from "what's left to do with all of the phases?"; AskUserQuestion x1 with four questions, three as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at 89dfc2451, installed binary 48ed70ad, var/save empty; CI run 51828830857 eight green, macOS never got a machine; upstream fetched: 8e8b53a21, 41 commits past 5.0.1, the seven new ones documents, comments and small build fixes; open on GitHub: pull request #186 only. (1) ALL EIGHT NOTES of session 286's residue row traced first; three were understated or wrong. (2) RULED: (a) THE HERO'S OWN CONTAINER THROWN IN A SHOP is settled like his other throws (not taken: his and never bought; leave it). (b) WEAR NEVER FINISHES ELBERETH, for any hero (not taken: only for one who hasn't learned it; leave it). (c) THE BELL IS BLESSED also when killing nemesis and leader completes the quest (not taken: only the curse lifted; leave it). (d) AN ELBERETH ON A HEADSTONE COUNTS, 5.0's rule (over my recommendation of 0.9.3's). (3) DONE: BUG-3867 to 3870 in three commits (7d044573c the shop, ae7ae6c5e Elbereth, d8d342000 the Bell). (4) REVIEW: one reviewer, two passes, PASS; folded: the death hooks free the Bell only at the moment the quest is completed. (5) BATTERY: three testers, 29 legs, all PASS. WRONG ON THE WAY: my brief named the Orb of Fate, the Valkyrie's artifact here is Gjallar. (6) AT THE NEXT CATCH-UP: keep the branch's order in check_shop_obj(), sellobj()'s "seems uninterested" arm, and the lines after wipeout_text() in wipe_engr_at(). |
 | 2026-12-25 | Whose Unicode and color settings 1.0.0 uses (session 424, asked and answered in conversation before the Phase 4 colors and Unicode plan; an exception to 2026-06-12's "port everything"). RULED: (a) 0.9.3's UTF8graphics symbol set is DROPPED; 5.0's Enhanced1 / Enhanced2 and its rc settings (symset, SYMBOLS, glyph:, palette, customcolors, customsymbols, use_truecolor) are the ones players use, so a NetHack 5.0 rc file's display settings carry over for the most part. (b) Enhanced1 / 2 get symbols for EvilHack's own things only: ent, plant, orb, forge, magic chest; the sink stays as 5.0 draws it, and Enhanced2's ent is U+2660 like its live trees. (c) `symset:UTF8graphics` in an old rc loads Enhanced1 instead of failing. (d) 0.9.3's CUSTOMCOLOR= lines are DROPPED for 5.0's OPTIONS=glyph:. STILL TO PORT, said with the recommendation: the built-in 256-color palette (a player's glyph: color draws over it), color numbers 16-255 in status hilites and menu colors, #showcolors. OPEN: glyph: colors with no symset loaded, which 5.0 refuses - only if it turns out simple. DONE the same day. |
 | 2026-12-25 | The 256 colors and Unicode (Phase 4 session 424, begun from "what's left to do with all of the phases?"; the ruling above, then one plan, approved with the test games). (0) START: tree clean and pushed at 32b9828ae, installed binary 2fb53c0b, var/save empty; CI run 51851589343 green on all nine in the end; upstream fetched: 8e8b53a21, unchanged; open on GitHub: pull request #186 only. (1) OTHER THAN PLANNED: no new field in glyph_map (a static table in display.c, so the tile tools and every initializer stay as they are); glyph: colors above a symset line are carried over, not dropped with a message; two code commits, not four, because the first three share their files. (2) REVIEW: one reviewer, two passes, PASS; folded: curses lost the colors of a player without a symset line (HIGH), the picker's preselected number under tty, the Rogue set, X11 without ENHANCED_SYMBOLS, five LOWs. (3) BATTERY: four testers (tty beside a scratch 0.9.3, curses, Unicode with dumps and rc files, X11) on 76a3325d, controls on the old build 64cf5da1, two more fixes retested on 8b8fb1bf. (4) PORTS: X11, Qt6, MS-DOS, Amiga, Atari, both classic Macs and the desktop build compiled here. (5) KEPT AS 0.9.3's: brown on red for a wooden thing on stairs. RULED after the commits: a suppress_alert version newer than the game (a NetHack 5.0 player's suppress_alert:5.0.1) stays a config error; nobody on the server is known to use one. (6) AT THE NEXT CATCH-UP: keep set_cell_color() at the end of map_glyphinfo(), HL_ATTCLR_* above 255 (a new port loop must not assume CLR_MAX), the take / return pair around every read_sym_file(); new vanilla objects or monsters whose HI_ color is a palette number need nothing. |
+| 2026-12-26 | The word in brackets (Phase 4 session 425, "resume phase 4 please"; the maintainer's ruling of 2026-07-17 carried out; no new question, one plan, approved with the test games). (0) START: tree clean and pushed at 8393c5dfd, installed binary 8b8fb1bf, var/save empty; CI run 51871244822 green on all nine; upstream 8e8b53a21, unchanged; open on GitHub: pull request #186 only. (1) HOW: a flag in 5.0's item flags, not 0.9.3's global. APPROVED WITH THE PLAN: only tty and curses honor it, as on 0.9.3; the other ports go on coloring the whole line; curses keeps 5.0's rule that menu colors show with guicolor off (0.9.3 drew the word plain then). BETTER THAN 0.9.3: a bracket that wraps onto the next line keeps its color. (2) ALSO: doshowcolors()'s two extern lines at file scope (MSVC C4210, session 424's leftover). (3) REVIEW: one reviewer, two passes, PASS; two LOWs folded (tty's selection mark took the color; curses lost an entry's own attribute after the bracket). (4) BATTERY: two testers at once, tty and curses, on 82f081b3, control on 8b8fb1bf, every leg PASS; a small harness around the real curses helper for the wrap inside a bracket, which no menu shows today. (5) doc/Guidebook.txt: only the title date, which the build takes from the last commit to Guidebook.mn. (6) AT THE NEXT CATCH-UP: MENU_ITEMFLAGS_COLORBRACKETS is 0x100; check that no new vanilla flag has that value. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
