@@ -3020,10 +3020,15 @@ bag_devours_invent(struct obj *container)
     struct obj *otmp, *nextobj;
     int devoured = 0, want = rnd(3), eligible, n;
     coordxy ux0 = u.ux, uy0 = u.uy;
+    boolean held = carried(container);
 
-    /* a floor bag stops once the hero is out of its reach: eating what
-       let the hero breathe under water ends with a crawl ashore */
-    while (devoured < want && (carried(container) || u_at(ux0, uy0))) {
+    /* the bag stops once it and the hero are apart: eating what let the
+       hero breathe under water ends with a crawl ashore, which can leave
+       a carried bag behind, and eating what held the hero up over lava
+       can burn it (a deleted object stays readable until the next turn) */
+    while (devoured < want
+           && (held ? carried(container)
+                    : (u_at(ux0, uy0) && obj_here(container, ux0, uy0)))) {
         /* recount each pass: objects and worn slots vanish as we go */
         eligible = 0;
         for (otmp = gi.invent; otmp; otmp = otmp->nobj) {
@@ -3659,10 +3664,12 @@ use_container(
             used = ECMD_TIME;
             /* eating what held the hero up over a hole can send a floor
                bag down it with the hero's landing (impact_drop()), or a
-               trap there can carry the hero off; then there is nothing
-               left here to loot */
-            if (!held && (!obj_here(gc.current_container, bx, by)
-                          || !u_at(bx, by))) {
+               trap there can carry the hero off; over lava or under water
+               a carried bag can burn up or be dropped; then there is
+               nothing left here to loot */
+            if (held ? !carried(gc.current_container)
+                     : (!obj_here(gc.current_container, bx, by)
+                        || !u_at(bx, by))) {
                 gc.current_container = 0;
                 goto containerdone;
             }
