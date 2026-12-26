@@ -1224,6 +1224,13 @@ tracker; sNNN = port session.
 - [x] Dark corridors in plain gray -> in the dark color, as dark room
   squares; lit ones stay gray or white (ruled s422,
   BUG-3863, a4e260c58).
+- [x] #overview lines cut off at the edge of a tty screen -> continued
+  on the next line; 0.9.3 showed all of them too (ruled s425,
+  BUG-3886, d4678a7b9).
+- [x] The HTML dump's plain class and dungeon names, terminal characters
+  for doors, floor and features, and bulleted overview -> 0.9.3's
+  headings, symbols and indented lines (s425, BUG-3883 to 3886,
+  6f84349d5, d4678a7b9).
 - [x] The NetHack art of the curses title -> EvilHack's (ruled s422,
   BUG-3864, a4e260c58).
 

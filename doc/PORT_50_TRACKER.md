@@ -21,12 +21,18 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 425: Phase 4 seven, 5 three, 6 three,
+- Open rows by phase after session 425: Phase 4 six, 5 three, 6 three,
   7 five
-- Session 425 (2026-12-26), THE WORD IN BRACKETS: in the #order menu only
-  [active] / [inactive] is colored, not the whole line (BUG-3882). Two
-  rows closed, menuitemcolor and the curses/tty re-port. One plan, one
-  reviewer, two testers. NEXT: the rest of the HTML dump
+- Session 425 (2026-12-26), second slice, THE HTML DUMP IS DONE: class
+  and dungeon headings, 0.9.3's map symbols, skill columns, and a
+  MENUCOLOR rule no longer breaks a table (BUG-3883 to 3885); long
+  #overview lines go on below instead of being cut on tty (BUG-3886).
+  One row closed. One plan, one reviewer, two testers, reference dumps
+  from a scratch 0.9.3
+- Session 425 (2026-12-26), first slice, THE WORD IN BRACKETS: in the
+  #order menu only [active] / [inactive] is colored, not the whole line
+  (BUG-3882). Two rows closed, menuitemcolor and the curses/tty re-port.
+  One plan, one reviewer, two testers
 - Session 424 (2026-12-25), THE 256 COLORS AND UNICODE: 0.9.3's palette
   for materials, monsters and terrain, color numbers in status
   highlights and menus, #showcolors, EvilHack's symbols in Enhanced1 and
@@ -50808,7 +50814,9 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       forge or a fountain (forge)". (i) Not a color, noted 2026-12-26
       (session 425): on tty a `:` search in a menu types its prompt over
       the menu's title, and the title stays blank until a page is drawn
-      again. 0.9.3, vanilla and the build before are the same.
+      again. 0.9.3, vanilla and the build before are the same. (j) The
+      same day: in the HTML dump a doorway that was mapped but never
+      seen has the hover text "dark part of a room" (0.9.3 the same).
 - [x] MED: master's themed wall and floor colors unported (minted
       2026-11-11 by the audit; master mapglyph.c). Every wall on the
       branch is gray (display.c wallcolors[] holds 5.0's defaults).
@@ -51001,7 +51009,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       PLATFORM PARITY row's "SLICE (b) DONE" note has the layout).
       CLOSED 2026-12-25 (session 420): winstat.c knows every BL_MASK_ of
       botl.h, Slow and Wither included.
-- [ ] HTML dumplog: NetHack50 DUMPHTML base + EvilHack enhancements
+- [x] HTML dumplog: NetHack50 DUMPHTML base + EvilHack enhancements
       (pet/peaceful highlighting, customcolor swatches, rider fix)
       RIDER (2026-10-21, session 248 archive sweep): master's other
       DUMPHTML fixes in src/windows.c are absent on the branch -
@@ -51075,6 +51083,25 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       style sheet has classes for the sixteen basic colors only).
       Left here: BUG-1094, BUG-1101, the inventory's list items, the
       #overview lines and 0.9.3's fuller htmlsym[] table.
+      CLOSED 2026-12-26, session 425 (BUG-3883 to 3885 6f84349d5,
+      BUG-3886 d4678a7b9). Reference dumps of the same staging from
+      a scratch 0.9.3 and the branch came first. CORRECTION to the
+      2026-10-21 note: 0.9.3 writes the inventory's items as plain
+      lines, as the branch does; its class headings are <h3>, and only
+      the "Inventory: x/y weight" line is a bullet there (plain here, in
+      the plan). DONE: add_menu_heading() is a heading in the dump
+      though plain on the screen at the end of the game (classes,
+      dungeon names); BUG-1094; 0.9.3's htmlsym[] table whole, with
+      S_darkroom and S_lavawall; BUG-1101 and an empty file name
+      skipped; print_mapseen()'s lines preformatted. NEW, not in any
+      note: add_menu() let a MENUCOLOR rule's attribute replace
+      ATR_PREFORM, so a matching spell or overview line fell out of its
+      block (the fork and TNNT too, by reading, and the headings).
+      RULED: the Skills rows preformatted; long overview lines wrapped on
+      the screen in the same slice.
+      EVIDENCE: one saved game, dumped by the old and the new build: the
+      text dumps differ in the build and clock lines only, the HTML has
+      no bad nesting, every section and 17 terrain squares as on 0.9.3.
 - [x] TILE-ART DRIFT: win/share/other.txt is behind the branch's
       cmap enum and every tile from the first branch-only symbol
       onward resolves to the WRONG ART. Own item (minted
@@ -53452,6 +53479,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-25 | X11: X11_status_update_tty() shifts by -1 (its loop starts at CLR_MAX, HL_ATTCLR_NONE is CLR_MAX + 1), and X11_make_gc() without ENHANCED_SYMBOLS indexes color_gcs[] with an RGB value (session 424 reviewer; by reading at 08eef34d8; BUG-3880) | fixed on the branch (4c96581df); no patch cut |
 | 2026-12-25 | Windows: paintGlyph() in mhmap.c uses a custom color only if it is a basic one, and the console's older mode (!windowsterminal) gets escape codes for the others (session 424; by reading at 08eef34d8; BUG-3880) | fixed on the branch (4c96581df), compiled in CI only; no patch cut |
 | 2026-12-25 | do_symset(): another symset picked in play, primary or Rogue, drops the player's glyph: colors until customcolors is toggled (session 424 reviewer; by reading at 08eef34d8) | not fixed, LOW row in Phase 4; no patch cut |
+| 2026-12-26 | #overview is a menu now, and tty cuts a menu line at the edge of the screen: a long annotation or a long list of features loses its end, where 3.6 wrapped it (session 425; SEEN on the branch's old build; the same calls at 08eef34d8, by reading) | fixed on the branch (BUG-3886); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -53836,7 +53864,7 @@ trees, different content - Phase 0 rename).
 
 | Feature | Upstream/NetHack50 has | EvilHack extras to re-add | status |
 |---------|------------------------|---------------------------|--------|
-| HTML dumplog | DUMPHTML (fork) | pet/peaceful highlight, customcolor, rider hero highlight | |
+| HTML dumplog | DUMPHTML (fork) | DONE 2026-12-26 (session 425): highlights, colors, headings, symbols and the overview as on 0.9.3 | x |
 | livelog | fork livelog | EvilHack event extras - diff the sets | |
 | server hints | hints/hardfought (fork) | EvilHack hints deltas (pkg-config WINTTYLIB etc.) | |
 | recover | fork recover.c changes | EvilHack recover tweaks: 5821f87e7's NO_MAIN link into the game is superseded by 5.0's in-process SELF_RECOVER (2026-10-25 verdict, BUG-2585); 3ce940b8c's privilege-drop check rides the Phase 6 LOW hardening row | |
@@ -54268,6 +54296,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-25 | Whose Unicode and color settings 1.0.0 uses (session 424, asked and answered in conversation before the Phase 4 colors and Unicode plan; an exception to 2026-06-12's "port everything"). RULED: (a) 0.9.3's UTF8graphics symbol set is DROPPED; 5.0's Enhanced1 / Enhanced2 and its rc settings (symset, SYMBOLS, glyph:, palette, customcolors, customsymbols, use_truecolor) are the ones players use, so a NetHack 5.0 rc file's display settings carry over for the most part. (b) Enhanced1 / 2 get symbols for EvilHack's own things only: ent, plant, orb, forge, magic chest; the sink stays as 5.0 draws it, and Enhanced2's ent is U+2660 like its live trees. (c) `symset:UTF8graphics` in an old rc loads Enhanced1 instead of failing. (d) 0.9.3's CUSTOMCOLOR= lines are DROPPED for 5.0's OPTIONS=glyph:. STILL TO PORT, said with the recommendation: the built-in 256-color palette (a player's glyph: color draws over it), color numbers 16-255 in status hilites and menu colors, #showcolors. OPEN: glyph: colors with no symset loaded, which 5.0 refuses - only if it turns out simple. DONE the same day. |
 | 2026-12-25 | The 256 colors and Unicode (Phase 4 session 424, begun from "what's left to do with all of the phases?"; the ruling above, then one plan, approved with the test games). (0) START: tree clean and pushed at 32b9828ae, installed binary 2fb53c0b, var/save empty; CI run 51851589343 green on all nine in the end; upstream fetched: 8e8b53a21, unchanged; open on GitHub: pull request #186 only. (1) OTHER THAN PLANNED: no new field in glyph_map (a static table in display.c, so the tile tools and every initializer stay as they are); glyph: colors above a symset line are carried over, not dropped with a message; two code commits, not four, because the first three share their files. (2) REVIEW: one reviewer, two passes, PASS; folded: curses lost the colors of a player without a symset line (HIGH), the picker's preselected number under tty, the Rogue set, X11 without ENHANCED_SYMBOLS, five LOWs. (3) BATTERY: four testers (tty beside a scratch 0.9.3, curses, Unicode with dumps and rc files, X11) on 76a3325d, controls on the old build 64cf5da1, two more fixes retested on 8b8fb1bf. (4) PORTS: X11, Qt6, MS-DOS, Amiga, Atari, both classic Macs and the desktop build compiled here. (5) KEPT AS 0.9.3's: brown on red for a wooden thing on stairs. RULED after the commits: a suppress_alert version newer than the game (a NetHack 5.0 player's suppress_alert:5.0.1) stays a config error; nobody on the server is known to use one. (6) AT THE NEXT CATCH-UP: keep set_cell_color() at the end of map_glyphinfo(), HL_ATTCLR_* above 255 (a new port loop must not assume CLR_MAX), the take / return pair around every read_sym_file(); new vanilla objects or monsters whose HI_ color is a palette number need nothing. |
 | 2026-12-26 | The word in brackets (Phase 4 session 425, "resume phase 4 please"; the maintainer's ruling of 2026-07-17 carried out; no new question, one plan, approved with the test games). (0) START: tree clean and pushed at 8393c5dfd, installed binary 8b8fb1bf, var/save empty; CI run 51871244822 green on all nine; upstream 8e8b53a21, unchanged; open on GitHub: pull request #186 only. (1) HOW: a flag in 5.0's item flags, not 0.9.3's global. APPROVED WITH THE PLAN: only tty and curses honor it, as on 0.9.3; the other ports go on coloring the whole line; curses keeps 5.0's rule that menu colors show with guicolor off (0.9.3 drew the word plain then). BETTER THAN 0.9.3: a bracket that wraps onto the next line keeps its color. (2) ALSO: doshowcolors()'s two extern lines at file scope (MSVC C4210, session 424's leftover). (3) REVIEW: one reviewer, two passes, PASS; two LOWs folded (tty's selection mark took the color; curses lost an entry's own attribute after the bracket). (4) BATTERY: two testers at once, tty and curses, on 82f081b3, control on 8b8fb1bf, every leg PASS; a small harness around the real curses helper for the wrap inside a bracket, which no menu shows today. (5) doc/Guidebook.txt: only the title date, which the build takes from the last commit to Guidebook.mn. (6) AT THE NEXT CATCH-UP: MENU_ITEMFLAGS_COLORBRACKETS is 0x100; check that no new vanilla flag has that value. |
+| 2026-12-26 | The rest of the HTML dump, and long overview lines (Phase 4 session 425's second slice; AskUserQuestion x1 with two questions, both as recommended; one plan, approved with the test games, and before it leave for two games to make reference dumps). RULED: (a) an #overview line too long for 80 columns wraps on the screen, in this slice; the dumps keep it whole, as on 0.9.3; (b) the Skills section of the HTML dump, which 0.9.3 doesn't have, gets aligned columns. APPROVED WITH THE PLAN: the "Inventory: x/y weight" line stays plain (0.9.3 has it as a list of one bullet); 5.0's sections and their order stay. (0) CI run 51874854983 on e247d58a9 green on all nine, MSVC's C4210 gone. (1) OTHER THAN PLANNED: the two commits are split by file, the dump and the overview, so none had to be cut in two. (2) REVIEW: one reviewer, two passes, PASS; five LOWs folded (the indent beside a selection letter, an endless loop on a line of spaces that no caller can pass, the marker for the hero's level kept in one piece, three comments). (3) BATTERY: two testers at once on c176c7eb, control on 82f081b3, every leg PASS. (4) CHECKED AND LEFT: stealth at level 3 and the wish count (ruled), the server's status clock counts while a game is saved because its sysconf asks for wall-clock time. (5) OFFERED: patch files for the NetHack50 fork and TNNT (the headings and the MENUCOLOR line). |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
