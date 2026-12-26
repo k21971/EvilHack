@@ -3,6 +3,9 @@
 -- NetHack may be freely redistributed.  See license for details.
 --
 -- The dungeon description file.
+-- The order matters outside the game: a dungeon's number is its place in
+-- this list, and the score files (deathdnum) and whereis files (dnum)
+-- record that number; a new dungeon goes at the end
 dungeon = {
    {
       name = "The Dungeons of Doom",
@@ -255,79 +258,6 @@ dungeon = {
       }
    },
    {
-      name = "The Ice Queen's Realm",
-      base = 3,
-      alignment = "unaligned",
-      flags = { "mazelike", "iceq" },
-      levels = {
-         {
-            name = "icequeen-1",
-            base = 1
-         },
-         {
-            name = "icequeen-2",
-            base = 2
-         },
-         {
-            name = "icequeen-3",
-            base = 3
-         },
-      }
-   },
-   {
-      -- ENTRY -1: arrival from the sanctum portal is at purgatory-2
-      name = "Purgatory",
-      bonetag = "P",
-      base = 2,
-      alignment = "neutral",
-      entry = -1,
-      flags = { "mazelike", "purg" },
-      levels = {
-         {
-            name = "purgatory-1",
-            base = 1
-         },
-         {
-            name = "purgatory-2",
-            base = 2
-         },
-      }
-   },
-   {
-      -- no bonetag: no bones anywhere in this dungeon (master parity)
-      name = "The Hidden Dungeon",
-      base = 1,
-      alignment = "chaotic",
-      flags = { "mazelike", "hdgn" },
-      levels = {
-         {
-            name = "hdgn",
-            base = 1
-         },
-      }
-   },
-   {
-      -- no bonetag: no bones anywhere in this dungeon (master parity)
-      name = "Vecna's Domain",
-      base = 3,
-      alignment = "chaotic",
-      flags = { "mazelike", "vecnad" },
-      levels = {
-         {
-            name = "vecna-1",
-            base = 1
-         },
-         {
-            name = "vecna-2",
-            base = 2
-         },
-         {
-            name = "vecna-3",
-            base = 3
-         },
-      }
-   },
-   {
       name = "The Quest",
       bonetag = "Q",
       base = 5,
@@ -395,6 +325,60 @@ dungeon = {
       }
    },
    {
+      name = "The Ice Queen's Realm",
+      base = 3,
+      alignment = "unaligned",
+      flags = { "mazelike", "iceq" },
+      levels = {
+         {
+            name = "icequeen-1",
+            base = 1
+         },
+         {
+            name = "icequeen-2",
+            base = 2
+         },
+         {
+            name = "icequeen-3",
+            base = 3
+         },
+      }
+   },
+   {
+      -- no bonetag: no bones anywhere in this dungeon (master parity)
+      name = "The Hidden Dungeon",
+      base = 1,
+      alignment = "chaotic",
+      flags = { "mazelike", "hdgn" },
+      levels = {
+         {
+            name = "hdgn",
+            base = 1
+         },
+      }
+   },
+   {
+      -- no bonetag: no bones anywhere in this dungeon (master parity)
+      name = "Vecna's Domain",
+      base = 3,
+      alignment = "chaotic",
+      flags = { "mazelike", "vecnad" },
+      levels = {
+         {
+            name = "vecna-1",
+            base = 1
+         },
+         {
+            name = "vecna-2",
+            base = 2
+         },
+         {
+            name = "vecna-3",
+            base = 3
+         },
+      }
+   },
+   {
       name = "Vlad's Tower",
       base = 4,
       bonetag = "T",
@@ -418,6 +402,25 @@ dungeon = {
          {
             name = "tower4",
             base = 4
+         },
+      }
+   },
+   {
+      -- ENTRY -1: arrival from the sanctum portal is at purgatory-2
+      name = "Purgatory",
+      bonetag = "P",
+      base = 2,
+      alignment = "neutral",
+      entry = -1,
+      flags = { "mazelike", "purg" },
+      levels = {
+         {
+            name = "purgatory-1",
+            base = 1
+         },
+         {
+            name = "purgatory-2",
+            base = 2
          },
       }
    },
