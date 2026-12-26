@@ -188,6 +188,7 @@ struct linfo {
 #define VISITED 0x01      /* hero has visited this level */
 /* 0x02 was FORGOTTEN, when amnesia made you forget maps */
 #define LFILE_EXISTS 0x04 /* a level file exists for this level */
+#define LFILE_OBSOLETE 0x08 /* only the previous checkpoint needs it */
         /* Note:  VISITED and LFILE_EXISTS are currently almost always
          * set at the same time.  However, they _mean_ different things.
          */

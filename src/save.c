@@ -80,6 +80,7 @@ dosave0(void)
     char whynot[BUFSZ];
     NHFILE *nhfp, *onhfp;
     int res = 0;
+    boolean saved;
 
 #ifdef WHEREIS_FILE
     delete_whereis();
@@ -146,7 +147,9 @@ dosave0(void)
     nhfp = create_savefile();
     if (!nhfp) {
         HUP pline("Cannot open save file.");
+#ifndef UNIX /* there an old one hasn't been touched yet */
         (void) delete_savefile(); /* ab@unido */
+#endif
         goto done;
     }
     if (nhfp && nhfp->fplog) {
@@ -216,8 +219,7 @@ dosave0(void)
         onhfp = open_levelfile(ltmp, whynot);
         if (!onhfp) {
             HUP pline1(whynot);
-            close_nhfile(nhfp);
-            (void) delete_savefile();
+            discard_savefile(nhfp);
             HUP Strcpy(svk.killer.name, whynot);
             /* done() comes back in wizard mode; the hero has to be
                back on a level by then */
@@ -230,23 +232,39 @@ dosave0(void)
         close_nhfile(onhfp);
         Sfo_xint8(nhfp, &ltmp, "gamestate-level_number");
         savelev(nhfp, ltmp);     /* actual level*/
-        delete_levelfile(ltmp);
     }
-    close_nhfile(nhfp);
+    saved = commit_nhfile(nhfp);
 
     u.uz = gu.uz_save;
     gu.uz_save.dnum = gu.uz_save.dlevel = 0;
 
-    /* get rid of current level --jgm */
-    delete_levelfile(ledger_no(&u.uz));
-    delete_levelfile(0);
-    nh_sfconvert(fq_save);
-    nh_compress(fq_save);
+    if (saved) {
+        /* the level files are no longer needed, and not before now: until
+           the save is complete they are all there is to recover; #0 goes
+           first, it is what makes them an interrupted game */
+        for (ltmp = (xint8) 0; ltmp <= maxledgerno(); ltmp++)
+            delete_levelfile(ltmp);
+        nh_sfconvert(fq_save);
+        nh_compress(fq_save);
+    } else {
+        HUP pline("Cannot complete the save file.%s",
+                  flags.ins_chkpt
+                  ? "  Your game can be recovered from its level files." : "");
+#if defined(HANGUPHANDLING)
+        program_state.preserve_locks = 1;
+#endif
+    }
     /* this should probably come sooner... */
     program_state.something_worth_saving = 0;
     res = 1;
 
  done:
+#if defined(HANGUPHANDLING)
+    /* the program ends without a save file: leave the level files */
+    if (!res && program_state.something_worth_saving
+        && (program_state.done_hup || program_state.panicking))
+        program_state.preserve_locks = 1;
+#endif
     notice_mon_on();
     program_state.saving--;
     return res;
@@ -313,13 +331,14 @@ savegamestate(NHFILE *nhfp)
      * only to flag that they are were set, but the pointers
      * must not be dereferenced.
      */
-    if (program_state.in_checkpoint) {
+    if (program_state.in_checkpoint && !release_data(nhfp)) {
         /*
          * It is critical to ensure that u.ustuck_mid and u.usteed_mid
          * hold current and correct data, in case this is needed by
          * recover. The pointers, if set, are still pointing at
          * valid data during a checkpoint operation, unlike during
-         * a synchronized save operation.
+         * a synchronized save operation (or a panic save which has
+         * interrupted a checkpoint).
          */
         u.ustuck_mid = (u.ustuck) ? u.ustuck->m_id : 0;
         u.usteed_mid = (u.usteed) ? u.usteed->m_id : 0;
@@ -499,7 +518,8 @@ savestateinlock(void)
             gl.loosechain = CHAIN_IN_MON ? uchain : 0;
             savegamestate(nhfp);
         }
-        close_nhfile(nhfp);
+        if (!commit_nhfile(nhfp)) /* the previous one is still good */
+            impossible("cannot replace the checkpoint file");
     }
     program_state.saving--;
     gh.havestate = flags.ins_chkpt;

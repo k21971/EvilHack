@@ -15,6 +15,8 @@
  *   - getuid -> fixed value: only used for lock/save file names.
  *   - umask -> 0: no permission semantics on FAT.
  *   - creat -> open(O_WRONLY|O_CREAT|O_TRUNC): used by getlock().
+ *   - rename(): replaces a file that exists, as it does elsewhere; the
+ *     console's file system refuses that.
  *   - error(): the port's fatal-error routine (unix normally gets it
  *     from sys/share/unixtty.c, which needs termios and can't be
  *     linked here); mirrors the unixtty.c behavior using the shim
@@ -32,8 +34,10 @@
 
 #include "hack.h"
 
+#include <dirent.h>
 #include <fcntl.h>
 #include <pwd.h>
+#include <reent.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <sys/types.h>
@@ -103,6 +107,77 @@ fcntl(int fd, int cmd, ...)
     default:
         return -1;
     }
+}
+
+#define OK_SUFFIX ".ok"
+
+/* The game writes its files as "<name>.new" and renames them when they are
+ * complete (commit_nhfile()). Where the old file has to go first, the new
+ * one waits as "<name>.ok": should the battery die just then, the name says
+ * that it is complete, and nh3ds_finish_files() ends the job */
+int
+rename(const char *from, const char *to)
+{
+    static boolean leftover = FALSE;
+    char okname[BUFSZ];
+
+    Snprintf(okname, sizeof okname, "%s%s", to, OK_SUFFIX);
+    if (!_rename_r(_REENT, from, to)) {
+        if (leftover) /* not to be taken for a newer one */
+            (void) unlink(okname);
+        return 0;
+    }
+    if (access(to, F_OK) != 0)
+        return -1; /* it isn't in the way, so that wasn't the reason */
+    (void) unlink(okname);
+    if (_rename_r(_REENT, from, okname) != 0)
+        return -1;
+    (void) unlink(to);
+    if (_rename_r(_REENT, okname, to) != 0) {
+        leftover = TRUE;
+        return -1;
+    }
+    return 0;
+}
+
+/* clean up after a write that was cut off, before the game looks for its
+ * files: "*.ok" is complete and takes its place, "*.new" is not and goes */
+void
+nh3ds_finish_files(const char *dir)
+{
+    char name[BUFSZ], target[BUFSZ];
+    struct dirent *e;
+    DIR *d;
+    size_t n;
+    boolean found;
+
+    do { /* one at a time, the folder isn't changed while it is read */
+        found = FALSE;
+        if ((d = opendir(dir)) == 0)
+            return;
+        while (!found && (e = readdir(d)) != 0) {
+            n = strlen(e->d_name);
+            if (str_end_is(e->d_name, OK_SUFFIX)) {
+                Snprintf(name, sizeof name, "%s/%s", dir, e->d_name);
+                Snprintf(target, sizeof target, "%s/%.*s", dir,
+                         (int) (n - (sizeof OK_SUFFIX - 1)), e->d_name);
+                found = TRUE;
+            } else if (str_end_is(e->d_name, NEWFILE_SUFFIX)) {
+                Snprintf(name, sizeof name, "%s/%s", dir, e->d_name);
+                target[0] = '\0';
+                found = TRUE;
+            }
+        }
+        (void) closedir(d);
+        if (found && target[0]) {
+            (void) unlink(target);
+            if (_rename_r(_REENT, name, target) != 0)
+                return;
+        } else if (found) {
+            if (unlink(name) != 0)
+                return;
+        }
+    } while (found);
 }
 
 /* ----------------------------------------------------------------------*/

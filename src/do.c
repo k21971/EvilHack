@@ -1709,7 +1709,13 @@ save_currentstate(void)
             bufon(nhfp->fd);
         nhfp->mode = WRITING;
         savelev(nhfp,ledger_no(&u.uz));
-        close_nhfile(nhfp);
+        if (!commit_nhfile(nhfp)) {
+            /* the previous checkpoint is still good */
+            impossible("cannot replace the file of level %d",
+                       (int) ledger_no(&u.uz));
+            program_state.in_checkpoint--;
+            return;
+        }
     }
 
     /* write out non-level state */
@@ -2075,12 +2081,28 @@ goto_level(
     nhfp->mode = cant_go_back ? FREEING : (WRITING | FREEING);
     savelev(nhfp, ledger_no(&u.uz));
     nhfp->mode = save_mode;
-    close_nhfile(nhfp);
-    if (cant_go_back) {
-        /* discard unreachable levels; keep #0 */
+    if (!cant_go_back) {
+        if (!commit_nhfile(nhfp)) {
+            /* the level is gone from memory: no panic save, and keep the
+               files, which are still those of the last checkpoint */
+            program_state.something_worth_saving = 0;
+#if defined(HANGUPHANDLING)
+            program_state.preserve_locks = 1;
+#endif
+            panic("cannot replace the file of level %d",
+                  (int) ledger_no(&u.uz));
+        }
+    } else {
+        close_nhfile(nhfp); /* there is nothing in it */
+        /* discard unreachable levels; keep #0. The files themselves stay
+           until the next checkpoint, below: should the game be cut off
+           before that, #0 still refers to them */
         for (l_idx = maxledgerno(); l_idx > 0; --l_idx)
-            if (!leaving_tutorial || ledger_to_dnum(l_idx) == tutorial_dnum)
-                delete_levelfile(l_idx);
+            if ((!leaving_tutorial || ledger_to_dnum(l_idx) == tutorial_dnum)
+                && (svl.level_info[l_idx].flags & LFILE_EXISTS)) {
+                svl.level_info[l_idx].flags &= ~LFILE_EXISTS;
+                svl.level_info[l_idx].flags |= LFILE_OBSOLETE;
+            }
         /* mark #overview data for all dungeon branches as uninteresting */
         for (l_idx = 0; l_idx < svn.n_dgns; ++l_idx)
             if (!leaving_tutorial || l_idx == tutorial_dnum)
@@ -2538,6 +2560,12 @@ goto_level(
 #ifdef INSURANCE
     save_currentstate();
 #endif
+    if (cant_go_back) {
+        for (l_idx = maxledgerno(); l_idx > 0; --l_idx)
+            if ((svl.level_info[l_idx].flags & LFILE_OBSOLETE)
+                && !(svl.level_info[l_idx].flags & LFILE_EXISTS))
+                delete_levelfile(l_idx);
+    }
     notice_mon_on();
     notice_all_mons(TRUE);
 

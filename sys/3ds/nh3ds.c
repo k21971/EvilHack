@@ -64,6 +64,9 @@ typedef void (*shim_callback_t)(const char *name, void *ret_ptr,
                                 const char *fmt, ...);
 extern void shim_graphics_set_callback(shim_callback_t cb);
 
+/* nh3dslib.c */
+extern void nh3ds_finish_files(const char *dir);
+
 /* ----------------------------------------------------------------------*/
 /* Configuration                                                          */
 /* ----------------------------------------------------------------------*/
@@ -3148,6 +3151,8 @@ main(int argc, char *argv[])
          * fails and #save can never write ("Cannot open save file."), nor
          * can the automatic restore on the next boot find anything. */
         (void) mkdir("save", 0777); /* EEXIST is fine */
+        nh3ds_finish_files(".");
+        nh3ds_finish_files("save");
         nh3ds_cfg_load();
     }
 

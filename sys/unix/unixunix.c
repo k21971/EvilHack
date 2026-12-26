@@ -104,6 +104,46 @@ eraseoldlocks(void)
     return 1;     /* success! */
 }
 
+/* the lock file is ours: clear away what a write that was cut off has left,
+   and if a restore was cut off, give back the save file, which main() makes
+   unreadable for as long as that takes */
+static void
+tidy_cut_off(boolean destroyed) /* the player didn't want the old game */
+{
+    char newname[BUFSZ];
+    const char *fq_save;
+#ifndef CROSS_TO_3DS
+    int i;
+#endif
+
+    nhUse(destroyed); /* without SELF_RECOVER 'y' is the only way on */
+#ifndef CROSS_TO_3DS /* that one does it when it starts */
+    for (i = 0; i <= MAXDUNGEON * MAXLEVEL + 1; i++) {
+        set_levelfile_name(gl.lock, i);
+        Snprintf(newname, sizeof newname, "%s%s", gl.lock, NEWFILE_SUFFIX);
+        (void) unlink(fqname(newname, LEVELPREFIX, 1));
+    }
+    set_levelfile_name(gl.lock, 0);
+#endif
+    if (!gl.locknum) {
+        set_savefile_name(TRUE);
+        Snprintf(newname, sizeof newname, "%s%s", gs.SAVEF, NEWFILE_SUFFIX);
+        (void) unlink(fqname(newname, SAVEPREFIX, 1));
+        /* the same for a panic save, see set_error_savefile() */
+        Snprintf(newname, sizeof newname, "%s.e%s", gs.SAVEF, NEWFILE_SUFFIX);
+        (void) unlink(fqname(newname, SAVEPREFIX, 1));
+        fq_save = fqname(gs.SAVEF, SAVEPREFIX, 1);
+        if (!stat(fq_save, &buf) && !(buf.st_mode & 0777)) {
+#ifdef SELF_RECOVER
+            if (destroyed) /* that is the game in question */
+                (void) unlink(fq_save);
+            else
+#endif
+                (void) chmod(fq_save, FCMASK);
+        }
+    }
+}
+
 void
 getlock(void)
 {
@@ -114,6 +154,7 @@ getlock(void)
     int i = 0, fd, c, too_old;
     const char *fq_lock;
     struct stat asked;
+    boolean destroyed = FALSE;
 #ifdef SELF_RECOVER
     boolean recovered = FALSE;
 #endif
@@ -255,6 +296,7 @@ getlock(void)
 #endif
         if (c == 'y' || c == 'Y') {
             if (eraseoldlocks()) {
+                destroyed = TRUE;
                 goto gotlock;
             } else {
                 unlock_file(HLOCK);
@@ -283,6 +325,7 @@ getlock(void)
             /*NOTREACHED*/
         }
     }
+    tidy_cut_off(destroyed);
 #ifdef SELF_RECOVER
     /* only now that the lock file is back: the --More-- waits on the
        player, and another start under this name must not slip in */

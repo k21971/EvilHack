@@ -1224,6 +1224,7 @@ extern const char *fqname(const char *, int, int);
 extern FILE *fopen_datafile(const char *, const char *, int) NONNULLPTRS;
 extern void init_nhfile(NHFILE *) NONNULLARG1;
 extern void close_nhfile(NHFILE *) NONNULLARG1;
+extern boolean commit_nhfile(NHFILE *) NONNULLARG1;
 extern void rewind_nhfile(NHFILE *) NONNULLARG1;
 extern void set_levelfile_name(char *, int) NONNULLARG1;
 extern NHFILE *create_levelfile(int, char *);
@@ -1243,6 +1244,7 @@ extern void save_savefile_name(NHFILE *) NONNULLARG1;
 extern void set_error_savefile(void);
 #endif
 extern NHFILE *create_savefile(void);
+extern void discard_savefile(NHFILE *) NONNULLARG1;
 extern NHFILE *open_savefile(void);
 extern int delete_savefile(void);
 extern NHFILE *get_freeing_nhfile(void);

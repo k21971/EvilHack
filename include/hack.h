@@ -1139,9 +1139,14 @@ struct nh_file {
     FILE *fpdebug;        /* file pointer debug info */
     struct fieldlevel_content style;
     struct nh_file *nhfpconvert;
+    char *finalname;      /* the file that this one replaces when it is
+                             complete, see commit_nhfile(); or Null */
 };
 
 typedef struct nh_file NHFILE;
+
+/* what a file is called until commit_nhfile() puts it in place */
+#define NEWFILE_SUFFIX ".new"
 
 /* Monster name articles */
 #define ARTICLE_NONE 0

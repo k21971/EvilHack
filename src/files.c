@@ -190,6 +190,9 @@ staticfn int doconvert_file(const char *, int, boolean);
 staticfn boolean make_converted_name(const char *);
 
 #ifndef SFCTOOL
+#ifdef UNIX
+staticfn int creat_beside(NHFILE *, const char *);
+#endif
 staticfn NHFILE *viable_nhfile(NHFILE *);
 #ifdef SELECTSAVED
 staticfn int QSORTCALLBACK strcmp_wrap(const void *, const void *);
@@ -530,9 +533,17 @@ free_nhfile(NHFILE *nhfp)
 {
     if (nhfp) {
         init_nhfile(nhfp);
+        if (nhfp->finalname)
+            free((genericptr_t) nhfp->finalname);
         free((genericptr_t) nhfp);
     }
 }
+
+/* level files, checkpoints and save files are written beside the file they
+   replace and take its place when they are complete: a game that is cut off
+   in the middle of a write, or runs out of disk space, leaves the old file
+   or the new one but never half of one */
+#define NEWNAMESIZE (FQN_MAX_FILENAME + (int) sizeof NEWFILE_SUFFIX)
 
 void
 close_nhfile(NHFILE *nhfp)
@@ -547,6 +558,14 @@ close_nhfile(NHFILE *nhfp)
         (void) fclose(nhfp->fplog);
     if (nhfp->fpdebug)
         (void) fclose(nhfp->fpdebug);
+    if (nhfp->finalname) {
+        char newname[NEWNAMESIZE];
+
+        /* not committed, so it isn't complete */
+        Snprintf(newname, sizeof newname, "%s%s", nhfp->finalname,
+                 NEWFILE_SUFFIX);
+        (void) unlink(newname);
+    }
     free_nhfile(nhfp);
 }
 
@@ -565,6 +584,40 @@ rewind_nhfile(NHFILE *nhfp)
 }
 
 #ifndef SFCTOOL
+/* close a file that has been written to its end and put it in the place of
+   the one it replaces; if that fails, the old one is still there */
+boolean
+commit_nhfile(NHFILE *nhfp)
+{
+    char newname[NEWNAMESIZE], *finalname = nhfp->finalname;
+    boolean ok = TRUE;
+
+    nhfp->finalname = (char *) 0;
+    close_nhfile(nhfp);
+    if (finalname) {
+        Snprintf(newname, sizeof newname, "%s%s", finalname, NEWFILE_SUFFIX);
+        if (rename(newname, finalname) != 0) {
+            (void) unlink(newname);
+            ok = FALSE;
+        }
+        free((genericptr_t) finalname);
+    }
+    return ok;
+}
+
+#ifdef UNIX
+/* creat() for a file that commit_nhfile() is going to put in place */
+staticfn int
+creat_beside(NHFILE *nhfp, const char *fq_name)
+{
+    char newname[NEWNAMESIZE];
+
+    nhfp->finalname = dupstr(fq_name);
+    Snprintf(newname, sizeof newname, "%s%s", fq_name, NEWFILE_SUFFIX);
+    return creat(newname, FCMASK);
+}
+#endif
+
 staticfn NHFILE *
 viable_nhfile(NHFILE *nhfp)
 {
@@ -670,7 +723,11 @@ create_levelfile(int lev, char errbuf[])
 #ifdef MAC68K
         nhfp->fd = maccreat(fq_lock, LEVL_TYPE);
 #else
+#ifdef UNIX
+        nhfp->fd = creat_beside(nhfp, fq_lock);
+#else
         nhfp->fd = creat(fq_lock, FCMASK);
+#endif
 #endif
 #endif /* MICRO || WIN32 */
 
@@ -742,10 +799,11 @@ delete_levelfile(int lev)
      * Level 0 might be created by port specific code that doesn't
      * call create_levfile(), so always assume that it exists.
      */
-    if (lev == 0 || (svl.level_info[lev].flags & LFILE_EXISTS)) {
+    if (lev == 0
+        || (svl.level_info[lev].flags & (LFILE_EXISTS | LFILE_OBSOLETE))) {
         set_levelfile_name(gl.lock, lev);
         (void) unlink(fqname(gl.lock, LEVELPREFIX, 0));
-        svl.level_info[lev].flags &= ~LFILE_EXISTS;
+        svl.level_info[lev].flags &= ~(LFILE_EXISTS | LFILE_OBSOLETE);
     }
 }
 
@@ -1378,7 +1436,11 @@ create_savefile(void)
 #ifdef MAC68K
             nhfp->fd = maccreat(fq_save, SAVE_TYPE);
 #else
+#ifdef UNIX
+            nhfp->fd = creat_beside(nhfp, fq_save);
+#else
             nhfp->fd = creat(fq_save, FCMASK);
+#endif
 #endif
 #endif /* MICRO || WIN32 */
 #if defined(MSDOS) || defined(WIN32)
@@ -1453,6 +1515,18 @@ delete_savefile(void)
     (void) unlink(sfname);
     (void) delete_convertedfile(sfname);
     return 0; /* for restore_saved_game() (ex-xxxmain.c) test */
+}
+
+/* give up on a save file that isn't complete; one that was written beside
+   the old one leaves that alone, any other has overwritten it already */
+void
+discard_savefile(NHFILE *nhfp)
+{
+    boolean beside = (nhfp->finalname != (char *) 0);
+
+    close_nhfile(nhfp);
+    if (!beside)
+        (void) delete_savefile();
 }
 
 #ifdef CHECK_PANIC_SAVE
@@ -1836,8 +1910,10 @@ get_saved_games(void)
                 if (!entry)
                     break;
                 if (sscanf(entry->d_name, "%d%63s", &uid, name) == 2
-                    /* not a copy kept by recover_panic_save() */
-                    && !str_end_is(name, ".bak")) {
+                    /* not a copy kept by recover_panic_save(), nor a
+                       save that was cut off */
+                    && !str_end_is(name, ".bak")
+                    && !str_end_is(name, NEWFILE_SUFFIX)) {
                     if (uid == myuid) {
                         char filename[BUFSZ];
                         char *r;
@@ -3348,8 +3424,7 @@ recover_savefile(void)
     if (!lnhfp) {
         raw_printf("\n%s\n", errbuf);
         close_nhfile(gnhfp);
-        close_nhfile(snhfp);
-        delete_savefile();
+        discard_savefile(snhfp);
         return FALSE;
     }
 
@@ -3375,9 +3450,8 @@ recover_savefile(void)
 
     if (!copy_bytes(lnhfp->fd, snhfp->fd)) {
         close_nhfile(gnhfp);
-        close_nhfile(snhfp);
+        discard_savefile(snhfp);
         close_nhfile(lnhfp);
-        delete_savefile();
         return FALSE;
     }
     close_nhfile(lnhfp);
@@ -3385,8 +3459,7 @@ recover_savefile(void)
 
     if (!copy_bytes(gnhfp->fd, snhfp->fd)) {
         close_nhfile(gnhfp);
-        close_nhfile(snhfp);
-        delete_savefile();
+        discard_savefile(snhfp);
         return FALSE;
     }
     close_nhfile(gnhfp);
@@ -3407,14 +3480,12 @@ recover_savefile(void)
                        "\nError writing %s; recovery failed (level header).\n",
                        gs.SAVEF);
                     close_nhfile(lnhfp);
-                    close_nhfile(snhfp);
-                    delete_savefile();
+                    discard_savefile(snhfp);
                     return FALSE;
                 }
                 if (!copy_bytes(lnhfp->fd, snhfp->fd)) {
                     close_nhfile(lnhfp);
-                    close_nhfile(snhfp);
-                    delete_savefile();
+                    discard_savefile(snhfp);
                     return FALSE;
                 }
                 close_nhfile(lnhfp);
@@ -3424,7 +3495,10 @@ recover_savefile(void)
     }
     if (snhfp->structlevel)
         bufon(snhfp->fd);
-    close_nhfile(snhfp);
+    if (!commit_nhfile(snhfp)) {
+        raw_printf("\nCannot recover savefile %s.\n", gs.SAVEF);
+        return FALSE;
+    }
     /*
      * We have a successful savefile!
      * Only now do we erase the level files.
@@ -3443,10 +3517,9 @@ recover_savefile(void)
         raw_printf("\nError writing %s; recovery failed (%s).\n",
                    gs.SAVEF, savewrite_failure);
         close_nhfile(gnhfp);
-        close_nhfile(snhfp);
+        discard_savefile(snhfp);
         close_nhfile(lnhfp);
         program_state.in_self_recover = FALSE;
-        delete_savefile();
         return FALSE;
     }
     /* we don't clear program_state.in_self_recover here, we

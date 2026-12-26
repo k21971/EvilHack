@@ -952,7 +952,11 @@ restlevelfile(xint8 ltmp)
     bufon(nhfp->fd);
     nhfp->mode = WRITING | FREEING;
     savelev(nhfp, ltmp);
-    close_nhfile(nhfp);
+    if (!commit_nhfile(nhfp)) {
+        program_state.something_worth_saving = 0;
+        panic("restlevelfile: cannot replace the file of level %d",
+              (int) ltmp);
+    }
     return 2;
 }
 
@@ -1111,6 +1115,24 @@ dorecover(NHFILE *nhfp)
         gu.uplift_needed_rev0_to_rev1 = 0;
     }
 
+#ifdef INSURANCE
+    /* first checkpoint of the restored session; every level file has been
+       written and the current level has been read back in, so recover has
+       something to work with even if the player never changes level. It
+       comes before the save file is deleted: a game that is cut off in
+       between must have one or the other. The flag of a game that has just
+       been recovered would prevent it */
+    {
+        int save_self_recover = program_state.in_self_recover,
+            save_restoring = program_state.restoring;
+
+        program_state.in_self_recover = 0;
+        program_state.restoring = 0;
+        save_currentstate();
+        program_state.restoring = save_restoring;
+        program_state.in_self_recover = save_self_recover;
+    }
+#endif
     if (!wizard && !discover)
         (void) delete_savefile();
     if (Is_rogue_level(&u.uz))
@@ -1140,19 +1162,6 @@ dorecover(NHFILE *nhfp)
 
     run_timers(); /* expire all timers that have gone off while away */
     program_state.restoring = 0; /* affects bot() so clear before docrt() */
-#ifdef INSURANCE
-    /* first checkpoint of the restored session; every level file has been
-       written and the current level has been read back in, so recover has
-       something to work with even if the player never changes level; the
-       flag of a game that has just been recovered would prevent it */
-    {
-        int save_self_recover = program_state.in_self_recover;
-
-        program_state.in_self_recover = 0;
-        save_currentstate();
-        program_state.in_self_recover = save_self_recover;
-    }
-#endif
 
     if (ge.early_raw_messages && !program_state.beyond_savefile_load) {
         /*
