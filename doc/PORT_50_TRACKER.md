@@ -21,8 +21,18 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 427: Phase 4 six, 5 two, 6 three,
+- Open rows by phase after session 428: Phase 4 seven, 5 two, 6 three,
   7 five
+- Session 428 (2026-12-26), THE NINTENDO 3DS PORT: it builds, is called
+  EvilHack and was played in the Azahar emulator, never on a console. It
+  has EvilHack's status fields on three rows, terrain and 256 colors
+  (BUG-3900, 3901, 3908, 3909). Eight faults of upstream's front end are
+  fixed with it, the worst a question of 77 characters that reads through
+  a null pointer (BUG-3907) and 21 kinds of text that never appeared
+  (3904). A tenth CI job builds it. The MED row closed, two minted: a game
+  cut off by a dead battery is deleted at the next start (MED), and
+  leftovers (LOW). Four rounds of rulings, one plan, one reviewer in
+  three passes, seven tester runs
 - Session 427 (2026-12-26), GAS CLOUDS AND GLYPH LINES: a gas cloud works
   out who is inside from where everyone stands, so nobody carried,
   swapped or created there is missed (BUG-3891). By ruling an engulfer
@@ -49118,7 +49128,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       shuffle, the notes, the GUI include). Minted: a Phase 2 LOW
       residue row. Official_nh50 fast-forward and the CLAUDE.md
       repo table: at the hand-off.
-- [ ] MED: the Nintendo 3DS port is not built, named or tested
+- [x] MED: the Nintendo 3DS port is not built, named or tested
       (minted 2026-12-14, session 392; a PLATFORM PARITY rider -
       5.0 supports the platform since upstream 5e840bc69). The
       files arrived with catch-up 8 as upstream's and change no
@@ -49144,6 +49154,66 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       by digest; upstream's build.yml stays deleted here); (5) a
       run in an emulator if one can be had. Ask the names and the
       emulator question when the slice is picked.
+      CLOSED 2026-12-26 (session 428, BUG-3900 to 3910, commit pending;
+      plan "feature: the Nintendo 3DS port, built, named and played").
+      (1) TOOLCHAIN: /opt/devkitpro, unpacked from the image upstream's CI
+      pins by digest (devkitPro's package server answers 403 here); its
+      versions are those of sys/3ds/toolchain.sha256. (2) IT BUILDS with
+      upstream's later hackperm.c taken verbatim (43ed3c990, 3b8d58e97,
+      f60e11390), which the next catch-up brings anyway. (3) NAMES, ruled
+      EvilHack's everywhere: EH1003DS.ZIP, EvilHack3ds.3dsx / .elf / .cia,
+      sdmc:/3ds/evilhack, .evilhackrc, launcher title "EvilHack 3DS",
+      title id 0xE8100 and product code CTR-H-EH100, so that it can sit
+      beside a NetHack title. (4) CI: job cross-3ds. (5) PLAYED in Azahar
+      2127.1.1 on Xvfb; the recipe is in memory
+      reference-platform-toolchains.
+      THE FRONT END (sys/3ds/nh3ds.c): the status formats, active fields
+      and conditions come from the core, so a new field or condition needs
+      no edit there; three status rows (ruled); pages, 512 lines and whole
+      messages (ruled); the 256-color palette and a player's glyph: colors
+      as RGB on the map (ruled); EvilHack's terrain on the 3D layers. The
+      upstream table has upstream's own faults.
+      CHECKED: status rows against ^X; eight throw directions; palette
+      colors by pixel value for eight items and three monsters; the 3D
+      layers in the emulator's side-by-side mode (wall 0, web and forge 6,
+      floor 10, pit and hole 15 pixels apart); save, restore, death, the
+      three log files; no unmapped access on the final build. STACK: 19 KB
+      at the deepest (travel) of the 256 KB it has now; libctru's 32 KB
+      had not overflowed.
+      NEVER DONE: a run on a console; the .cia is built, not installed.
+- [ ] MED: on the 3DS a game cut off by a dead battery or a crash is
+      deleted at the next start, without a question (minted 2026-12-26,
+      session 428; SEEN twice; vanilla's too). getlock() finds the old
+      level files, and veryold() takes any file older than three days for
+      abandoned. libctru's stat() fills in only size and mode, so every
+      file dates from 1970 (proved in the object code), and eraseoldlocks()
+      removes 513 names one by one, about ten seconds of "booting...".
+      Linux asks, with MAXPLAYERS=0 (by reading). TO DO: no age test where
+      a file has no date (st_mtime 0), and -DSELF_RECOVER in
+      cross-pre2.501, as hints/linux.501, Windows and MS-DOS have it, so
+      that the question offers to recover the game. The question is asked
+      only with MAXPLAYERS=0; the packaged sysconf (sys/libnh/sysconf) has
+      10, and then getlock() just takes the next free slot. Test with the
+      emulator killed in play: recover, destroy, cancel, and a game killed
+      while a level is written.
+- [ ] LOW: the 3DS front end, what is left (minted 2026-12-26, session
+      428, testers; vanilla's too). (a) The letter keyboard of prompts and
+      menus has no digits, `-` or `*`: fingers for engraving go through
+      `?`, and a menu takes no count. (b) MENUCOLOR and the colors of menu
+      lines aren't drawn. (c) Lines over 50 columns are cut in lists that
+      are only read (^X, the farlook tip, the # list), and a question is
+      broken in the middle of a word. (d) After 52 entries a menu's letters
+      run on through `[ \ ] ^ _` and start again; a letter picks the first
+      entry that has it, the pad reaches all. (e) A count shows only after
+      the next key, which also closes the full keyboard; after a command
+      that prints nothing it stays up and takes the taps. (f) #panic in
+      wizard mode ends without the exit screen, because abort() skips it.
+      (g) A restore takes 10 to 20 seconds in the emulator, a save after
+      six levels 14, with no sign of work: they are read and written field
+      by field, each a request to the SD card. (h) A diagonal
+      on the map needs both directions in the same moment, or the first
+      one is a step of its own. (i) Help's movement diagram is wider than
+      the screen and wraps.
 - [ ] PLATFORM PARITY (maintainer directive 2026-09-03: when the
       latest 5.0 is pulled in, EvilHack must reach FULL support on
       every platform 5.0 supports - not just tty/curses on Linux).
@@ -50081,6 +50151,8 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       nmake at its one `warning C` line (nhlua.c C4324), the solution
       and MinGW none, so mhstatus.h compiles; MS-DOS, the Amiga and
       the Atari at their 8, 7 and 3 compiler warnings.
+      NOTE 2026-12-26 (session 428): the Nintendo 3DS port is built,
+      named and played in an emulator; it had a row of its own, above.
       LEFT on this row: nothing more that can be planned on this
       host. Open are the Xcode project (not taken), the checks that
       need a Windows machine or an emulator (listed above), and the
@@ -51472,7 +51544,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       doesn't ask), so decide first whether gas reaches into an
       engulfer. SEEN beside it: a ridden steed is never in a cloud's
       list, so it isn't hurt. Fix: the call at the five sites.
-      CLOSED 2026-12-26 (session 427, BUG-3891 to 3894, commit pending),
+      CLOSED 2026-12-26 (session 427, BUG-3891 to 3894, 2f6bea7bc),
       but not with five calls: run_regions() works out from positions,
       once a turn, who is inside, which also covers an engulfer's pounce,
       a swap with a pet, a monster created in a cloud and a steed mounted
@@ -53591,10 +53663,17 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-25 | Windows: paintGlyph() in mhmap.c uses a custom color only if it is a basic one, and the console's older mode (!windowsterminal) gets escape codes for the others (session 424; by reading at 08eef34d8; BUG-3880) | fixed on the branch (4c96581df), compiled in CI only; no patch cut |
 | 2026-12-25 | do_symset(): another symset picked in play, primary or Rogue, drops the player's glyph: colors until customcolors is toggled (session 424 reviewer; by reading at 08eef34d8; a primary pick purges the entries, so for that one they are gone for good) | fixed on the branch: the player's entries are marked and outlive the symset (BUG-3888, f0732d093); no patch cut |
 | 2026-12-26 | #overview is a menu now, and tty cuts a menu line at the edge of the screen: a long annotation or a long list of features loses its end, where 3.6 wrapped it (session 425; SEEN on the branch's old build; the same calls at 08eef34d8, by reading) | fixed on the branch (BUG-3886); not sent; triage pending; no patch cut |
-| 2026-12-26 | run_regions() trusts a hero flag and a monster list that many moves don't update: a hero carried by an engulfer, a drawbridge, the iron ball or into a trap, a pet swapped with the hero, an engulfer after its pounce, a monster created in a cloud, and a steed mounted inside a cloud, which is then hurt wherever it is ridden (session 427; each SEEN on the branch's old build; the same at 08eef34d8, by reading; BUG-3891) | fixed on the branch (commit pending): one check by position at the start of run_regions(); not sent; triage pending; no patch cut |
-| 2026-12-26 | region_danger() counts a cloud that does no damage: fog or a steam vortex's trail is major trouble, so a prayer with a timeout of 1 to 200 works, and an amulet of magical breathing taken off there says "You are breathing poison gas!" (session 427 reviewer; SEEN on the branch's old build; the same at 08eef34d8, by reading; BUG-3894) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
-| 2026-12-26 | glyph: and SYMBOLS lines: a U+ value above the first symset line is dropped, SYMBOLS=G_name:U+nnnn does nothing, and so does a plain character below a symset with the UTF8 handler, such as config.nh's own S_boulder:0 (session 427; SEEN on the branch's old build; the same at 08eef34d8, by reading; BUG-3895, 3896) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
-| 2026-12-26 | A glyph: line with an unknown name, color or U+ value is skipped without a message, one set with the O menu doesn't show until customcolors is toggled, and a build without ENHANCED_SYMBOLS applies none at the start (session 427; SEEN on the branch's old build; the same at 08eef34d8, by reading; BUG-3897 to 3899) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
+| 2026-12-26 | run_regions() trusts a hero flag and a monster list that many moves don't update: a hero carried by an engulfer, a drawbridge, the iron ball or into a trap, a pet swapped with the hero, an engulfer after its pounce, a monster created in a cloud, and a steed mounted inside a cloud, which is then hurt wherever it is ridden (session 427; each SEEN on the branch's old build; the same at 08eef34d8, by reading; BUG-3891) | fixed on the branch (2f6bea7bc): one check by position at the start of run_regions(); not sent; triage pending; no patch cut |
+| 2026-12-26 | region_danger() counts a cloud that does no damage: fog or a steam vortex's trail is major trouble, so a prayer with a timeout of 1 to 200 works, and an amulet of magical breathing taken off there says "You are breathing poison gas!" (session 427 reviewer; SEEN on the branch's old build; the same at 08eef34d8, by reading; BUG-3894) | fixed on the branch (2f6bea7bc); not sent; triage pending; no patch cut |
+| 2026-12-26 | glyph: and SYMBOLS lines: a U+ value above the first symset line is dropped, SYMBOLS=G_name:U+nnnn does nothing, and so does a plain character below a symset with the UTF8 handler, such as config.nh's own S_boulder:0 (session 427; SEEN on the branch's old build; the same at 08eef34d8, by reading; BUG-3895, 3896) | fixed on the branch (d1aba1d74); not sent; triage pending; no patch cut |
+| 2026-12-26 | A glyph: line with an unknown name, color or U+ value is skipped without a message, one set with the O menu doesn't show until customcolors is toggled, and a build without ENHANCED_SYMBOLS applies none at the start (session 427; SEEN on the branch's old build; the same at 08eef34d8, by reading; BUG-3897 to 3899) | fixed on the branch (d1aba1d74); not sent; triage pending; no patch cut |
+| 2026-12-26 | 3DS: a question of 77 characters, such as the second one of ^V after an empty answer, makes swkbdInputText() copy 68 bytes from a null pointer. libctru's swkbdSetHintText() writes the terminating zero at the full length, not at SWKBD_MAX_HINT_TEXT_LEN, into initial_status_offset; 72 to 79 characters hit it or a neighbour. Cut the hint first (session 428; SEEN as unmapped reads in Azahar, a crash on a console by reading; BUG-3907) | fixed on the branch (commit pending); not sent; triage pending; no patch cut; cut this one first |
+| 2026-12-26 | 3DS: a text window displayed with blocking FALSE is never shown, which is 21 calls: the encyclopedia, #version, the key list, the tribute passages (session 428; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading; BUG-3904) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
+| 2026-12-26 | 3DS: at a direction prompt the d-pad's Right answers 'n' and Down+Left 'h', and every prompt without a response set takes the pad, so it picks inventory letters (session 428; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading; BUG-3905) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
+| 2026-12-26 | 3DS: the press that closes a page or picks from a menu is read again as a command, A rests a turn (session 428; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading; BUG-3906) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
+| 2026-12-26 | 3DS: a text window ends after one page of 29 rows, a read-only menu after 26 lines, a menu after 128 entries, a message after 127 characters (session 428; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading; BUG-3903) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
+| 2026-12-26 | 3DS: a status row ends at the first field that doesn't fit, with the conditions last, so Stone can be invisible; a field that was switched off keeps its value (session 428; by reading; BUG-3902) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
+| 2026-12-26 | 3DS: the top ten list is raw text of which three lines stay visible; "Fork to compress save/... failed." on every save; the # list keeps letters of the command before; pits, holes and webs lie on the floor layer, because glyph_is_cmap() includes traps (session 428; SEEN on a build of upstream's front end; the same at 0d6c7cf1e, by reading; BUG-3908, 3910) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -54414,6 +54493,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-26 | The rest of the HTML dump, and long overview lines (Phase 4 session 425's second slice; AskUserQuestion x1 with two questions, both as recommended; one plan, approved with the test games, and before it leave for two games to make reference dumps). RULED: (a) an #overview line too long for 80 columns wraps on the screen, in this slice; the dumps keep it whole, as on 0.9.3; (b) the Skills section of the HTML dump, which 0.9.3 doesn't have, gets aligned columns. APPROVED WITH THE PLAN: the "Inventory: x/y weight" line stays plain (0.9.3 has it as a list of one bullet); 5.0's sections and their order stay. (0) CI run 51874854983 on e247d58a9 green on all nine, MSVC's C4210 gone. (1) OTHER THAN PLANNED: the two commits are split by file, the dump and the overview, so none had to be cut in two. (2) REVIEW: one reviewer, two passes, PASS; five LOWs folded (the indent beside a selection letter, an endless loop on a line of spaces that no caller can pass, the marker for the hero's level kept in one piece, three comments). (3) BATTERY: two testers at once on c176c7eb, control on 82f081b3, every leg PASS. (4) CHECKED AND LEFT: stealth at level 3 and the wish count (ruled), the server's status clock counts while a game is saved because its sysconf asks for wall-clock time. (5) Patches for the NetHack50 fork and TNNT (the headings and the MENUCOLOR line), both applied by the maintainer: 65491dc41 and 4ca99ab8e. |
 | 2026-12-26 | The feature table's last three lines, and the dungeon numbers (Phase 4 session 426, "resume phase 4 please"; AskUserQuestion x1 with two questions; one plan, approved with the test games). (0) START: tree clean and pushed at 0c09d8bbd, installed binary c176c7eb, var/save empty; CI run 51880397109 green on all nine; upstream fetched: 8e8b53a21, unchanged; open on GitHub: pull request #186 only. (1) READ: livelog, crash logging, extended player names, and the xlogfile fields against beholder and Junethack. Nothing of 0.9.3 missing but the dungeon numbers. (2) RULED: (a) 5.0'S OWN LIVELOG EVENTS STAY LOGGED FOR THE SERVER, as recommended: Mine Town, the Oracle, Sokoban, the Bigroom, ranks from level 14, quest levels, planes, artifacts found, shopkeepers killed, declined wishes and genocides, a first pet, the game's start (not taken: all but the start line; only 0.9.3's events). (b) THREE SMALL ROWS RIDE ALONG: the gas cloud in a bubble, the lost bag of devouring (both recommended) and the symset change (added by the maintainer). (3) IN THE PLAN, approved as written: 0.9.3's order in dat/dungeon.lua with the Tutorial last; a player's glyph entries, colors and U+ symbols, are marked and outlive any symset, which made session 424's take_default_colors() pair needless (src/options.c and load_symset() are vanilla's again but for one call). (4) REVIEW: one reviewer, PASS; one LOW folded (an unreadable symbols file), four put on the glyph color row, one minted as a Phase 5 row (other ways of being carried and gas clouds). (5) BATTERY: four testers at once on 7d540668, control on c176c7eb, a sanitizer build for the symsets with no report; every leg PASS. WRONG IN MY BRIEFS: ga.abort_looting is 1 when a container is gone; a human hero's fall down a hole is only scheduled, so the floor bag is still there; a second symset line always gets the "specified multiple times" message; plain -s shows no scores of another version, -s -v does. |
 | 2026-12-26 | Gas clouds, and the player's own glyph lines (Phase 4 session 427, "resume phase 4"; AskUserQuestion x2 with five questions; one plan, approved with the test games). (0) START: tree clean and pushed at be603f076, installed binary 7d540668, var/save empty; CI run 51893116567 green on all nine; upstream fetched: 8e8b53a21, unchanged; open on GitHub: pull request #186 only. (1) THE PICK: the gas cloud row of Phase 5 with the glyph notes (recommended); not taken: the 3DS port, both. (2) RULED, all as recommended: (a) GAS AND AN ENGULFED HERO: BODIES BLOCK IT, WINDS DON'T (not taken: every engulfer blocks it; it reaches you everywhere). (b) THE HERO'S STEED IS HURT BY GAS like any monster, monsters' steeds are not (not taken: never while ridden). (c) AN UNKNOWN NAME ON A glyph: LINE IS A CONFIG ERROR (not taken: silent, as vanilla). (3) RULED AFTER THE REVIEW, in one multiSelect, all four taken, three of them recommended: harmless fog is no trouble for prayer; S_boulder:0 works below a Unicode symset; bad colors and U+ values are reported too; the cloud messages inside a vortex, text only. (4) IN THE PLAN, approved as written: one check by position in run_regions() instead of a call at five sites, and BUG-3889's call taken out. (5) REVIEW: one reviewer, two passes. First pass: prayer reads the same state (region_danger()), which the plan had said nothing else does; fixed. Second pass, on the folds: an error in an OPTIONS=S_ line would have been printed on every pass over the rc file, and a line lost its good half; fixed. (6) BATTERY: four testers at once on b2c435e7, control on 7d540668, sanitizer builds for the steeds and the glyph lines, a pair of builds without Unicode; every leg PASS. T1 found a side effect, "You are enveloped in a cloud of steam!" 13 times in 12 turns inside a fleeing steam vortex; fixed and replayed on 0cf04762. WRONG IN MY BRIEFS: a prayer that works is p_type 3, not 2; the Cloud room is a fill (THEMERMFILL, not THEMERM); deltrap() on a bear trap with ammunition complains, deltrap_with_ammo() doesn't. |
+| 2026-12-26 | The Nintendo 3DS port (Phase 4 session 428, "resume phase 4"; AskUserQuestion x4 with eight questions; one plan, approved with the test games). (0) START: tree clean and pushed at e6f0657a8, installed binary 0cf04762, var/save empty; CI run 51902738390 eight green, macOS cancelled twice without ever getting a machine; upstream fetched: 0d6c7cf1e, three commits on, one of them for makewish(), which stays the branch's; open on GitHub: pull request #186 only. (1) THE PICK: the 3DS port (recommended); not taken: the short slice (glyph note (o) and long worms in gas), both. (2) RULED before the plan, all as recommended: (a) EVILHACK'S NAMES EVERYWHERE, the data folder and the title id included (not taken: only what the player sees; upstream's names). (b) TESTS IN THE AZAHAR EMULATOR (not taken: compile only). (c) THREE STATUS ROWS, the third in place of a help line, a field that doesn't fit is passed over (not taken: upstream's two rows with the labels right). (d) IN ONE MULTISELECT, all three taken: long texts in pages, lists of 512 lines, the 256-color palette on the map. (3) RULED DURING THE WORK: the pad's Right at a direction prompt is fixed here, not recorded. Folded in under the same reason and reported: a press that answers a prompt isn't a command as well, and the pad answers only direction prompts. (4) RULED AFTER THE BATTERY, in one multiSelect, all four taken, three of them recommended: texts that never appear; the exit screen and the save message; wrong button hints; a sign when the game waits. A GAME CUT OFF BY A DEAD BATTERY gets its own MED row (recommended), not this slice. (5) REVIEW: one reviewer, three passes: CONDITIONAL PASS, PASS, PASS; every note folded in, two of them side effects of the slice itself. (6) BATTERY: four testers at once, then a replay by three on the finished build, each with its own emulator; the page hint of help files came after that and was checked by paging through one; control: upstream's front end with only the lines changed that kept it from building. WRONG IN MY PLAN: a job name that begins with a digit (GitHub refuses it), and the 32 KB stack as a fault: 19 KB is the deepest use measured. WRONG IN MY BRIEFS: the port has no realtime clock (not built in), and Odin's story fits one page. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
