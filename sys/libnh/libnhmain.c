@@ -74,6 +74,7 @@ nhmain(int argc, char *argv[])
     boolean exact_username;
     boolean resuming = FALSE; /* assume new game */
     boolean plsel_once = FALSE;
+    boolean locked = FALSE; /* getlock() has made our lock file */
     // int i;
     // for (i = 0; i < argc; i++) {
     //     printf ("argv[%d]: %s\n", i, argv[i]);
@@ -268,8 +269,9 @@ nhmain(int argc, char *argv[])
      * clock, &c not currently in use in the playground directory
      * (for gl.locknum > 0).
      */
-    if (*svp.plname) {
+    if (*svp.plname && !locked) {
         getlock();
+        locked = TRUE;
         program_state.preserve_locks = 0; /* after getlock() */
     }
 
@@ -327,7 +329,9 @@ nhmain(int argc, char *argv[])
                    and create another for the new character name */
                 if (!gl.locknum) {
                     delete_levelfile(0); /* remove empty lock file */
-                    getlock();
+                    locked = FALSE;
+                    /* the next file might be an old game's */
+                    program_state.preserve_locks = 1;
                 }
                 goto attempt_restore;
             }

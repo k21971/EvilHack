@@ -113,6 +113,7 @@ getlock(void)
 #endif
     int i = 0, fd, c, too_old;
     const char *fq_lock;
+    struct stat asked;
 #ifdef SELF_RECOVER
     boolean recovered = FALSE;
 #endif
@@ -186,6 +187,7 @@ getlock(void)
         if (too_old && eraseoldlocks())
             goto gotlock;
 
+        asked = buf; /* the file in question, from veryold() */
         /* drop the "perm" lock while the user decides */
         unlock_file(HLOCK);
         if (iflags.window_inited) {
@@ -221,6 +223,22 @@ getlock(void)
                     ; /* eat rest of line and newline */
             }
 #endif
+        }
+        /* take "perm" back: the old files go and the new lock file is made
+           under it, and each unlock_file() below releases it once */
+        if (!lock_file(HLOCK, LOCKPREFIX, 10)) {
+            wait_synch();
+            error("%s", "");
+        }
+        fq_lock = fqname(gl.lock, LEVELPREFIX, 0); /* lock_file() used it */
+        /* another start under this name may have been asked as well and have
+           been answered first; the files are that game's now */
+        if (c != 'n' && c != 'N'
+            && (stat(fq_lock, &buf) || buf.st_ino != asked.st_ino
+                || buf.st_mtime != asked.st_mtime
+                || buf.st_size != asked.st_size)) {
+            unlock_file(HLOCK);
+            error("Someone else has picked up that game meanwhile.");
         }
 #ifdef SELF_RECOVER
         if (c == 'r' || c == 'R') {
