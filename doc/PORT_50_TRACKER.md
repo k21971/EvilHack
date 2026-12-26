@@ -13,15 +13,22 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 
 ## Dashboard
 
-- Current phase: PHASE 4 IS NEXT (display and UI; the 256 colors and
-  Unicode first). PHASE 2 COMPLETE 2026-12-25 (started 2026-07-13):
-  974 closed and none open; session 422 went over all of 0.9.3 once
-  more. PHASE 3 COMPLETE 2026-08-20, and since session 423
+- Current phase: PHASE 4 (display and UI) since session 424; the 256
+  colors and Unicode are done. PHASE 2 COMPLETE 2026-12-25 (started
+  2026-07-13): 974 closed and none open; session 422 went over all of
+  0.9.3 once more. PHASE 3 COMPLETE 2026-08-20, and since session 423
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 423: Phase 4 ten, 5 three, 6 three,
+- Open rows by phase after session 424: Phase 4 nine, 5 three, 6 three,
   7 five
+- Session 424 (2026-12-25), THE 256 COLORS AND UNICODE: 0.9.3's palette
+  for materials, monsters and terrain, color numbers in status
+  highlights and menus, #showcolors, EvilHack's symbols in Enhanced1 and
+  2. By ruling 5.0's display settings are the ones players use;
+  UTF8graphics and CUSTOMCOLOR are gone. Ten vanilla faults fixed on
+  the way (BUG-3871 to 3881). Two rows closed, one LOW row minted. One
+  plan, one reviewer, four testers
 - Session 423 (2026-12-25), THE LAST PHASE 3 ROW: your own bag thrown in
   a shop with something unpaid in it was lost (BUG-3867), a full bill
   kept dropped goods on it (3868), a scuffed misspelling taught Elbereth
@@ -50681,7 +50688,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       PARITY toolchains in place (item (7) above). LOW until a new
       condition is wanted.
 
-- [ ] Customcolor/truecolor rebuilt on map_glyphinfo(); reconcile
+- [x] Customcolor/truecolor rebuilt on map_glyphinfo(); reconcile
       with upstream coloratt/utf8map (nh50-color-architecture
       memory: 5.0 ships 16-color baseline, truecolor opt-in).
       RIDER (2026-11-28, session 362, the statement census): when
@@ -50748,6 +50755,52 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       follows the symset, not the locale). nt_show_color_palette()
       writes raw VT past nttty.c's own back buffer, which this
       console does not have in VT mode: the demo is rewritten here.
+      CLOSED 2026-12-25 (session 424, BUG-3871 to 3880, 4c96581df;
+      plan "feature: 256 colors and Unicode on 5.0"). The game's own
+      palette goes through 5.0's second color layer: the tables hold
+      0.9.3's numbers, reset_glyphmap() keeps its hand-picked basic
+      color in sym.color and the number in glyph_palette[], and
+      set_cell_color() puts it into gm.customcolor unless the player
+      has a color for the glyph or use_256color is off. So X11, Qt,
+      the Windows GUI and MS-DOS VESA draw it as well, which 0.9.3
+      never did. Order: the player's glyph: color, the color of the
+      place or the material (themed_color()), the tables. A palette
+      color goes out by number, never as 24-bit. RIDERS: the picker's
+      custom entry (done, on a repaired pick logic), the sixteen-color
+      tables (done), use_256color (done), #showcolors with bounded
+      TERM / COLORTERM (done, one tty version for Unix and Windows),
+      the review-fix sweep's functions (ported where 5.0 has no own),
+      the Windows console (BUG-3880, compiled in CI only). DROPPED BY
+      RULING: CUSTOMCOLOR= for 5.0's glyph:. curses stays at 256
+      colors: a 24-bit color is drawn as the closest one.
+      CHECKED: 1,120 table entries equal by script; 561 monsters and
+      all objects equal in both games by gdb, with 256 and with 16
+      colors; tty and curses on screen, tty beside 0.9.3; X11 by the
+      pixels, with 208, 99 and 154 in its status and menus as the
+      closest basic color.
+      WHAT IS LEFT: the LOW row below.
+- [ ] LOW: glyph and window colors, what is left (minted 2026-12-25,
+      session 424, reviewer and testers; vanilla's too unless noted).
+      (a) Picking another symset in play, primary or Rogue, drops the
+      player's glyph: colors until customcolors is toggled:
+      do_symset() clears glyphmap[] and re-applies one set. (b) On
+      Windows and MS-DOS IBMGraphics_2 is loaded before the rc file,
+      so glyph: lines above a symset line are lost there, and with
+      two symset lines the ones above the first are. (c) A glyph:
+      line with an unknown name is ignored without a word; names of
+      things EvilHack renamed or took out are such names. (d) curses
+      with windowcolors at 256 colors: the border and cells with a
+      color of their own (selectors, object symbols, menu colors)
+      don't have the window's background, nor has the input line of
+      the # prompt. (e) A terminal without color still gets ESC[41m
+      for an object on stairs (0.9.3 the same). (f) The Rogue level's
+      dumps differ from the screen: doors and stairs as elsewhere in
+      the text, box-drawing walls in the HTML. (g) Wizard mode only:
+      wishing for a grave, then a fountain, then a tree on one square
+      leaves the epitaph, "engraving sanity: illegal surface". (h)
+      Farlook's list of what a symbol can be goes by the default
+      character: U+2320 gives "a plant-like creature or a sink or a
+      forge or a fountain (forge)".
 - [x] MED: master's themed wall and floor colors unported (minted
       2026-11-11 by the audit; master mapglyph.c). Every wall on the
       branch is gray (display.c wallcolors[] holds 5.0's defaults).
@@ -50853,7 +50906,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       room left a 127-line census unchanged. RULED the same
       session: on the Rogue level, floor seen only by ultravision
       draws blank, as dark floor does for every hero there.
-- [ ] unicode.c vs upstream utf8map.c reconciliation
+- [x] unicode.c vs upstream utf8map.c reconciliation
       RIDER (2026-10-21, session 249): master f6e963f6b gave the
       UTF8graphics symset S_boulder U+25CF (BLACK CIRCLE) and dropped
       the sysconf boulder:0 override. The sysconf half landed with
@@ -50881,6 +50934,16 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       U+2302. The other line-drawing sets have the three monster symbols
       again (BUG-3865); Enhanced1 and Enhanced2 have none of the six. The
       parser takes S_ent and the like there (reviewer, by reading).
+      CLOSED 2026-12-25 (session 424, BUG-3881, 0c6ce9cc5). RULED:
+      5.0's Enhanced1 / Enhanced2 and rc settings are the ones to use,
+      UTF8graphics is dropped, and `symset:UTF8graphics` loads
+      Enhanced1. RIDERS: the boulder and the sink stay as 5.0 draws
+      them (ruled); ent, plant, orb, forge and magic chest are in both
+      sets (Enhanced2's ent is U+2660 like its live trees); the text
+      dump's map is in Unicode if the player's symset was. Not ported:
+      0.9.3's encoders (5.0's utf8map.c does it) and its IBMgraphics
+      through curses' ACS characters: 5.0 turns the bytes into
+      Unicode there, and tty sends them raw as 0.9.3 does.
 - [ ] curses/tty re-port (print_glyph glyph_info signatures; census
       note: win/tty + win/curses file sets are IDENTICAL between
       trees - pure per-file content reconciliation, no add/remove)
@@ -50892,6 +50955,10 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (PDCurses' small COLOR_PAIRS), 042c76e35 (builds before ncurses
       6.1) and c3b8e7634's 256-color half (a pile top in a material
       color under hilite_pile; the base-16 half is BUG-2596).
+      NOTE 2026-12-25 (session 424): the 256-color half is done with
+      the customcolor row (BUG-3871, 3877, 3879). 5.0 has a pair for
+      every color and background, so 0.9.3's pairs on demand are not
+      needed; terminals with direct color have nh_init_pair().
 - [x] X11 status reconciliation (minted 2026-08-20 by the Slow-
       condition follow-up, BUG-1608): the branch's win/X11/winstat.c
       references BL_MASK_PARALYZ, which is defined NOWHERE on the
@@ -50988,6 +51055,11 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       sends every line of print_mapseen() with ATR_PREFORM and the dungeon
       names with ATR_SUBHEAD; the branch's other seven go through
       add_menu_str() and come out as bullets between them (by reading).
+      NOTE 2026-12-25 (session 424): the palette is in the dump, map,
+      status and inventory lines, in inverse too (inline RGB; the
+      style sheet has classes for the sixteen basic colors only).
+      Left here: BUG-1094, BUG-1101, the inventory's list items, the
+      #overview lines and 0.9.3's fuller htmlsym[] table.
 - [x] TILE-ART DRIFT: win/share/other.txt is behind the branch's
       cmap enum and every tile from the first branch-only symbol
       onward resolves to the WRONG ART. Own item (minted
@@ -53341,6 +53413,16 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-25 | check_shop_obj(): the hero's own container thrown inside a shop with an unpaid thing in it goes through subfrombill() alone and becomes the shop's, with everything of his in it; a drop goes through sellobj() (session 423; SEEN on the branch's old build; the same in Official_nh50 at 08eef34d8, by reading; BUG-3867) | fixed on the branch (7d044573c); no patch cut |
 | 2026-12-25 | sellobj(), "seems uninterested" with a full bill (200): unpaid goods in a dropped container stay on the bill, and an unpaid container is marked no_charge (session 423; SEEN on the branch's old build with the count set by gdb; the same in Official_nh50 at 08eef34d8, by reading; BUG-3868) | fixed on the branch (7d044573c); no patch cut |
 | 2026-12-25 | "You put <container> into <bag>": the container is OBJ_FREE at that moment, which contained_cost() takes for the shop's floor, so the price in the message includes the hero's own things in it; the bill is right (session 423; SEEN on the branch as 540 for a 500 zorkmid scroll; the cause and vanilla's copy by reading) | not fixed, one message; no patch cut |
+| 2026-12-25 | init_hilite() stores tgetnum("Co") in the unsigned iflags.colorcount: -1 on a terminal without color (vt100) is a huge count, so a glyph: color is sent there as ESC[38;2 (session 424; SEEN on the branch's old build; the same in Official_nh50 at 08eef34d8, by reading; BUG-3872) | fixed on the branch (4c96581df); no patch cut |
+| 2026-12-25 | The option use_truecolor is read nowhere: "force use of truecolor" has no effect (session 424; by reading at 08eef34d8; BUG-3873) | wired on the branch (4c96581df); no patch cut |
+| 2026-12-25 | query_color() takes the second of two picks only if the first is "no color": on tty menu_headings red, pick blue, stays red (session 424; SEEN on the branch's old build; the same at 08eef34d8, by reading; BUG-3874) | fixed on the branch (4c96581df); no patch cut |
+| 2026-12-25 | A glyph: line below a roguesymset: line goes into the Rogue set (gs.symset_which_set is the one read last) and is never applied (session 424 reviewer; SEEN on the branch's old build; the same at 08eef34d8, by reading; BUG-3875) | fixed on the branch (4c96581df); no patch cut |
+| 2026-12-25 | curses on a direct-color terminal (xterm-direct): color numbers 8 and up are RGB values there, so yellow is 0,0,11 and the hero 0,0,15 (session 424; SEEN on the branch's old build; the same at 08eef34d8, by reading; BUG-3877) | fixed on the branch (4c96581df); no patch cut |
+| 2026-12-25 | curses with windowcolors and 256 colors: curses_toggle_color_attr() goes back to pair 0, so text after colored text loses the window's background (session 424; SEEN on the branch's old build; the same at 08eef34d8, by reading; BUG-3878) | fixed on the branch for text (4c96581df), borders and colored cells not; no patch cut |
+| 2026-12-25 | get_nhcolor_from_256_index() uses the color number as an index into a table that starts at 16 (session 424; by reading at 08eef34d8; its one caller is X11 with 256 colors; BUG-3880) | fixed on the branch (4c96581df); no patch cut |
+| 2026-12-25 | X11: X11_status_update_tty() shifts by -1 (its loop starts at CLR_MAX, HL_ATTCLR_NONE is CLR_MAX + 1), and X11_make_gc() without ENHANCED_SYMBOLS indexes color_gcs[] with an RGB value (session 424 reviewer; by reading at 08eef34d8; BUG-3880) | fixed on the branch (4c96581df); no patch cut |
+| 2026-12-25 | Windows: paintGlyph() in mhmap.c uses a custom color only if it is a basic one, and the console's older mode (!windowsterminal) gets escape codes for the others (session 424; by reading at 08eef34d8; BUG-3880) | fixed on the branch (4c96581df), compiled in CI only; no patch cut |
+| 2026-12-25 | do_symset(): another symset picked in play, primary or Rogue, drops the player's glyph: colors until customcolors is toggled (session 424 reviewer; by reading at 08eef34d8) | not fixed, LOW row in Phase 4; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -53730,7 +53812,7 @@ trees, different content - Phase 0 rename).
 | server hints | hints/hardfought (fork) | EvilHack hints deltas (pkg-config WINTTYLIB etc.) | |
 | recover | fork recover.c changes | EvilHack recover tweaks: 5821f87e7's NO_MAIN link into the game is superseded by 5.0's in-process SELF_RECOVER (2026-10-25 verdict, BUG-2585); 3ce940b8c's privilege-drop check rides the Phase 6 LOW hardening row | |
 | themed rooms | themerms.lua (origin) | DONE 2026-08-16 with the vaults.des row: 18 unique rndvaults live as themerooms entries + Massacre role parity; rndvault C registry retired unported (ratified 2026-07-18) | x |
-| color/truecolor | coloratt/utf8map/glyphs.c | extcolor 24-bit, customcolor registry (RENAME ours) | |
+| color/truecolor | coloratt/utf8map/glyphs.c | DONE 2026-12-25 (session 424): 5.0's own layer carries the palette; the registry dropped by ruling | x |
 | crash logging | CRASHREPORT (report.c) | crash-log infra, paniclog extras | |
 | self-recovery | SELF_RECOVER | emergency .e.gz save + in-game recovery: DONE 2026-10-25 (BUG-2585), master's prompt rebuilt on 5.0's CHECK_PANIC_SAVE; level-file recovery stays 5.0's | x |
 | extended player names | fork | verify parity | |
@@ -54154,6 +54236,8 @@ trees, different content - Phase 0 rename).
 | 2026-12-25 | The archive sweep, and three small fixes from upstream (Phase 2 session 421, "resume phase 2"; AskUserQuestion x1 with two questions, both as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at b6169bcc0, installed binary fa798715, var/save empty; CI run 51725165593 green on all nine; upstream fetched: d94c2a240, eight commits past efb2e0bfa; open on GitHub: pull request #186 only. (1) THE SWEEP, in place of the agreed pilot of 40 readers: a script names the commit of each old entry, and most of those commits had been read. 239 entries, 83 ids in range rows and 135 without text: no lost fix. (2) RULED: (a) both sweep rows CLOSE, which completes Phase 2 (not taken: the reader pilot as a second opinion; keep them open). (b) UPSTREAM'S THREE FIXES of 2026-12-24 by hand now (not taken: wait for the merge; leave out the Windows one). (3) CHANGED IN THE PLAN, and said so there: upstream's "Slip" line doesn't work, ours is its own. (4) DONE: BUG-3852 to 3854 in one commit (3923588d8). (5) REVIEW: one pass, PASS; two LOWs, both upstream's, in the upstream table. (6) BATTERY: one tester, four builds; every fault SEEN before and gone after. An expectation of mine was wrong: wiping the hands with a towel shows no fault, because picking the towel redraws the status line; washing at a sink does. (7) AT THE NEXT CATCH-UP: keep our make_glib(); pickup() and loot_xname() have upstream's lines. |
 | 2026-12-25 | Was anything of 0.9.3 forgotten (Phase 2 session 422, "resume phase 2"; AskUserQuestion x1 with four questions, three as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at b1592373e, installed binary 9846f372, var/save empty; CI run 51810888477 green on all nine; upstream fetched: d94c2a240, unchanged; open on GitHub: pull request #186 only. (1) THE AGREED STEP, the older fixes nobody had read, WIDENED in the session on the maintainer's word ("we don't want to miss any features or game behavior"): see the reverse census row in Phase 2. (2) RULED: (a) ALL NINE losses are fixed now (not taken: the gameplay ones only; tracker rows only). (b) DARK CORRIDORS as on 0.9.3 (not taken: 5.0's gray). (c) "WELL... BYE." after saving (not taken: "Be seeing you..."). (d) THE NHACCESS SYMBOL SET STAYS OUT, as upstream, and the Windows template stops naming it (over my recommendation to bring the set back; not taken: decide with Phase 4). (3) DONE: BUG-3855 to 3866 in two commits (a0f62fc69 the five rules, a4e260c58 text and display). (4) REVIEW: one reviewer, two passes, PASS; folded: looting stops when the hero is sent ashore or the box goes down the stairs, a floor bag of devouring stops when the hero has left, the freezing water's line goes through Norep(). (5) BATTERY: two testers, 21 legs, all PASS. WRONG ON THE WAY: my plan said the shopkeeper speaks of his wall, he says "shop"; the tracker's own notes on Croesus's sword ("both trees") and the gargoyle's armor ("by design") are corrected in place. (6) AT THE NEXT CATCH-UP: keep the branch's lines in able_to_loot(), throwspell(), makemon()'s Croesus and nemesis arms, breakarm(), doname_base()'s two word tests and S_corr's color. |
 | 2026-12-25 | The last Phase 3 row (session 423, begun from "what's left to do with all of the phases?"; AskUserQuestion x1 with four questions, three as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at 89dfc2451, installed binary 48ed70ad, var/save empty; CI run 51828830857 eight green, macOS never got a machine; upstream fetched: 8e8b53a21, 41 commits past 5.0.1, the seven new ones documents, comments and small build fixes; open on GitHub: pull request #186 only. (1) ALL EIGHT NOTES of session 286's residue row traced first; three were understated or wrong. (2) RULED: (a) THE HERO'S OWN CONTAINER THROWN IN A SHOP is settled like his other throws (not taken: his and never bought; leave it). (b) WEAR NEVER FINISHES ELBERETH, for any hero (not taken: only for one who hasn't learned it; leave it). (c) THE BELL IS BLESSED also when killing nemesis and leader completes the quest (not taken: only the curse lifted; leave it). (d) AN ELBERETH ON A HEADSTONE COUNTS, 5.0's rule (over my recommendation of 0.9.3's). (3) DONE: BUG-3867 to 3870 in three commits (7d044573c the shop, ae7ae6c5e Elbereth, d8d342000 the Bell). (4) REVIEW: one reviewer, two passes, PASS; folded: the death hooks free the Bell only at the moment the quest is completed. (5) BATTERY: three testers, 29 legs, all PASS. WRONG ON THE WAY: my brief named the Orb of Fate, the Valkyrie's artifact here is Gjallar. (6) AT THE NEXT CATCH-UP: keep the branch's order in check_shop_obj(), sellobj()'s "seems uninterested" arm, and the lines after wipeout_text() in wipe_engr_at(). |
+| 2026-12-25 | Whose Unicode and color settings 1.0.0 uses (session 424, asked and answered in conversation before the Phase 4 colors and Unicode plan; an exception to 2026-06-12's "port everything"). RULED: (a) 0.9.3's UTF8graphics symbol set is DROPPED; 5.0's Enhanced1 / Enhanced2 and its rc settings (symset, SYMBOLS, glyph:, palette, customcolors, customsymbols, use_truecolor) are the ones players use, so a NetHack 5.0 rc file's display settings carry over for the most part. (b) Enhanced1 / 2 get symbols for EvilHack's own things only: ent, plant, orb, forge, magic chest; the sink stays as 5.0 draws it, and Enhanced2's ent is U+2660 like its live trees. (c) `symset:UTF8graphics` in an old rc loads Enhanced1 instead of failing. (d) 0.9.3's CUSTOMCOLOR= lines are DROPPED for 5.0's OPTIONS=glyph:. STILL TO PORT, said with the recommendation: the built-in 256-color palette (a player's glyph: color draws over it), color numbers 16-255 in status hilites and menu colors, #showcolors. OPEN: glyph: colors with no symset loaded, which 5.0 refuses - only if it turns out simple. DONE the same day. |
+| 2026-12-25 | The 256 colors and Unicode (Phase 4 session 424, begun from "what's left to do with all of the phases?"; the ruling above, then one plan, approved with the test games). (0) START: tree clean and pushed at 32b9828ae, installed binary 2fb53c0b, var/save empty; CI run 51851589343 green on all nine in the end; upstream fetched: 8e8b53a21, unchanged; open on GitHub: pull request #186 only. (1) OTHER THAN PLANNED: no new field in glyph_map (a static table in display.c, so the tile tools and every initializer stay as they are); glyph: colors above a symset line are carried over, not dropped with a message; two code commits, not four, because the first three share their files. (2) REVIEW: one reviewer, two passes, PASS; folded: curses lost the colors of a player without a symset line (HIGH), the picker's preselected number under tty, the Rogue set, X11 without ENHANCED_SYMBOLS, five LOWs. (3) BATTERY: four testers (tty beside a scratch 0.9.3, curses, Unicode with dumps and rc files, X11) on 76a3325d, controls on the old build 64cf5da1, two more fixes retested on 8b8fb1bf. (4) PORTS: X11, Qt6, MS-DOS, Amiga, Atari, both classic Macs and the desktop build compiled here. (5) KEPT AS 0.9.3's: brown on red for a wooden thing on stairs. RULED after the commits: a suppress_alert version newer than the game (a NetHack 5.0 player's suppress_alert:5.0.1) stays a config error; nobody on the server is known to use one. (6) AT THE NEXT CATCH-UP: keep set_cell_color() at the end of map_glyphinfo(), HL_ATTCLR_* above 255 (a new port loop must not assume CLR_MAX), the take / return pair around every read_sym_file(); new vanilla objects or monsters whose HI_ color is a palette number need nothing. |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 

@@ -923,13 +923,24 @@ tracker; sNNN = port session.
   hero in normal form is always white and player monsters keep
   their own yellow. The Rogue level keeps 5.0's rule (ruled s389,
   8c7b34c28).
+- [x] Sixteen colors for materials, monsters and terrain -> 0.9.3's
+  256-color palette, on every interface that can draw it; without it
+  0.9.3's hand-picked basic colors (puddles cyan, sewage green, walls
+  of water blue). `use_256color` turns it off (s424, BUG-3871,
+  4c96581df).
+- [x] Color numbers above 15 refused in status highlights, menu colors
+  and menu_headings -> taken, as on 0.9.3 (s424, BUG-3879, 4c96581df).
+- [x] glyph: colors refused with the default symbols -> they work with
+  any symbols and in any order of the lines (s424, BUG-3876,
+  4c96581df).
 - [x] Wall colors in the line-drawing symsets (vanilla's dat/symbols
   gives DECgraphics, curses, the three IBMgraphics sets, Enhanced1
   and Enhanced2 wall colors of their own - Sokoban blue, the Valley
   and Gehennom red, Fort Ludios yellow, the Mines brown - and a
   symset's color is drawn ahead of the game's) -> gone from all
   seven, so 0.9.3's place colors show with every symset. A glyph
-  color line of the player's own still wins, under a named symset.
+  color line of the player's own still wins, with any symbols
+  since session 424.
   Kept by ruling, as a rule of the place in themed_color(): Fort
   Ludios's walls are yellow, now with any symbols (0.9.3: gray).
   After a catch-up `rg -n 'G_.*/' dat/symbols` must list the two
