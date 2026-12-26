@@ -408,7 +408,8 @@ m_poisongas_ok(struct monst *mtmp)
     if (attacktype_fordmg(mtmp->data, AT_BREA, AD_DRST)
         || attacktype_fordmg(mtmp->data, AT_BREA, AD_RBRE))
         return M_POISONGAS_OK;
-    if (is_you && (u.uinvulnerable || Breathless || Underwater))
+    if (is_you && (u.uinvulnerable || Breathless || Underwater
+                   || hero_sealed_from_gas()))
         return M_POISONGAS_OK;
     if (is_you ? Poison_resistance
                : (resists_poison(mtmp) || defended(mtmp, AD_DRST)))

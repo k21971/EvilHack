@@ -20,6 +20,7 @@ void add_rect_to_reg(NhRegion *, NhRect *);
 void add_mon_to_reg(NhRegion *, struct monst *);
 void remove_mon_from_reg(NhRegion *, struct monst *);
 boolean mon_in_region(NhRegion *, struct monst *);
+void remove_mon_from_regions(struct monst *);
 
 #if 0
 NhRegion *clone_region(NhRegion *);
@@ -29,7 +30,6 @@ void remove_region(NhRegion *);
 
 #if 0
 void replace_mon_regions(struct monst *,struct monst *);
-void remove_mon_from_regions(struct monst *);
 NhRegion *create_msg_region(coordxy,coordxy,coordxy,coordxy, const char *,
                            const char *);
 boolean enter_force_field(genericptr,genericptr);
@@ -37,6 +37,8 @@ NhRegion *create_force_field(coordxy,coordxy,int,long);
 #endif
 
 staticfn void reset_region_mids(NhRegion *);
+staticfn void resync_regions(void);
+staticfn boolean hero_notices_gas(int);
 staticfn boolean is_hero_inside_gas_cloud(void);
 staticfn void make_gas_cloud(NhRegion *, int, boolean,
                              struct monst *) NONNULLARG1;
@@ -413,6 +415,35 @@ clear_regions(void)
 
 #ifndef SFCTOOL
 /*
+ * Work out from their positions who is inside which region. Many moves
+ * don't go through in_out_region() or m_in_out_region(): an engulfer or
+ * an air bubble carrying the hero, a ride on a steed, a swap with a pet,
+ * the arrival of a new monster
+ */
+staticfn void
+resync_regions(void)
+{
+    struct monst *mon;
+
+    if (!svn.n_regions)
+        return;
+
+    update_player_regions();
+    for (mon = fmon; mon; mon = mon->nmon) {
+        /* a long worm counts as inside when any segment is, which
+           add_region() has looked at and its head's position can't tell */
+        if (DEADMONSTER(mon) || mon->wormno)
+            continue;
+        /* the hero's steed is off the map but shares the hero's position;
+           a monster's steed isn't affected by regions */
+        if (mon == u.usteed || !mon_offmap(mon))
+            update_monster_region(mon);
+        else
+            remove_mon_from_regions(mon);
+    }
+}
+
+/*
  * This function is called every turn.
  * It makes the regions age, if necessary and calls the appropriate
  * callbacks when needed.
@@ -436,6 +467,8 @@ run_regions(void)
                 remove_region(gr.regions[i]);
         }
     }
+
+    resync_regions();
 
     /* Process remaining regions */
     for (i = 0; i < svn.n_regions; i++) {
@@ -617,6 +650,19 @@ update_monster_region(struct monst *mon)
     }
 }
 
+/*
+ * Remove monster from all regions it was in
+ */
+void
+remove_mon_from_regions(struct monst *mon)
+{
+    int i;
+
+    for (i = 0; i < svn.n_regions; i++)
+        if (mon_in_region(gr.regions[i], mon))
+            remove_mon_from_reg(gr.regions[i], mon);
+}
+
 #if 0
 /* not yet used */
 
@@ -636,19 +682,6 @@ struct monst *monold, *monnew;
             remove_mon_from_reg(gr.regions[i], monold);
             add_mon_to_reg(gr.regions[i], monnew);
         }
-}
-
-/*
- * Remove monster from all regions it was in (ie monster just died)
- */
-void
-remove_mon_from_regions(struct monst *mon)
-{
-    int i;
-
-    for (i = 0; i < svn.n_regions; i++)
-        if (mon_in_region(gr.regions[i], mon))
-            remove_mon_from_reg(gr.regions[i], mon);
 }
 
 #endif /*0*/
@@ -1128,10 +1161,11 @@ expire_gas_cloud(genericptr_t p1, genericptr_t p2 UNUSED)
                         if (!does_block(x, y, &levl[x][y]))
                             unblock_point(x, y);
                     } else { /* pass==2 */
-                        if (!u.uswallow) {
-                            if (u_at(x, y))
+                        if (u_at(x, y)) {
+                            if (hero_notices_gas(damage))
                                 gg.gas_cloud_diss_within = TRUE;
-                            else if (cansee(x, y))
+                        } else if (!u.uswallow) {
+                            if (cansee(x, y))
                                 gg.gas_cloud_diss_seen++;
                         }
                     }
@@ -1231,14 +1265,33 @@ inside_gas_cloud(genericptr_t p1, genericptr_t p2)
     return FALSE; /* Monster is still alive */
 }
 
+/* an engulfer with a body keeps gas away from the hero inside it; one that
+   is only moving air (a vortex, an air elemental) doesn't */
+boolean
+hero_sealed_from_gas(void)
+{
+    return (boolean) (u.uswallow && !is_whirly(u.ustuck->data));
+}
+
+/* is the hero told about a cloud on the hero's own spot? An engulfed one
+   isn't told about vapor, which a fog cloud or a steam vortex lays down
+   wherever it goes */
+staticfn boolean
+hero_notices_gas(int damage)
+{
+    return (boolean) (!u.uswallow
+                      || (damage > 0 && !hero_sealed_from_gas()));
+}
+
 staticfn boolean
 is_hero_inside_gas_cloud(void)
 {
     int i;
 
+    /* by position; hero_inside() is only sure to be right in run_regions() */
     for (i = 0; i < svn.n_regions; i++)
-        if (hero_inside(gr.regions[i])
-            && gr.regions[i]->inside_f == INSIDE_GAS_CLOUD)
+        if (gr.regions[i]->inside_f == INSIDE_GAS_CLOUD
+            && inside_region(gr.regions[i], u.ux, u.uy))
             return TRUE;
     return FALSE;
 }
@@ -1272,7 +1325,8 @@ make_gas_cloud(
     cloud->glyph = cmap_to_glyph(damage ? S_poisoncloud : S_cloud);
     add_region(cloud);
 
-    if (!gi.in_mklev && !inside_cloud && is_hero_inside_gas_cloud()) {
+    if (!gi.in_mklev && !inside_cloud && is_hero_inside_gas_cloud()
+        && hero_notices_gas(damage)) {
         You("are enveloped in a cloud of %s!",
             /* FIXME: "steam" is wrong if this cloud is just the trail of
                a fog cloud's movement; changing to "vapor" would handle
@@ -1423,13 +1477,19 @@ region_danger(void)
 {
     int i, f_indx, n = 0;
 
+    if (hero_sealed_from_gas())
+        return FALSE;
+
     for (i = 0; i < svn.n_regions; i++) {
         /* only care about regions that hero is in */
-        if (!hero_inside(gr.regions[i]))
+        if (!inside_region(gr.regions[i], u.ux, u.uy))
             continue;
         f_indx = gr.regions[i]->inside_f;
         /* the only type of region we understand is gas_cloud */
         if (f_indx == INSIDE_GAS_CLOUD) {
+            /* vapor does no damage */
+            if (gr.regions[i]->arg.a_int < 1)
+                continue;
             /* completely harmless if you don't need to breathe */
             if (nonliving(gy.youmonst.data) || Breathless)
                 continue;
@@ -1453,11 +1513,13 @@ region_safety(void)
 
     for (i = 0; i < svn.n_regions; i++) {
         /* only care about regions that hero is in */
-        if (!hero_inside(gr.regions[i]))
+        if (!inside_region(gr.regions[i], u.ux, u.uy))
             continue;
         f_indx = gr.regions[i]->inside_f;
         /* the only type of region we understand is gas_cloud */
-        if (f_indx == INSIDE_GAS_CLOUD) {
+        if (f_indx == INSIDE_GAS_CLOUD
+            /* region_danger() didn't mean vapor */
+            && gr.regions[i]->arg.a_int >= 1) {
             if (!n++ && gr.regions[i]->ttl >= 0)
                 r = gr.regions[i];
         }

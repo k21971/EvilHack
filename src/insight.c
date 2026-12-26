@@ -4107,7 +4107,7 @@ ustatusline(void)
            fiddling with just for self-probing while engulfed */
         Strcat(info, a_monnam(u.ustuck));
     }
-    if (!u.uswallow
+    if (!hero_sealed_from_gas()
         && (reg = visible_region_at(u.ux, u.uy)) != 0
         && (ln = strlen(info)) < sizeof info)
         Snprintf(eos(info), sizeof info - ln, ", in a cloud of %s",
