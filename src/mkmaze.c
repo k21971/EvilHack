@@ -2221,6 +2221,8 @@ mv_bubble(struct bubble *b, coordxy dx, coordxy dy, boolean ini)
 
                 u_on_newpos(cons->x, cons->y);
                 newsym(ux0, uy0); /* clean up old position */
+                /* carried into or out of a gas cloud */
+                update_player_regions();
 
                 if (mtmp) {
                     mnexto(mtmp, RLOC_NOMSG);
