@@ -3657,7 +3657,8 @@ display_pickinv(
         Sprintf(invheading, "Inventory: %d/%d weight (%d/%d slots)",
                 excess + gw.wc, gw.wc, inv_cnt(FALSE), invlet_basic);
         any = cg.zeroany;
-        /* plain during end-of-game disclosure, like add_menu_heading() */
+        /* plain during end-of-game disclosure, like the headings; it isn't
+           one itself, so an HTML dump has it as a line of text */
         add_menu(win, &nul_glyphinfo, &any, '\0', '\0',
                  program_state.gameover ? ATR_NONE : ATR_BOLD, clr,
                  invheading, MENU_ITEMFLAGS_SKIPMENUCOLORS);

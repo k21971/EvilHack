@@ -1534,8 +1534,7 @@ html_init_sym(void)
 {
     /* see https://html-css-js.com/html/character-codes/drawing/ */
 
-    /* Minimal set, based on IBMGraphics_1 set.
-       Add more as required. */
+    /* the walls, beams and engulfer's sides of the IBMGraphics_1 set */
     htmlsym[S_vwall] = 9474;
     htmlsym[S_hwall] = 9472;
     htmlsym[S_tlcorn] = 9484;
@@ -1553,16 +1552,35 @@ html_init_sym(void)
     htmlsym[S_sw_mr] = 9474;
     htmlsym[S_expl_ml] = 9474;
     htmlsym[S_expl_mr] = 9474;
-    /* and some extras */
-    htmlsym[S_corr] = 9617;
-    htmlsym[S_litcorr] = 9618;
-    htmlsym[S_fountain] = 8992;
+    /* doors */
+    htmlsym[S_ndoor] = 183;        /* U+00B7 MIDDLE DOT */
+    htmlsym[S_vodoor] = 9632;      /* U+25A0 BLACK SQUARE */
+    htmlsym[S_hodoor] = 9632;
+    /* floor and features; the look-alikes of the floor, of trees, of
+       fountains and of water share a symbol, as they do on the terminal */
+    htmlsym[S_room] = 183;
+    htmlsym[S_darkroom] = 183;
+    htmlsym[S_ice] = 183;
+    htmlsym[S_grass] = 183;
+    htmlsym[S_sand] = 183;
+    htmlsym[S_corr] = 9617;        /* U+2591 LIGHT SHADE */
+    htmlsym[S_litcorr] = 9618;     /* U+2592 MEDIUM SHADE */
+    htmlsym[S_bars] = 8801;        /* U+2261 IDENTICAL TO */
+    htmlsym[S_tree] = 936;         /* U+03A8 GREEK CAPITAL LETTER PSI */
+    htmlsym[S_deadtree] = 936;
+    htmlsym[S_altar] = 937;        /* U+03A9 GREEK CAPITAL LETTER OMEGA */
+    htmlsym[S_grave] = 8224;       /* U+2020 DAGGER */
+    htmlsym[S_fountain] = 8992;    /* U+2320 TOP HALF INTEGRAL */
+    htmlsym[S_sink] = 8992;
+    htmlsym[S_forge] = 8992;
     htmlsym[S_magic_chest] = 8962; /* U+2302 HOUSE */
-    /* TODO-EVILHACK: master maps the new terrain here, but it also maps
-       their look-alikes; mapping dead tree without live tree, or grass
-       without room floor, would make the dump show distinctions the
-       terminal does not. The whole table lands with the HTML dumplog
-       reconciliation */
+    /* liquids */
+    htmlsym[S_pool] = 8776;        /* U+2248 ALMOST EQUAL TO */
+    htmlsym[S_water] = 8776;
+    htmlsym[S_puddle] = 8776;
+    htmlsym[S_sewage] = 8776;
+    htmlsym[S_lava] = 8776;
+    htmlsym[S_lavawall] = 8776;
 }
 
 /* convert 'special' flags returned from mapglyph to
@@ -2159,29 +2177,34 @@ void
 dump_open_log(time_t now)
 {
 #if defined(DUMPLOG) || defined(DUMPHTML)
-#ifdef SYSCF
-#undef DUMPLOG_FILE
-#undef DUMPHTML_FILE
-#define DUMPLOG_FILE sysopt.dumplogfile
-#define DUMPHTML_FILE sysopt.dumphtmlfile
-#endif
     char buf[BUFSZ];
-    char *fname = (char *)0;
+    char *fname = (char *) 0;
+    const char *tmpl;
 
     dumplog_now = now;
+    /* a sysconf that doesn't name a file leaves the template Null, and
+       dump_fmtstr() is NONNULL: no dump then, nor for an empty name */
 #ifdef DUMPLOG
-    /* sysconf without DUMPLOGFILE leaves this NULL; dump_fmtstr() is
-       NONNULL, so skip the dump instead of handing it a null format */
-    if (DUMPLOG_FILE) {
-        fname = dump_fmtstr(DUMPLOG_FILE, buf, TRUE);
-        if (fname)
+#ifdef SYSCF
+    tmpl = sysopt.dumplogfile;
+#else
+    tmpl = DUMPLOG_FILE;
+#endif
+    if (tmpl && *tmpl) {
+        fname = dump_fmtstr(tmpl, buf, TRUE);
+        if (fname && *fname)
             dumplog_file = dump_create_file(fname);
     }
 #endif
 #ifdef DUMPHTML
-    if (DUMPHTML_FILE) {
-        fname = dump_fmtstr(DUMPHTML_FILE, buf, TRUE);
-        if (fname)
+#ifdef SYSCF
+    tmpl = sysopt.dumphtmlfile;
+#else
+    tmpl = DUMPHTML_FILE;
+#endif
+    if (tmpl && *tmpl) {
+        fname = dump_fmtstr(tmpl, buf, TRUE);
+        if (fname && *fname)
             dumphtml_file = dump_create_file(fname);
     }
 #endif
@@ -2308,13 +2331,14 @@ dump_add_menu(winid win UNUSED,
     }
 #ifdef DUMPHTML
     if (dumphtml_file) {
-        int color;
+        int color, rule_attr; /* the closing tag needs the line's own attr */
         boolean iscolor = FALSE;
         /* Don't use NHW_MENU for inv items as this makes bullet points */
         if (!attr && glyphinfo->glyph != NO_GLYPH)
             win = (winid)0;
         html_write_tags(dumphtml_file, attr, TRUE);
-        if (iflags.use_menu_color && get_menu_coloring(str, &color, &attr)) {
+        if (iflags.use_menu_color
+            && get_menu_coloring(str, &color, &rule_attr)) {
             iscolor = TRUE;
             html_start_color(color, FALSE);
         }
@@ -2918,10 +2942,15 @@ add_menu(
     }
 
     if (iflags.use_menu_color) {
+        /* how an HTML dump lays the line out; 0 when not dumping */
+        int layout = attr & (ATR_HEADING | ATR_SUBHEAD | ATR_PREFORM);
+
         if ((itemflags & MENU_ITEMFLAGS_SKIPMENUCOLORS) == 0
             && get_menu_coloring(str, &color, &attr)) {
             /* the player's own rule colors the whole line */
             itemflags &= ~MENU_ITEMFLAGS_COLORBRACKETS;
+            /* and replaces its attribute, but not the layout */
+            attr |= layout;
         }
     }
     /* this is the only function that cared about this flag; remove it now */
@@ -2940,9 +2969,10 @@ add_menu_heading(winid tmpwin, const char *buf)
     int attr = iflags.menu_headings.attr,
         color = iflags.menu_headings.color;
 
-    /* suppress highlighting during end-of-game disclosure */
+    /* suppress highlighting during end-of-game disclosure; an HTML dump
+       still marks it as a heading (when not dumping, ATR_SUBHEAD is 0) */
     if (program_state.gameover)
-        attr = ATR_NONE, color = NO_COLOR;
+        attr = ATR_SUBHEAD, color = NO_COLOR;
 
     add_menu(tmpwin, &nul_glyphinfo, &any, '\0', '\0', attr, color,
              buf, MENU_ITEMFLAGS_SKIPMENUCOLORS);

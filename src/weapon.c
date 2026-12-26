@@ -2633,8 +2633,7 @@ add_skills_to_menu(winid win, boolean selectable, boolean speedy)
             any = cg.zeroany;
             if (i == skill_ranges[pass].first) {
                 if (dumping)
-                    /* html dumplogs: add_menu_heading does not permit
-                       formatting */
+                    /* add_menu_heading() would indent it in the text dump */
                     putstr(win, ATR_SUBHEAD, skill_ranges[pass].name);
                 else
                     add_menu_heading(win, skill_ranges[pass].name);
@@ -2696,8 +2695,9 @@ add_skills_to_menu(winid win, boolean selectable, boolean speedy)
                              sklnambuf, maxsklnambuf, percentbuf);
             }
             any.a_int = selectable && can_advance(i, speedy) ? i + 1 : 0;
+            /* ATR_PREFORM: keep the columns in an HTML dump (else it's 0) */
             add_menu(win, &nul_glyphinfo, &any, 0, 0,
-                     ATR_NONE, clr, buf, MENU_ITEMFLAGS_NONE);
+                     ATR_PREFORM, clr, buf, MENU_ITEMFLAGS_NONE);
         }
 }
 
