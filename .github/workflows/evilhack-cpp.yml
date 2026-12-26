@@ -162,6 +162,51 @@ jobs:
         path: targets/msdos/EH100DOS.ZIP
         retention-days: 30
 
+  # The Nintendo 3DS build runs in devkitPro's own image, which has the
+  # toolchain in /opt/devkitpro; their package server turns away the
+  # runners' curl. The digest pins it to the versions that are listed
+  # in sys/3ds/toolchain.sha256.
+  cross-3ds:
+    runs-on: ubuntu-24.04
+    container:
+      image: devkitpro/devkitarm@sha256:116afba8df8453961de2936ffab20dd441edf4d682856c1ec8b0e53d7ed0bbf5
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v7
+    # the package mirror sometimes stalls: give up on a dead connection
+    # and try again rather than wait it out
+    - name: install dependencies
+      timeout-minutes: 20
+      env:
+        APT_NET: >-
+          -o Acquire::Retries=3
+          -o Acquire::http::Timeout=30
+          -o Acquire::https::Timeout=30
+      run: |
+        for try in 1 2 3; do
+          apt-get $APT_NET -qq -y update &&
+          apt-get $APT_NET -qq -y install --no-install-recommends \
+            bison flex groff && break
+          [ "$try" = 3 ] && exit 1
+          sleep 20
+        done
+    - name: setup
+      run: cd sys/unix && sh setup.sh hints/linux.501
+    - name: make all
+      run: make CROSS_TO_3DS=1 all
+    - name: make package
+      run: |
+        make CROSS_TO_3DS=1 3dspkg
+        unzip -l targets/3ds/EH1003DS.ZIP
+        # without nroff the build goes on with an empty Guidebook
+        test -s dat/Guidebook
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v6
+      with:
+        name: evilhack-3ds
+        path: targets/3ds/EH1003DS.ZIP
+        retention-days: 30
+
   amiga-cross:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
