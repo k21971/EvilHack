@@ -21,7 +21,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 429: Phase 4 seven, 5 two, 6 three,
+- Open rows by phase after session 429: Phase 4 seven, 5 three, 6 three,
   7 five
 - Session 429 (2026-12-26), GAMES THAT ARE CUT OFF: the 3DS asks about a
   game whose battery died, in place of deleting it (BUG-3911). Testing
@@ -51583,6 +51583,13 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (h) restore_waterlevel()'s "no bubbles" arm sets
       something_worth_saving to 1 instead of putting it back. FIXED
       2026-12-25 (session 421, BUG-3853, 3923588d8).
+- [ ] LOW: rubbing royal jelly from a stack loses a lump if you cancel
+      (minted 2026-12-26, session 429; vanilla's, their issue #1921; by
+      reading, use_royal_jelly() is the same here). The lump is split off
+      and taken out of the inventory before the question; on a cancel
+      unsplitobj() refuses a free object, so the lump is in no list any
+      more. Upstream's fix, c8b97d94f: addinv_nomerge() first, then
+      unsplitobj().
 - [ ] LOW: long worms and gas clouds, and one line of text (minted
       2026-12-26, session 427, reviewer and tester T3; vanilla's too).
       (a) A worm is put on a cloud's list by any segment when the cloud is
@@ -53741,7 +53748,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-26 | "Not yet; choose another name" at role selection takes the lock twice: with MAXPLAYERS=0 the game asks about an old game that is your own new one, and r or n ends it; with a limit alock.0 is left behind (session 429; SEEN on the branch's old build; unixmain.c and libnhmain.c the same at 0d6c7cf1e, since fe9762d1c, 2017). Fix: take it once (BUG-3913) | fixed on the branch (ba64b73cf); not sent; triage pending; no patch cut |
 | 2026-12-26 | getlock() releases "perm" twice after the question, so after y and a rename it stays locked for the whole game and every other start gives up (session 429; SEEN on the branch's old build; the same at 0d6c7cf1e). Fix: lock_file() again after the answer (BUG-3914). And the same old game answered with r in two windows is lost or played twice (SEEN). Fix: compare the lock file after the answer (BUG-3915) | fixed on the branch (ba64b73cf); not sent; triage pending; no patch cut |
 | 2026-12-26 | DATA LOSS: a game killed while a level, checkpoint or save file is written leaves half of it; recovering that gives "Error restoring old game." or a save that panics at every later start (session 429; SEEN on the branch's old build, 6 of 6 cuts on Linux, 9 of 9 on the 3DS; the same at 0d6c7cf1e, by reading). Fix: write beside and rename (BUG-3916) | fixed on the branch (a3170c0f4); not sent; triage pending; no patch cut |
-| 2026-12-26 | DATA LOSS, cut this one first: dosave0() deletes each level file as soon as it is copied into a save that isn't complete; killed in between, the recovered game ends with "trickery" on the first visit to a missing level (session 429; SEEN on the branch's old build, Linux and 3DS; the same at 0d6c7cf1e, by reading). Fix: delete them when the save is complete, #0 first (BUG-3917) | fixed on the branch (a3170c0f4); not sent; triage pending; no patch cut |
+| 2026-12-26 | DATA LOSS: dosave0() deletes each level file as soon as it is copied into a save that isn't complete; killed in between, the recovered game ends with "trickery" on the first visit to a missing level (session 429; SEEN on the branch's old build, Linux and 3DS; the same at 0d6c7cf1e, by reading). Fix: delete them when the save is complete, #0 first (BUG-3917) | fixed on the branch (a3170c0f4); shown on plain NetHack at 0f22720ca (two or five of seven levels lost, none with the patch); SENT 2026-12-26 as issue #1926 and PR #1927 |
+| 2026-12-23 | rn2(), rnl(), rnd() and d() check their arguments in a released build too; before, rn2(0) crashed one | PR #1863, merged 2026-12-26 as 7e7f419bb; not on the branch yet (src/rnd.c has the #ifs), it comes with the next catch-up merge |
 | 2026-12-26 | DATA LOSS, three more moments (session 429; SEEN on the branch's old build; the same at 0d6c7cf1e, by reading): dorecover() deletes the save before the first checkpoint is written (BUG-3918); goto_level() deletes all level files on the way to the Planes and out of the tutorial, up to a --More-- before #0 is written again (BUG-3919); a hangup whose save can't be written goes on to clearlocks() (BUG-3920) | fixed on the branch (a3170c0f4); not sent; triage pending; no patch cut |
 | 2026-12-26 | savegamestate() follows u.ustuck and u.usteed when in_checkpoint is set, also in a panic save that has interrupted a checkpoint and freed them (session 429; by reading, the same at 0d6c7cf1e). Fix: not with FREEING (BUG-3921) | fixed on the branch (a3170c0f4); not sent; triage pending; no patch cut |
 
