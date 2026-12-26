@@ -1617,8 +1617,14 @@ parse_config_line(char *origbuf)
         }
     }
 
-    if (!ignore_errors_on_unmatched)
-        config_error_add("Unknown config statement");
+    if (!ignore_errors_on_unmatched) {
+        /* EvilHack 0.9's way to color a glyph; tell its players the new one */
+        if (match_varname(buf, "CUSTOMCOLOR", 8))
+            config_error_add(
+           "CUSTOMCOLOR is gone; use OPTIONS=glyph:G_name/red-green-blue");
+        else
+            config_error_add("Unknown config statement");
+    }
     return FALSE;
 }
 

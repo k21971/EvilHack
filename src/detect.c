@@ -2598,9 +2598,11 @@ reveal_terrain_getglyph(
 void
 dump_map(void)
 {
-    char buf[COLBUFSZ];
+    /* a character of a Unicode symset takes up to 4 bytes */
+    char buf[COLNO * 4 + 1];
+    const char *s;
     coordxy x, y;
-    int glyph, skippedrows, lastnonblank;
+    int glyph, skippedrows, len, lastnonblank;
     boolean blankrow, toprow;
     unsigned subset = TER_MAP | TER_TRP | TER_OBJ | TER_MON;
     /* cmap_to_glyph() evaluates its argument multiple times, so pull the
@@ -2619,9 +2621,10 @@ dump_map(void)
     toprow = TRUE;
     for (y = 0; y < ROWNO; y++) {
         blankrow = TRUE; /* assume blank until we discover otherwise */
-        lastnonblank = -1; /* buf[] index rather than map's x */
+        len = 0; /* buf[] index rather than map's x */
+        lastnonblank = -1; /* likewise */
         for (x = 1; x < COLNO; x++) {
-            int ch;
+            char ch[2];
             glyph_info glyphinfo;
 
             glyph = reveal_terrain_getglyph(x, y, u.uswallow,
@@ -2629,16 +2632,28 @@ dump_map(void)
             map_glyphinfo(x, y, glyph, 0, &glyphinfo);
             /* a peaceful monster's flag isn't part of its glyph */
             glyphinfo.gm.glyphflags |= glyph_xflags_at(x, y, glyph);
-            ch = glyphinfo.ttychar;
 #ifdef DUMPHTML
             /* HTML map prints in a defined rectangle, so
                just render every glyph - no skipping. */
             html_print_glyph(NHW_DUMPHTML, x, y, &glyphinfo, NULL);
 #endif
-            buf[x - 1] = ch;
-            if (ch != ' ') {
+            ch[0] = (char) glyphinfo.ttychar;
+            ch[1] = '\0';
+            s = ch;
+#ifdef ENHANCED_SYMBOLS
+            /* the default symbols are in use by now, but what the player
+               saw is kept in the glyphs if it was Unicode; the Rogue level
+               has its own symbols, and the glyphs keep the others there */
+            if (!Is_rogue_level(&u.uz)
+                && glyphinfo.gm.u && glyphinfo.gm.u->utf8str
+                && strlen((const char *) glyphinfo.gm.u->utf8str) <= 4)
+                s = (const char *) glyphinfo.gm.u->utf8str;
+#endif
+            Strcpy(&buf[len], s);
+            len += (int) strlen(s);
+            if (*s != ' ') {
                 blankrow = FALSE;
-                lastnonblank = x - 1;
+                lastnonblank = len - 1;
             }
         }
         if (!blankrow) {

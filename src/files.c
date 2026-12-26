@@ -2979,6 +2979,14 @@ read_sym_file(int which_set)
 {
     FILE *fp;
 
+    /* EvilHack 0.9's symset of Unicode line-drawing characters is gone;
+       Enhanced1 looks much the same, so take that for its players */
+    if (gs.symset[which_set].name
+        && !strcmpi(gs.symset[which_set].name, "UTF8graphics")) {
+        free((genericptr_t) gs.symset[which_set].name);
+        gs.symset[which_set].name = dupstr("Enhanced1");
+    }
+
     gs.symset[which_set].explicitly = FALSE;
     if (!(fp = fopen_sym_file()))
         return 0;
