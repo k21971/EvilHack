@@ -1666,6 +1666,11 @@ do_idlecheckpoint(void)
 {
     struct monst *mtmp;
 
+    /* no checkpoint in the middle of a level change: followers are on
+       neither level then, and it ends with a checkpoint of its own */
+    if (program_state.changing_level)
+        return;
+
     /* no checkpoint while a death is in progress (an idle --More--
        between a monster's fatal damage and m_detach()): the dying
        monster still holds its inventory, whose timers and light sources
@@ -1709,16 +1714,10 @@ save_currentstate(void)
             bufon(nhfp->fd);
         nhfp->mode = WRITING;
         savelev(nhfp,ledger_no(&u.uz));
-        if (!commit_nhfile(nhfp)) {
-            /* the previous checkpoint is still good */
-            impossible("cannot replace the file of level %d",
-                       (int) ledger_no(&u.uz));
-            program_state.in_checkpoint--;
-            return;
-        }
+        hold_levelfile(nhfp, ledger_no(&u.uz));
     }
 
-    /* write out non-level state */
+    /* write out non-level state and put all of it in place */
     savestateinlock();
     program_state.in_checkpoint--;
 }
@@ -2012,6 +2011,7 @@ goto_level(
     nhfp = currentlevel_rewrite();
     if (!nhfp)
         return;
+    program_state.changing_level = 1;
 
     /* discard context which applies to the level we're leaving;
        for lock-picking, container may be carried, in which case we
@@ -2082,21 +2082,16 @@ goto_level(
     savelev(nhfp, ledger_no(&u.uz));
     nhfp->mode = save_mode;
     if (!cant_go_back) {
-        if (!commit_nhfile(nhfp)) {
-            /* the level is gone from memory: no panic save, and keep the
-               files, which are still those of the last checkpoint */
-            program_state.something_worth_saving = 0;
-#if defined(HANGUPHANDLING)
-            program_state.preserve_locks = 1;
-#endif
-            panic("cannot replace the file of level %d",
-                  (int) ledger_no(&u.uz));
-        }
+        /* not put in place before the checkpoint, below: #0 still has the
+           hero on this level, with the pack and the pets of the time when
+           the old file was written, and the two must go together if the
+           game is cut off on the way */
+        hold_levelfile(nhfp, ledger_no(&u.uz));
     } else {
         close_nhfile(nhfp); /* there is nothing in it */
         /* discard unreachable levels; keep #0. The files themselves stay
-           until the next checkpoint, below: should the game be cut off
-           before that, #0 still refers to them */
+           until the next checkpoint, below, has been put in place: should
+           the game be cut off before that, #0 still refers to them */
         for (l_idx = maxledgerno(); l_idx > 0; --l_idx)
             if ((!leaving_tutorial || ledger_to_dnum(l_idx) == tutorial_dnum)
                 && (svl.level_info[l_idx].flags & LFILE_EXISTS)) {
@@ -2557,15 +2552,10 @@ goto_level(
        otherwise this publishes the level the hero just left */
     touch_whereis();
 #endif
+    program_state.changing_level = 0;
 #ifdef INSURANCE
     save_currentstate();
 #endif
-    if (cant_go_back) {
-        for (l_idx = maxledgerno(); l_idx > 0; --l_idx)
-            if ((svl.level_info[l_idx].flags & LFILE_OBSOLETE)
-                && !(svl.level_info[l_idx].flags & LFILE_EXISTS))
-                delete_levelfile(l_idx);
-    }
     notice_mon_on();
     notice_all_mons(TRUE);
 

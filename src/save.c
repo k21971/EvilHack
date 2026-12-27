@@ -518,9 +518,12 @@ savestateinlock(void)
             gl.loosechain = CHAIN_IN_MON ? uchain : 0;
             savegamestate(nhfp);
         }
-        if (!commit_nhfile(nhfp)) /* the previous one is still good */
-            impossible("cannot replace the checkpoint file");
+        hold_levelfile(nhfp, 0);
     }
+    /* the level files belong to #0; put them in place together, also when
+       #0 didn't have to be written */
+    if (!commit_levelfiles()) /* the previous checkpoint is still good */
+        impossible("cannot replace the checkpoint files");
     program_state.saving--;
     gh.havestate = flags.ins_chkpt;
     return;

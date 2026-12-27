@@ -606,7 +606,8 @@ commit_nhfile(NHFILE *nhfp)
 }
 
 #ifdef UNIX
-/* creat() for a file that commit_nhfile() is going to put in place */
+/* creat() for a file that commit_nhfile() or, for a level file,
+   commit_levelfiles() is going to put in place */
 staticfn int
 creat_beside(NHFILE *nhfp, const char *fq_name)
 {
@@ -669,6 +670,12 @@ nhclose(int fd)
 /* ----------  BEGIN LEVEL FILE HANDLING ----------- */
 
 #ifndef SFCTOOL
+/* a level change writes the level that is left long before the one that is
+   reached and #0; a finished file waits beside the one it replaces until all
+   of them are there, see commit_levelfiles(). Not one of level_info[].flags,
+   which are written into #0 */
+static boolean level_held[MAXLINFO];
+
 /* Construct a file name for a level-type file, which is of the form
  * something.level (with any old level stripped off).
  * This assumes there is space on the end of 'file' to append
@@ -731,9 +738,10 @@ create_levelfile(int lev, char errbuf[])
 #endif
 #endif /* MICRO || WIN32 */
 
-        if (nhfp->fd >= 0)
+        if (nhfp->fd >= 0) {
             svl.level_info[lev].flags |= LFILE_EXISTS;
-        else if (errbuf) /* failure explanation */
+            level_held[lev] = FALSE; /* that one has just been truncated */
+        } else if (errbuf) /* failure explanation */
             Sprintf(errbuf,
                     "Cannot create file \"%s\" for level %d (errno %d).",
                     gl.lock, lev, errno);
@@ -746,9 +754,57 @@ create_levelfile(int lev, char errbuf[])
     return nhfp;
 }
 
+/* close a level file that has been written to its end, but leave it beside
+   the one it replaces until commit_levelfiles(); where files are written in
+   place there is nothing to wait for */
+void
+hold_levelfile(NHFILE *nhfp, int lev)
+{
+    if (nhfp->finalname) {
+        free((genericptr_t) nhfp->finalname), nhfp->finalname = (char *) 0;
+        level_held[lev] = TRUE;
+    }
+    close_nhfile(nhfp);
+}
+
+/* the level can't be reached any more, see goto_level() */
+#define obsolete_level(lev) \
+    ((svl.level_info[lev].flags & (LFILE_EXISTS | LFILE_OBSOLETE)) \
+     == LFILE_OBSOLETE)
+
+/* put all level files that are waiting in place, #0 last, because it names
+   the level that the hero is on, and remove those that only the previous #0
+   needed; if one of them can't be put in place, it and the rest go on waiting
+   for the next checkpoint */
+boolean
+commit_levelfiles(void)
+{
+    char newname[NEWNAMESIZE];
+    const char *fq_lock;
+    int lev;
+
+    for (lev = maxledgerno(); lev >= 0; --lev) {
+        if (!level_held[lev] || obsolete_level(lev))
+            continue;
+        set_levelfile_name(gl.lock, lev);
+        fq_lock = fqname(gl.lock, LEVELPREFIX, 0);
+        Snprintf(newname, sizeof newname, "%s%s", fq_lock, NEWFILE_SUFFIX);
+        if (rename(newname, fq_lock) != 0)
+            return FALSE;
+        level_held[lev] = FALSE;
+    }
+    for (lev = maxledgerno(); lev > 0; --lev)
+        if (obsolete_level(lev))
+            delete_levelfile(lev);
+    return TRUE;
+}
+
+#undef obsolete_level
+
 NHFILE *
 open_levelfile(int lev, char errbuf[])
 {
+    char newname[NEWNAMESIZE];
     const char *fq_lock;
     NHFILE *nhfp = (NHFILE *) 0;
 
@@ -756,6 +812,10 @@ open_levelfile(int lev, char errbuf[])
         *errbuf = '\0';
     set_levelfile_name(gl.lock, lev);
     fq_lock = fqname(gl.lock, LEVELPREFIX, 0);
+    if (level_held[lev]) {
+        Snprintf(newname, sizeof newname, "%s%s", fq_lock, NEWFILE_SUFFIX);
+        fq_lock = newname;
+    }
     nhfp = new_nhfile();
     if (nhfp) {
         nhfp->mode = READING;
@@ -795,6 +855,9 @@ open_levelfile(int lev, char errbuf[])
 void
 delete_levelfile(int lev)
 {
+    char newname[NEWNAMESIZE];
+    const char *fq_lock;
+
     /*
      * Level 0 might be created by port specific code that doesn't
      * call create_levfile(), so always assume that it exists.
@@ -802,7 +865,14 @@ delete_levelfile(int lev)
     if (lev == 0
         || (svl.level_info[lev].flags & (LFILE_EXISTS | LFILE_OBSOLETE))) {
         set_levelfile_name(gl.lock, lev);
-        (void) unlink(fqname(gl.lock, LEVELPREFIX, 0));
+        fq_lock = fqname(gl.lock, LEVELPREFIX, 0);
+        (void) unlink(fq_lock);
+        if (level_held[lev]) {
+            Snprintf(newname, sizeof newname, "%s%s", fq_lock,
+                     NEWFILE_SUFFIX);
+            (void) unlink(newname);
+            level_held[lev] = FALSE;
+        }
         svl.level_info[lev].flags &= ~(LFILE_EXISTS | LFILE_OBSOLETE);
     }
 }
@@ -3390,7 +3460,8 @@ recover_savefile(void)
         || (read(gnhfp->fd, (genericptr_t) &pltmpsiz, sizeof pltmpsiz)
             != sizeof pltmpsiz) || (pltmpsiz > PL_NSIZ_PLUS)
         || (read(gnhfp->fd, (genericptr_t) &tmpplbuf, pltmpsiz)
-            != pltmpsiz)) {
+            != pltmpsiz)
+        || savelev < 1 || savelev >= SIZE(processed)) {
         raw_printf("\nError reading %s -- can't recover.\n", gl.lock);
         close_nhfile(gnhfp);
         return FALSE;

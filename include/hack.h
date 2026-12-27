@@ -901,6 +901,7 @@ struct sinfo {
     int in_docrt;               /* in docrt(): redrawing the whole screen */
     int in_self_recover;        /* processing orphaned level files */
     int in_checkpoint;          /* saving insurance checkpoint */
+    int changing_level;         /* between two levels, in goto_level() */
     int in_parseoptions;        /* in parseoptions */
     int in_role_selection;      /* role/race/&c selection menus in progress */
     int in_getlin;              /* inside interface getlin routine */
@@ -1140,12 +1141,13 @@ struct nh_file {
     struct fieldlevel_content style;
     struct nh_file *nhfpconvert;
     char *finalname;      /* the file that this one replaces when it is
-                             complete, see commit_nhfile(); or Null */
+                             complete, see commit_nhfile() and
+                             commit_levelfiles(); or Null */
 };
 
 typedef struct nh_file NHFILE;
 
-/* what a file is called until commit_nhfile() puts it in place */
+/* what a file is called until it is put in place */
 #define NEWFILE_SUFFIX ".new"
 
 /* Monster name articles */

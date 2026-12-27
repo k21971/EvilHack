@@ -184,39 +184,39 @@ close(int fd)
     return _close_r(_REENT, fd);
 }
 
-#define OK_SUFFIX ".ok"
+/* not ".old", which is what players call a copy of their own */
+#define OLD_SUFFIX ".ehprev"
 
 /* The game writes its files as "<name>.new" and renames them when they are
- * complete (commit_nhfile()). Where the old file has to go first, the new
- * one waits as "<name>.ok": should the battery die just then, the name says
- * that it is complete, and nh3ds_finish_files() ends the job */
+ * complete (commit_nhfile(), commit_levelfiles()). Where a file can't be
+ * renamed over another one, the old file is set aside as "<name>.ehprev"
+ * first and goes when the new one is in place. If that fails, the old one
+ * gets its name back; should the battery die in between,
+ * nh3ds_finish_files() does that */
 int
 rename(const char *from, const char *to)
 {
-    static boolean leftover = FALSE;
-    char okname[BUFSZ];
+    char oldname[BUFSZ];
 
-    Snprintf(okname, sizeof okname, "%s%s", to, OK_SUFFIX);
-    if (!_rename_r(_REENT, from, to)) {
-        if (leftover) /* not to be taken for a newer one */
-            (void) unlink(okname);
+    if (!_rename_r(_REENT, from, to))
         return 0;
-    }
     if (access(to, F_OK) != 0)
         return -1; /* it isn't in the way, so that wasn't the reason */
-    (void) unlink(okname);
-    if (_rename_r(_REENT, from, okname) != 0)
+    Snprintf(oldname, sizeof oldname, "%s%s", to, OLD_SUFFIX);
+    (void) unlink(oldname);
+    if (_rename_r(_REENT, to, oldname) != 0)
         return -1;
-    (void) unlink(to);
-    if (_rename_r(_REENT, okname, to) != 0) {
-        leftover = TRUE;
+    if (_rename_r(_REENT, from, to) != 0) {
+        (void) _rename_r(_REENT, oldname, to);
         return -1;
     }
+    (void) unlink(oldname);
     return 0;
 }
 
 /* clean up after a write that was cut off, before the game looks for its
- * files: "*.ok" is complete and takes its place, "*.new" is not and goes */
+ * files: "*.ehprev" gets its name back, unless there is a file of that
+ * name, which is the newer one then; "*.new" isn't complete and goes */
 void
 nh3ds_finish_files(const char *dir)
 {
@@ -232,10 +232,10 @@ nh3ds_finish_files(const char *dir)
             return;
         while (!found && (e = readdir(d)) != 0) {
             n = strlen(e->d_name);
-            if (str_end_is(e->d_name, OK_SUFFIX)) {
+            if (str_end_is(e->d_name, OLD_SUFFIX)) {
                 Snprintf(name, sizeof name, "%s/%s", dir, e->d_name);
                 Snprintf(target, sizeof target, "%s/%.*s", dir,
-                         (int) (n - (sizeof OK_SUFFIX - 1)), e->d_name);
+                         (int) (n - (sizeof OLD_SUFFIX - 1)), e->d_name);
                 found = TRUE;
             } else if (str_end_is(e->d_name, NEWFILE_SUFFIX)) {
                 Snprintf(name, sizeof name, "%s/%s", dir, e->d_name);
@@ -244,8 +244,7 @@ nh3ds_finish_files(const char *dir)
             }
         }
         (void) closedir(d);
-        if (found && target[0]) {
-            (void) unlink(target);
+        if (found && target[0] && access(target, F_OK) != 0) {
             if (_rename_r(_REENT, name, target) != 0)
                 return;
         } else if (found) {

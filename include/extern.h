@@ -1228,6 +1228,8 @@ extern boolean commit_nhfile(NHFILE *) NONNULLARG1;
 extern void rewind_nhfile(NHFILE *) NONNULLARG1;
 extern void set_levelfile_name(char *, int) NONNULLARG1;
 extern NHFILE *create_levelfile(int, char *);
+extern void hold_levelfile(NHFILE *, int) NONNULLARG1;
+extern boolean commit_levelfiles(void);
 extern NHFILE *open_levelfile(int, char *);
 extern void delete_levelfile(int);
 extern void clearlocks(void);
