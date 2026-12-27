@@ -96,6 +96,10 @@ static char nh3ds_lastwords[192] = "";
  * raw_print feed must not replace them with a less specific message */
 static boolean nh3ds_lastwords_sticky;
 
+/* the system wants the program gone, see nh3ds_gone(): no more waiting for
+ * the player and no more drawing */
+static boolean nh3ds_closing;
+
 /* ----------------------------------------------------------------------*/
 /* screen geometry and render state                                       */
 /* ----------------------------------------------------------------------*/
@@ -1115,7 +1119,9 @@ nh3ds_frame_draw(void)
 static void
 nh3ds_render_frame(void)
 {
-    if (!nh3ds_gpu_ok)
+    /* once the system has asked for the end, the graphics chip may be
+     * somebody else's, and waiting for it would never end */
+    if (!nh3ds_gpu_ok || nh3ds_closing)
         return;
     nh3ds_frame_draw();
 }
@@ -1242,15 +1248,28 @@ nh3ds_draw_bot_msgs(void)
         nh3ds_bot_buttons();
 }
 
-/* aptMainLoop() turns FALSE when the system wants the process gone
- * (another applet taking over now; HOME handling for a future .cia).
- * The indefinite wait loops call this and leave through exit() so the
- * atexit cleanup runs. */
-static void
-nh3ds_apt_check(void)
+/* aptMainLoop() turns FALSE when the system wants the process gone: the
+ * player has closed it in the HOME menu or pressed the power button.  That
+ * is what a hangup is to a terminal, and the game does the same: it is saved
+ * as soon as the command in progress is over.  Every loop that waits for the
+ * player calls this, and gives up with the answer for "cancel" when it is
+ * TRUE; the core asks nothing more after that */
+static boolean
+nh3ds_gone(void)
 {
-    if (!aptMainLoop())
-        exit(EXIT_SUCCESS); /* atexit: nh3ds_cleanup */
+    if (!nh3ds_closing && !aptMainLoop()) {
+        nh3ds_closing = TRUE;
+        if (program_state.gameover) {
+            /* too late to save, but the bones and the top ten list are still
+             * to come: as done_hangup(), which needs signals */
+            program_state.done_hup++;
+            program_state.stopprint++;
+            nhwindows_hangup();
+        } else {
+            hangup(0); /* only comes back if there is a game to be saved */
+        }
+    }
+    return nh3ds_closing;
 }
 
 /* the buttons (and the touch screen) that answer a menu or a prompt */
@@ -1264,19 +1283,22 @@ nh3ds_apt_check(void)
 static u32 nh3ds_drain;
 
 /* wait for any button press (edge-triggered: must be released first);
- * returns the button bits */
+ * returns the button bits, or B when the program has to end */
 static u32
 nh3ds_wait_button(void)
 {
     u32 held;
 
     do {
+        if (nh3ds_gone())
+            return KEY_B;
         hidScanInput();
         gspWaitForVBlank();
         held = hidKeysHeld();
     } while (held != 0);
     for (;;) {
-        nh3ds_apt_check();
+        if (nh3ds_gone())
+            return KEY_B;
         hidScanInput();
         gspWaitForVBlank();
         held = hidKeysHeld();
@@ -1897,7 +1919,8 @@ nh3ds_read_key(void)
     int key;
 
     for (;;) {
-        nh3ds_apt_check();
+        if (nh3ds_gone())
+            return '\033';
         key = nh3ds_next_key();
         if (key)
             return key;
@@ -2005,7 +2028,9 @@ nh3ds_menu_show(void)
 /* wait for one edge-triggered button press or touch tap; returns the
  * hid keys-down bits (0 for a tap, with the tapped cell in *tcol and
  * *trow).  L/R are excluded from the release wait: L is the shift
- * modifier for the touch keyboard and must stay holdable. */
+ * modifier for the touch keyboard and must stay holdable.  Returns B when
+ * the program has to end; where that isn't "cancel" the caller has to look
+ * at nh3ds_closing. */
 static u32
 nh3ds_menu_input(int *tcol, int *trow)
 {
@@ -2014,6 +2039,8 @@ nh3ds_menu_input(int *tcol, int *trow)
     *tcol = *trow = -1;
     /* wait for everything (incl. touch) to be released ... */
     do {
+        if (nh3ds_gone())
+            return KEY_B;
         hidScanInput();
         gspWaitForVBlank();
     } while (hidKeysHeld() & NH3DS_MENUWAIT_MASK);
@@ -2021,7 +2048,8 @@ nh3ds_menu_input(int *tcol, int *trow)
     for (;;) {
         int tc, tr;
 
-        nh3ds_apt_check();
+        if (nh3ds_gone())
+            return KEY_B;
         gspWaitForVBlank(); /* pace the spin to the frame rate */
         if (nh3ds_tap(&tc, &tr)) {
             *tcol = tc;
@@ -2063,6 +2091,8 @@ nh3ds_menu_pick(int how, MENU_ITEM_P **menulist)
 
         nh3ds_menu_render(cursor);
         down = nh3ds_menu_input(&tcol, &trow);
+        if (nh3ds_closing)
+            return -1; /* whatever was marked so far */
         if (tcol >= 0) {
             /* touch: a keyboard key selects by accelerator (shifted
              * via L for uppercase accelerators, items 27+); the list
@@ -2280,6 +2310,8 @@ nh3ds_ext_menu(void)
         nh3ds_kbd_render();
 
         down = nh3ds_menu_input(&tcol, &trow);
+        if (nh3ds_closing)
+            return -1;
         if (tcol >= 0) {
             int ch = nh3ds_kbd_map(tcol, trow);
 
@@ -2507,7 +2539,9 @@ nh3ds_swkbd(const char *hint, char *buf, size_t buflen)
      * the buttons dead */
     nh3ds_drain = NH3DS_MENUWAIT_MASK & ~KEY_TOUCH;
     nh3ds_touch_down = TRUE;
-    if (res != SWKBD_BUTTON_CONFIRM) {
+    /* a request to close ends the keyboard as well, and what it reports then
+     * is not to be relied on */
+    if (nh3ds_gone() || res != SWKBD_BUTTON_CONFIRM) {
         buf[0] = '\0';
         return FALSE;
     }
@@ -2586,7 +2620,13 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
             svp.plname[sizeof svp.plname - 1] = '\0';
         }
     } else if (!strcmp(name, "shim_get_nh_event")) {
-        /* phase 2b: poll hid here */
+        /* once in a turn: a long search or meal doesn't wait for the player,
+         * and a request to close must not have to wait for its end.  Being
+         * helpless isn't kept in the save file, so closing would be a way
+         * out of that.  moveloop() has just looked for a hangup; save now, as
+         * it does, and not after one more turn without any answers */
+        if (gm.multi >= 0 && nh3ds_gone())
+            end_of_input();
     } else if (!strcmp(name, "shim_exit_nhwindows")) {
         /* a config file error from the start isn't why the game ends;
          * panic() and error() print their reason after this */
@@ -2878,6 +2918,10 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
             int tcol, trow;
 
             down = nh3ds_menu_input(&tcol, &trow);
+            if (nh3ds_closing) {
+                ans = def ? def : '\033'; /* as hup_yn_function() */
+                break;
+            }
             if (tcol >= 0) {
                 int ch = nh3ds_kbd_map(tcol, trow);
                 char c;
@@ -2904,11 +2948,12 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
                  * an inventory letter or a wrong answer. */
                 for (; hidKeysHeld() & NH3DS_DIR_MASK; hidScanInput()) {
                     down |= hidKeysHeld();
-                    nh3ds_apt_check();
+                    if (nh3ds_gone())
+                        break;
                     gspWaitForVBlank();
                 }
                 nh3ds_drain &= ~NH3DS_DIR_MASK; /* it was let go */
-                ans = (char) nh3ds_dir_key(down);
+                ans = nh3ds_closing ? '\033' : (char) nh3ds_dir_key(down);
                 break;
             } else if (setup
                        && (down & (KEY_A | KEY_START | KEY_Y | KEY_B))) {
@@ -2957,7 +3002,7 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
                 }
             }
         }
-        if (oldgame && ans != 'n') /* half a minute with ten levels */
+        if (oldgame && ans != 'n')
             nh3ds_msg_add("Please wait...");
         nh3ds_full_redraw();
         rint = ans;
@@ -3103,7 +3148,7 @@ nh3ds_cleanup(void)
     for (;;) {
         u32 kdown;
 
-        if (!aptMainLoop())
+        if (nh3ds_closing || !aptMainLoop())
             break; /* the system wants us gone: skip the wait (exit()
                     * here would re-enter atexit, which is undefined) */
         hidScanInput();

@@ -17,6 +17,9 @@
  *   - creat -> open(O_WRONLY|O_CREAT|O_TRUNC): used by getlock().
  *   - rename(): replaces a file that exists, as it does elsewhere; the
  *     console's file system refuses that.
+ *   - read/lseek/close: read() reads ahead; without that each field of a
+ *     level or save file is a request to the SD card.
+ *   - abort(): ends in exit(), for the sake of the hold-on-exit screen.
  *   - error(): the port's fatal-error routine (unix normally gets it
  *     from sys/share/unixtty.c, which needs termios and can't be
  *     linked here); mirrors the unixtty.c behavior using the shim
@@ -109,6 +112,78 @@ fcntl(int fd, int cmd, ...)
     }
 }
 
+/* The game reads its level and save files one field at a time, and every
+ * plain read() is a request to the SD card: thousands of them, or more than
+ * two seconds, for one level.  So get a larger piece and hand it out.  There
+ * is one buffer, for the file that was read last.  stdio has buffers of its
+ * own and calls _read_r() and _close_r(), not these */
+static char readbuf[32 * 1024];
+static int readbuf_fd = -1;
+static size_t readbuf_pos, readbuf_len; /* handed out so far, and all of it */
+
+/* give the buffer up; a file that is still in use goes back to the position
+ * its reader has arrived at */
+static int
+readbuf_drop(void)
+{
+    int res = 0;
+
+    if (readbuf_fd >= 0 && readbuf_pos < readbuf_len
+        && _lseek_r(_REENT, readbuf_fd,
+                    (off_t) readbuf_pos - (off_t) readbuf_len, SEEK_CUR) < 0)
+        res = -1;
+    readbuf_fd = -1;
+    readbuf_pos = readbuf_len = 0;
+    return res;
+}
+
+ssize_t
+read(int fd, void *buf, size_t len)
+{
+    char *dest = (char *) buf;
+    size_t n, done = 0;
+    ssize_t got;
+
+    if (fd != readbuf_fd) {
+        (void) readbuf_drop();
+        readbuf_fd = fd;
+    }
+    while (done < len) {
+        if (readbuf_pos == readbuf_len) {
+            readbuf_pos = readbuf_len = 0;
+            got = _read_r(_REENT, fd, readbuf, sizeof readbuf);
+            if (got <= 0) /* the end of the file, or an error */
+                return done ? (ssize_t) done : got;
+            readbuf_len = (size_t) got;
+        }
+        n = readbuf_len - readbuf_pos;
+        if (n > len - done)
+            n = len - done;
+        (void) memcpy(dest + done, readbuf + readbuf_pos, n);
+        readbuf_pos += n;
+        done += n;
+    }
+    return (ssize_t) done;
+}
+
+off_t
+lseek(int fd, off_t offset, int whence)
+{
+    if (fd == readbuf_fd && readbuf_drop() < 0)
+        return (off_t) -1;
+    return _lseek_r(_REENT, fd, offset, whence);
+}
+
+int
+close(int fd)
+{
+    if (fd == readbuf_fd) {
+        readbuf_fd = -1; /* its position doesn't matter any more */
+        readbuf_pos = readbuf_len = 0;
+    }
+    return _close_r(_REENT, fd);
+}
+
 #define OK_SUFFIX ".ok"
 
 /* The game writes its files as "<name>.new" and renames them when they are
@@ -180,6 +255,47 @@ nh3ds_finish_files(const char *dir)
     } while (found);
 }
 
+/* for eraseoldlocks(): remove the level files of the game in gl.lock, but
+ * not its #0.  Trying all 513 names takes ten seconds, so look which ones
+ * are there.  Upper and lower case are the same to the console's file
+ * system, but only for the letters of ASCII is it certain that strncmpi()
+ * agrees with it: with others in the name, try them all */
+void
+nh3ds_erase_levels(void)
+{
+    boolean there[MAXDUNGEON * MAXLEVEL + 2], all = FALSE;
+    struct dirent *e;
+    const char *s;
+    DIR *d;
+    int i;
+    size_t len;
+
+    set_levelfile_name(gl.lock, 0);
+    len = strlen(gl.lock) - 1; /* without the 0 */
+    for (s = gl.lock; *s; ++s)
+        if ((*s & 0x80) != 0)
+            all = TRUE;
+    if ((d = opendir(".")) == 0)
+        all = TRUE;
+    for (i = 0; i < SIZE(there); ++i)
+        there[i] = all;
+    while (d && (e = readdir(d)) != 0) {
+        if (strncmpi(e->d_name, gl.lock, (int) len))
+            continue;
+        for (i = 0, s = e->d_name + len; digit(*s) && i < SIZE(there); ++s)
+            i = 10 * i + (*s - '0');
+        if (!*s && i < SIZE(there))
+            there[i] = TRUE;
+    }
+    if (d)
+        (void) closedir(d);
+    for (i = 1; i < SIZE(there); ++i)
+        if (there[i]) {
+            set_levelfile_name(gl.lock, i);
+            (void) unlink(fqname(gl.lock, LEVELPREFIX, 0));
+        }
+}
+
 /* ----------------------------------------------------------------------*/
 /* process bits that cannot exist on the 3DS                              */
 /* ----------------------------------------------------------------------*/
@@ -241,6 +357,21 @@ error(const char *s, ...)
      * the instant control returns to the Homebrew Menu */
     raw_print(buf);
     exit(EXIT_FAILURE);
+}
+
+/* panic() comes here in wizard mode, and always when it is called again
+ * while it runs.  The library's abort() skips the atexit() handlers, and
+ * with them the screen that holds the last message until it has been read */
+void
+abort(void)
+{
+    static boolean again = FALSE;
+
+    if (!again) {
+        again = TRUE;
+        exit(EXIT_FAILURE);
+    }
+    _exit(EXIT_FAILURE);
 }
 
 void

@@ -26,6 +26,10 @@ extern void linux_mapon(void);
 extern void linux_mapoff(void);
 #endif
 
+#ifdef CROSS_TO_3DS
+extern void nh3ds_erase_levels(void); /* nh3dslib.c */
+#endif
+
 #ifndef NHSTDC
 extern int errno;
 #endif
@@ -84,7 +88,9 @@ veryold(int fd)
 static int
 eraseoldlocks(void)
 {
+#ifndef CROSS_TO_3DS
     int i;
+#endif
 
 #if defined(HANGUPHANDLING)
     program_state.preserve_locks = 0; /* not required but shows intent */
@@ -93,11 +99,15 @@ eraseoldlocks(void)
      * that sets astral_level, needed for maxledgerno()) up
      */
 #endif
+#ifdef CROSS_TO_3DS
+    nh3ds_erase_levels(); /* removing a file that isn't there is slow */
+#else
     for (i = 1; i <= MAXDUNGEON * MAXLEVEL + 1; i++) {
         /* try to remove all */
         set_levelfile_name(gl.lock, i);
         (void) unlink(fqname(gl.lock, LEVELPREFIX, 0));
     }
+#endif
     set_levelfile_name(gl.lock, 0);
     if (unlink(fqname(gl.lock, LEVELPREFIX, 0)))
         return 0; /* cannot remove it */
