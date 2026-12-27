@@ -967,11 +967,15 @@ peffect_water(struct obj *otmp)
             pline("This burns like %s!", hliquid("acid"));
             exercise(A_CON, FALSE);
             if (ismnum(u.ulycn)) {
+                boolean in_beast_form = (gy.youmonst.data
+                                         == &mons[u.ulycn]);
+
                 Your("affinity to %s disappears!",
                      makeplural(mons[u.ulycn].pmnames[NEUTRAL]));
-                if (gy.youmonst.data == &mons[u.ulycn])
+                /* cure lycanthropy first: you_unwere() asks about it */
+                set_ulycn(NON_PM);
+                if (in_beast_form)
                     you_unwere(FALSE);
-                set_ulycn(NON_PM); /* cure lycanthropy */
             }
             losehp(Maybe_Adjust_Phys(d(dice, 6), STRANGE_OBJECT),
                    "potion of holy water",

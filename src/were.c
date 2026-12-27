@@ -262,8 +262,10 @@ you_unwere(boolean purify)
         You_feel("purified.");
         set_ulycn(NON_PM); /* cure lycanthropy */
     }
+    /* the beast's instincts hold on to its shape next to a threat, but only
+       as long as there is lycanthropy; once cured you change back anyway */
     if (!Unchanging && is_were(gy.youmonst.data)
-        && !monster_nearby()
+        && (!ismnum(u.ulycn) || !monster_nearby())
         && (!controllable_poly
             || !paranoid_query(ParanoidWerechange, "Remain in beast form?")))
         rehumanize();
