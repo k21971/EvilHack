@@ -16,6 +16,7 @@
 int dotcnt, dotrow; /* also used in restore */
 #endif
 
+staticfn boolean ending_anyway(void);
 staticfn void savelevchn(NHFILE *);
 staticfn void savelevl(NHFILE *);
 staticfn void savedamage(NHFILE *);
@@ -71,6 +72,17 @@ dosave(void)
     return ECMD_OK;
 }
 
+/* will the program end after dosave0(), whether there is a save or not? */
+staticfn boolean
+ending_anyway(void)
+{
+#if defined(HANGUPHANDLING)
+    if (program_state.done_hup)
+        return TRUE;
+#endif
+    return (boolean) (program_state.panicking != 0);
+}
+
 /* returns 1 if save successful */
 int
 dosave0(void)
@@ -112,6 +124,17 @@ dosave0(void)
         set_savefile_name(TRUE);
     if (!program_state.something_worth_saving || !gs.SAVEF[0])
         goto done;
+    /* a save made in the tutorial would be without the hero's own things;
+       when the game ends here, the checkpoint from before the tutorial has
+       them, and it is kept (at 'done' below) for the next start to recover */
+    if (tutorial_active()) {
+        if (!program_state.panicking)
+            HUP pline("The tutorial can't be saved.");
+        /* with checkpointing off there is only the pid in #0 */
+        if (!gh.havestate && ending_anyway())
+            program_state.something_worth_saving = 0;
+        goto done;
+    }
 
     fq_save = fqname(gs.SAVEF, SAVEPREFIX, 1); /* level files take 0 */
 #ifndef NO_SIGNAL
@@ -250,21 +273,16 @@ dosave0(void)
         HUP pline("Cannot complete the save file.%s",
                   flags.ins_chkpt
                   ? "  Your game can be recovered from its level files." : "");
-#if defined(HANGUPHANDLING)
         program_state.preserve_locks = 1;
-#endif
     }
     /* this should probably come sooner... */
     program_state.something_worth_saving = 0;
     res = 1;
 
  done:
-#if defined(HANGUPHANDLING)
     /* the program ends without a save file: leave the level files */
-    if (!res && program_state.something_worth_saving
-        && (program_state.done_hup || program_state.panicking))
+    if (!res && program_state.something_worth_saving && ending_anyway())
         program_state.preserve_locks = 1;
-#endif
     notice_mon_on();
     program_state.saving--;
     return res;

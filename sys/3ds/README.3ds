@@ -40,8 +40,9 @@ such as ! or ", . for everything, - for nothing, @ to turn the marks
 around, : to search.  Colors from MENUCOLOR lines in .evilhackrc are
 shown.  B in the menus for role and race ends the program.
 
-Closing the game in the HOME menu or with the power button saves it, but
-not in the tutorial.
+Closing the game in the HOME menu or with the power button saves it.  The
+tutorial isn't saved: the next start finds the game as it was before it and
+asks what to do, as below.
 
 If a game is cut off -- a dead battery, or a crash -- start EvilHack again
 and give the same name.  It finds the old game and asks what to do: A

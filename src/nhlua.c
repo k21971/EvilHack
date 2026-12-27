@@ -1717,7 +1717,9 @@ nhl_callback(lua_State *L)
  *   object discoveries,
  *   monster generation and vanquished statistics.
  * NOTE: wouldn't work after restore if game has been saved, so the
- * #save command ('S') is disabled during the tutorial.
+ * #save command ('S') is disabled during the tutorial, and neither
+ * dosave0() nor save_currentstate() writes anything then; see
+ * tutorial_active().
  */
 /* gamestate(); -- save state */
 /* gamestate(true); -- restore state */
@@ -1789,6 +1791,7 @@ nhl_gamestate(lua_State *L)
            over u, after the kit is re-seated, when the tutorial ends */
         gg.gmst_ubak = (genericptr_t) alloc(sizeof u);
         (void) memcpy(gg.gmst_ubak, (genericptr_t) &u, sizeof u);
+        gg.gmst_stored = TRUE; /* from here on nothing may be saved */
         while ((otmp = gi.invent) != NULL) {
             wornmask = otmp->owornmask;
             setnotworn(otmp);
@@ -1807,7 +1810,6 @@ nhl_gamestate(lua_State *L)
                       sizeof svm.mvitals);
         (void) memcpy(gg.gmst_spl_book, svs.spl_book, sizeof svs.spl_book);
         (void) memset(svs.spl_book, 0, sizeof(svs.spl_book));
-        gg.gmst_stored = TRUE;
     } else {
         impossible("nhl_gamestate: inconsistent state (%s vs %s)",
                    reststate ? "restore" : "save",
@@ -1846,6 +1848,14 @@ free_tutorial(void)
         free(gg.gmst_disco), gg.gmst_disco = NULL;
     if (gg.gmst_mvitals)
         free(gg.gmst_mvitals), gg.gmst_mvitals = NULL;
+}
+
+/* is the hero in the tutorial, or on the way in, with the things and the
+   state to come back to already put away by nhl_gamestate()? */
+boolean
+tutorial_active(void)
+{
+    return (boolean) (gg.gmst_stored || In_tutorial(&u.uz));
 }
 
 /* called from gotolevel(do.c) */

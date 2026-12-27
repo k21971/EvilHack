@@ -882,10 +882,8 @@ clearlocks(void)
 {
     int x;
 
-#ifdef HANGUPHANDLING
     if (program_state.preserve_locks)
         return;
-#endif
 #ifndef NO_SIGNAL
     (void) signal(SIGINT, SIG_IGN);
 #if defined(UNIX) || defined(VMS)

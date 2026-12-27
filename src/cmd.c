@@ -5642,12 +5642,10 @@ end_of_input(void)
     program_state.something_worth_saving = 0; /* don't save */
 #endif
 
-    if (In_tutorial(&u.uz))
-        program_state.something_worth_saving = 0; /* don't save in tutorial */
-
 #ifndef SAFERHANGUP
     if (!program_state.done_hup++)
 #endif
+        /* in the tutorial this doesn't save but keeps the last checkpoint */
         if (program_state.something_worth_saving)
             (void) dosave0();
     if (soundprocs.sound_exit_nhsound)

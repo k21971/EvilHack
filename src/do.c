@@ -1667,8 +1667,10 @@ do_idlecheckpoint(void)
     struct monst *mtmp;
 
     /* no checkpoint in the middle of a level change: followers are on
-       neither level then, and it ends with a checkpoint of its own */
-    if (program_state.changing_level)
+       neither level then, and it ends with a checkpoint of its own; nor
+       when one is about to happen, or a recovered hero would set out on it
+       without what was arranged for it (such as leaving the pets behind) */
+    if (program_state.changing_level || u.utotype)
         return;
 
     /* no checkpoint while a death is in progress (an idle --More--
@@ -1700,6 +1702,11 @@ save_currentstate(void)
     if (!program_state.something_worth_saving
         || program_state.in_self_recover
         || program_state.in_checkpoint)
+        return;
+    /* the hero's own things are put away and wouldn't be in it; leaving the
+       tutorial brings back the hero who went in, and so does the checkpoint
+       from before that, as long as it stays the last one */
+    if (tutorial_active())
         return;
 
     program_state.in_checkpoint++;
@@ -2009,8 +2016,13 @@ goto_level(
         buried_ball_to_punishment(); /* (before we save/leave old level) */
 
     nhfp = currentlevel_rewrite();
-    if (!nhfp)
+    if (!nhfp) {
+        /* not going to the tutorial after all: give the hero's things back,
+           nothing could be saved without them */
+        if (tutorial_active() && !In_tutorial(&u.uz))
+            tutorial(FALSE);
         return;
+    }
     program_state.changing_level = 1;
 
     /* discard context which applies to the level we're leaving;
@@ -2091,13 +2103,18 @@ goto_level(
         close_nhfile(nhfp); /* there is nothing in it */
         /* discard unreachable levels; keep #0. The files themselves stay
            until the next checkpoint, below, has been put in place: should
-           the game be cut off before that, #0 still refers to them */
-        for (l_idx = maxledgerno(); l_idx > 0; --l_idx)
-            if ((!leaving_tutorial || ledger_to_dnum(l_idx) == tutorial_dnum)
-                && (svl.level_info[l_idx].flags & LFILE_EXISTS)) {
+           the game be cut off before that, #0 still refers to them. Not to
+           the tutorial's, there is no checkpoint in there */
+        for (l_idx = maxledgerno(); l_idx > 0; --l_idx) {
+            if (!(svl.level_info[l_idx].flags & LFILE_EXISTS))
+                continue;
+            if (!leaving_tutorial) {
                 svl.level_info[l_idx].flags &= ~LFILE_EXISTS;
                 svl.level_info[l_idx].flags |= LFILE_OBSOLETE;
+            } else if (ledger_to_dnum(l_idx) == tutorial_dnum) {
+                delete_levelfile(l_idx);
             }
+        }
         /* mark #overview data for all dungeon branches as uninteresting */
         for (l_idx = 0; l_idx < svn.n_dgns; ++l_idx)
             if (!leaving_tutorial || l_idx == tutorial_dnum)

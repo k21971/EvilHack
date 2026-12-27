@@ -2521,6 +2521,7 @@ extern int get_table_option(lua_State *, const char *, const char *,
 /* extern int str_lines_max_width(const char *); */
 extern void nhl_pushhooked_open_table(lua_State *L) NONNULLARG1;
 extern void free_tutorial(void);
+extern boolean tutorial_active(void);
 extern void tutorial(boolean);
 #endif /* !CROSSCOMPILE || CROSSCOMPILE_TARGET */
 #endif /* not __cplusplus */

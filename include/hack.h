@@ -885,8 +885,8 @@ struct sinfo {
                                  * -- no more screen output */
     int hup_finishing;          /* finishing what the hero was doing before
                                  * the hangup save; messages are kept */
-    int preserve_locks;         /* don't remove level files prior to exit */
 #endif
+    int preserve_locks;         /* don't remove level files prior to exit */
     int something_worth_saving; /* in case of panic */
     int in_newgame;             /* newgame() has set the hero up and is
                                  * showing the opening screen */
