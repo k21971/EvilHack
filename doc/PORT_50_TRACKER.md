@@ -21,8 +21,17 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 433: Phase 4 six, 5 two, 6 three,
+- Open rows by phase after session 434: Phase 4 six, 5 three, 6 two,
   7 five
+- Session 434 (2026-12-27), THE FUZZER ON 1.0.0: the script runs this
+  branch now, with `--asan` a sanitizer install of its own, and curses has
+  no prompt left that waits for a real key (BUG-3938, 3939). For players
+  the popup prompts take ESC at once and survive a resize. Found beside it
+  through TNNT's notes: using up unpaid eggs or trap kit parts crashed the
+  game with perm_invent on (3940, 3941). Sanitizer builds stop at the first
+  error. The Phase 4 hook row and the Phase 6 harness row closed, two LOW
+  minted. One round of rulings, one plan, one reviewer in two passes, two
+  testers. The campaign itself is the maintainer's to start
 - Session 433 (2026-12-27), GAMES CUT OFF AT THE VERY START: a game that
   died on level 1, or was hung up at the welcome text, went on without
   its magic chest and with monsters coming faster from turn 1 on
@@ -51535,7 +51544,30 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       LANDED 2026-10-21 (session 250, BUG-2490); BUG-579 re-checked
       (mount / dismount refresh Y at once). The narrow-sidebar
       overlay is a Phase 2 LOW row.
-- [ ] Fuzzer input hook (curses_getch chokepoint) re-established.
+- [ ] LOW: curses prompts, what is left (minted 2026-12-27, session 434,
+      reviewer and testers; vanilla's too unless noted). (a) The message
+      window's prompt draws each byte of a UTF-8 character by itself, so
+      "é" shows as M-) (by reading, and seen in a small curses program).
+      What is stored is right. (b) After a resize with a popup
+      open the status lines stay blank until it closes (SEEN). (c) With
+      popup_dialog the old text isn't offered for editing, as it is in the
+      message window: #annotate (SEEN). (d) The reads in the PDCurses arms
+      have no keypad(), so Delete and a resize don't arrive in a popup on
+      Windows and MS-DOS (by reading). (e) The ^V list of levels uses a to
+      e twice; curses takes the first page's entry, tty the visible one's
+      (SEEN, wizard mode). (f) Not curses: an arrow stack that was used up
+      from the quiver stays "(in quiver)" on the bill and in "You paid
+      for" (SEEN). (g) Not curses, EvilHack's own, no way to it known:
+      doforging() lowers both counts before it deletes the first object,
+      the fault of BUG-3941, but no shop has a forge.
+- [x] Fuzzer input hook (curses_getch chokepoint) re-established.
+      CLOSED 2026-12-27 (session 434, BUG-3938 and 3939, 04a3cbf92).
+      The popup has its own key loop (0.9.3's way, not the don't-toggle
+      list), with an ERR arm. There were three more reads past the hook:
+      the <TAB> of an alert, which the server's sysconf sets, so
+      popup_dialog wasn't even needed for a hang; the <return> after a raw
+      message; and 10 ms after each ESC. SEEN with the flag set in gdb for
+      one prompt: the old build waits, the new one goes on in 1 ms.
       SWEEP NOTE (2026-08-26, features-coverage sweep): the
       chokepoint itself is upstream-provided (curses_getch
       debug_fuzzer/randomkey arm live in win/curses/cursmisc.c via
@@ -51701,6 +51733,15 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       63e670b40): SEEN before (3 lumps, then 2, then 1) and after (3 stay
       3, in the quiver too). Left as upstream's: each cancel moves the
       next free inventory letter on by one.
+- [ ] LOW, needs a ruling: a cure for lycanthropy leaves you in beast form
+      while a hostile is beside you (minted 2026-12-27, session 434; TNNT's
+      V6, a player's report there; vanilla 5.0's since e93f0dedb, and
+      0.9.3's, which has the same line since BUG-974). you_unwere() doesn't
+      call rehumanize() while monster_nearby(), also when prayer, holy water
+      or a sprig of wolfsbane has just taken the lycanthropy away: "You feel
+      purified." and you stay a wererat for up to 1,000 turns. The test was
+      meant for the change that the timer brings. By reading here, SEEN in
+      TNNT. Fix: `(purify || !monster_nearby())`.
 - [ ] LOW: long worms and gas clouds, and one line of text (minted
       2026-12-26, session 427, reviewer and tester T3; vanilla's too).
       (a) A worm is put on a cloud's list by any segment when the cloud is
@@ -53122,7 +53163,20 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       dereference). The first is ours (guard the definition with
       !SFCTOOL); the second is vanilla 5.0 (upstream candidate).
       LOW (optional tool).
-- [ ] Fuzzer harness re-target (paths, randomkey hook)
+- [x] Fuzzer harness re-target (paths, randomkey hook)
+      CLOSED 2026-12-27 (session 434). RULED: 1.0.0 only, under the same
+      file name (not taken: both, with a switch); the sanitizer build in a
+      directory of its own (not taken: in place of the normal install).
+      `/root/fuzz-evilhack.sh` v6, with fuzz-tnnt.sh's 5.0 names and
+      start-up order. It isn't in this repository; the notes backup has it
+      since this day, 0.9.3's version in its history. `--asan` runs
+      `/usr/games/lib/evilhack50asan`, built from the worktree
+      `/home/build/evilhack50-asan`; `--help` prints the lines. Its logs
+      name the sanitizer, hold its report and show the game's own frame;
+      the old script's label for ASan could never come up. Tested with
+      ordinary games: #panic, two signals, a use after free, an overflow
+      and a bad pointer each gave a complete log. The script itself was not
+      run: that is the maintainer's.
 - [x] LOW: branding follow-up - DONE 2026-12-22 (session 405,
       BUG-3698, 09227c89b). RULED: every line about this game
       says EvilHack; the licence text, the rest of the history,
@@ -53207,6 +53261,11 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
 
 - [ ] Build matrix; Lua test harness (test/) wired in
 - [ ] Long ASan/UBSan fuzzer campaign
+      READY 2026-12-27 (session 434): `/root/fuzz-evilhack.sh --asan`, tty
+      as `~/.evilhackrc` stands, curses with OPTIONS=windowtype:curses in
+      it. Started by the maintainer only. Both sanitizers together: 20
+      minutes of ordinary play in curses and tty, some fifteen levels, no
+      report.
 - [ ] sfctool/sfexpasc save-format inspection pass
 - [ ] Scripted wizmode walkthrough of every special level
 - [x] EvilHack-only docs carried over (checked 2026-12-25, session 420:
@@ -53217,6 +53276,8 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       man pages die with the level compiler
 - [ ] v1.0.0 hard cutover per plan §9 (archive saves+bones, keep
       0.9.x binary offline, announce)
+      RIDER (2026-12-27, session 434): GAME_DIR_NORMAL near the top of
+      `/root/fuzz-evilhack.sh` goes to evilhackdir with HACKDIR.
 
 ## Upstream-reportable fixes (send as format-patch, never edit their tree)
 
@@ -53879,6 +53940,9 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-27 | A game cut off in the tutorial and recovered leaves it without the starting kit: nhl_gamestate() keeps it in memory only (session 432; SEEN on the branch; the same at 63e670b40, by reading; BUG-3935). Fix: no checkpoint in the tutorial, the one from before it is the right one (needs the ".new" files of BUG-3933 to be exact) | fixed on the branch (5dfb73567); not sent; triage pending; no patch cut |
 | 2026-12-27 | A game killed on level 1 before the first level change, or hung up at the welcome text, goes on without what moveloop_preamble() sets for a new game after newgame()'s checkpoint: set_wear()'s effects, seer_turn, the first move, "just picked up" (session 433; SEEN on the branch; the same at 8e39eb155, by reading; BUG-3936; the magic chest and the spawn clock are ours). Fix: do that part in newgame() | fixed on the branch (a5d9a9e22); not sent; triage pending; no patch cut |
 | 2026-12-27 | LOSES GAMES: a hangup in the tutorial throws the character away, on purpose ("don't save in tutorial"); a panic there or Qt's "Save and exit" writes a save without the starting kit (session 433; SEEN on the branch's old build, Qt's by calling dosave0(); the same at 8e39eb155, by reading; BUG-3937). Fix: dosave0() refuses in the tutorial and keeps the checkpoint. A matter of taste for the hangup | fixed on the branch (5dfb73567); not sent; triage pending; no patch cut |
+| 2026-12-27 | CRASH in normal play: SIGFPE when a whole stack of unpaid eggs hatches in the pack with perm_invent on. hatch_egg() lowers quan to 0, then learn_egg_type() and useup() -> useupall() -> setnotworn() redraw the inventory, and doname_base() divides the price by quan (4fae45220, 2026-03-18) (session 434; SEEN on the branch and by TNNT, also on us.hardfought.org; the same at 8e39eb155, by reading; no report found there; BUG-3940). Fix: lower the count only when eggs are left, else useupall(). TNNT's draft (tnnt/.claude/upstream/v7-hatch-egg-quan0.patch) defers only learn_egg_type(): not enough, don't send it as it is | fixed on the branch (af7e35cd1); not sent; triage pending; no patch cut |
+| 2026-12-27 | curses with popup_dialog: text prompts are read by wgetnstr(). ESC needs Enter, arrows go in as text, an empty answer is asked again ten times, a resize takes the half-typed text as the answer, and the debug fuzzer hangs (session 434; SEEN on the branch; the same at 8e39eb155, by reading; no report found there; BUG-3938). Fix: a key loop on curses_read_char(), as in curses_message_win_getline() | fixed on the branch (04a3cbf92); not sent; triage pending; no patch cut |
+| 2026-12-27 | curses under the debug fuzzer: curses_wait_synch() waits on stdin after a raw_print(), and each ESC costs 10 ms in parse_escape_sequence() (session 434; by reading, the same at 8e39eb155; BUG-3939) | fixed on the branch (04a3cbf92); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -54705,6 +54769,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-27 | The 3DS front end (Phase 4 session 431, "resume phase 4 please"; AskUserQuestion x2 with five questions, every recommendation taken; two plans, both approved with the test games). (0) START: tree clean and pushed at 294ea694a, CI green, installed binary df498eb8, upstream 63e670b40 unchanged, GitHub #186 only. The pick was ruled in session 430. (1) PART 1, files and endings, no question: b58aa3bd6. (2) RULED for part 2: long lines in a small 5x8 font of 80 columns (not taken: the large font wrapped; small for help only); one keyboard for prompts and play (not taken: keep both and add a row of digits); then, after a look at the drawing, with weak eyes and big fingers in mind: Y switches the font and nh3ds.cfg keeps it (not taken: options screen only; not remembered), the small font comes first (not taken: the large), keys of 32 x 32 pixels (not taken: 32 x 24). (3) SESSION CALLS, reported: closing during a long command saves at once, but a sleep or a prayer runs its course; the tutorial isn't saved, as on Unix; B or Esc in the role menus ends the program, as on tty; the inventory at the end is a list to read; entries read "a - "; a page of help ends at a blank line; B at a question stays "no" as labeled, Esc is tty's q, n, default. (4) REVIEW: part 1 PASS three times; part 2 CONDITIONAL PASS twice, then PASS twice, two small folds after it only tested. TESTS: six testers, 81 cases, one FAIL (the movement diagram on two pages, fixed), one that the emulator can't play. (5) SENDING our 3DS fixes upstream waits for the maintainer's word. LESSONS: try the lever before the brief (the emulator ignores its power key); ask which keys may answer, not only which can be typed. BUG-3924 to 3932; b58aa3bd6 and a7bdfa73c. | maintainer (2, 5, the plans); session, reported (rest) |
 | 2026-12-27 | A level change that is cut off (Phase 4 session 432, "resume phase 4"; no question asked, one plan, approved with the test games). (0) START: tree clean and pushed at a7bdfa73c, CI green on all ten, installed binary df498eb8, var/save empty, upstream 63e670b40 unchanged, GitHub #186 only. The pick was the port state's first offer, note (a) of the cut-off row. APPROVED WITH THE PLAN: on all Unix systems; the files wait as ".new" until the checkpoint is complete and are renamed in a row, #0 last; a rename that fails is a warning and a second try at the next checkpoint, not a panic; no idle checkpoint in the middle of a level change (note (i)). SESSION CALLS from the review (CONDITIONAL PASS three times, each point folded or in the row; the last fold, the name of a suffix, was tested, not read again): obsolete levels go when the new #0 is in place, not whatever became of it; a damaged #0 with a level number that can't be is refused; the 3DS sets the old file aside (".ehprev") in place of marking the new one (".ok"), so that a failed rename loses neither; not ".old", which players use for copies of their own. LEFT AS IT IS, said in the plan: a kill between the last two renames mixes the files; ports that write in place keep the fault. TESTS: scripts in doc/claude/killkit/s432/, which count the things in the game's memory: 9 cut points and 20 endings, failures and ordinary games on the new build and again under ASan and UBSan, all but one of them on the old build too, and a curses build left idle for 12 s in an arrival. In the emulator 21 timed cuts on the new build and 9 on the old (8 of them mixed): every cut before the first rename gave the old state, every one after the last the new; the renames themselves take 33 ms, and a cut there mixes (the row has it). Times unchanged: known level 0.35 s, save 0.31, restore 0.73. LESSONS: a second key for a question that tty leaves on the screen moved the hero, and a dog lost that way looked like the game's fault at first; twelve clean runs didn't explain it, reading the turn counter did. BUG-3933 and 3934 (3935 open); 7c4c7d671. | maintainer (the plan); session, reported (rest) |
 | 2026-12-27 | Games cut off at the very start (Phase 4 session 433, "resume phase 4"; one round of two rulings, one plan, approved with the test games). (0) START: tree clean and pushed at fff4593bf, CI green on all ten, installed binary d90d20e5, var/save empty, GitHub #186 only. Upstream has two commits past our base (8e39eb155, #wizthrowranges, wizard mode only): the hold stands. The pick was the port state's first two offers. RULED: after a cut in the tutorial the start of the real game (not taken: back in the tutorial with the kit in the checkpoint; a new game); a hangup, a panic and a close button there the same (not taken: only panic and Qt; leave all). FOUND while reading for it: the checkpoint in question was written before the game was set up, so every game cut off on level 1 lost its magic chest and its spawn clock. It came first in the plan. SESSION CALLS from the review (CONDITIONAL PASS, then PASS): a second checkpoint before the tutorial question, the tutorial's files go at once, the kit comes back if the way in fails, preserve_locks on every port; the rest is notes (j) to (m) of the cut-off row. WRONG IN THE PLAN: "level 1's file still matches #0" on ports that write in place; not for a Convict's ball, note (j). TESTS: scripts in doc/claude/killkit/s433/, before and after and under ASan and UBSan; an IDLECHECKPOINT build; the 3DS in the emulator and Qt under Xvfb by hand; X11, Qt, MS-DOS, Amiga, Atari, 3DS and both classic Mac builds compile. Installed: d27e422c. Not run: Windows and macOS (CI only), the ports of note (j). LESSONS: in the archive. BUG-3923, 3935 to 3937; a5d9a9e22, 5dfb73567, 1765a8e9a. | maintainer (the two rulings, the plan); session, reported (rest) |
+| 2026-12-27 | The fuzzer on 1.0.0 (session 434, "what's left to do with all phases?", then "yes please" to the fuzzer; AskUserQuestion x1 with three questions; one plan, approved with the test games). (0) START: tree clean and pushed at 72478964f, CI green on all ten, installed binary d27e422c, var/save empty, upstream 8e39eb155 (held), GitHub #186 only. (1) RULED, the first two as recommended: the script runs 1.0.0 ONLY, same name (not taken: both with a switch); the sanitizer build in ITS OWN DIRECTORY (not taken: in place of evilhack50dir; not now); the fuzzer flag MAY be set in gdb for one prompt at a time in a scratch game (not taken: only in the maintainer's run). The maintainer pointed to fuzz-tnnt.sh. (2) IN THE PLAN, approved as written: 0.9.3's own key loop for the popup, not popup_dialog on the don't-toggle list; the egg crash of TNNT's V7 beside it; TNNT's stop at the first error; V6 as a row. (3) REVIEW: FAIL, then PASS. The plan's egg fix (TNNT's) moved the crash one call on; the trap kit was its sibling. (4) SESSION CALLS, reported: detect_leaks=0; the count in the window after an unseen partial hatch; forging and the PDCurses keypad on record only. (5) TESTS: three batteries, 30 legs; no FAIL in the game, two in the script's log (the ASan label could never fire, UBSan's message was missing), fixed and shown again on four planted faults. The script was not run. Installed at d9c117527: 3a815988 in evilhack50dir, the sanitizer build in evilhack50asan. LESSONS: in the archive. BUG-3938 to 3941; 04a3cbf92, af7e35cd1, d9c117527. | maintainer (1, the plan); session, reported (rest) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
