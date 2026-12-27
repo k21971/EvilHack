@@ -211,7 +211,8 @@ extern void curses_status_update(int, genericptr_t, int, int, int,
 
 extern void curs_purge_perminv_data(boolean);
 extern void curs_update_invt(int);
-extern void curs_add_invt(int, char, attr_t, int, const char *);
+extern void curs_add_invt(int, char, attr_t, int, const glyph_info *,
+                          const char *);
 
 /* cursinit.c */
 

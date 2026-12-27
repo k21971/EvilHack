@@ -1349,14 +1349,38 @@ toggle_menu_attr(boolean on, int color, int attr)
     }
 }
 
+/* does 'menu_objsyms' want objects' symbols in the entries of this menu?
+   two of its choices want them only when the menu has no headers, and a
+   prompt or the inventory weight line counts as one here */
+static boolean
+menu_shows_objsyms(struct WinDesc *cw)
+{
+    tty_menu_item *curr;
+
+    if (!iflags.use_menu_glyphs)
+        return FALSE;
+    if ((iflags.menuobjsyms & 4) != 0)
+        for (curr = cw->mlist; curr; curr = curr->next)
+            if (curr->identifier.a_void == 0)
+                return FALSE;
+    return TRUE;
+}
+
+/* is a symbol drawn in front of this entry? */
+static boolean
+has_objsym(tty_menu_item *item, boolean show_obj_syms)
+{
+    return (show_obj_syms && item->identifier.a_void != 0
+            && item->glyphinfo.glyph != NO_GLYPH);
+}
+
 static void
 process_menu_window(winid window, struct WinDesc *cw)
 {
     tty_menu_item *page_start, *page_end, *curr;
     long count;
     int n, attr_n, curr_page, page_lines, resp_len, previous_page_lines;
-    boolean finished, counting, reset_count, show_obj_syms,
-            only_if_no_headers = (iflags.menuobjsyms & 4) != 0;
+    boolean finished, counting, reset_count, show_obj_syms;
     char *cp, *rp, resp[QBUFSZ], gacc[QBUFSZ], *msave, *morestr, really_morc;
     boolean explicit_choice; /* the key is a menu entry's own letter */
 #define MENU_EXPLICIT_CHOICE 0x7f /* pseudo menu manipulation char */
@@ -1405,14 +1429,7 @@ process_menu_window(winid window, struct WinDesc *cw)
     }
     resp_len = 0; /* lint suppression */
 
-    show_obj_syms = iflags.use_menu_glyphs;
-    if (only_if_no_headers) {
-        for (curr = cw->mlist; curr; curr = curr->next)
-            if (curr->identifier.a_void == 0) {
-                show_obj_syms = FALSE;
-                break;
-            }
-    }
+    show_obj_syms = menu_shows_objsyms(cw);
 
     /* loop until finished */
     while (!finished) {
@@ -1494,18 +1511,10 @@ process_menu_window(winid window, struct WinDesc *cw)
                          ttyDisplay->curx++,
 #endif
                          cp++, n++) {
-                        if (n == attr_n && (color != NO_COLOR
-                                            || attr != ATR_NONE))
-                            toggle_menu_attr(TRUE, color, attr);
-                        if (n == 2 && curr->identifier.a_void != 0
-                            && curr->selected) {
-                            char c = (curr->count == -1L) ? '*' : '#';
-
-                            /* all selected: '*' vs count selected: '#' */
-                            (void) putchar(c);
-                        } else if (n == 2 && curr->identifier.a_void != 0
-                                   && show_obj_syms
-                                   && curr->glyphinfo.glyph != NO_GLYPH) {
+                        /* the object's symbol goes in front of its name, in
+                           a column of its own: set_item_state() writes over
+                           the selection mark */
+                        if (n == 4 && has_objsym(curr, show_obj_syms)) {
                             int gcolor = glyphinfo_color(&curr->glyphinfo);
 
                             /* tty_print_glyph could be used, but is overkill
@@ -1513,6 +1522,19 @@ process_menu_window(winid window, struct WinDesc *cw)
                             toggle_menu_attr(TRUE, gcolor, ATR_NONE);
                             (void) putchar(curr->glyphinfo.ttychar);
                             toggle_menu_attr(FALSE, gcolor, ATR_NONE);
+                            ttyDisplay->curx++;
+                            (void) putchar(' ');
+                            ttyDisplay->curx++;
+                        }
+                        if (n == attr_n && (color != NO_COLOR
+                                            || attr != ATR_NONE))
+                            toggle_menu_attr(TRUE, color, attr);
+                        if (n == 2 && curr->identifier.a_void != 0
+                            && curr->selected) {
+                            char c = (curr->count == -1L) ? '+' : '#';
+
+                            /* all selected: '+' vs count selected: '#' */
+                            (void) putchar(c);
                         } else {
                             if (in_brackets && *cp == ']') {
                                 in_brackets = FALSE;
@@ -2762,9 +2784,10 @@ tty_end_menu(
     struct WinDesc *cw = 0;
     tty_menu_item *curr;
     short len;
-    int lmax, n;
+    int lmax, n, overhead;
     char menu_ch;
     int clr = NO_COLOR;
+    boolean show_obj_syms;
 
     if (window == WIN_ERR || (cw = wins[window]) == (struct WinDesc *) 0
         || cw->type != NHW_MENU) {
@@ -2823,6 +2846,7 @@ tty_end_menu(
     }
 
     cw->cols = 0;  /* cols is set when the win is initialized... (why?) */
+    show_obj_syms = menu_shows_objsyms(cw);
     menu_ch = '?'; /* lint suppression */
     for (n = 0, curr = cw->mlist; curr; n++, curr = curr->next) {
         /* set page boundaries and character accelerators */
@@ -2837,10 +2861,13 @@ tty_end_menu(
         }
 
         /* cut off any lines that are too long */
-        len = strlen(curr->str) + 2; /* extra space at beg & end */
+        overhead = 2; /* extra space at beg & end */
+        if (has_objsym(curr, show_obj_syms))
+            overhead += 2; /* symbol and space */
+        len = strlen(curr->str) + overhead;
         if (len > (int) ttyDisplay->cols) {
-            /* max(): a one-column terminal mustn't index before str[] */
-            curr->str[max((int) ttyDisplay->cols - 2, 0)] = 0;
+            /* max(): a very narrow terminal mustn't index before str[] */
+            curr->str[max((int) ttyDisplay->cols - overhead, 0)] = 0;
             len = ttyDisplay->cols;
         }
         if (len > cw->cols)

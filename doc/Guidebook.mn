@@ -4536,9 +4536,9 @@ only show symbols for entries if there are no headers;
 .PL "5\ -\ One-or-other"
 show symbols on headers, or on entries if no headers.
 .PE
-Supported by tty and curses.
+Supported by tty and curses (also in its persistent inventory).
 When setting the value, it can be specified by digit or keyword.
-The default value is \f(CRConditional\fP (4).
+The default value is \f(CREntries\fP (2).
 .lp menu_overlay
 Do not clear the screen before drawing menus, and align
 menus to the right edge of the screen. Only for the tty port.

@@ -1237,6 +1237,10 @@ menu_win_size(nhmenu *menu)
     for (menu_item_ptr = menu->entries; menu_item_ptr != NULL;
          menu_item_ptr = menu_item_ptr->next_item) {
         curentrywidth = (int) strlen(menu_item_ptr->str);
+        /* the symbol is also shown for an object that can't be picked */
+        if (menu_item_ptr->glyphinfo.glyph != NO_GLYPH
+            && menu->show_obj_syms)
+            curentrywidth += 2;
         if (menu_item_ptr->identifier.a_void == NULL) {
             if (curentrywidth > maxheaderwidth) {
                 maxheaderwidth = curentrywidth;
@@ -1244,9 +1248,6 @@ menu_win_size(nhmenu *menu)
         } else {
             /* Add space for accelerator (selector letter) */
             curentrywidth += 4;
-            if (menu_item_ptr->glyphinfo.glyph != NO_GLYPH
-                && menu->show_obj_syms)
-                curentrywidth += 2;
         }
         if (curentrywidth > maxentrywidth) {
             maxentrywidth = curentrywidth;

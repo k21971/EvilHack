@@ -272,17 +272,17 @@ struct objsymopt {
  *        b - Hawaiian shirt         b - Hawaiian shirt
  *   2:                         3:
  *        Weapons                    Weapons  (')')
- *        a ) 15 darts               a ) 15 darts
+ *        a - ) 15 darts             a - ) 15 darts
  *        Armor                      Armor    ('[')
- *        b [ Hawaiian shirt         b [ Hawaiian shirt
+ *        b - [ Hawaiian shirt       b - [ Hawaiian shirt
  *   4:                         5:
  *        Weapons                    Weapons  (')')
  *        a - 15 darts               a - 15 darts
  *        Armor                      Armor    ('[')
  *        b - Hawaiian shirt         b - Hawaiian shirt
  *   4':                        5':
- *        a ) 15 darts               a ) 15 darts
- *        b [ Hawaiian shirt         b [ Hawaiian shirt
+ *        a - ) 15 darts             a - ) 15 darts
+ *        b - [ Hawaiian shirt       b - [ Hawaiian shirt
  */
 static const struct objsymopt objsymvals[] = {
     { 0, "none",         "don't show object symbols in menus" },
@@ -2299,10 +2299,10 @@ optfn_menu_objsyms(
     char *opts, char *op)
 {
     if (req == do_init) {
-        /* set iflags.menu_objsyms to 4, "conditional"; also sets
+        /* set iflags.menu_objsyms to 2, "entries"; also sets
            iflags.menu_head_objsym to False and
            iflags.use_menu_glyphs True */
-        set_menuobjsyms_flags(4);
+        set_menuobjsyms_flags(2);
         return optn_ok;
     }
     if (req == do_set) {
@@ -6150,6 +6150,9 @@ handler_menu_objsyms(void)
             i = picklist[1].item.a_int - 1;
         set_menuobjsyms_flags(i);
         free((genericptr_t) picklist);
+        /* curses' persistent inventory shows the symbols too */
+        if (iflags.perm_invent)
+            update_inventory();
     }
     destroy_nhwindow(tmpwin);
     return optn_ok;

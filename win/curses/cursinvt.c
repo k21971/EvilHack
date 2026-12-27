@@ -27,11 +27,17 @@ struct pi_line {
     char letter;   /* inventory letter; accelerator if this was really a menu;
                     * used to distinguish item lines from header lines and for
                     * display (no selection possible) */
+    int sym;       /* the object's symbol, 0 if it isn't shown; not a copy of
+                    * the whole glyph_info, which has a pointer that can be
+                    * freed while the line is kept */
+    int symcolor;
 };
 static struct pi_line zero_pi_line;
 
 #define PERMINV_ITEM_PREFIX 4 /* " x) " inventory letter prefix */
+#define PERMINV_SYM_WIDTH 2   /* "[ " object symbol behind that */
 
+static unsigned pi_line_prefix(struct pi_line *);
 static unsigned pi_line_textwidth(struct pi_line *, unsigned);
 static unsigned pi_line_rows(struct pi_line *, unsigned);
 static unsigned pi_max_rowoffset(unsigned, unsigned);
@@ -339,10 +345,19 @@ pi_article_skip(const char *str)
     return skip;
 }
 
+/* number of columns in front of a line's text */
+static unsigned
+pi_line_prefix(struct pi_line *line)
+{
+    if (!line->letter)
+        return 0;
+    return PERMINV_ITEM_PREFIX + (line->sym ? PERMINV_SYM_WIDTH : 0);
+}
+
 static unsigned
 pi_line_textwidth(struct pi_line *line, unsigned width)
 {
-    int textwidth = (int) width - (line->letter ? PERMINV_ITEM_PREFIX : 0);
+    int textwidth = (int) width - (int) pi_line_prefix(line);
 
     return (unsigned) max(textwidth, 1);
 }
@@ -391,11 +406,19 @@ curs_add_invt(
     char accelerator, /* selector letter for items, 0 for class headers */
     attr_t attr,      /* curses attribute for headers, 0 for items */
     int clr,          /* NetHack color for headers, NO_COLOR for items */
+    const glyph_info *glyphinfo, /* the item's; no glyph for headers */
     const char *str)  /* formatted inventory item, without invlet prefix,
                        * or class header text */
 {
     unsigned idx, len;
     struct pi_line newelement, *aptr = pi.array;
+    /* 'menu_objsyms' as in menus; two of its choices want symbols only when
+       there are no headers; showing what's in use turns 'sortpack' off, but
+       has headers of its own */
+    boolean headers = (flags.sortpack
+                       || (iflags.perminv_mode & InvInUse) != 0),
+            show_sym = (iflags.use_menu_glyphs
+                        && (!(iflags.menuobjsyms & 4) || !headers));
 
     if ((unsigned) linenum > pi.allocsize) {
         pi.allocsize += PERMINV_CHUNK;
@@ -412,15 +435,22 @@ curs_add_invt(
                                * from tty-style attribute to curses one */
     newelement.color = clr;
     newelement.letter = accelerator;
+    newelement.sym = 0;
+    newelement.symcolor = NO_COLOR;
+    if (accelerator && show_sym && glyphinfo->glyph != NO_GLYPH) {
+        newelement.sym = glyphinfo->ttychar;
+        newelement.symcolor = glyphinfo_color(glyphinfo);
+    }
     aptr[pi.inuseindx++] = newelement;
 
     /* only item lines shift when the window is scrolled sideways, so a
        long letterless line (the inventory weight header, a class header)
        is cut at the window's edge rather than counted here */
     if (accelerator) {
-        /* +4: " )c " inventory letter will be inserted before invtxt;
-           invtxt's "a "/"an "/"the " prefix, if any, will be skipped */
-        len = strlen(str) + 4;
+        /* " c) " inventory letter, and perhaps the object's symbol, will be
+           inserted before invtxt; invtxt's "a "/"an "/"the " prefix, if
+           any, will be skipped */
+        len = (unsigned) strlen(str) + pi_line_prefix(&newelement);
         if (len > pi.widest)
             len -= pi_article_skip(str);
         if (len > pi.widest)
@@ -557,11 +587,23 @@ curs_show_invt(WINDOW *win)
                  * the persistent inventory window so avoid the usual
                  * highlighting of inventory letters.
                  */
-                if (!wrap || !lineoff)
+                if (!wrap || !lineoff) {
                     wprintw(win, " %c) ", accelerator);
-                else
-                    wprintw(win, "%*s", PERMINV_ITEM_PREFIX, "");
-                available_width -= PERMINV_ITEM_PREFIX;
+                    if (pi.array[lineno].sym) {
+                        curses_toggle_color_attr(win,
+                                                 pi.array[lineno].symcolor,
+                                                 NONE, ON);
+                        waddch(win, pi.array[lineno].sym);
+                        curses_toggle_color_attr(win,
+                                                 pi.array[lineno].symcolor,
+                                                 NONE, OFF);
+                        waddch(win, ' ');
+                    }
+                } else {
+                    wprintw(win, "%*s",
+                            (int) pi_line_prefix(&pi.array[lineno]), "");
+                }
+                available_width -= (int) pi_line_prefix(&pi.array[lineno]);
 
                 /*
                  * Narrow the entries to fit more of the interesting text,

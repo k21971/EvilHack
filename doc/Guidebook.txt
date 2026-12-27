@@ -3986,9 +3986,9 @@
        5 - One-or-other - show symbols on headers,  or  on  entries  if  no
                           headers.
 
-       Supported  by  tty  and  curses.   When setting the value, it can be
-       specified by digit or keyword.  The  default  value  is  Conditional
-       (4).
+       Supported  by  tty  and  curses  (also in its persistent inventory).
+       When setting the value, it can be specified  by  digit  or  keyword.
+       The default value is Entries (2).
 
      menu_overlay
        Do not clear the screen before drawing menus, and align menus to the
