@@ -101,23 +101,10 @@ moveloop_preamble(boolean resuming)
     }
 
     if (!resuming) { /* new game */
+        /* anything that a saved game has to have belongs in newgame(),
+           ahead of the first checkpoint, and not here */
         program_state.beyond_savefile_load = 1; /* for TTY_PERM_INVENT */
-        svc.context.rndencode = rnd(9000);
-        set_wear((struct obj *) 0); /* for side-effects of starting gear */
-        reset_justpicked(gi.invent);
         (void) pickup(1);      /* autopickup at initial location */
-        /* only matters if someday a character is able to start with
-           clairvoyance (wizard with cornuthaum perhaps?); without this,
-           first "random" occurrence would always kick in on turn 1 */
-        svc.context.seer_turn = (long) rnd(30);
-        /* don't make it obvious when monsters will start speeding up;
-           saved with the rest of context so the curve survives restore
-           instead of re-rolling each session */
-        svc.context.timeout_start = (long) rnd(10000) + 25000L;
-        /* give hero initial movement points; new game only--for restore,
-           pending movement points were included in the save file */
-        u.umovement = NORMAL_SPEED;
-        init_mchest();
         initrack();
     }
     disp.botlx = TRUE; /* for STATUS_HILITES */
@@ -1199,8 +1186,15 @@ moveloop(boolean resuming)
 {
     moveloop_preamble(resuming);
 
-    if (!resuming)
+    if (!resuming) {
+#ifdef INSURANCE
+        /* newgame()'s checkpoint is from before the welcome text; this one
+           has the chronicle's first entry and what the hero picked up here,
+           and there won't be another before the tutorial is over */
+        save_currentstate();
+#endif
         maybe_do_tutorial();
+    }
 
     /* process one deferred option post-tutorial */
     rcfile_only_this_option(opt_mention_decor);
@@ -1739,6 +1733,26 @@ newgame(void)
         place_object(amu, u.ux, u.uy);
         newsym(u.ux, u.uy);
     }
+
+    /* the rest of what a new game needs; it has to be there before
+       something_worth_saving is set and the first checkpoint is written,
+       below: a game that is cut off early goes on from there, and nothing
+       makes up for what it lacks */
+    svc.context.rndencode = rnd(9000);
+    set_wear((struct obj *) 0); /* for side-effects of starting gear */
+    reset_justpicked(gi.invent);
+    /* only matters if someday a character is able to start with
+       clairvoyance (wizard with cornuthaum perhaps?); without this,
+       first "random" occurrence would always kick in on turn 1 */
+    svc.context.seer_turn = (long) rnd(30);
+    /* don't make it obvious when monsters will start speeding up;
+       saved with the rest of context so the curve survives restore
+       instead of re-rolling each session */
+    svc.context.timeout_start = (long) rnd(10000) + 25000L;
+    /* give hero initial movement points; new game only--for restore,
+       pending movement points were included in the save file */
+    u.umovement = NORMAL_SPEED;
+    init_mchest();
 
     /* the status shown so far predates the worn starting gear and the
        skills (u_init_skills_discoveries()); show the real AC, MC and

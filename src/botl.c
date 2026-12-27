@@ -1837,7 +1837,7 @@ eval_notify_windowport_field(
         pc = 0;
     }
 
-    /* Temporary? hack: moveloop()'s prolog for a new game sets
+    /* Temporary? hack: newgame() sets
      * svc.context.rndencode after the status window has been init'd,
      * so $:0 has already been encoded and cached by the window
      * port.  Without this hack, gold's \G sequence won't be
