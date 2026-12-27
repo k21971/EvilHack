@@ -21,8 +21,21 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 430: Phase 4 seven, 5 three, 6 three,
+- Open rows by phase after session 432: Phase 4 six, 5 four, 6 three,
   7 five
+- Session 432 (2026-12-27), A LEVEL CHANGE THAT IS CUT OFF: the old level,
+  the new one and your pack are put in place together, so what you
+  dropped isn't doubled and your pet isn't gone (BUG-3933); an idle
+  checkpoint in the middle of a level change lost the pets (3934). A LOW
+  minted: a game cut off in the tutorial and recovered leaves it without
+  the starting kit (3935, 5.0's). One plan, one reviewer in three passes,
+  scripted cuts on Linux, one tester for the 3DS
+- Session 431 (2026-12-27), THE 3DS FRONT END: saving takes half a second
+  instead of twelve, closing the game saves it, a panic shows its reason
+  (BUG-3924 to 3926); one keyboard with every sign, menus with counts and
+  colors, 80 columns for long lists, diagonals that work, a quick
+  recovery (3927 to 3932). The LOW row closed. Two rounds of rulings, two
+  plans, two reviewers, six testers
 - Session 430 (2026-12-27), UPSTREAM CATCH-UP 11: official upstream at
   63e670b40, fifty-one commits past 5.0.1. A cancelled #rub of royal
   jelly gives the lump back (BUG-3922, the LOW row closed), and our own
@@ -49239,9 +49252,10 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       three files; a cut after the first pairs the old checkpoint with the
       newer level: what you dropped there is on the floor and in your pack,
       a pet is gone (SEEN, 8 of 11 cuts on the 3DS; playable). On the way
-      to a known level that is a window of 2.4 s there. Idea: keep the left
-      level as ".new" until the checkpoint is written, then rename all
-      three. (b) With a limit on the number of players (MAXPLAYERS=10 on
+      to a known level that is a window of 2.4 s there. FIXED 2026-12-27
+      (session 432, BUG-3933, 7c4c7d671) on Unix, macOS and the 3DS: see the
+      end of this row.
+      (b) With a limit on the number of players (MAXPLAYERS=10 on
       the desktop) nobody is asked, and a restore that was cut off leaves
       the save unreadable: a new hero starts without a word and later
       overwrites it. (c) Windows, MS-DOS, Amiga, Atari, the classic Mac and
@@ -49259,8 +49273,22 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       idle checkpoint during goto_level() would write the same ".new" and
       make it panic; IDLECHECKPOINT is off on Unix. Don't raise
       in_checkpoint there: savegamestate() follows u.usteed and u.ustuck
-      when it is set.
-- [ ] LOW: the 3DS front end, what is left (minted 2026-12-26, session
+      when it is set. FIXED 2026-12-27 (session 432, BUG-3934, 7c4c7d671): and
+      where it is on, Windows, it left the pets out of the checkpoint.
+      WHAT (a)'s FIX LEAVES: the files are renamed one after the other, so
+      a kill in between still mixes them (SEEN at a breakpoint on Linux,
+      where it is some microseconds, and in the emulator, 33 ms for the
+      three of them: 6 of 21 cuts were aimed into it, one had the pet on
+      both levels; longer on a console, which needs a detour for each).
+      One more name could close it: "#0.new" renamed to a mark that says
+      "all of these are complete" first, and every start and util/recover
+      finishing the job. Not done, not asked for. A rename that fails
+      after another one has worked leaves the mix until the next
+      checkpoint; you are back at your arrival on the old level, as after
+      any crash. On the 3DS an old file that was set aside (".ehprev") and
+      couldn't be removed gets its name back at the next start if the game
+      has ended since.
+- [x] LOW: the 3DS front end, what is left (minted 2026-12-26, session
       428, testers; vanilla's too). (a) The letter keyboard of prompts and
       menus has no digits, `-` or `*`: fingers for engraving go through
       `?`, and a menu takes no count. (b) MENUCOLOR and the colors of menu
@@ -49284,6 +49312,17 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       the screen and wraps. (j) ADDED 2026-12-26 (session 429, by reading):
       closing the game from the HOME menu doesn't save; the next start
       offers it as it was at the last level change.
+      CLOSED 2026-12-27 (session 431): (f), (g) and (j) with b58aa3bd6
+      (BUG-3924 to 3926), (a) to (e), (h) and (i) with a7bdfa73c (BUG-3927
+      to 3932). RULED: long lines in a 5x8 font of 80 columns, Y switches
+      to the large one and nh3ds.cfg keeps it; one keyboard for prompts
+      and play, keys of 32 x 32 pixels. Six levels in the emulator, before
+      and after: save 12.1 and 0.43 s, restore 19.4 and 0.92, a known
+      level 2.7 and 0.36, recovery 5.1 and 0.9; diagonals 0 of 40 and 120
+      of 120. The desktop game didn't change. LEFT: nothing was run on a
+      console, the HOME menu itself neither; a hero in a normal game who
+      dies helpless with a close pending; an accented name is drawn as two
+      signs; after Y one page can end early.
 - [ ] PLATFORM PARITY (maintainer directive 2026-09-03: when the
       latest 5.0 is pulled in, EvilHack must reach FULL support on
       every platform 5.0 supports - not just tty/curses on Linux).
@@ -51604,6 +51643,17 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       #wipe with one turn of blindness left says "You can see again."
       twice. A fix has to know who was blind before the count, and leave
       a hero alone who still can't see (a blindfold, no eyes).
+- [ ] LOW: a game cut off in the tutorial and recovered has lost the
+      starting kit (BUG-3935, minted 2026-12-27, session 432; vanilla
+      5.0's, by reading). nhl_gamestate() (src/nhlua.c) puts your things,
+      `u`, discoveries and spells away in memory when you go in, and a
+      checkpoint doesn't hold them; its comment says that it wouldn't work
+      after a restore, and S is refused there for that reason, but a
+      recovery is a restore. SEEN on both builds: 4 things after a normal
+      way out, none after a kill, r and the way out, and two impossible()s
+      ("nh.callback counts are wrong", "inconsistent state (restore vs not
+      stored)"). A choice to make: write the kit into the checkpoint, no
+      checkpoint in the tutorial, or start the game anew.
 - [x] LOW: rubbing royal jelly from a stack loses a lump if you cancel
       (minted 2026-12-26, session 429; vanilla's, their issue #1921; by
       reading, use_royal_jelly() is the same here). The lump is split off
@@ -53780,6 +53830,17 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-27 | LOSES GAMES: Esc at "Really quit without saving?" quits. 0f22720ca (2026-12-26) lets that question take q, and Esc counts as q wherever q is offered, in the window ports and in paranoid_ynq(); done2() goes on for anything but n (session 430; SEEN on unmodified upstream 63e670b40: tty and curses, after ^C, and with paranoid_confirmation:quit, every time; a connection that drops at the question loses the game the same way, SEEN) | never on the branch, src/end.c is ours; CUT /root/nh50-quit-escape.patch against 63e670b40. By the maintainer's wish it keeps PatR's q and makes Esc mean no: the question is asked without a set of choices, but not for query_menu or shim. Played, 18 cases beside the unpatched build, and "Really autoselect All?" unchanged; SENT 2026-12-27 as issue #1928 and PR #1929. If it lands, read done2() at the next catch-up: the reason for not taking q is gone then |
 | 2026-12-27 | roguesymset:default read after a symset line puts the ordinary symbols back to the defaults, while the O menu still says DECgraphics: 8fd936f28 joined the two options, and symset_core() calls switch_symbols() for the Rogue level's set too (session 430; SEEN on unmodified upstream 63e670b40, by rc file and by NETHACKOPTIONS, which is read from right to left) | never on the branch (symset only, in the merge of 63e670b40); not sent; no patch cut |
 | 2026-12-27 | Sight coming back when blindness times out never interrupts an occupation or a count: was_blind in nh_timeout() is read after the timer has reached 0 (1c94bdac8, 2023) (session 430; SEEN on the branch; the same at 63e670b40, by reading; BUG-3923) | open on the branch too, LOW row in Phase 5; not sent; no patch cut |
+| 2026-12-27 | 3DS: saves, restores and known levels are slow, because mread() reads field by field and libctru makes a request to the card of each: a save with six levels 12.1 s, a restore 19.4 (session 431; SEEN on a build of upstream's front end; the same at 63e670b40, by reading; BUG-3924). Fix: a read-ahead buffer in nh3dslib.c, 0.43 and 0.92 s | fixed on the branch (b58aa3bd6); not sent; triage pending; no patch cut |
+| 2026-12-27 | LOSES GAMES, 3DS: closing the game from the HOME menu doesn't save (session 431; SEEN by setting libctru's flag; the same at 63e670b40, by reading; BUG-3925). Fix: hangup(0) once, and every waiting loop gives up | fixed on the branch (b58aa3bd6); not sent; triage pending; no patch cut |
+| 2026-12-27 | 3DS: a panic in wizard mode or during a restore vanishes without its reason, abort() skips the exit screen (session 431; SEEN; the same at 63e670b40, by reading; BUG-3926) | fixed on the branch (b58aa3bd6); not sent; triage pending; no patch cut |
+| 2026-12-27 | 3DS: menus take no count, class or menu key and run out of letters after 52 entries; colors and attributes are dropped (session 431; SEEN; the same at 63e670b40, by reading; BUG-3927) | fixed on the branch (a7bdfa73c); not sent; triage pending; no patch cut |
+| 2026-12-27 | 3DS: lists are cut at 50 columns, files broken at 40, a line at 127 characters (session 431; SEEN; the same at 63e670b40, by reading; BUG-3928). Ours is a 5x8 font of 80 columns with a switch, a matter of taste | fixed on the branch (a7bdfa73c); not sent; triage pending; no patch cut |
+| 2026-12-27 | 3DS: no digits, - or * at prompts, a count shows a key late; a diagonal needs both directions in the same frame (session 431; SEEN; the same at 63e670b40, by reading; BUG-3929, 3930) | fixed on the branch (a7bdfa73c); not sent; triage pending; no patch cut |
+| 2026-12-27 | 3DS: a recovery opens 250 level files that aren't there, 17 ms each (session 431; SEEN; the same at 63e670b40, by reading; BUG-3931). Fix: read the folder once | fixed on the branch (a7bdfa73c); not sent; triage pending; no patch cut |
+| 2026-12-27 | 3DS: B or Esc in the role menus goes on with a random hero; B at a question without n sends Esc, which it doesn't take: impossible(); A closes the inventory at the end on page 1 (session 431; SEEN; the same at 63e670b40, by reading; BUG-3932) | fixed on the branch (a7bdfa73c); not sent; triage pending; no patch cut |
+| 2026-12-27 | DUPLICATES THINGS: a level change writes the level that is left at once, the new one and #0 only after the arrival's messages. A game killed in between, or crashed by the new level, is recovered with the old pack and the new floor: what was dropped is there twice, what was picked up is gone, a pet too (session 432; SEEN on the branch's old build, 7 of 9 cuts on Linux; the same at 63e670b40, by reading, where the files are also written in place). It needs the fix of the 2026-12-26 row first (files written beside and renamed; BUG-3933) | fixed on the branch (7c4c7d671); not sent; triage pending; no patch cut |
+| 2026-12-27 | An idle checkpoint in the middle of goto_level() is written while followers are on no level: recovered, the pets are gone. Compiled in on Windows, option idlecheckpoint (session 432; SEEN on the branch's old build by calling it there; the same at 63e670b40, by reading; BUG-3934). Fix: none between leaving and the checkpoint of the arrival | fixed on the branch (7c4c7d671); not sent; triage pending; no patch cut |
+| 2026-12-27 | A game cut off in the tutorial and recovered leaves it without the starting kit: nhl_gamestate() keeps it in memory only (session 432; SEEN on the branch; the same at 63e670b40, by reading; BUG-3935) | open on the branch too, LOW row in Phase 5; not sent; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -54603,6 +54664,8 @@ trees, different content - Phase 0 rename).
 | 2026-12-26 | The Nintendo 3DS port (Phase 4 session 428, "resume phase 4"; AskUserQuestion x4 with eight questions; one plan, approved with the test games). (0) START: tree clean and pushed at e6f0657a8, installed binary 0cf04762, var/save empty; CI run 51902738390 eight green, macOS cancelled twice without ever getting a machine; upstream fetched: 0d6c7cf1e, three commits on, one of them for makewish(), which stays the branch's; open on GitHub: pull request #186 only. (1) THE PICK: the 3DS port (recommended); not taken: the short slice (glyph note (o) and long worms in gas), both. (2) RULED before the plan, all as recommended: (a) EVILHACK'S NAMES EVERYWHERE, the data folder and the title id included (not taken: only what the player sees; upstream's names). (b) TESTS IN THE AZAHAR EMULATOR (not taken: compile only). (c) THREE STATUS ROWS, the third in place of a help line, a field that doesn't fit is passed over (not taken: upstream's two rows with the labels right). (d) IN ONE MULTISELECT, all three taken: long texts in pages, lists of 512 lines, the 256-color palette on the map. (3) RULED DURING THE WORK: the pad's Right at a direction prompt is fixed here, not recorded. Folded in under the same reason and reported: a press that answers a prompt isn't a command as well, and the pad answers only direction prompts. (4) RULED AFTER THE BATTERY, in one multiSelect, all four taken, three of them recommended: texts that never appear; the exit screen and the save message; wrong button hints; a sign when the game waits. A GAME CUT OFF BY A DEAD BATTERY gets its own MED row (recommended), not this slice. (5) REVIEW: one reviewer, three passes: CONDITIONAL PASS, PASS, PASS; every note folded in, two of them side effects of the slice itself. (6) BATTERY: four testers at once, then a replay by three on the finished build, each with its own emulator; the page hint of help files came after that and was checked by paging through one; control: upstream's front end with only the lines changed that kept it from building. WRONG IN MY PLAN: a job name that begins with a digit (GitHub refuses it), and the 32 KB stack as a fault: 19 KB is the deepest use measured. WRONG IN MY BRIEFS: the port has no realtime clock (not built in), and Odin's story fits one page. |
 | 2026-12-26 | Games that are cut off (Phase 4 session 429, "resume phase 4"; AskUserQuestion x3 with eight questions; two plans, both approved with the test games by purpose). (0) START: tree clean and pushed at 85f0b8a44, CI green on all ten, upstream 0d6c7cf1e unchanged, GitHub #186 only; the slice was the port state's first offer, the MED row of the dead battery. (1) THE BUTTONS at "Destroy, Recover or Cancel": A recovers, destroying takes a tap on y (recommended; not taken: A does nothing, or A destroys as everywhere). (2) THE LOCK TAKEN TWICE on a rename: fixed here, own commit (recommended). (3) After the first review: an EMPTY LOCK is dropped without a question where files have no dates (recommended; not taken: ask as Linux does); the "perm" count fixed now (recommended); characters a FAT card refuses become _ in file names only (recommended). (4) After the first battery: HALF-WRITTEN FILES are cured at the cause, write beside and swap, on all Unix systems (recommended; not taken: only prevent the lock-out, or a row); the save goes last on a restore (recommended); the lock is checked again after the answer (recommended). (5) SECOND PLAN, wider than (4) and said so in it: dosave0()'s order. Session calls: "Please wait..."; the way to the Planes, a hangup without a writable save directory and the steed in a panic save folded from the second review; y also removes a save that a cut-off restore had left unreadable; NOT folded: in_checkpoint during goto_level() (it would read freed monsters). WRONG IN MY FIRST PLAN: it called a cut during a write a small risk that "every port has"; measured, it was the larger fault. WRONG IN MY SECOND: moving the deletion of the save below the checkpoint; the checkpoint had to move up, or a panic in between would have found the save unreadable. BUG-3911 to 3921; cd39a5160, ba64b73cf and a3170c0f4. | maintainer (1-4, the plans); session, plan-approved (rest) |
 | 2026-12-27 | Upstream catch-up 11, 63e670b40 (Phase 4 session 430, "resume phase 4 please"; no question asked, one plan, approved with the test games). (0) START: tree clean and pushed at c32ed417b, CI green on all ten, installed binary d77020e5, var/save empty; upstream one commit past session 429's last look; GitHub #186 only. The pick was the maintainer's of 2026-12-26, and it ends the hold of 2026-12-24. Pin 63e670b40, from official upstream: 51 commits, 30 files changed, 17 conflicted. (1) IN THE PLAN, NOT TAKEN: 0f22720ca, q at "Really quit without saving?"; src/end.c stays the branch's. OLDER RULINGS APPLIED: the branch's own wish lines in the log (tally_wish()), WIP in patchlevel.h, no special throne, SAVECONFIG off. CLEAN HUNKS THAT WERE WRONG HERE: pickup.c (menu_used declared twice, an error only where TTY_PERM_INVENT is on, so on Windows), potion.c (upstream's `disp.botl \|=` beside the branch's own line in make_glib()). CHANGED ON THE WAY IN: symset_core() (switch_symbols() for the primary set only). FROM THE REVIEW (PASS): .gitignore knows the .tgz, "rogue symbol set" with its space. returned.py and ret3.py: nothing new. LESSONS: (a) my plan said that upstream's symset_core() spoils the look of the Rogue level in play; the options menu never gets there, it goes through do_symset(), which has that fault by itself (BUG-3819). Trace who calls a function before naming its symptom. (b) My first script for the Esc test printed "GAME ENDED" for games that had never started; it had printed the question too, and that was empty. A test of an ending has to show that the thing was running. BUG-3922, 3923; the merge commit, then the tracker's. | maintainer (the pick, the plan); session, plan-approved (rest) |
+| 2026-12-27 | The 3DS front end (Phase 4 session 431, "resume phase 4 please"; AskUserQuestion x2 with five questions, every recommendation taken; two plans, both approved with the test games). (0) START: tree clean and pushed at 294ea694a, CI green, installed binary df498eb8, upstream 63e670b40 unchanged, GitHub #186 only. The pick was ruled in session 430. (1) PART 1, files and endings, no question: b58aa3bd6. (2) RULED for part 2: long lines in a small 5x8 font of 80 columns (not taken: the large font wrapped; small for help only); one keyboard for prompts and play (not taken: keep both and add a row of digits); then, after a look at the drawing, with weak eyes and big fingers in mind: Y switches the font and nh3ds.cfg keeps it (not taken: options screen only; not remembered), the small font comes first (not taken: the large), keys of 32 x 32 pixels (not taken: 32 x 24). (3) SESSION CALLS, reported: closing during a long command saves at once, but a sleep or a prayer runs its course; the tutorial isn't saved, as on Unix; B or Esc in the role menus ends the program, as on tty; the inventory at the end is a list to read; entries read "a - "; a page of help ends at a blank line; B at a question stays "no" as labeled, Esc is tty's q, n, default. (4) REVIEW: part 1 PASS three times; part 2 CONDITIONAL PASS twice, then PASS twice, two small folds after it only tested. TESTS: six testers, 81 cases, one FAIL (the movement diagram on two pages, fixed), one that the emulator can't play. (5) SENDING our 3DS fixes upstream waits for the maintainer's word. LESSONS: try the lever before the brief (the emulator ignores its power key); ask which keys may answer, not only which can be typed. BUG-3924 to 3932; b58aa3bd6 and a7bdfa73c. | maintainer (2, 5, the plans); session, reported (rest) |
+| 2026-12-27 | A level change that is cut off (Phase 4 session 432, "resume phase 4"; no question asked, one plan, approved with the test games). (0) START: tree clean and pushed at a7bdfa73c, CI green on all ten, installed binary df498eb8, var/save empty, upstream 63e670b40 unchanged, GitHub #186 only. The pick was the port state's first offer, note (a) of the cut-off row. APPROVED WITH THE PLAN: on all Unix systems; the files wait as ".new" until the checkpoint is complete and are renamed in a row, #0 last; a rename that fails is a warning and a second try at the next checkpoint, not a panic; no idle checkpoint in the middle of a level change (note (i)). SESSION CALLS from the review (CONDITIONAL PASS three times, each point folded or in the row; the last fold, the name of a suffix, was tested, not read again): obsolete levels go when the new #0 is in place, not whatever became of it; a damaged #0 with a level number that can't be is refused; the 3DS sets the old file aside (".ehprev") in place of marking the new one (".ok"), so that a failed rename loses neither; not ".old", which players use for copies of their own. LEFT AS IT IS, said in the plan: a kill between the last two renames mixes the files; ports that write in place keep the fault. TESTS: scripts in doc/claude/killkit/s432/, which count the things in the game's memory: 9 cut points and 20 endings, failures and ordinary games on the new build and again under ASan and UBSan, all but one of them on the old build too, and a curses build left idle for 12 s in an arrival. In the emulator 21 timed cuts on the new build and 9 on the old (8 of them mixed): every cut before the first rename gave the old state, every one after the last the new; the renames themselves take 33 ms, and a cut there mixes (the row has it). Times unchanged: known level 0.35 s, save 0.31, restore 0.73. LESSONS: a second key for a question that tty leaves on the screen moved the hero, and a dog lost that way looked like the game's fault at first; twelve clean runs didn't explain it, reading the turn counter did. BUG-3933 and 3934 (3935 open); 7c4c7d671. | maintainer (the plan); session, reported (rest) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
