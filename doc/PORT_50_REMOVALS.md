@@ -91,7 +91,8 @@ tracker; sNNN = port session.
   "Really enter...?" with a decline penalty, off by default (ruled
   s184, landed s234, BUG-2398, b6310f0e4; master 2c50b94ab).
 - [x] **Paranoid quit on a plain 'y'**: master's typed "yes" default
-  (s237, BUG-2411, ac60731fc; master 367af1633).
+  (s237, BUG-2411, ac60731fc; master 367af1633). Upstream's q at that
+  question (0f22720ca) isn't taken either: Esc counts as q (s430).
 - [x] **Permanent invisibility / see invisible** from potion, wand,
   fountain, throne and stalker corpse; 5.0's permchance; the cursed
   potion's strip; 5.0's magic-trap fates -> master's `domagictrap()`
