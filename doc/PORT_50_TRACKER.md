@@ -21,8 +21,16 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 432: Phase 4 six, 5 four, 6 three,
+- Open rows by phase after session 433: Phase 4 six, 5 two, 6 three,
   7 five
+- Session 433 (2026-12-27), GAMES CUT OFF AT THE VERY START: a game that
+  died on level 1, or was hung up at the welcome text, went on without
+  its magic chest and with monsters coming faster from turn 1 on
+  (BUG-3936, ours and 0.9.3's). By ruling a game cut off in the tutorial
+  starts from level 1 with everything (3935), also after a hangup, which
+  threw the character away, and a panic (3937). Getting your sight back
+  interrupts you again (3923). Two Phase 5 LOW rows closed. One round of
+  rulings, one plan, one reviewer in two passes, scripted games
 - Session 432 (2026-12-27), A LEVEL CHANGE THAT IS CUT OFF: the old level,
   the new one and your pack are put in place together, so what you
   dropped isn't doubled and your pet isn't gone (BUG-3933); an idle
@@ -49275,6 +49283,18 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       in_checkpoint there: savegamestate() follows u.usteed and u.ustuck
       when it is set. FIXED 2026-12-27 (session 432, BUG-3934, 7c4c7d671): and
       where it is on, Windows, it left the pets out of the checkpoint.
+      ADDED 2026-12-27 (session 433, reviewer, by reading): (j) in the
+      tutorial the checkpoint from before it is the one that counts, but on
+      the ports of (c) level 1's file is written again on the way in, and
+      leaving takes the ball and chain off its floor: a Convict cut off
+      in the tutorial comes back without them. (k) On MS-DOS, Amiga and
+      Atari a panic saves nothing and removes the level files, anywhere
+      in the game; preserve_locks exists there since session 433 and
+      panic() could set it. (l) Qt with !checkpoint, closed in the
+      tutorial: the next start offers a recovery that can't work, y helps.
+      (m) Wizard mode: ^V from the tutorial to the Planes doesn't call
+      tutorial(FALSE), so the kit is gone, S does nothing (both old), and
+      nothing is checkpointed any more.
       WHAT (a)'s FIX LEAVES: the files are renamed one after the other, so
       a kill in between still mixes them (SEEN at a breakpoint on Linux,
       where it is some microseconds, and in the emulator, 33 ms for the
@@ -51633,7 +51653,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (h) restore_waterlevel()'s "no bubbles" arm sets
       something_worth_saving to 1 instead of putting it back. FIXED
       2026-12-25 (session 421, BUG-3853, 3923588d8).
-- [ ] LOW: getting your sight back doesn't interrupt what you're doing
+- [x] LOW: getting your sight back doesn't interrupt what you're doing
       (BUG-3923, minted 2026-12-27, session 430, tester T1; vanilla 5.0's
       since 1c94bdac8 of 2023-04-27, the same at 63e670b40; 0.9.3 does
       interrupt). nh_timeout()'s BLINDED arm (src/timeout.c) reads Blind
@@ -51643,7 +51663,11 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       #wipe with one turn of blindness left says "You can see again."
       twice. A fix has to know who was blind before the count, and leave
       a hero alone who still can't see (a blindfold, no eyes).
-- [ ] LOW: a game cut off in the tutorial and recovered has lost the
+      CLOSED 2026-12-27 (session 433, 1765a8e9a): the timer is set to 1
+      before was_blind is read. A search of 20 with 5 turns of blindness
+      left takes 5, and still 20 with a blindfold or with what the Eyes
+      of the Overworld do.
+- [x] LOW: a game cut off in the tutorial and recovered has lost the
       starting kit (BUG-3935, minted 2026-12-27, session 432; vanilla
       5.0's, by reading). nhl_gamestate() (src/nhlua.c) puts your things,
       `u`, discoveries and spells away in memory when you go in, and a
@@ -51654,6 +51678,18 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       ("nh.callback counts are wrong", "inconsistent state (restore vs not
       stored)"). A choice to make: write the kit into the checkpoint, no
       checkpoint in the tutorial, or start the game anew.
+      CLOSED 2026-12-27 (session 433, a5d9a9e22 and 5dfb73567). RULED: no
+      checkpoint in the tutorial, so the one from before it is recovered,
+      level 1 and turn 1 with everything; the same after a hangup, a panic
+      and a window's close button (BUG-3937). That one was itself
+      incomplete: written before the magic chest was made and the spawn
+      clock set (BUG-3936), which hit every game cut off on level 1. SEEN
+      before and after: 13 cut points, hangup, panic, dosave0(), a
+      rerolled hero. On the new build only: a Convict, a pauper Infidel,
+      Qt's close button, the 3DS closed in the tutorial.
+      LEFT: notes (j) to (m) of Phase 4's row of games that are cut off;
+      the tutorial isn't offered a second time; after leaving it the
+      normal way the whole kit counts as just picked up (vanilla's).
 - [x] LOW: rubbing royal jelly from a stack loses a lump if you cancel
       (minted 2026-12-26, session 429; vanilla's, their issue #1921; by
       reading, use_royal_jelly() is the same here). The lump is split off
@@ -53829,7 +53865,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-26 | savegamestate() follows u.ustuck and u.usteed when in_checkpoint is set, also in a panic save that has interrupted a checkpoint and freed them (session 429; by reading, the same at 0d6c7cf1e). Fix: not with FREEING (BUG-3921) | fixed on the branch (a3170c0f4); not sent; triage pending; no patch cut |
 | 2026-12-27 | LOSES GAMES: Esc at "Really quit without saving?" quits. 0f22720ca (2026-12-26) lets that question take q, and Esc counts as q wherever q is offered, in the window ports and in paranoid_ynq(); done2() goes on for anything but n (session 430; SEEN on unmodified upstream 63e670b40: tty and curses, after ^C, and with paranoid_confirmation:quit, every time; a connection that drops at the question loses the game the same way, SEEN) | never on the branch, src/end.c is ours; CUT /root/nh50-quit-escape.patch against 63e670b40. By the maintainer's wish it keeps PatR's q and makes Esc mean no: the question is asked without a set of choices, but not for query_menu or shim. Played, 18 cases beside the unpatched build, and "Really autoselect All?" unchanged; SENT 2026-12-27 as issue #1928 and PR #1929. If it lands, read done2() at the next catch-up: the reason for not taking q is gone then |
 | 2026-12-27 | roguesymset:default read after a symset line puts the ordinary symbols back to the defaults, while the O menu still says DECgraphics: 8fd936f28 joined the two options, and symset_core() calls switch_symbols() for the Rogue level's set too (session 430; SEEN on unmodified upstream 63e670b40, by rc file and by NETHACKOPTIONS, which is read from right to left) | never on the branch (symset only, in the merge of 63e670b40); not sent; no patch cut |
-| 2026-12-27 | Sight coming back when blindness times out never interrupts an occupation or a count: was_blind in nh_timeout() is read after the timer has reached 0 (1c94bdac8, 2023) (session 430; SEEN on the branch; the same at 63e670b40, by reading; BUG-3923) | open on the branch too, LOW row in Phase 5; not sent; no patch cut |
+| 2026-12-27 | Sight coming back when blindness times out never interrupts an occupation or a count: was_blind in nh_timeout() is read after the timer has reached 0 (1c94bdac8, 2023) (session 430; SEEN on the branch; the same at 63e670b40, by reading; BUG-3923). Fix: set the timer to 1 first, then read it | fixed on the branch (1765a8e9a); not sent; triage pending; no patch cut |
 | 2026-12-27 | 3DS: saves, restores and known levels are slow, because mread() reads field by field and libctru makes a request to the card of each: a save with six levels 12.1 s, a restore 19.4 (session 431; SEEN on a build of upstream's front end; the same at 63e670b40, by reading; BUG-3924). Fix: a read-ahead buffer in nh3dslib.c, 0.43 and 0.92 s | fixed on the branch (b58aa3bd6); not sent; triage pending; no patch cut |
 | 2026-12-27 | LOSES GAMES, 3DS: closing the game from the HOME menu doesn't save (session 431; SEEN by setting libctru's flag; the same at 63e670b40, by reading; BUG-3925). Fix: hangup(0) once, and every waiting loop gives up | fixed on the branch (b58aa3bd6); not sent; triage pending; no patch cut |
 | 2026-12-27 | 3DS: a panic in wizard mode or during a restore vanishes without its reason, abort() skips the exit screen (session 431; SEEN; the same at 63e670b40, by reading; BUG-3926) | fixed on the branch (b58aa3bd6); not sent; triage pending; no patch cut |
@@ -53840,7 +53876,9 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-27 | 3DS: B or Esc in the role menus goes on with a random hero; B at a question without n sends Esc, which it doesn't take: impossible(); A closes the inventory at the end on page 1 (session 431; SEEN; the same at 63e670b40, by reading; BUG-3932) | fixed on the branch (a7bdfa73c); not sent; triage pending; no patch cut |
 | 2026-12-27 | DUPLICATES THINGS: a level change writes the level that is left at once, the new one and #0 only after the arrival's messages. A game killed in between, or crashed by the new level, is recovered with the old pack and the new floor: what was dropped is there twice, what was picked up is gone, a pet too (session 432; SEEN on the branch's old build, 7 of 9 cuts on Linux; the same at 63e670b40, by reading, where the files are also written in place). It needs the fix of the 2026-12-26 row first (files written beside and renamed; BUG-3933) | fixed on the branch (7c4c7d671); not sent; triage pending; no patch cut |
 | 2026-12-27 | An idle checkpoint in the middle of goto_level() is written while followers are on no level: recovered, the pets are gone. Compiled in on Windows, option idlecheckpoint (session 432; SEEN on the branch's old build by calling it there; the same at 63e670b40, by reading; BUG-3934). Fix: none between leaving and the checkpoint of the arrival | fixed on the branch (7c4c7d671); not sent; triage pending; no patch cut |
-| 2026-12-27 | A game cut off in the tutorial and recovered leaves it without the starting kit: nhl_gamestate() keeps it in memory only (session 432; SEEN on the branch; the same at 63e670b40, by reading; BUG-3935) | open on the branch too, LOW row in Phase 5; not sent; no patch cut |
+| 2026-12-27 | A game cut off in the tutorial and recovered leaves it without the starting kit: nhl_gamestate() keeps it in memory only (session 432; SEEN on the branch; the same at 63e670b40, by reading; BUG-3935). Fix: no checkpoint in the tutorial, the one from before it is the right one (needs the ".new" files of BUG-3933 to be exact) | fixed on the branch (5dfb73567); not sent; triage pending; no patch cut |
+| 2026-12-27 | A game killed on level 1 before the first level change, or hung up at the welcome text, goes on without what moveloop_preamble() sets for a new game after newgame()'s checkpoint: set_wear()'s effects, seer_turn, the first move, "just picked up" (session 433; SEEN on the branch; the same at 8e39eb155, by reading; BUG-3936; the magic chest and the spawn clock are ours). Fix: do that part in newgame() | fixed on the branch (a5d9a9e22); not sent; triage pending; no patch cut |
+| 2026-12-27 | LOSES GAMES: a hangup in the tutorial throws the character away, on purpose ("don't save in tutorial"); a panic there or Qt's "Save and exit" writes a save without the starting kit (session 433; SEEN on the branch's old build, Qt's by calling dosave0(); the same at 8e39eb155, by reading; BUG-3937). Fix: dosave0() refuses in the tutorial and keeps the checkpoint. A matter of taste for the hangup | fixed on the branch (5dfb73567); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -54666,6 +54704,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-27 | Upstream catch-up 11, 63e670b40 (Phase 4 session 430, "resume phase 4 please"; no question asked, one plan, approved with the test games). (0) START: tree clean and pushed at c32ed417b, CI green on all ten, installed binary d77020e5, var/save empty; upstream one commit past session 429's last look; GitHub #186 only. The pick was the maintainer's of 2026-12-26, and it ends the hold of 2026-12-24. Pin 63e670b40, from official upstream: 51 commits, 30 files changed, 17 conflicted. (1) IN THE PLAN, NOT TAKEN: 0f22720ca, q at "Really quit without saving?"; src/end.c stays the branch's. OLDER RULINGS APPLIED: the branch's own wish lines in the log (tally_wish()), WIP in patchlevel.h, no special throne, SAVECONFIG off. CLEAN HUNKS THAT WERE WRONG HERE: pickup.c (menu_used declared twice, an error only where TTY_PERM_INVENT is on, so on Windows), potion.c (upstream's `disp.botl \|=` beside the branch's own line in make_glib()). CHANGED ON THE WAY IN: symset_core() (switch_symbols() for the primary set only). FROM THE REVIEW (PASS): .gitignore knows the .tgz, "rogue symbol set" with its space. returned.py and ret3.py: nothing new. LESSONS: (a) my plan said that upstream's symset_core() spoils the look of the Rogue level in play; the options menu never gets there, it goes through do_symset(), which has that fault by itself (BUG-3819). Trace who calls a function before naming its symptom. (b) My first script for the Esc test printed "GAME ENDED" for games that had never started; it had printed the question too, and that was empty. A test of an ending has to show that the thing was running. BUG-3922, 3923; the merge commit, then the tracker's. | maintainer (the pick, the plan); session, plan-approved (rest) |
 | 2026-12-27 | The 3DS front end (Phase 4 session 431, "resume phase 4 please"; AskUserQuestion x2 with five questions, every recommendation taken; two plans, both approved with the test games). (0) START: tree clean and pushed at 294ea694a, CI green, installed binary df498eb8, upstream 63e670b40 unchanged, GitHub #186 only. The pick was ruled in session 430. (1) PART 1, files and endings, no question: b58aa3bd6. (2) RULED for part 2: long lines in a small 5x8 font of 80 columns (not taken: the large font wrapped; small for help only); one keyboard for prompts and play (not taken: keep both and add a row of digits); then, after a look at the drawing, with weak eyes and big fingers in mind: Y switches the font and nh3ds.cfg keeps it (not taken: options screen only; not remembered), the small font comes first (not taken: the large), keys of 32 x 32 pixels (not taken: 32 x 24). (3) SESSION CALLS, reported: closing during a long command saves at once, but a sleep or a prayer runs its course; the tutorial isn't saved, as on Unix; B or Esc in the role menus ends the program, as on tty; the inventory at the end is a list to read; entries read "a - "; a page of help ends at a blank line; B at a question stays "no" as labeled, Esc is tty's q, n, default. (4) REVIEW: part 1 PASS three times; part 2 CONDITIONAL PASS twice, then PASS twice, two small folds after it only tested. TESTS: six testers, 81 cases, one FAIL (the movement diagram on two pages, fixed), one that the emulator can't play. (5) SENDING our 3DS fixes upstream waits for the maintainer's word. LESSONS: try the lever before the brief (the emulator ignores its power key); ask which keys may answer, not only which can be typed. BUG-3924 to 3932; b58aa3bd6 and a7bdfa73c. | maintainer (2, 5, the plans); session, reported (rest) |
 | 2026-12-27 | A level change that is cut off (Phase 4 session 432, "resume phase 4"; no question asked, one plan, approved with the test games). (0) START: tree clean and pushed at a7bdfa73c, CI green on all ten, installed binary df498eb8, var/save empty, upstream 63e670b40 unchanged, GitHub #186 only. The pick was the port state's first offer, note (a) of the cut-off row. APPROVED WITH THE PLAN: on all Unix systems; the files wait as ".new" until the checkpoint is complete and are renamed in a row, #0 last; a rename that fails is a warning and a second try at the next checkpoint, not a panic; no idle checkpoint in the middle of a level change (note (i)). SESSION CALLS from the review (CONDITIONAL PASS three times, each point folded or in the row; the last fold, the name of a suffix, was tested, not read again): obsolete levels go when the new #0 is in place, not whatever became of it; a damaged #0 with a level number that can't be is refused; the 3DS sets the old file aside (".ehprev") in place of marking the new one (".ok"), so that a failed rename loses neither; not ".old", which players use for copies of their own. LEFT AS IT IS, said in the plan: a kill between the last two renames mixes the files; ports that write in place keep the fault. TESTS: scripts in doc/claude/killkit/s432/, which count the things in the game's memory: 9 cut points and 20 endings, failures and ordinary games on the new build and again under ASan and UBSan, all but one of them on the old build too, and a curses build left idle for 12 s in an arrival. In the emulator 21 timed cuts on the new build and 9 on the old (8 of them mixed): every cut before the first rename gave the old state, every one after the last the new; the renames themselves take 33 ms, and a cut there mixes (the row has it). Times unchanged: known level 0.35 s, save 0.31, restore 0.73. LESSONS: a second key for a question that tty leaves on the screen moved the hero, and a dog lost that way looked like the game's fault at first; twelve clean runs didn't explain it, reading the turn counter did. BUG-3933 and 3934 (3935 open); 7c4c7d671. | maintainer (the plan); session, reported (rest) |
+| 2026-12-27 | Games cut off at the very start (Phase 4 session 433, "resume phase 4"; one round of two rulings, one plan, approved with the test games). (0) START: tree clean and pushed at fff4593bf, CI green on all ten, installed binary d90d20e5, var/save empty, GitHub #186 only. Upstream has two commits past our base (8e39eb155, #wizthrowranges, wizard mode only): the hold stands. The pick was the port state's first two offers. RULED: after a cut in the tutorial the start of the real game (not taken: back in the tutorial with the kit in the checkpoint; a new game); a hangup, a panic and a close button there the same (not taken: only panic and Qt; leave all). FOUND while reading for it: the checkpoint in question was written before the game was set up, so every game cut off on level 1 lost its magic chest and its spawn clock. It came first in the plan. SESSION CALLS from the review (CONDITIONAL PASS, then PASS): a second checkpoint before the tutorial question, the tutorial's files go at once, the kit comes back if the way in fails, preserve_locks on every port; the rest is notes (j) to (m) of the cut-off row. WRONG IN THE PLAN: "level 1's file still matches #0" on ports that write in place; not for a Convict's ball, note (j). TESTS: scripts in doc/claude/killkit/s433/, before and after and under ASan and UBSan; an IDLECHECKPOINT build; the 3DS in the emulator and Qt under Xvfb by hand; X11, Qt, MS-DOS, Amiga, Atari, 3DS and both classic Mac builds compile. Installed: d27e422c. Not run: Windows and macOS (CI only), the ports of note (j). LESSONS: in the archive. BUG-3923, 3935 to 3937; a5d9a9e22, 5dfb73567, 1765a8e9a. | maintainer (the two rulings, the plan); session, reported (rest) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
