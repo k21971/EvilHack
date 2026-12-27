@@ -928,7 +928,8 @@ curses_wait_synch(void)
         (void) fprintf(stdout, "\nPress <return> to continue: ");
         (void) fflush(stdout);
         do {
-            chr = fgetc(stdin);
+            /* nobody is there to press <return> for the fuzzer */
+            chr = iflags.debug_fuzzer ? '\n' : fgetc(stdin);
         } while (chr > 0 && chr != C('j') && chr != C('m') && chr != '\033');
 #endif
         iflags.raw_printed = 0;

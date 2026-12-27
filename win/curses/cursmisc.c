@@ -1224,6 +1224,9 @@ parse_escape_sequence(int key, boolean *keypadnum)
     int ret, keypadother = 0;
 
     *keypadnum = FALSE;
+    /* nothing follows the fuzzer's ESC; don't wait for it each time */
+    if (iflags.debug_fuzzer)
+        return (key == SS3) ? key : '\033';
 
     timeout(10);
     ret = getch();

@@ -117,11 +117,11 @@ curses_line_input_dialog(
     char *answer,
     int buffer)
 {
-    int map_height, map_width, maxwidth, remaining_buf, winx, winy, count;
+    int map_height, map_width, maxwidth, winx, winy, count;
     WINDOW *askwin, *bwin;
     char *tmpstr;
     int prompt_width, prompt_height = 1, height = prompt_height,
-        answerx = 0, answery = 0, trylim;
+        answerx = 0, answery = 0, trylim, ch, len = 0;
     char input[BUFSZ];
 
     /* if messages were being suppressed for the remainder of the turn,
@@ -156,13 +156,9 @@ curses_line_input_dialog(
         height = prompt_height;
         prompt_width = maxwidth;
         tmpstr = curses_break_str(prompt, maxwidth, prompt_height);
-        remaining_buf = buffer - ((int) strlen(tmpstr) - 1);
-        if (remaining_buf > 0) {
-            height += (remaining_buf / prompt_width);
-            if ((remaining_buf % prompt_width) > 0) {
-                height++;
-            }
-        }
+        /* room behind the prompt's last line for a space, the longest
+           answer and the cursor */
+        height += ((int) strlen(tmpstr) + buffer) / prompt_width;
         free(tmpstr);
     }
 
@@ -183,34 +179,80 @@ curses_line_input_dialog(
                 wmove(askwin, count + 1, 0);
         }
         free(tmpstr);
-        /* remember where user's typed response will start, in case we
-           need to re-prompt */
+        /* remember where user's typed response will start */
         getyx(askwin, answery, answerx);
     }
 
-    echo();
-    curs_set(1);
+    /* the keys do what they do in curses_message_win_getline(); wgetnstr()
+       would read the terminal itself, without the fuzzer's keys that
+       curses_getch() hands out and without noticing a lost terminal */
     trylim = 10;
-    do {
-        /* move and clear are only needed for 2nd and subsequent passes */
+    input[0] = '\0';
+    while (1) {
+        /* show the answer as a whole, not each byte as it is typed: a
+           UTF-8 character can have several; curses wraps a long one.
+           The blank takes up the first bytes of one that curses still
+           waits to complete */
+        mvwaddch(askwin, answery, answerx, ' ');
         wmove(askwin, answery, answerx);
-        wclrtoeol(askwin);
+        wclrtobot(askwin);
+        waddstr(askwin, input);
+        curs_set(1);
+        wrefresh(askwin);
+#ifdef PDCURSES
+        ch = wgetch(askwin);
+        curses_note_resize(ch);
+#else
+        ch = curses_read_text_char();
+#endif
 
-        wgetnstr(askwin, input, buffer - 1);
-        /* ESC after some input kills that input and tries again;
-           ESC at the start cancels, leaving ESC in the result buffer.
-           [Note: wgetnstr() treats <escape> as an ordinary character
-           so user has to type <escape><return> for it to behave the
-           way we want it to.] */
-        if (input[0] != '\033' && strchr(input, '\033') != 0)
-             input[0] = '\0';
-    } while (--trylim > 0 && !input[0]);
+        if (ch == ERR) {
+            iflags.term_gone = 1;
+            input[0] = '\0';
+            break;
+        }
+
+        if (curs_resize_key) {
+            /* not a key; keep what has been typed */
+            question_resized(bwin);
+            touchwin(askwin);
+            continue;
+        }
+
+        if (ch == '\r' || ch == '\n' || ch == KEY_ENTER) {
+            /* before there is a game this asks for a name; insist on one */
+            if (!len && !program_state.beyond_savefile_load && --trylim > 0)
+                continue;
+            break;
+        }
+
+        /* honor kill_char if it's ^U or similar, but not if it's '@' */
+        if (ch == '\033'
+            || (kill_char && ch == (int) (uchar) kill_char
+                && (ch < ' ' || ch >= '\177'))) { /*ASCII*/
+            /* ESC without any input cancels, after some it kills that */
+            if (ch == '\033' && !len) {
+                Strcpy(input, "\033");
+                break;
+            }
+            len = 0;
+            input[0] = '\0';
+        } else if (ch == '\b' || ch == '\177' || ch == KEY_BACKSPACE
+                   || ch == KEY_DC
+                   || (erase_char && ch == (int) (uchar) erase_char)) {
+            if (len > 0)
+                input[--len] = '\0';
+        } else if (ch >= ' ' && ch <= 0xff && len < buffer - 1) {
+            /* plain bytes only, no control characters or KEY_xxx codes */
+            input[len++] = (char) ch;
+            input[len] = '\0';
+        }
+    }
     curs_set(0);
     Strcpy(answer, input);
     werase(bwin);
     delwin(bwin);
     curses_destroy_win(askwin);
-    noecho();
 }
 
 

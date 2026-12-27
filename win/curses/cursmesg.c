@@ -384,7 +384,8 @@ curses_block(
         wrefresh(win);
     }
     while (iflags.msg_is_alert) {
-        ret = wgetch(win);
+        /* nobody is there to press <TAB> for the fuzzer */
+        ret = iflags.debug_fuzzer ? '\t' : wgetch(win);
         curses_note_resize(ret);
         if (ret == ERR || ret == '\0' || ret == '\t')
             break;
