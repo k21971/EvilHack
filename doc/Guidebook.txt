@@ -15,7 +15,7 @@
                        Original version - Eric S. Raymond
       (Edited and expanded for EvilHack 1.0.0 by Keith Simpson and others)
 
-                               December 26, 2026
+                               December 27, 2026
 
 
 
@@ -1495,8 +1495,8 @@
      #saveoptions
           Save configuration options to the config file.  This  will  over-
           write  the  file,  removing all comments, so if you have manually
-          edited the config file, don't use this.  Only  available  if  the
-          game was compiled with SAVECONFIG defined.
+          edited the config file, don't use this.  Only available if  SAVE-
+          CONFIG was defined during the build.
 
      #search
           Search  for  traps  and  secret doors around you.  Default key is
@@ -6399,7 +6399,6 @@
           The  official  NetHack  web  site  is maintained by Ken Lorber at
      https://www.nethack.org/.
 
-
           EvilHack (this variant) was initially  based  on  NetHack  3.6.2,
      created  by  Keith Simpson. Development began on October 20, 2018, and
      was first released to the public in April 2019. The GitHub  repository
@@ -6466,7 +6465,6 @@
           Hao-yang Wang          Michael Meyer          Warren Cheung
           Helge Hafting         Michael Sokolov        Warwick Allison
           Ingo Paschke            Mike Engber           Yitzhak Sapir
-
 
           Brand and product names are trademarks or  registered  trademarks
      of their respective holders.

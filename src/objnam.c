@@ -93,11 +93,7 @@ struct Jitem {
 /* Concat(): append text to base, adjusted by delta, with bounds checking
    via a pair of behind-the-scenes variables; delta is either 0 for normal
    concatenation or 1 to replace the final character with something */
-#define Concat(base, delta, text) \
-    do {                                                                \
-        Strncat(base ## _eos - delta, text, base ## spaceleft + delta); \
-        ConcUpdate(base);                                               \
-    } while (0)
+#define Concat(base, delta, text) ConcatF1(base, delta, "%s", text)
 #define ConcatF1(base, delta, fmt, arg1) \
     do {                                                                \
         Snprintf(base ## _eos - delta, base ## spaceleft + delta,       \
@@ -4694,18 +4690,23 @@ wizterrainwish(struct _readobjnam_data *d)
             badterrain = TRUE;
         }
     } else if (!BSTRCMPI(bp, p - 4, "wall")
-                         && (bp == p - 4 || p[-5] == ' ')) {
+               && (bp == p - 4 || p[-5] == ' ')) {
         schar wall = HWALL;
 
-        if ((isok(u.ux, u.uy-1) && IS_WALL(levl[u.ux][u.uy-1].typ))
-            || (isok(u.ux, u.uy+1) && IS_WALL(levl[u.ux][u.uy+1].typ)))
+    /*
+     *  FIXME: creating any walls in the elemental planes probably
+     *         breaks various assumptions made in the code....
+     */
+
+        if ((isok(u.ux, u.uy - 1) && IS_WALL(levl[u.ux][u.uy - 1].typ))
+            || (isok(u.ux, u.uy + 1) && IS_WALL(levl[u.ux][u.uy + 1].typ)))
             wall = VWALL;
         madeterrain = TRUE;
         lev->typ = wall;
         lev->flags = 0;
         set_wallprop_from_str(bp);
-        fix_wall_spines(max(0,u.ux-1), max(0,u.uy-1),
-                        min(COLNO,u.ux+1), min(ROWNO,u.uy+1));
+        fix_wall_spines(max(1, u.ux - 1), max(0, u.uy - 1),
+                        min(COLNO - 1, u.ux + 1), min(ROWNO - 1, u.uy + 1));
         pline("A wall.");
     } else if (!BSTRCMPI(bp, p - 15, "secret corridor")) {
         if (lev->typ == CORR) {

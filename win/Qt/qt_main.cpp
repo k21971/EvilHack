@@ -14,6 +14,7 @@ extern "C" {
 #include <QtGui/QtGui>
 #if QT_VERSION >= 0x060000
 # include <QtGui/QShortcut>
+# include <QTimer>
 #elif QT_VERSION >= 0x050000
 # include <QtWidgets/QShortcut>
 #endif
@@ -1061,7 +1062,14 @@ NetHackQtMainWindow::doQtSettings(bool)
 void
 NetHackQtMainWindow::doAbout(bool)
 {
+#if (QT_VERSION >= 0x060000) && defined(LINUX)
+    /* wayland-friendly code change */
+    QTimer::singleShot(0, this, [this]() {
+        QMessageBox::about(this, "About EvilHack-Qt", aboutMsg());
+    });
+#else
     QMessageBox::about(this, "About EvilHack-Qt", aboutMsg());
+#endif
 }
 
 // on OSX, "quit nethack" has been selected in the application menu or
