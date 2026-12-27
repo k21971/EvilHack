@@ -26,10 +26,6 @@ extern void linux_mapon(void);
 extern void linux_mapoff(void);
 #endif
 
-#ifdef CROSS_TO_3DS
-extern void nh3ds_erase_levels(void); /* nh3dslib.c */
-#endif
-
 #ifndef NHSTDC
 extern int errno;
 #endif

@@ -3312,6 +3312,9 @@ recover_savefile(void)
     char tmpplbuf[PL_NSIZ_PLUS];
     const char *savewrite_failure = (const char *) 0;
     off_t filesz = 0;
+#ifdef CROSS_TO_3DS
+    boolean there[256];
+#endif
 
     for (lev = 0; lev < 256; lev++)
         processed[lev] = 0;
@@ -3465,10 +3468,17 @@ recover_savefile(void)
     close_nhfile(gnhfp);
     processed[0] = 1;
 
+#ifdef CROSS_TO_3DS
+    nh3ds_level_files(there, SIZE(there));
+#endif
     for (lev = 1; lev < 256; lev++) {
         /* level numbers are kept in xint8's in save.c, so the
          * maximum level number (for the endlevel) must be < 256
          */
+#ifdef CROSS_TO_3DS
+        if (!there[lev])
+            continue;
+#endif
         if (lev != savelev) {
             lnhfp = open_levelfile(lev, (char *) 0);
             if (lnhfp) {

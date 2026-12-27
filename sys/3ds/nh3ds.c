@@ -10,17 +10,18 @@
  * the software keyboard, and the process lifecycle.
  *
  * Menus and text entry: add_menu streams are buffered per window;
- * select_menu renders them on the bottom screen (d-pad navigate, A
- * select/toggle, B cancel, START confirm; PICK_NONE lists and texts are
- * paged, A next, B close).  getlin/askname use the software keyboard;
+ * select_menu renders them on the top screen (d-pad navigate, A
+ * select/toggle, B cancel, START confirm, and the keys of a tty menu on
+ * the touch keyboard; PICK_NONE lists and texts are paged, A next, B
+ * close).  getlin/askname use the software keyboard;
  * #commands run through the core's own extcmd menu.  Character creation
  * uses the core's generic setup menus once a button press is seen.
  *
  * Input: d-pad/circle-pad = hjkl (two held = diagonals, L+direction =
  * run, R+direction = travel), A='.' rest, B='i', X=',', Y='s',
  * START='S', SELECT='?'; yn prompts answer via buttons (B = no/esc,
- * A = default); touch brings up verb buttons and a letter keyboard on
- * the bottom screen.
+ * A = default); touch brings up verb buttons and a keyboard on the
+ * bottom screen.
  *
  * Rendering: the top screen (50x30 with the 8x8 font) shows the message
  * area (3 rows), the map viewport (21 rows x 50 cols, horizontally
@@ -185,6 +186,7 @@ static const unsigned char nh3ds_depth[NH3DS_D_LAYERS] = {
 enum {
     NH3DS_VM_GAME = 0,  /* map + messages + status + legend */
     NH3DS_VM_MENU,      /* a buffered menu owns the top screen */
+    NH3DS_VM_LIST,      /* a text or a menu that is only read */
     NH3DS_VM_EXT,       /* the ext-command list owns the top screen */
     NH3DS_VM_PREVMSG,   /* the ^P message-history browser */
     NH3DS_VM_OPTS,      /* the front-end options screen */
@@ -204,10 +206,123 @@ static boolean nh3ds_stereo;     /* whether gfxSet3D is currently on */
  * through. */
 extern const unsigned char default_font_bin[]; /* libctru font.bin.o */
 #define NH3DS_FONTCHARS 256
+/* and behind it the small font, for texts and lists with lines that are
+ * too long for the other one: 5x8 pixels, so that 80 columns fill the
+ * screen.  This is 5x8 of the X Window System's misc-fixed fonts ("Public
+ * domain font.  Share and enjoy."), ' ' to '~', with a clearer < and > */
+static const unsigned char nh3ds_smallfont[][8] = {
+    { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, /* ' ' */
+    { 0x00, 0x04, 0x04, 0x04, 0x04, 0x00, 0x04, 0x00 }, /* ! */
+    { 0x00, 0x0a, 0x0a, 0x0a, 0x00, 0x00, 0x00, 0x00 }, /* " */
+    { 0x0a, 0x0a, 0x1f, 0x0a, 0x1f, 0x0a, 0x0a, 0x00 }, /* # */
+    { 0x04, 0x0e, 0x14, 0x0e, 0x05, 0x0e, 0x04, 0x00 }, /* $ */
+    { 0x00, 0x08, 0x0a, 0x04, 0x0a, 0x02, 0x00, 0x00 }, /* % */
+    { 0x08, 0x14, 0x14, 0x08, 0x14, 0x14, 0x0a, 0x00 }, /* & */
+    { 0x00, 0x04, 0x04, 0x04, 0x00, 0x00, 0x00, 0x00 }, /* ' */
+    { 0x00, 0x04, 0x08, 0x08, 0x08, 0x08, 0x04, 0x00 }, /* ( */
+    { 0x00, 0x08, 0x04, 0x04, 0x04, 0x04, 0x08, 0x00 }, /* ) */
+    { 0x00, 0x00, 0x12, 0x0c, 0x1e, 0x0c, 0x12, 0x00 }, /* * */
+    { 0x00, 0x00, 0x04, 0x04, 0x1f, 0x04, 0x04, 0x00 }, /* + */
+    { 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x04, 0x08 }, /* , */
+    { 0x00, 0x00, 0x00, 0x00, 0x1e, 0x00, 0x00, 0x00 }, /* - */
+    { 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x0e, 0x04 }, /* . */
+    { 0x00, 0x02, 0x02, 0x04, 0x08, 0x10, 0x10, 0x00 }, /* / */
+    { 0x00, 0x04, 0x0a, 0x0a, 0x0a, 0x0a, 0x04, 0x00 }, /* 0 */
+    { 0x00, 0x04, 0x0c, 0x04, 0x04, 0x04, 0x0e, 0x00 }, /* 1 */
+    { 0x00, 0x0c, 0x12, 0x02, 0x0c, 0x10, 0x1e, 0x00 }, /* 2 */
+    { 0x00, 0x1e, 0x04, 0x0c, 0x02, 0x12, 0x0c, 0x00 }, /* 3 */
+    { 0x00, 0x04, 0x0c, 0x14, 0x1e, 0x04, 0x04, 0x00 }, /* 4 */
+    { 0x00, 0x1e, 0x10, 0x1c, 0x02, 0x12, 0x0c, 0x00 }, /* 5 */
+    { 0x00, 0x0c, 0x10, 0x1c, 0x12, 0x12, 0x0c, 0x00 }, /* 6 */
+    { 0x00, 0x1e, 0x02, 0x04, 0x04, 0x08, 0x08, 0x00 }, /* 7 */
+    { 0x00, 0x0c, 0x12, 0x0c, 0x12, 0x12, 0x0c, 0x00 }, /* 8 */
+    { 0x00, 0x0c, 0x12, 0x12, 0x0e, 0x02, 0x0c, 0x00 }, /* 9 */
+    { 0x00, 0x00, 0x0c, 0x0c, 0x00, 0x0c, 0x0c, 0x00 }, /* : */
+    { 0x00, 0x00, 0x06, 0x06, 0x00, 0x06, 0x04, 0x08 }, /* ; */
+    { 0x00, 0x02, 0x04, 0x08, 0x04, 0x02, 0x00, 0x00 }, /* < */
+    { 0x00, 0x00, 0x00, 0x1e, 0x00, 0x1e, 0x00, 0x00 }, /* = */
+    { 0x00, 0x08, 0x04, 0x02, 0x04, 0x08, 0x00, 0x00 }, /* > */
+    { 0x00, 0x04, 0x0a, 0x02, 0x04, 0x00, 0x04, 0x00 }, /* ? */
+    { 0x06, 0x09, 0x13, 0x15, 0x15, 0x12, 0x08, 0x06 }, /* @ */
+    { 0x00, 0x0c, 0x12, 0x12, 0x1e, 0x12, 0x12, 0x00 }, /* A */
+    { 0x00, 0x1c, 0x12, 0x1c, 0x12, 0x12, 0x1c, 0x00 }, /* B */
+    { 0x00, 0x0c, 0x12, 0x10, 0x10, 0x12, 0x0c, 0x00 }, /* C */
+    { 0x00, 0x1c, 0x12, 0x12, 0x12, 0x12, 0x1c, 0x00 }, /* D */
+    { 0x00, 0x1e, 0x10, 0x1c, 0x10, 0x10, 0x1e, 0x00 }, /* E */
+    { 0x00, 0x1e, 0x10, 0x1c, 0x10, 0x10, 0x10, 0x00 }, /* F */
+    { 0x00, 0x0c, 0x12, 0x10, 0x16, 0x12, 0x0c, 0x00 }, /* G */
+    { 0x00, 0x12, 0x12, 0x1e, 0x12, 0x12, 0x12, 0x00 }, /* H */
+    { 0x00, 0x0e, 0x04, 0x04, 0x04, 0x04, 0x0e, 0x00 }, /* I */
+    { 0x00, 0x0e, 0x04, 0x04, 0x04, 0x14, 0x08, 0x00 }, /* J */
+    { 0x00, 0x12, 0x14, 0x18, 0x14, 0x14, 0x12, 0x00 }, /* K */
+    { 0x00, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1e, 0x00 }, /* L */
+    { 0x00, 0x12, 0x1e, 0x1e, 0x12, 0x12, 0x12, 0x00 }, /* M */
+    { 0x00, 0x12, 0x1a, 0x1e, 0x16, 0x16, 0x12, 0x00 }, /* N */
+    { 0x00, 0x0c, 0x12, 0x12, 0x12, 0x12, 0x0c, 0x00 }, /* O */
+    { 0x00, 0x1c, 0x12, 0x12, 0x1c, 0x10, 0x10, 0x00 }, /* P */
+    { 0x00, 0x0c, 0x12, 0x12, 0x1a, 0x16, 0x0c, 0x02 }, /* Q */
+    { 0x00, 0x1c, 0x12, 0x12, 0x1c, 0x12, 0x12, 0x00 }, /* R */
+    { 0x00, 0x0c, 0x12, 0x08, 0x04, 0x12, 0x0c, 0x00 }, /* S */
+    { 0x00, 0x0e, 0x04, 0x04, 0x04, 0x04, 0x04, 0x00 }, /* T */
+    { 0x00, 0x12, 0x12, 0x12, 0x12, 0x12, 0x0c, 0x00 }, /* U */
+    { 0x00, 0x12, 0x12, 0x12, 0x12, 0x0c, 0x0c, 0x00 }, /* V */
+    { 0x00, 0x12, 0x12, 0x12, 0x1e, 0x1e, 0x12, 0x00 }, /* W */
+    { 0x00, 0x12, 0x12, 0x0c, 0x0c, 0x12, 0x12, 0x00 }, /* X */
+    { 0x00, 0x11, 0x11, 0x0a, 0x04, 0x04, 0x04, 0x00 }, /* Y */
+    { 0x00, 0x1e, 0x02, 0x04, 0x08, 0x10, 0x1e, 0x00 }, /* Z */
+    { 0x00, 0x0e, 0x08, 0x08, 0x08, 0x08, 0x0e, 0x00 }, /* [ */
+    { 0x00, 0x10, 0x10, 0x08, 0x04, 0x02, 0x02, 0x00 }, /* \ */
+    { 0x00, 0x0e, 0x02, 0x02, 0x02, 0x02, 0x0e, 0x00 }, /* ] */
+    { 0x00, 0x04, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x00 }, /* ^ */
+    { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1e }, /* _ */
+    { 0x00, 0x08, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00 }, /* ` */
+    { 0x00, 0x00, 0x00, 0x0e, 0x12, 0x12, 0x0e, 0x00 }, /* a */
+    { 0x00, 0x10, 0x10, 0x1c, 0x12, 0x12, 0x1c, 0x00 }, /* b */
+    { 0x00, 0x00, 0x00, 0x06, 0x08, 0x08, 0x06, 0x00 }, /* c */
+    { 0x00, 0x02, 0x02, 0x0e, 0x12, 0x12, 0x0e, 0x00 }, /* d */
+    { 0x00, 0x00, 0x00, 0x0c, 0x16, 0x18, 0x0c, 0x00 }, /* e */
+    { 0x00, 0x04, 0x0a, 0x08, 0x1c, 0x08, 0x08, 0x00 }, /* f */
+    { 0x00, 0x00, 0x00, 0x0c, 0x12, 0x0e, 0x02, 0x0c }, /* g */
+    { 0x00, 0x10, 0x10, 0x1c, 0x12, 0x12, 0x12, 0x00 }, /* h */
+    { 0x00, 0x04, 0x00, 0x0c, 0x04, 0x04, 0x0e, 0x00 }, /* i */
+    { 0x00, 0x02, 0x00, 0x02, 0x02, 0x02, 0x0a, 0x04 }, /* j */
+    { 0x00, 0x10, 0x10, 0x12, 0x1c, 0x12, 0x12, 0x00 }, /* k */
+    { 0x00, 0x0c, 0x04, 0x04, 0x04, 0x04, 0x0e, 0x00 }, /* l */
+    { 0x00, 0x00, 0x00, 0x1a, 0x15, 0x15, 0x15, 0x00 }, /* m */
+    { 0x00, 0x00, 0x00, 0x1c, 0x12, 0x12, 0x12, 0x00 }, /* n */
+    { 0x00, 0x00, 0x00, 0x0c, 0x12, 0x12, 0x0c, 0x00 }, /* o */
+    { 0x00, 0x00, 0x00, 0x1c, 0x12, 0x1c, 0x10, 0x10 }, /* p */
+    { 0x00, 0x00, 0x00, 0x0e, 0x12, 0x0e, 0x02, 0x02 }, /* q */
+    { 0x00, 0x00, 0x00, 0x14, 0x1a, 0x10, 0x10, 0x00 }, /* r */
+    { 0x00, 0x00, 0x00, 0x06, 0x0c, 0x02, 0x0c, 0x00 }, /* s */
+    { 0x00, 0x08, 0x08, 0x1c, 0x08, 0x0a, 0x04, 0x00 }, /* t */
+    { 0x00, 0x00, 0x00, 0x12, 0x12, 0x12, 0x0e, 0x00 }, /* u */
+    { 0x00, 0x00, 0x00, 0x0a, 0x0a, 0x0a, 0x04, 0x00 }, /* v */
+    { 0x00, 0x00, 0x00, 0x11, 0x15, 0x15, 0x0a, 0x00 }, /* w */
+    { 0x00, 0x00, 0x00, 0x12, 0x0c, 0x0c, 0x12, 0x00 }, /* x */
+    { 0x00, 0x00, 0x00, 0x12, 0x12, 0x0e, 0x12, 0x0c }, /* y */
+    { 0x00, 0x00, 0x00, 0x1e, 0x04, 0x08, 0x1e, 0x00 }, /* z */
+    { 0x06, 0x08, 0x04, 0x18, 0x04, 0x08, 0x06, 0x00 }, /* { */
+    { 0x00, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x00 }, /* | */
+    { 0x18, 0x04, 0x08, 0x06, 0x08, 0x04, 0x18, 0x00 }, /* } */
+    { 0x00, 0x0a, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00 }, /* ~ */
+};
+#define NH3DS_SMALLCHARS \
+    ((int) (sizeof nh3ds_smallfont / sizeof nh3ds_smallfont[0]))
+#define NH3DS_GLYPHS (NH3DS_FONTCHARS + NH3DS_SMALLCHARS)
 #define NH3DS_ATLAS_W 256              /* 32 chars per atlas row */
-#define NH3DS_ATLAS_H 64               /* 8 atlas rows */
+#define NH3DS_ATLAS_H 128              /* 8 + 3 atlas rows are used */
 static C3D_Tex nh3ds_glyph_tex;
-static Tex3DS_SubTexture nh3ds_glyph_sub[NH3DS_FONTCHARS];
+static Tex3DS_SubTexture nh3ds_glyph_sub[NH3DS_GLYPHS];
+
+enum { NH3DS_LARGE = 0, NH3DS_SMALL };
+static const struct { int width, cols; } nh3ds_font[] = {
+    { 8, TOP_COLS }, { 5, 80 },
+};
+/* the player wants the large one all the same (the Y button), then long
+ * lines take several rows, or end at the edge in a menu to pick from */
+static boolean nh3ds_onlylarge;
+#define NH3DS_FONTHINT (nh3ds_onlylarge ? "Y=small font" : "Y=large font")
 
 /* NetHack CLR_* (stored value; -1 = default) -> RGBA, filled at init */
 static u32 nh3ds_rgb[16];
@@ -223,6 +338,8 @@ static C2D_ImageTint nh3ds_tints_dim[16]; /* 30% brightness -- the
 static char nh3ds_msgs[NH3DS_NMSGS][NH3DS_MSGLEN];
 static int nh3ds_msg_head;      /* next free slot */
 static int nh3ds_msg_count;
+static int nh3ds_msg_passing;   /* how many of the newest lines go away
+                                 * with the next message: "Count: 12" */
 static boolean nh3ds_msg_dirty;
 
 /* per-window bookkeeping (winids are small sequential ints here) */
@@ -232,7 +349,7 @@ static unsigned char nh3ds_wintype[NH3DS_MAXWINID]; /* NHW_* + 1, 0 = none */
 /* popup content buffer: the one MENU/TEXT window whose blocking display
  * we render on the bottom screen */
 #define NH3DS_POPLINES 512
-#define NH3DS_POPLINELEN 128
+#define NH3DS_POPLINELEN (2 * BUFSZ)
 /* display_file page budget: content rows that fit between the prompt
  * row and the "[A] continue" row of the bottom-screen popup */
 #define NH3DS_PAGEROWS (BOT_ROWS - 3)
@@ -252,7 +369,9 @@ static char nh3ds_pop_prompt[NH3DS_POPLINELEN];
 struct nh3ds_menuitem {
     ANY_P id;
     char ch, gch;
-    int attr, clr;
+    boolean ownch;               /* ch came from the core */
+    int attr, clr;               /* clr: -1 = no color */
+    long count;                  /* how many of them; -1 = all */
     char str[BUFSZ];
     unsigned itemflags;
 };
@@ -260,13 +379,29 @@ static struct nh3ds_menu {
     winid win;
     boolean active;
     int n;
-    int top;                     /* first visible item row */
-    int cursor;                  /* highlighted item (-1 = display only) */
-    int how;                     /* PICK_ONE or PICK_ANY, with a cursor */
+    int top;                     /* first item of the page */
+    int cursor;                  /* highlighted item */
+    int how;                     /* PICK_ONE or PICK_ANY */
+    int widest;                  /* columns of the longest line */
+    long count;                  /* typed so far, for the next pick */
     boolean trunc;               /* add_menu dropped items: say so */
     struct nh3ds_menuitem item[NH3DS_MAXMENU];
     char prompt[128];
 } nh3ds_menu;
+
+/* a text (nh3ds_pop_lines[]) or a menu that is only read, on the top
+ * screen: every line in as many rows as it takes */
+#define NH3DS_LISTROWS 27       /* one page, with the row of the prompt */
+#define NH3DS_MAXROWS 2048
+static struct {
+    boolean menu;                /* the lines are nh3ds_menu.item[] */
+    int widest;                  /* columns of the longest line */
+    int font;
+    int n, top;                  /* rows, and the first one of the page */
+    const char *prompt;
+    boolean trunc;
+    struct { short line, off, len, indent; } row[NH3DS_MAXROWS];
+} nh3ds_list;
 
 /* status bar state, fed by status_update.  The formats and which fields
  * are switched on come from genl_status_enablefield() in windows.c */
@@ -314,11 +449,14 @@ nh3ds_atlas_init(void)
     static u32 tiled[NH3DS_ATLAS_W * NH3DS_ATLAS_H];
     int ch, r, x, tx, ty;
 
-    for (ch = 0; ch < NH3DS_FONTCHARS; ++ch) {
+    for (ch = 0; ch < NH3DS_GLYPHS; ++ch) {
         int ax = (ch & 31) * 8, ay = (ch >> 5) * 8;
+        boolean small = (ch >= NH3DS_FONTCHARS);
 
         for (r = 0; r < 8; ++r) {
-            u8 bits = default_font_bin[ch * 8 + r];
+            /* five pixels a row, in the low bits */
+            u8 bits = small ? nh3ds_smallfont[ch - NH3DS_FONTCHARS][r] << 3
+                            : default_font_bin[ch * 8 + r];
             u32 *dst = &linbuf[(ay + r) * NH3DS_ATLAS_W + ax];
 
             for (x = 0; x < 8; ++x)
@@ -346,13 +484,15 @@ nh3ds_atlas_init(void)
     C3D_TexSetFilter(&nh3ds_glyph_tex, GPU_NEAREST, GPU_NEAREST);
     C3D_TexSetWrap(&nh3ds_glyph_tex, GPU_CLAMP_TO_EDGE, GPU_CLAMP_TO_EDGE);
     C3D_TexFlush(&nh3ds_glyph_tex);
-    for (ch = 0; ch < NH3DS_FONTCHARS; ++ch) {
+    for (ch = 0; ch < NH3DS_GLYPHS; ++ch) {
         int ax = (ch & 31) * 8, ay = (ch >> 5) * 8;
+        int w = nh3ds_font[ch >= NH3DS_FONTCHARS ? NH3DS_SMALL
+                                                 : NH3DS_LARGE].width;
 
-        nh3ds_glyph_sub[ch].width = 8;
+        nh3ds_glyph_sub[ch].width = w;
         nh3ds_glyph_sub[ch].height = 8;
         nh3ds_glyph_sub[ch].left = (float) ax / NH3DS_ATLAS_W;
-        nh3ds_glyph_sub[ch].right = (float) (ax + 8) / NH3DS_ATLAS_W;
+        nh3ds_glyph_sub[ch].right = (float) (ax + w) / NH3DS_ATLAS_W;
         nh3ds_glyph_sub[ch].top = 1.0f - (float) ay / NH3DS_ATLAS_H;
         nh3ds_glyph_sub[ch].bottom =
             1.0f - (float) (ay + 8) / NH3DS_ATLAS_H;
@@ -402,17 +542,23 @@ nh3ds_dim_rgb(u32 c)
     return (c & 0xFF000000u) | (b << 16) | (g << 8) | r;
 }
 
-/* one 8x8 glyph sprite at pixel position (px,py); spaces and unknown
+/* one glyph sprite at pixel position (px,py); spaces and unknown
  * characters draw nothing (the atlas background is transparent, so
  * deeper layers show through the gaps) */
 static void
-nh3ds_glyph(char chr, const C2D_ImageTint *tint, float px, float py)
+nh3ds_glyph(int font, char chr, const C2D_ImageTint *tint, float px,
+            float py)
 {
     unsigned ch = (unsigned char) chr;
     C2D_Image img;
 
     if (ch == ' ' || ch == '\0')
         return;
+    if (font == NH3DS_SMALL) {
+        if (ch < ' ' || ch > '~')
+            ch = '?';
+        ch += NH3DS_FONTCHARS - ' ';
+    }
     img.tex = &nh3ds_glyph_tex;
     img.subtex = &nh3ds_glyph_sub[ch];
     (void) C2D_DrawImageAt(img, px, py, 0.5f, tint, 1.0f, 1.0f);
@@ -432,7 +578,7 @@ nh3ds_cell_glyph(const struct nh3ds_cell *cell, float px, float py,
     else
         tint = dim ? nh3ds_tints_dim[nh3ds_tintidx(cell->color)]
                    : nh3ds_tints[nh3ds_tintidx(cell->color)];
-    nh3ds_glyph(cell->c, &tint, px, py);
+    nh3ds_glyph(NH3DS_LARGE, cell->c, &tint, px, py);
 }
 
 /* store what print_glyph delivered */
@@ -459,15 +605,67 @@ nh3ds_set_cell(struct nh3ds_cell *cell, const glyph_info *gip)
     cell->gflags = gip->gm.glyphflags;
 }
 
-/* a text run on the UI plane (screen depth): col/row in 8x8 cells */
+/* part of a line on the UI plane (screen depth), from s[off], in a color
+ * and with a text attribute.  With `brackets` the color is only for what is
+ * inside of [], see MENU_ITEMFLAGS_COLORBRACKETS */
+static void
+nh3ds_line(int font, int col, int row, const char *s, int off, int len,
+           int clr, int attr, boolean brackets)
+{
+    const C2D_ImageTint *tint, *plain, *colored;
+    C2D_ImageTint black;
+    float px, py = (float) (row * 8), w = (float) nh3ds_font[font].width;
+    boolean inside = FALSE;
+    u32 rgb, pale;
+    int i;
+
+    attr &= 0x0f; /* without ATR_URGENT and the like */
+    if ((attr == ATR_BOLD || attr == ATR_BLINK) && clr < 0)
+        clr = CLR_WHITE;
+    plain = &nh3ds_tints[nh3ds_tintidx(-1)];
+    colored = (attr == ATR_DIM) ? &nh3ds_tints_dim[nh3ds_tintidx(clr)]
+                                : &nh3ds_tints[nh3ds_tintidx(clr)];
+    rgb = nh3ds_rgb[nh3ds_tintidx(clr)];
+    pale = ((rgb & 0x00fefefeu) >> 1) | 0xff000000u;
+    C2D_PlainImageTint(&black, C2D_Color32(0, 0, 0, 255), 1.0f);
+
+    for (i = 0; i < off + len && s[i]; ++i) {
+        if (s[i] == ']')
+            inside = FALSE;
+        if (i >= off) {
+            px = (float) (col + i - off) * w;
+            tint = (brackets && !inside) ? plain : colored;
+            if (attr == ATR_INVERSE) {
+                if (i == off) /* a margin */
+                    (void) C2D_DrawRectSolid(px - 1.0f, py, 0.5f, 1.0f, 8.0f,
+                                             rgb);
+                (void) C2D_DrawRectSolid(px, py, 0.5f, w, 8.0f, rgb);
+                tint = &black;
+            } else if (attr == ATR_ULINE || attr == ATR_ITALIC) {
+                /* behind the letters, or a g looks like a q */
+                (void) C2D_DrawRectSolid(px, py + 7.0f, 0.5f, w, 1.0f, pale);
+            }
+            nh3ds_glyph(font, s[i], tint, px, py);
+        }
+        if (s[i] == '[')
+            inside = TRUE;
+    }
+}
+
+/* a text run on the UI plane: col/row in cells of the large font */
 static void
 nh3ds_text(int col, int row, const char *s, int clr)
 {
-    float px = (float) (col * 8);
-    float py = (float) (row * 8);
+    nh3ds_line(NH3DS_LARGE, col, row, s, 0, (int) strlen(s), clr, ATR_NONE,
+               FALSE);
+}
 
-    for (; *s; ++s, px += 8.0f)
-        nh3ds_glyph(*s, &nh3ds_tints[nh3ds_tintidx(clr)], px, py);
+/* the font for a text or list whose longest line has that many columns */
+static int
+nh3ds_fontfor(int widest)
+{
+    return (nh3ds_onlylarge || widest <= nh3ds_font[NH3DS_LARGE].cols)
+               ? NH3DS_LARGE : NH3DS_SMALL;
 }
 
 /* is this glyph flat terrain that belongs on the floor plane? */
@@ -654,6 +852,19 @@ nh3ds_draw_messages(void)
     }
 }
 
+/* take back the lines that weren't meant to stay */
+static void
+nh3ds_msg_pass(void)
+{
+    if (nh3ds_msg_passing) {
+        nh3ds_msg_head = (nh3ds_msg_head - nh3ds_msg_passing + NH3DS_NMSGS)
+                         % NH3DS_NMSGS;
+        nh3ds_msg_count -= nh3ds_msg_passing;
+        nh3ds_msg_passing = 0;
+        nh3ds_msg_dirty = TRUE;
+    }
+}
+
 /* append one message to the ring; word-wrap s at the bottom-screen width
  * (40) so long messages stay readable on both screens instead of being
  * truncated, and start a new line where s does */
@@ -663,6 +874,7 @@ nh3ds_msg_add(const char *s)
 {
     const char *p = s ? s : "";
 
+    nh3ds_msg_pass();
     while (*p) {
         char chunk[BOT_COLS + 1];
         int len = (int) strcspn(p, "\r\n");
@@ -694,6 +906,19 @@ nh3ds_msg_add(const char *s)
             ++nh3ds_msg_count;
     }
     nh3ds_msg_dirty = TRUE;
+}
+
+/* the same for a message that only stays until the next one */
+static void
+nh3ds_msg_add_passing(const char *s)
+{
+    int before;
+
+    nh3ds_msg_pass();
+    before = nh3ds_msg_head;
+    nh3ds_msg_add(s);
+    nh3ds_msg_passing = (nh3ds_msg_head - before + NH3DS_NMSGS)
+                        % NH3DS_NMSGS;
 }
 
 /* strip trailing blanks (the core blank-pads some field values) */
@@ -861,70 +1086,174 @@ static struct {
     char filter[24];
 } nh3ds_ext;
 
-/* buffered menu on the top screen (rows: 0 prompt, 1..26 items,
- * 28 footer) */
+/* its own color, or cyan for a line that can't be picked and has neither a
+ * color nor an attribute */
+static int
+nh3ds_menu_color(const struct nh3ds_menuitem *m, boolean pick)
+{
+    return (m->clr < 0 && !m->attr && !pick) ? CLR_BRIGHT_CYAN : m->clr;
+}
+
+/* buffered menu on the top screen (rows: 0 prompt, 1..26 items, 27 page
+ * and count, 28 footer) */
 static void
 nh3ds_draw_menu(void)
 {
-    int rows = NH3DS_MENUROWS, row, i, top = nh3ds_menu.top;
+    int font = nh3ds_fontfor(nh3ds_menu.widest);
+    int cols = nh3ds_font[font].cols;
+    int row, i, len, npages;
     char line[128];
 
-    nh3ds_text(0, 0, nh3ds_menu.prompt, 15);
-    for (row = 0, i = top; i < nh3ds_menu.n && row < rows; ++i, ++row) {
-        const struct nh3ds_menuitem *m = &nh3ds_menu.item[i];
-        const char *tag = "  ";
+    nh3ds_line(font, 0, 0, nh3ds_menu.prompt, 0, cols, CLR_WHITE, ATR_NONE,
+               FALSE);
+    for (row = 0; row < NH3DS_MENUROWS; ++row) {
+        const struct nh3ds_menuitem *m;
+        boolean pick;
 
-        if (nh3ds_menu_selectable(i)) {
-            tag = (nh3ds_menu.cursor == i) ? "> " : "  ";
-            if (m->itemflags & MENU_ITEMFLAGS_SELECTED)
-                tag = "* ";
-        }
+        i = nh3ds_menu.top + row;
+        if (i >= nh3ds_menu.n)
+            break;
+        m = &nh3ds_menu.item[i];
+        pick = nh3ds_menu_selectable(i);
+        /* '*' is all of them, '#' some */
+        (void) snprintf(line, sizeof line, "%c%c ",
+                        (i == nh3ds_menu.cursor) ? '>' : ' ',
+                        !(pick && (m->itemflags & MENU_ITEMFLAGS_SELECTED))
+                            ? ' ' : (m->count > 0L) ? '#' : '*');
         if (m->ch && m->ch != ' ')
-            (void) snprintf(line, sizeof line, "%s%c) %s", tag, m->ch,
-                            m->str);
-        else
-            (void) snprintf(line, sizeof line, "%s%s", tag, m->str);
-        nh3ds_text(0, row + 1, line, nh3ds_menu_selectable(i) ? -1 : 14);
+            /* four columns as on tty: the core pads lines without a letter
+             * for that */
+            (void) snprintf(line + 3, sizeof line - 3, "%c - ", m->ch);
+        len = (int) strlen(line);
+        nh3ds_line(font, 0, row + 1, line, 0, len, -1, ATR_NONE, FALSE);
+        nh3ds_line(font, len, row + 1, m->str, 0, cols - len,
+                   nh3ds_menu_color(m, pick), m->attr,
+                   (m->itemflags & MENU_ITEMFLAGS_COLORBRACKETS) != 0);
     }
+
+    line[0] = '\0';
+    npages = (nh3ds_menu.n + NH3DS_MENUROWS - 1) / NH3DS_MENUROWS;
+    if (npages > 1)
+        (void) snprintf(line, sizeof line, "page %d of %d  ",
+                        nh3ds_menu.top / NH3DS_MENUROWS + 1, npages);
+    if (nh3ds_menu.widest > TOP_COLS)
+        (void) snprintf(eos(line), sizeof line - strlen(line), "%s  ",
+                        NH3DS_FONTHINT);
     if (nh3ds_menu.trunc)
-        nh3ds_text(0, TOP_ROWS - 3, "(list truncated)", 1);
-    if (nh3ds_menu.cursor >= 0) {
-        (void) strcpy(line,
-                      (nh3ds_menu.how == PICK_ANY)
-                          ? "pad=move A=mark START or B=done letter=mark"
-                          : "pad=move A=ok B=cancel letter=select");
-    } else if (nh3ds_menu.n > rows) { /* a list that is only read */
-        (void) snprintf(line, sizeof line, "%s (%d of %d)",
-                        (top + rows < nh3ds_menu.n) ? "A=next page B=close"
-                                                    : "A=continue",
-                        top / rows + 1, (nh3ds_menu.n + rows - 1) / rows);
-    } else {
-        (void) strcpy(line, "A=continue");
+        (void) strcat(line, "(list truncated)  ");
+    if (nh3ds_menu.count)
+        (void) snprintf(eos(line), sizeof line - strlen(line), "Count: %ld",
+                        nh3ds_menu.count);
+    nh3ds_line(font, 0, TOP_ROWS - 3, line, 0, cols, CLR_WHITE, ATR_NONE,
+               FALSE);
+    nh3ds_line(font, 0, TOP_ROWS - 2,
+               (nh3ds_menu.how == PICK_ANY)
+                   ? "pad=move A=mark START or B=done letter=mark"
+                   : "pad=move A=ok B=cancel letter=select",
+               0, cols, CLR_CYAN, ATR_NONE, FALSE);
+}
+
+/* the text of a line of nh3ds_list */
+static const char *
+nh3ds_list_line(int i)
+{
+    static char buf[BUFSZ + 4];
+    const struct nh3ds_menuitem *m;
+
+    if (!nh3ds_list.menu)
+        return nh3ds_pop_lines[i];
+    m = &nh3ds_menu.item[i];
+    if (!m->ch || m->ch == ' ')
+        return m->str;
+    (void) snprintf(buf, sizeof buf, "%c - %s", m->ch, m->str);
+    return buf;
+}
+
+/* rows of a page that are left for the text */
+static int
+nh3ds_list_page(void)
+{
+    return NH3DS_LISTROWS - (*nh3ds_list.prompt ? 1 : 0);
+}
+
+/* a text, or a menu that is only read (rows: 0 prompt if there is one, then
+ * the text to row 26, 28 footer) */
+static void
+nh3ds_draw_list(void)
+{
+    int font = nh3ds_list.font, cols = nh3ds_font[font].cols;
+    int page = nh3ds_list_page(), row0 = NH3DS_LISTROWS - page;
+    int row, i, last;
+    char line[80];
+
+    nh3ds_line(font, 0, 0, nh3ds_list.prompt, 0, cols, CLR_WHITE, ATR_NONE,
+               FALSE);
+    last = nh3ds_list.top + page;
+    if (last > nh3ds_list.n)
+        last = nh3ds_list.n;
+    for (row = row0, i = nh3ds_list.top; i < last; ++i, ++row) {
+        const char *s = nh3ds_list_line(nh3ds_list.row[i].line);
+        const struct nh3ds_menuitem *m
+            = nh3ds_list.menu ? &nh3ds_menu.item[nh3ds_list.row[i].line] : 0;
+
+        nh3ds_line(font, nh3ds_list.row[i].indent,
+                   row, s, nh3ds_list.row[i].off, nh3ds_list.row[i].len,
+                   !m ? -1 : nh3ds_menu_color(m, nh3ds_menu_selectable(
+                                                   nh3ds_list.row[i].line)),
+                   m ? m->attr : ATR_NONE,
+                   m && (m->itemflags & MENU_ITEMFLAGS_COLORBRACKETS) != 0);
     }
-    nh3ds_text(0, TOP_ROWS - 2, line, 6);
+    if (nh3ds_pop_more) { /* a file, its length isn't known */
+        (void) strcpy(line, "A=next page B=close");
+    } else {
+        (void) strcpy(line, (last < nh3ds_list.n) ? "A=next page B=close"
+                                                  : "A=continue");
+        if (nh3ds_list.n > page) {
+            /* after a change of the font a page can start on any row */
+            i = (nh3ds_list.top + page - 1) / page + 1;
+            (void) snprintf(eos(line), sizeof line - strlen(line),
+                            " (%d of %d)", i,
+                            i + (nh3ds_list.n - last + page - 1) / page);
+        }
+        if (nh3ds_list.trunc && last == nh3ds_list.n)
+            (void) strcat(line, "  (list truncated)");
+    }
+    if (nh3ds_list.widest > TOP_COLS)
+        (void) snprintf(eos(line), sizeof line - strlen(line), "  %s",
+                        NH3DS_FONTHINT);
+    nh3ds_line(font, 0, TOP_ROWS - 2, line, 0, cols, CLR_CYAN, ATR_NONE,
+               FALSE);
 }
 
 /* ext-command list (rows: 0 "#filter_", 1..26 matches, 28 footer) */
 static void
 nh3ds_draw_ext(void)
 {
-    char line[64];
+    char line[96];
+    int font = nh3ds_fontfor(80), cols = nh3ds_font[font].cols;
     int i;
 
     (void) snprintf(line, sizeof line, "#%.22s_", nh3ds_ext.filter);
-    nh3ds_text(0, 0, line, 15);
+    nh3ds_line(font, 0, 0, line, 0, cols, CLR_WHITE, ATR_NONE, FALSE);
     for (i = nh3ds_ext.mtop; i < nh3ds_ext.nm && i < nh3ds_ext.mtop + 26;
          ++i) {
         const struct ext_func_tab *ef = &extcmdlist[nh3ds_ext.match[i]];
 
-        (void) snprintf(line, sizeof line, "%s%-14.14s %.32s",
-                        (i == nh3ds_ext.cursor) ? "> " : "  ", ef->ef_txt,
+        (void) snprintf(line, sizeof line, "%s%-*.16s %.60s",
+                        (i == nh3ds_ext.cursor) ? "> " : "  ",
+                        (font == NH3DS_SMALL) ? 16 : 14, ef->ef_txt,
                         ef->ef_desc ? ef->ef_desc : "");
-        nh3ds_text(0, i - nh3ds_ext.mtop + 1, line, -1);
+        nh3ds_line(font, 0, i - nh3ds_ext.mtop + 1, line, 0, cols, -1,
+                   ATR_NONE, FALSE);
     }
     if (!nh3ds_ext.nm)
-        nh3ds_text(0, 1, "  (no matching command)", 1);
-    nh3ds_text(0, TOP_ROWS - 2, "A=do B=bsp START=cancel pad=move", 6);
+        nh3ds_line(font, 0, 1, "  (no matching command)", 0, cols,
+                   CLR_RED, ATR_NONE, FALSE);
+    nh3ds_line(font, 0, TOP_ROWS - 3, NH3DS_FONTHINT, 0, cols, CLR_WHITE,
+               ATR_NONE, FALSE);
+    nh3ds_line(font, 0, TOP_ROWS - 2,
+               "A=do B=backspace START=cancel pad=move", 0, cols, CLR_CYAN,
+               ATR_NONE, FALSE);
 }
 
 /* front-end options: physical-button -> game-key remapping */
@@ -937,10 +1266,21 @@ static const char *const nh3ds_btnname[NH3DS_NBTNS] = {
     "A", "B", "X", "Y", "SELECT",
 };
 static int nh3ds_opt_cursor;
+#define NH3DS_OPT_FONT NH3DS_NBTNS /* the line below the buttons */
+#define NH3DS_NOPTS (NH3DS_NBTNS + 1)
 static int nh3ds_sel_hold;      /* frames SELECT has been held */
 #define NH3DS_OPT_HOLD 45      /* ~0.75 s at 60 fps */
 
 static void nh3ds_options_menu(void); /* defined with the input code */
+static void nh3ds_cfg_save(void);
+
+/* the Y button in a text or a menu */
+static void
+nh3ds_font_toggle(void)
+{
+    nh3ds_onlylarge = !nh3ds_onlylarge;
+    nh3ds_cfg_save();
+}
 
 /* the palette a button can be mapped to (curated game keys; the
  * d-pad, L/R and START are fixed: movement, run/travel and save) */
@@ -1015,6 +1355,11 @@ nh3ds_draw_opts(void)
                         nh3ds_keydesc(nh3ds_btnmap[b]));
         nh3ds_text(0, b + 1, line, -1);
     }
+    (void) snprintf(line, sizeof line, "%slong lines  %s",
+                    (nh3ds_opt_cursor == NH3DS_OPT_FONT) ? "> " : "  ",
+                    nh3ds_onlylarge ? "large font, in several rows"
+                                    : "small font");
+    nh3ds_text(0, NH3DS_OPT_FONT + 2, line, -1);
     nh3ds_text(0, TOP_ROWS - 4, "pad=select A/X=change", 6);
     nh3ds_text(0, TOP_ROWS - 3, "START=default B=save+exit", 6);
     nh3ds_text(0, TOP_ROWS - 2, "kept in nh3ds.cfg", 6);
@@ -1068,6 +1413,9 @@ nh3ds_draw_view(float eye, float slider)
         break;
     case NH3DS_VM_MENU:
         nh3ds_draw_menu();
+        break;
+    case NH3DS_VM_LIST:
+        nh3ds_draw_list();
         break;
     case NH3DS_VM_EXT:
         nh3ds_draw_ext();
@@ -1134,7 +1482,8 @@ nh3ds_gpu_init(void)
     nh3ds_gpu_ok = FALSE;
     if (!C3D_Init(C3D_DEFAULT_CMDBUF_SIZE))
         return;
-    if (!C2D_Init(C2D_DEFAULT_MAX_OBJECTS)) {
+    /* a page of the small font has 2240 characters, and there are two eyes */
+    if (!C2D_Init(2 * C2D_DEFAULT_MAX_OBJECTS)) {
         C3D_Fini();
         return;
     }
@@ -1166,7 +1515,7 @@ nh3ds_gpu_init(void)
     nh3ds_gpu_ok = TRUE;
 }
 
-static int nh3ds_wrap_rows(const char *); /* defined below */
+static int nh3ds_wrap_rows(const char *, int); /* defined below */
 
 /* render one page of the popup buffer (wrapped to BOT_COLS) onto the
  * bottom screen, starting with line `top`; returns the first line of the
@@ -1185,8 +1534,11 @@ nh3ds_draw_popup(int top)
     for (i = top; i < nh3ds_pop_n; ++i) {
         const char *s = nh3ds_pop_lines[i];
 
-        if (i > top && row + nh3ds_wrap_rows(s) > NH3DS_PAGEROWS)
+        if (i > top && row + (*s ? nh3ds_wrap_rows(s, BOT_COLS) : 1)
+                           > NH3DS_PAGEROWS)
             break;
+        if (!*s)
+            ++row;
         while (*s) {
             char chunk[NH3DS_POPLINELEN];
             int n = 0;
@@ -1219,10 +1571,23 @@ nh3ds_draw_popup(int top)
     return i;
 }
 
-/* the touch letter-keyboard overlay is open (it owns the taps) */
+/* the keyboard is open during play, in place of the verb buttons */
 static boolean nh3ds_keys_open;
+/* ... and has done its work: a command was typed */
+static boolean nh3ds_keys_done;
+/* ... and was opened while the game waited for a command */
+static boolean nh3ds_keys_cmd;
+/* the key that is being read is neither a command nor for the map cursor:
+ * the rest of a count at an item prompt, "Bind which key?".  Only the
+ * keyboard answers, and of the buttons B (Esc) and START (Enter): the letters
+ * that the others stand for would be taken for an item */
+static boolean nh3ds_anykey;
+/* the question that such a count belongs to, and its first digit until it has
+ * been shown */
+static char nh3ds_countquery[BUFSZ], nh3ds_countdigit;
 
 static void nh3ds_bot_buttons(void); /* touch verb grid (defined below) */
+static void nh3ds_overlay_draw(void); /* the keyboard (defined below) */
 
 /* bottom screen default view: message-history tail + verb buttons */
 static void
@@ -1309,12 +1674,141 @@ nh3ds_wait_button(void)
     }
 }
 
-/* show the popup buffer page by page; B closes it early */
+/* one row of a line that is shown in as many as it takes: from *off, which
+ * is moved to where the next row starts.  Returns its length and, in
+ * *indent, how far in it is: what goes on in the next row starts a bit
+ * further in */
+static int
+nh3ds_list_row(const char *s, int *off, int cols, int *indent)
+{
+    int n;
+
+    *indent = 0;
+    if (*off) {
+        while (*indent < 20 && s[*indent] == ' ')
+            ++*indent;
+        *indent += 2;
+    }
+    n = nh3ds_wrap(s + *off, cols - *indent);
+    *off += n;
+    while (s[*off] == ' ')
+        ++*off;
+    return n;
+}
+
+/* how many rows a line takes there */
+static int
+nh3ds_list_rows(const char *s, int cols)
+{
+    int off = 0, indent, rows = 0;
+
+    do {
+        (void) nh3ds_list_row(s, &off, cols, &indent);
+        ++rows;
+    } while (s[off]);
+    return rows;
+}
+
+/* set nh3ds_list up from a text or a menu whose longest line has `widest`
+ * columns: which font, and what goes on which row */
+static void
+nh3ds_list_layout(boolean menu, int widest)
+{
+    int i, n, off, start, indent, cols, lines, r = 0;
+    int font = nh3ds_fontfor(widest);
+    const char *s;
+
+    nh3ds_list.menu = menu;
+    nh3ds_list.widest = widest;
+    nh3ds_list.font = font;
+    nh3ds_list.top = 0;
+    nh3ds_list.prompt = menu ? nh3ds_menu.prompt : nh3ds_pop_prompt;
+    nh3ds_list.trunc = menu ? nh3ds_menu.trunc : nh3ds_pop_trunc;
+    lines = menu ? nh3ds_menu.n : nh3ds_pop_n;
+    cols = nh3ds_font[font].cols;
+    for (i = 0; i < lines; ++i) {
+        s = nh3ds_list_line(i);
+        off = 0;
+        do {
+            if (r == NH3DS_MAXROWS)
+                break;
+            start = off;
+            n = nh3ds_list_row(s, &off, cols, &indent);
+            nh3ds_list.row[r].line = (short) i;
+            nh3ds_list.row[r].off = (short) start;
+            nh3ds_list.row[r].len = (short) n;
+            nh3ds_list.row[r].indent = (short) indent;
+            ++r;
+        } while (s[off]);
+        if (r == NH3DS_MAXROWS)
+            nh3ds_list.trunc = TRUE;
+    }
+    nh3ds_list.n = r;
+}
+
+/* the longest line of a text or menu, and of its prompt */
+static int
+nh3ds_list_widest(boolean menu)
+{
+    int i, len, widest, lines = menu ? nh3ds_menu.n : nh3ds_pop_n;
+
+    nh3ds_list.menu = menu; /* for nh3ds_list_line() */
+    widest = (int) strlen(menu ? nh3ds_menu.prompt : nh3ds_pop_prompt);
+    for (i = 0; i < lines; ++i) {
+        len = (int) strlen(nh3ds_list_line(i));
+        if (len > widest)
+            widest = len;
+    }
+    return widest;
+}
+
+/* show nh3ds_list on the top screen, page by page; TRUE if B closed it */
+static boolean
+nh3ds_list_show(void)
+{
+    int i, line, page = nh3ds_list_page();
+    u32 down;
+
+    nh3ds_keys_open = FALSE; /* the list owns the bottom screen, too */
+    for (;;) {
+        nh3ds_view = NH3DS_VM_LIST;
+        nh3ds_render_frame();
+        nh3ds_scr();
+        printf("\x1b[2J\x1b[0m\x1b[29;1H\x1b[0m%-40.40s",
+               (nh3ds_pop_more || nh3ds_list.top + page < nh3ds_list.n)
+                   ? "[A] next page  [B] close" : "[A] continue");
+        down = nh3ds_wait_button();
+        if ((down & KEY_B) != 0)
+            return TRUE;
+        if ((down & KEY_Y) != 0 && nh3ds_list.widest > TOP_COLS) {
+            /* the other font, from the line at the top on */
+            line = nh3ds_list.row[nh3ds_list.top].line;
+            nh3ds_font_toggle();
+            nh3ds_list_layout(nh3ds_list.menu, nh3ds_list.widest);
+            for (i = 0; i < nh3ds_list.n - 1; ++i)
+                if (nh3ds_list.row[i].line == line)
+                    break;
+            nh3ds_list.top = i;
+            continue;
+        }
+        if (nh3ds_list.top + page >= nh3ds_list.n)
+            return FALSE;
+        nh3ds_list.top += page;
+    }
+}
+
+/* show the popup buffer page by page; B closes it early.  Lines that are
+ * too long for the bottom screen go to the top one */
 static void
 nh3ds_show_popup(void)
 {
-    int top = 0;
+    int top = 0, widest = nh3ds_list_widest(FALSE);
 
+    if (widest > BOT_COLS) {
+        nh3ds_list_layout(FALSE, widest);
+        (void) nh3ds_list_show();
+        return;
+    }
     do {
         top = nh3ds_draw_popup(top);
     } while (!(nh3ds_wait_button() & KEY_B) && top < nh3ds_pop_n);
@@ -1339,12 +1833,15 @@ nh3ds_refresh(void)
 {
     if (nh3ds_msg_dirty) {
         /* the bottom screen is the message-history tail; redraw it in
-         * step.  Refresh runs after each nh_poskey input read and in
-         * the synchronous display paths, so it never fires while a
+         * step.  Refresh runs before each input read and in the
+         * synchronous display paths, so it never fires while a
          * menu or popup owns the bottom.  (No pop_win guard: the
          * perm_invent window keeps a MENU winid alive forever, which
          * would block the tail forever.) */
-        nh3ds_draw_bot_msgs();
+        if (nh3ds_keys_open)
+            nh3ds_overlay_draw();
+        else
+            nh3ds_draw_bot_msgs();
     }
     if (nh3ds_map_dirty || nh3ds_msg_dirty || nh3ds_st_dirty)
         nh3ds_render_frame();
@@ -1365,28 +1862,15 @@ nh3ds_full_redraw(void)
     nh3ds_refresh();
 }
 
-/* rows the popup renderer will spend on s: same wrap rule as
- * nh3ds_draw_popup (chop at BOT_COLS, back up to the last space) */
+/* rows that s takes on a screen of that width */
 static int
-nh3ds_wrap_rows(const char *s)
+nh3ds_wrap_rows(const char *s, int width)
 {
     int rows = 0;
 
     while (*s) {
-        int n = 0;
-
-        while (s[n] && n < BOT_COLS)
-            ++n;
-        if (s[n]) { /* wrap at the last space within the chunk */
-            int j = n;
-
-            while (j > 0 && s[j] != ' ')
-                --j;
-            if (j > 0)
-                n = j;
-        }
         ++rows;
-        s += n;
+        s += nh3ds_wrap(s, width);
         while (*s == ' ')
             ++s;
     }
@@ -1394,15 +1878,21 @@ nh3ds_wrap_rows(const char *s)
 }
 
 /* shim_display_file: page a data file (help, the data.base, history,
- * guidebook excerpts -- dlb reaches into nhdat) onto the bottom screen
- * through the popup buffer.  One screenful per button press, B skips
- * the rest.  This used to be a silent no-op, which left '?' (the
- * SELECT key) doing nothing at all. */
+ * guidebook excerpts -- dlb reaches into nhdat) through the popup buffer:
+ * on the bottom screen if every line fits there, else on the top one.  One
+ * screenful per button press, B skips the rest. */
+#define NH3DS_FILELINE 128
+/* a page ends at a blank line if there is one that close to its end: then a
+ * diagram or a paragraph isn't torn apart */
+#define NH3DS_PAGETAIL 9
 static void
 nh3ds_display_file(const char *fname, boolean complain)
 {
+    static long where[NH3DS_POPLINES]; /* of the lines of a page, in fp */
     dlb *fp;
-    char line[NH3DS_POPLINELEN];
+    char line[BUFSZ];
+    long linepos = 0L;
+    int i, width, pagerows, widest = 0;
     boolean held = FALSE; /* line[] read but not shown yet */
     boolean stop = FALSE;
 
@@ -1412,29 +1902,47 @@ nh3ds_display_file(const char *fname, boolean complain)
             pline("Cannot open %s.", fname);
         return;
     }
+    /* measure it first, so that all pages look the same */
+    while (dlb_fgets(line, NH3DS_FILELINE, fp)) {
+        line[strcspn(line, "\r\n")] = '\0';
+        (void) tabexpand(line);
+        if ((int) strlen(line) > widest)
+            widest = (int) strlen(line);
+    }
+    (void) dlb_fseek(fp, 0L, SEEK_SET);
+
     nh3ds_keys_open = FALSE; /* the popup owns the bottom now */
     nh3ds_pop_trunc = FALSE;
     while (!stop) {
         int rows = 0;
 
+        if (widest <= BOT_COLS)
+            width = BOT_COLS, pagerows = NH3DS_PAGEROWS;
+        else /* the font can change on any page */
+            width = nh3ds_font[nh3ds_fontfor(widest)].cols,
+            pagerows = NH3DS_LISTROWS;
         nh3ds_pop_n = 0;
         nh3ds_pop_prompt[0] = '\0';
         while (nh3ds_pop_n < NH3DS_POPLINES) {
             int r;
 
             if (!held) {
-                if (!dlb_fgets(line, (int) sizeof line, fp))
+                linepos = dlb_ftell(fp);
+                if (!dlb_fgets(line, NH3DS_FILELINE, fp))
                     break; /* end of file */
                 line[strcspn(line, "\r\n")] = '\0';
+                (void) tabexpand(line);
                 held = TRUE;
             }
-            r = (line[0] != '\0') ? nh3ds_wrap_rows(line) : 1;
-            if (rows + r > NH3DS_PAGEROWS && nh3ds_pop_n > 0)
+            /* on the bottom screen the next row isn't indented */
+            r = !line[0] ? 1
+                : (width == BOT_COLS) ? nh3ds_wrap_rows(line, width)
+                  : nh3ds_list_rows(line, width);
+            if (rows + r > pagerows && nh3ds_pop_n > 0)
                 break; /* line[] stays held for the next page */
             rows += r;
-            (void) strncpy(nh3ds_pop_lines[nh3ds_pop_n], line,
-                           NH3DS_POPLINELEN - 1);
-            nh3ds_pop_lines[nh3ds_pop_n][NH3DS_POPLINELEN - 1] = '\0';
+            where[nh3ds_pop_n] = linepos;
+            Strcpy(nh3ds_pop_lines[nh3ds_pop_n], line);
             ++nh3ds_pop_n;
             held = FALSE;
         }
@@ -1442,10 +1950,26 @@ nh3ds_display_file(const char *fname, boolean complain)
             break; /* nothing left to show */
         nh3ds_refresh();
         nh3ds_pop_more = held;
-        (void) nh3ds_draw_popup(0);
+        if (held && line[0])
+            for (i = nh3ds_pop_n - 1;
+                 i > 0 && i >= nh3ds_pop_n - NH3DS_PAGETAIL; --i)
+                if (!nh3ds_pop_lines[i][0]) {
+                    if (i < nh3ds_pop_n - 1) {
+                        /* read what follows the blank line once more */
+                        (void) dlb_fseek(fp, where[i + 1], SEEK_SET);
+                        nh3ds_pop_n = i + 1;
+                        held = FALSE;
+                    }
+                    break;
+                }
+        if (width == BOT_COLS) {
+            (void) nh3ds_draw_popup(0);
+            stop = (nh3ds_wait_button() & KEY_B) != 0;
+        } else {
+            nh3ds_list_layout(FALSE, widest);
+            stop = nh3ds_list_show(); /* skip the rest of the file */
+        }
         nh3ds_pop_more = FALSE;
-        if (nh3ds_wait_button() & KEY_B)
-            stop = TRUE; /* skip the rest of the file */
     }
     (void) dlb_fclose(fp);
     nh3ds_full_redraw();
@@ -1562,68 +2086,85 @@ nh3ds_bot_buttons(void)
                    nh3ds_verbs[r * 5 + c].label);
         }
     printf("\x1b[30;1H\x1b[36m%-40.40s",
-           "L=shift R=travel  tap a button");
+           "L=run R=travel  tap a button");
 }
 
-/* touch letter keyboard: 3 QWERTY rows x 10 keys of 4x5-cell keys on
- * the bottom screen (rows 13..27); the detail pane sits above (rows
- * 1..11) and a hint line below (row 29).  L (shift) uppercases letters
- * and shifts the punctuation (';'->':' ','->'<' '.'->'>' '/'->'?'),
- * so map() returns the character as typed.  (Self-contained component:
- * reusable for any future touch text entry.) */
-#define KBD_ROW0 12             /* 0-based console row of the first key */
-#define KBD_STEP 5
+/* the touch keyboard, for prompts and menus and in place of the verb
+ * buttons: 5 rows x 10 keys of 4x4 cells (rows 9..28); the detail pane
+ * sits above (rows 1..7) and a hint line below (row 29).  Every printable
+ * ASCII character but the space is there: L (shift) gives the second sign of
+ * a key, which is drawn in its corner, or the uppercase letter; R is ctrl.
+ * With L, Esc takes back a digit of a count.  It is DEL, not ^H, because one
+ * too many is a command: DEL shows a menu, ^H makes the hero run. */
+#define KBD_ROW0 8              /* 0-based console row of the first key */
+#define KBD_ROWS 5
+#define KBD_STEP 4
+#define KBD_COLS 10
 #define KBD_COLW 4
+#define NH3DS_DEL '\177'
 struct nh3ds_key {
     char base, shifted;
 };
-static const struct nh3ds_key nh3ds_keys[] = {
+static const struct nh3ds_key nh3ds_keys[KBD_ROWS * KBD_COLS] = {
+    { '1', '!' }, { '2', '@' }, { '3', '#' }, { '4', '$' }, { '5', '%' },
+    { '6', '^' }, { '7', '&' }, { '8', '*' }, { '9', '(' }, { '0', ')' },
     { 'q', 'Q' }, { 'w', 'W' }, { 'e', 'E' }, { 'r', 'R' }, { 't', 'T' },
     { 'y', 'Y' }, { 'u', 'U' }, { 'i', 'I' }, { 'o', 'O' }, { 'p', 'P' },
     { 'a', 'A' }, { 's', 'S' }, { 'd', 'D' }, { 'f', 'F' }, { 'g', 'G' },
     { 'h', 'H' }, { 'j', 'J' }, { 'k', 'K' }, { 'l', 'L' }, { ';', ':' },
     { 'z', 'Z' }, { 'x', 'X' }, { 'c', 'C' }, { 'v', 'V' }, { 'b', 'B' },
     { 'n', 'N' }, { 'm', 'M' }, { ',', '<' }, { '.', '>' }, { '/', '?' },
+    { '*', '*' }, { '$', '$' }, { '-', '_' }, { '=', '+' }, { '[', '{' },
+    { ']', '}' }, { '\\', '|' }, { '\'', '"' }, { '`', '~' },
+    { '\033', NH3DS_DEL },
 };
 
 static void
 nh3ds_kbd_render(void)
 {
-    int r, c, i;
+    int r, c, row, col;
 
     nh3ds_scr();
-    for (r = 0; r < 3; ++r)
-        for (c = 0; c < 10; ++c) {
-            const struct nh3ds_key *k = &nh3ds_keys[r * 10 + c];
-            int row0 = KBD_ROW0 + r * KBD_STEP + 1;
+    for (r = 0; r < KBD_ROWS; ++r)
+        for (c = 0; c < KBD_COLS; ++c) {
+            const struct nh3ds_key *k = &nh3ds_keys[r * KBD_COLS + c];
 
-            /* blue border rows top+bottom, blue left edge on the face
-             * rows: each key draws its whole 4x5-cell area */
-            printf("\x1b[%d;%dH\x1b[44m    \x1b[0m", row0, c * KBD_COLW + 1);
-            printf("\x1b[%d;%dH\x1b[44m    \x1b[0m", row0 + KBD_STEP - 1,
-                   c * KBD_COLW + 1);
-            for (i = 1; i < KBD_STEP - 1; ++i)
-                printf("\x1b[%d;%dH\x1b[44m \x1b[7m %c \x1b[0m",
-                       row0 + i, c * KBD_COLW + 1, k->base);
+            row = KBD_ROW0 + r * KBD_STEP + 1;
+            col = c * KBD_COLW + 1;
+            /* a blue border above and on the left, the second sign in it,
+             * and the face: each key draws its whole 4x4-cell area */
+            if (k->base == '\033')
+                printf("\x1b[%d;%dH\x1b[44m Del\x1b[0m", row, col);
+            else
+                printf("\x1b[%d;%dH\x1b[44m  %c \x1b[0m", row, col,
+                       (letter(k->base) || k->shifted == k->base)
+                           ? ' ' : k->shifted);
+            printf("\x1b[%d;%dH\x1b[44m \x1b[7m   \x1b[0m", row + 1, col);
+            if (k->base == '\033')
+                printf("\x1b[%d;%dH\x1b[44m \x1b[7mEsc\x1b[0m", row + 2,
+                       col);
+            else
+                printf("\x1b[%d;%dH\x1b[44m \x1b[7m %c \x1b[0m", row + 2,
+                       col, k->base);
+            printf("\x1b[%d;%dH\x1b[44m \x1b[7m   \x1b[0m", row + 3, col);
         }
-    printf("\x1b[29;1H\x1b[36m%-40.40s", "L=shift R=ctrl");
+    printf("\x1b[29;1H\x1b[36m%-40.40s", "L=second sign R=ctrl");
 }
 
 /* character under a tapped cell (L = shift, R = ctrl applied), or 0 */
 static int
 nh3ds_kbd_map(int cx, int cy)
 {
-    int r, c, i, ch;
+    const struct nh3ds_key *k;
+    int r, c, ch;
 
-    if (cy < KBD_ROW0 || cy >= KBD_ROW0 + 3 * KBD_STEP)
-        return 0;
     r = (cy - KBD_ROW0) / KBD_STEP;
     c = cx / KBD_COLW;
-    i = r * 10 + c;
-    if (c >= 10 || i >= 30)
+    if (cy < KBD_ROW0 || r >= KBD_ROWS || cx < 0 || c >= KBD_COLS)
         return 0;
-    ch = (hidKeysHeld() & KEY_L) ? nh3ds_keys[i].shifted : nh3ds_keys[i].base;
-    if (hidKeysHeld() & KEY_R)
+    k = &nh3ds_keys[r * KBD_COLS + c];
+    ch = (hidKeysHeld() & KEY_L) ? k->shifted : k->base;
+    if ((hidKeysHeld() & KEY_R) && ch >= '@' && ch <= 'z')
         ch &= 0x1f; /* ctrl */
     return ch;
 }
@@ -1635,9 +2176,9 @@ nh3ds_detail(const char *s)
     int row, n;
 
     nh3ds_scr();
-    for (row = 1; row <= 11; ++row)
+    for (row = 1; row < KBD_ROW0; ++row)
         printf("\x1b[%d;1H\x1b[0m\x1b[K", row);
-    for (row = 2; row <= 11; ++row) {
+    for (row = 1; row < KBD_ROW0; ++row) {
         while (*s == ' ')
             ++s;
         if (!*s)
@@ -1648,79 +2189,81 @@ nh3ds_detail(const char *s)
     }
 }
 
-/* ----------------------------------------------------------------------*/
-/* keys overlay: full bottom-screen keyboard during play                  */
-/* ----------------------------------------------------------------------*/
-
-/* Five rows x 10 keys of 4x4-cell blocks: digits, the qwerty rows,
- * then NetHack specials ('>' '<' '^' '_' '$' '\' '=' '@' '!' and
- * Esc).  L = shift, R = ctrl, B closes; the newest messages
- * stay visible below so the prompt being answered can be read. */
-#define OV_ROW0 2               /* 0-based console row of the first key */
-#define OV_STEP 4
-static const char nh3ds_ov_rows[5][11] = {
-    "1234567890",
-    "qwertyuiop",
-    "asdfghjkl;",
-    "zxcvbnm,./",
-    "><^_$\\=@!\033",
-};
-
+/* the keyboard during play: the newest messages take the place of the
+ * detail pane, or the question and the count so far.  B closes */
 static void
 nh3ds_overlay_draw(void)
 {
-    int r, c, i, n, oldest;
+    int i, n, rows = KBD_ROW0 - 1;
 
     nh3ds_scr();
     printf("\x1b[2J\x1b[0m");
-    printf("\x1b[1;1H\x1b[36m%-40.40s",
-           "L=shift R=ctrl B=close tap=key");
-    for (r = 0; r < 5; ++r)
-        for (c = 0; c < 10; ++c) {
-            char k = nh3ds_ov_rows[r][c];
-            int row0 = OV_ROW0 + r * OV_STEP + 1;
-
-            printf("\x1b[%d;%dH\x1b[44m    \x1b[0m", row0, c * 4 + 1);
-            printf("\x1b[%d;%dH\x1b[44m    \x1b[0m", row0 + OV_STEP - 1,
-                   c * 4 + 1);
-            for (i = 1; i < OV_STEP - 1; ++i) {
-                if (k == '\033')
-                    printf("\x1b[%d;%dH\x1b[44m \x1b[7mEsc\x1b[0m",
-                           row0 + i, c * 4 + 1);
-                else
-                    printf("\x1b[%d;%dH\x1b[44m \x1b[7m %c \x1b[0m",
-                           row0 + i, c * 4 + 1, k);
-            }
-        }
-    /* newest messages below the keys */
-    n = (nh3ds_msg_count < 6) ? nh3ds_msg_count : 6;
-    oldest = (nh3ds_msg_head - nh3ds_msg_count + NH3DS_NMSGS) % NH3DS_NMSGS;
-    oldest = (oldest + nh3ds_msg_count - n) % NH3DS_NMSGS;
+    if (nh3ds_anykey && *nh3ds_countquery) {
+        nh3ds_detail(nh3ds_countquery);
+        rows = 1;
+    }
+    n = (nh3ds_msg_count < rows) ? nh3ds_msg_count : rows;
     for (i = 0; i < n; ++i)
-        printf("\x1b[%d;1H\x1b[0m%-40.40s", OV_ROW0 + 5 * OV_STEP + 1 + i,
-               nh3ds_msgs[(oldest + i) % NH3DS_NMSGS]);
+        printf("\x1b[%d;1H\x1b[0m%-40.40s", KBD_ROW0 - rows + i,
+               nh3ds_msg_at(nh3ds_msg_count - n + i));
+    nh3ds_kbd_render();
+    printf("\x1b[29;1H\x1b[36m%-40.40s",
+           nh3ds_anykey ? "START=Enter B=cancel L=second sign"
+                        : "L=second sign R=ctrl B=close");
 }
 
-/* character under a tapped overlay cell (L/R applied), or 0 */
-static int
-nh3ds_overlay_map(int cx, int cy)
+/* before a key of the game is read: show what has been said since the last
+ * one, and see to the keyboard.  It closes when a command has been typed on
+ * it, but stays for the rest of a count and for what follows a prefix.  And
+ * it opens for nh3ds_anykey */
+static void
+nh3ds_before_key(boolean anykey)
 {
-    int r, c, ch;
+    /* (^A reads the keys for the map cursor one by one, too) */
+    nh3ds_anykey = (program_state.input_state != getposInp
+                    && (anykey || (!iflags.in_parse
+                                   && program_state.input_state
+                                      == otherInp)));
+    if (nh3ds_anykey) {
+        if (nh3ds_countdigit) {
+            /* the core shows a count from its second digit on */
+            char buf[QBUFSZ];
 
-    if (cy < OV_ROW0 || cy >= OV_ROW0 + 5 * OV_STEP)
-        return 0;
-    r = (cy - OV_ROW0) / OV_STEP;
-    c = cx / 4;
-    if (c >= 10)
-        return 0;
-    if (r >= 1 && r <= 3) /* qwerty rows share the menu keyboard table */
-        ch = (hidKeysHeld() & KEY_L) ? nh3ds_keys[(r - 1) * 10 + c].shifted
-                                     : nh3ds_keys[(r - 1) * 10 + c].base;
-    else
-        ch = nh3ds_ov_rows[r][c];
-    if ((hidKeysHeld() & KEY_R) && ch != '\033')
-        ch &= 0x1f; /* ctrl */
-    return ch;
+            Snprintf(buf, sizeof buf, "Count: %c", nh3ds_countdigit);
+            nh3ds_msg_add_passing(buf);
+            nh3ds_countdigit = '\0';
+        }
+        if (!nh3ds_keys_open) {
+            nh3ds_keys_open = TRUE;
+            nh3ds_keys_cmd = FALSE;
+            nh3ds_msg_dirty = TRUE;
+        }
+    } else if (nh3ds_keys_open) {
+        boolean rest = (iflags.in_parse
+                        && (svc.context.nopick || svc.context.forcefight
+                            || svc.context.run || iflags.menu_requested));
+
+        /* a command that was typed on it wants the map cursor now, or is
+         * over; or the map cursor or something else that it was opened for
+         * is */
+        if (!rest && (nh3ds_keys_done
+                      || (iflags.in_parse && !nh3ds_keys_cmd))) {
+            nh3ds_keys_open = FALSE;
+            nh3ds_msg_dirty = TRUE;
+        }
+    }
+    if (!nh3ds_anykey)
+        nh3ds_countquery[0] = nh3ds_countdigit = '\0';
+    nh3ds_refresh();
+}
+
+/* and after it was read */
+static void
+nh3ds_after_key(int key)
+{
+    nh3ds_anykey = FALSE;
+    if (iflags.in_parse && !digit((char) key) && key != NH3DS_DEL)
+        nh3ds_keys_done = TRUE;
 }
 
 /* ----------------------------------------------------------------------*/
@@ -1749,6 +2292,50 @@ nh3ds_dir_key(u32 dir)
     return (dir & KEY_LEFT) ? 'h' : 'l';
 }
 
+/* Two directions are a diagonal, but nobody presses or lets go of two in
+ * the same frame.  So one direction by itself counts after a moment, or when
+ * it's let go before that, and one that is left over from a diagonal has to
+ * wait longer.  Takes what the pad has in this frame, returns what counts;
+ * `forget` when the buttons are somebody else's */
+#define NH3DS_DIR_SETTLE 4      /* frames, 60 a second */
+#define NH3DS_DIR_LEFTOVER 10
+static u32
+nh3ds_dir_settle(u32 dir, boolean forget)
+{
+    static u32 now;             /* what is held */
+    static int wait;            /* frames until it counts */
+    static boolean spent;       /* letting go of it means nothing */
+    u32 before = now;
+
+    if (forget) {
+        now = dir;
+        wait = NH3DS_DIR_SETTLE;
+        spent = TRUE;
+        return 0;
+    }
+    if (dir != before) {
+        now = dir;
+        if (!dir) /* a short tap */
+            return spent ? 0 : before;
+        if ((dir & before) == dir) { /* one of two was let go */
+            wait = NH3DS_DIR_LEFTOVER;
+            spent = TRUE;
+        } else {
+            wait = ((dir & (KEY_UP | KEY_DOWN))
+                    && (dir & (KEY_LEFT | KEY_RIGHT))) ? 0 : NH3DS_DIR_SETTLE;
+            spent = FALSE;
+        }
+    }
+    if (!dir)
+        return 0;
+    if (wait > 0) {
+        --wait;
+        return 0;
+    }
+    spent = TRUE;
+    return dir;
+}
+
 static int
 nh3ds_next_key(void) /* 0 = nothing to report this frame */
 {
@@ -1756,6 +2343,7 @@ nh3ds_next_key(void) /* 0 = nothing to report this frame */
     static u32 last_mask;
     static int frames_since;
     static int travel_armed;
+    static int travel_dir;      /* the direction that belongs to a 'g' */
     u32 held, btns, dir;
     int key = 0;
     boolean repeatable = FALSE;
@@ -1782,25 +2370,48 @@ nh3ds_next_key(void) /* 0 = nothing to report this frame */
         /* the same as a frame without a key */
         last_key = 0, last_mask = 0, frames_since = 0;
         travel_armed = FALSE;
+        travel_dir = 0;
+        (void) nh3ds_dir_settle(held & NH3DS_DIR_MASK, TRUE);
         return 0;
     }
     btns = held & (KEY_A | KEY_B | KEY_X | KEY_Y | KEY_START | KEY_SELECT);
-    dir = held & NH3DS_DIR_MASK;
+    if (nh3ds_anykey) {
+        int tcol, trow;
 
+        last_key = 0, last_mask = 0, frames_since = 0;
+        travel_dir = 0;
+        (void) nh3ds_dir_settle(held & NH3DS_DIR_MASK, TRUE);
+        if (btns) {
+            nh3ds_drain = btns;
+            return (btns & KEY_B) ? '\033' : (btns & KEY_START) ? '\n' : 0;
+        }
+        return nh3ds_tap(&tcol, &trow) ? nh3ds_kbd_map(tcol, trow) : 0;
+    }
+    dir = nh3ds_dir_settle(held & NH3DS_DIR_MASK, FALSE);
+
+    if (travel_dir) { /* also if the pad has been let go since the 'g' */
+        key = travel_dir;
+        travel_dir = 0;
+        last_key = key;
+        last_mask = held;
+        frames_since = 0;
+        return key;
+    }
     if (dir) {
         key = nh3ds_dir_key(dir);
         if (held & KEY_L)
             key = key - 'a' + 'A'; /* run: HJKL / YUBN (L = shift too) */
         else if (held & KEY_R && !travel_armed) {
             travel_armed = TRUE;
-            last_key = 'g';
-            last_mask = held;
-            frames_since = 0;
+            travel_dir = key;
             return 'g'; /* travel: move until something interesting; the
-                         * direction follows while R stays held */
+                         * direction follows */
         }
         repeatable = TRUE;
-    } else if (!nh3ds_keys_open && btns) {
+    } else if (btns && (!nh3ds_keys_open
+                        /* A picks a position, with the keyboard up as well */
+                        || ((btns & KEY_A)
+                            && program_state.input_state == getposInp))) {
         if (btns & KEY_A)
             key = nh3ds_btnmap[NH3DS_BT_A], repeatable = TRUE;
         else if (btns & KEY_B)
@@ -1817,7 +2428,8 @@ nh3ds_next_key(void) /* 0 = nothing to report this frame */
     /* SELECT: '?' on tap, the front-end options screen when held.
      * Movement keys take priority and the keys overlay owns SELECT
      * while it is up. */
-    if (!dir && !nh3ds_keys_open && (btns & KEY_SELECT)) {
+    if (!(held & NH3DS_DIR_MASK) && !nh3ds_keys_open
+        && (btns & KEY_SELECT)) {
         if (++nh3ds_sel_hold >= NH3DS_OPT_HOLD) {
             nh3ds_sel_hold = 0;
             last_key = 0, last_mask = 0, frames_since = 0;
@@ -1833,14 +2445,12 @@ nh3ds_next_key(void) /* 0 = nothing to report this frame */
             return '?';
         }
     }
-    if (!dir)
+    if (!(held & NH3DS_DIR_MASK))
         travel_armed = FALSE; /* R+dir re-arms from the start */
 
     if (nh3ds_keys_open) {
         /* keys overlay: taps type characters and B closes, but the
-         * d-pad stays live -- a direction prompt ("In what
-         * direction?") must be answerable with the pad while the
-         * overlay is up */
+         * d-pad stays live, for a step or the direction after a prefix */
         if (btns & KEY_B) {
             nh3ds_keys_open = FALSE;
             nh3ds_draw_bot_msgs();
@@ -1854,12 +2464,14 @@ nh3ds_next_key(void) /* 0 = nothing to report this frame */
             int tcol, trow;
 
             if (nh3ds_tap(&tcol, &trow)) {
-                int ch = nh3ds_overlay_map(tcol, trow);
+                int ch = nh3ds_kbd_map(tcol, trow);
 
                 if (ch) {
                     last_key = 0;
                     last_mask = 0;
                     frames_since = 0;
+                    /* the pad isn't an answer to what comes next */
+                    (void) nh3ds_dir_settle(held & NH3DS_DIR_MASK, TRUE);
                     return ch;
                 }
             }
@@ -1885,11 +2497,14 @@ nh3ds_next_key(void) /* 0 = nothing to report this frame */
                 frames_since = 0;
                 if (v->key == NH3DS_VKEY_KEYS) {
                     nh3ds_keys_open = TRUE;
+                    nh3ds_keys_done = FALSE;
+                    nh3ds_keys_cmd = iflags.in_parse;
                     nh3ds_overlay_draw();
                     return 0;
                 }
                 if (v->pre)
                     nh3ds_ext_prefill = v->pre;
+                (void) nh3ds_dir_settle(held & NH3DS_DIR_MASK, TRUE);
                 return v->key;
             }
         }
@@ -1942,24 +2557,42 @@ nh3ds_menu_selectable(int i)
     return nh3ds_menu.item[i].id.a_void != 0;
 }
 
-/* land the cursor on a selectable item at or before i (walk back, then
- * forward from the top if item 0 is a heading); menus always have at
- * least one selectable item -- nh3ds_menu_pick() bails out otherwise --
- * so the forward walk terminates and the cursor never rests on a
- * heading, which A/X would otherwise toggle into the selection */
+/* the first item of a page that can be picked, or -1 */
 static int
-nh3ds_menu_seek(int i)
+nh3ds_menu_first(int top)
 {
-    while (i > 0 && !nh3ds_menu_selectable(i))
-        --i;
-    while (i < nh3ds_menu.n - 1 && !nh3ds_menu_selectable(i))
-        ++i;
-    return i;
+    int i;
+
+    for (i = top; i < nh3ds_menu.n && i < top + NH3DS_MENUROWS; ++i)
+        if (nh3ds_menu_selectable(i))
+            return i;
+    return -1;
+}
+
+/* turn to a page.  One without anything to pick can be looked at, too: the
+ * cursor stays where it was */
+static void
+nh3ds_menu_turn(int page)
+{
+    int i, last = (nh3ds_menu.n - 1) / NH3DS_MENUROWS;
+
+    page = max(0, min(page, last));
+    nh3ds_menu.top = page * NH3DS_MENUROWS;
+    if ((i = nh3ds_menu_first(nh3ds_menu.top)) >= 0)
+        nh3ds_menu.cursor = i;
+}
+
+/* put the cursor on an item and show its page */
+static void
+nh3ds_menu_goto(int i)
+{
+    nh3ds_menu.cursor = i;
+    nh3ds_menu.top = i / NH3DS_MENUROWS * NH3DS_MENUROWS;
 }
 
 /* tty assigns keyboard accelerators itself to items that arrived
- * without one (the pickup menu passes ch = 0 for floor objects);
- * mirror its pool: 'a'..'z' then 'A'.. */
+ * without one (the pickup menu passes ch = 0 for floor objects), from 'a'
+ * on every page */
 static void
 nh3ds_menu_assign_accels(void)
 {
@@ -1969,60 +2602,36 @@ nh3ds_menu_assign_accels(void)
     for (i = 0; i < nh3ds_menu.n; ++i) {
         struct nh3ds_menuitem *m = &nh3ds_menu.item[i];
 
-        if (m->id.a_void && !m->ch) {
-            m->ch = menu_ch;
-            if (menu_ch++ == 'z')
-                menu_ch = 'A';
-        }
+        if (i % NH3DS_MENUROWS == 0)
+            menu_ch = 'a';
+        m->ownch = (m->ch != 0);
+        if (m->id.a_void && !m->ch)
+            m->ch = menu_ch++;
     }
 }
 
 /* render the buffered menu on the TOP screen (the map is paused while
- * a menu owns the screen); rows 2..27 list items, row 1 the prompt,
- * row 29 a hint footer.  The bottom screen shows the letter keyboard
- * plus the highlighted item's full text (top-screen lines truncate at
- * 50 columns).  cursor < 0 means display-only: no keyboard. */
+ * a menu owns the screen).  The bottom screen shows the keyboard plus the
+ * highlighted item's full text (lines on the top screen end at its edge) */
 static void
-nh3ds_menu_render(int cursor)
+nh3ds_menu_render(void)
 {
-    int rows = NH3DS_MENUROWS;
-
     nh3ds_keys_open = FALSE; /* the menu owns the bottom screen now */
-    if (cursor >= 0) {
-        if (cursor < nh3ds_menu.top)
-            nh3ds_menu.top = cursor;
-        if (cursor >= nh3ds_menu.top + rows)
-            nh3ds_menu.top = cursor - rows + 1;
-    }
-    nh3ds_menu.cursor = cursor;
     nh3ds_view = NH3DS_VM_MENU;
     nh3ds_render_frame();
 
-    if (cursor < 0) {
-        nh3ds_scr();
-        printf("\x1b[2J\x1b[0m\x1b[29;1H\x1b[0m%-40.40s",
-               (nh3ds_menu.top + rows < nh3ds_menu.n)
-                   ? "[A] next page  [B] close" : "[A] continue");
-    } else {
-        nh3ds_scr();
-        printf("\x1b[2J\x1b[0m");
-        nh3ds_kbd_render();
-        nh3ds_detail(nh3ds_menu.item[cursor].str);
-    }
+    nh3ds_scr();
+    printf("\x1b[2J\x1b[0m");
+    nh3ds_kbd_render();
+    nh3ds_detail(nh3ds_menu.item[nh3ds_menu.cursor].str);
 }
 
 /* show a menu that is only read, page by page; B closes it early */
 static void
 nh3ds_menu_show(void)
 {
-    nh3ds_menu.top = 0;
-    for (;;) {
-        nh3ds_menu_render(-1);
-        if ((nh3ds_wait_button() & KEY_B)
-            || nh3ds_menu.top + NH3DS_MENUROWS >= nh3ds_menu.n)
-            break;
-        nh3ds_menu.top += NH3DS_MENUROWS;
-    }
+    nh3ds_list_layout(TRUE, nh3ds_list_widest(TRUE));
+    (void) nh3ds_list_show();
 }
 
 /* wait for one edge-triggered button press or touch tap; returns the
@@ -2065,125 +2674,330 @@ nh3ds_menu_input(int *tcol, int *trow)
     return down;
 }
 
+/* mark an item, or all but the count that was typed, or take the mark away
+ * again: what tty's toggle_menu_curr() does */
+static void
+nh3ds_menu_toggle(struct nh3ds_menuitem *m)
+{
+    if (nh3ds_menu.count > 0L) {
+        m->itemflags |= MENU_ITEMFLAGS_SELECTED;
+        m->count = nh3ds_menu.count;
+    } else {
+        m->itemflags ^= MENU_ITEMFLAGS_SELECTED;
+        m->count = -1L;
+    }
+}
+
+/* mark (1), unmark (2) or invert (0) all items from `from` up to `to` that
+ * let themselves be handled in bulk */
+static void
+nh3ds_menu_bulk(int from, int to, int mode)
+{
+    struct nh3ds_menuitem *m;
+    boolean marked;
+    int i;
+
+    for (i = from; i < to && i < nh3ds_menu.n; ++i) {
+        m = &nh3ds_menu.item[i];
+        marked = (m->itemflags & MENU_ITEMFLAGS_SELECTED) != 0;
+        if (!nh3ds_menu_selectable(i) || (mode == 1 && marked)
+            || (mode == 2 && !marked)
+            || !menuitem_invert_test(mode, m->itemflags, marked))
+            continue;
+        m->itemflags ^= MENU_ITEMFLAGS_SELECTED;
+        m->count = -1L;
+    }
+}
+
+/* pick an item in a PICK_ONE menu */
+static void
+nh3ds_menu_choose(int i)
+{
+    nh3ds_menu.cursor = i;
+    nh3ds_menu.item[i].itemflags |= MENU_ITEMFLAGS_SELECTED;
+    nh3ds_menu.item[i].count = (nh3ds_menu.count > 0L) ? nh3ds_menu.count
+                                                       : -1L;
+}
+
+/* the item that ch is the letter of: on this page, or if it has a letter of
+ * its own, on any; -1 if there is none */
+static int
+nh3ds_menu_byletter(int ch)
+{
+    int i;
+
+    for (i = nh3ds_menu.top;
+         i < nh3ds_menu.n && i < nh3ds_menu.top + NH3DS_MENUROWS; ++i)
+        if (nh3ds_menu_selectable(i) && nh3ds_menu.item[i].ch == ch)
+            return i;
+    for (i = 0; i < nh3ds_menu.n; ++i)
+        if (nh3ds_menu_selectable(i) && nh3ds_menu.item[i].ownch
+            && nh3ds_menu.item[i].ch == ch)
+            return i;
+    return -1;
+}
+
+/* mark every item of the group ch (an object class); in a PICK_ONE menu it
+ * has to be the only one there.  FALSE: there is no such group */
+static boolean
+nh3ds_menu_group(int ch)
+{
+    int i, only = -1, cnt = 0;
+
+    for (i = 0; i < nh3ds_menu.n; ++i)
+        if (nh3ds_menu_selectable(i) && nh3ds_menu.item[i].gch == ch) {
+            only = i;
+            ++cnt;
+        }
+    if (!cnt || (nh3ds_menu.how == PICK_ONE && cnt > 1))
+        return FALSE;
+    if (nh3ds_menu.how == PICK_ONE) {
+        nh3ds_menu_choose(only);
+        return TRUE;
+    }
+    for (i = 0; i < nh3ds_menu.n; ++i)
+        if (nh3ds_menu_selectable(i) && nh3ds_menu.item[i].gch == ch) {
+            /* a count doesn't change one that is marked, it unmarks it */
+            if (nh3ds_menu.item[i].itemflags & MENU_ITEMFLAGS_SELECTED) {
+                nh3ds_menu.item[i].itemflags &= ~MENU_ITEMFLAGS_SELECTED;
+                nh3ds_menu.item[i].count = -1L;
+            } else {
+                nh3ds_menu_toggle(&nh3ds_menu.item[i]);
+            }
+        }
+    return TRUE;
+}
+
+static boolean nh3ds_swkbd(const char *, char *, size_t); /* below */
+
+/* mark every item with some text in it; in a PICK_ONE menu pick the first.
+ * FALSE: there is none */
+static boolean
+nh3ds_menu_search(void)
+{
+    char text[BUFSZ], pattern[BUFSZ + 2];
+    boolean found = FALSE;
+    int i;
+
+    if (!nh3ds_swkbd("Search for:", text, sizeof text) || !*text)
+        return FALSE;
+    Snprintf(pattern, sizeof pattern, "*%s*", text);
+    for (i = 0; i < nh3ds_menu.n; ++i)
+        if (nh3ds_menu_selectable(i)
+            && pmatchi(pattern, nh3ds_menu.item[i].str)) {
+            if (!found)
+                nh3ds_menu_goto(i);
+            found = TRUE;
+            if (nh3ds_menu.how == PICK_ONE) {
+                nh3ds_menu_choose(i);
+                break;
+            }
+            nh3ds_menu_toggle(&nh3ds_menu.item[i]);
+        }
+    return found;
+}
+
+/* a key of the touch keyboard in a menu, in the order of tty's
+ * process_menu_window(): 1 = done, -1 = cancelled, 0 = go on */
+static int
+nh3ds_menu_key(int ch)
+{
+    int i, cmd, page = nh3ds_menu.top / NH3DS_MENUROWS;
+    boolean one = (nh3ds_menu.how == PICK_ONE);
+
+    if (ch == '\033') {
+        if (!nh3ds_menu.count)
+            return -1;
+        nh3ds_menu.count = 0L;
+        return 0;
+    }
+    if (ch == NH3DS_DEL) {
+        nh3ds_menu.count /= 10L;
+        return 0;
+    }
+    i = nh3ds_menu_byletter(ch);
+    if (i >= 0) {
+        nh3ds_menu_goto(i);
+        if (one) {
+            nh3ds_menu_choose(i);
+            return 1;
+        }
+        nh3ds_menu_toggle(&nh3ds_menu.item[i]);
+    } else if (digit((char) ch)
+               /* '0' is the class of iron balls, too */
+               && (nh3ds_menu.count || !nh3ds_menu_group(ch))) {
+        nh3ds_menu.count = AppendLongDigit(nh3ds_menu.count,
+                                           (long) (ch - '0'));
+        if (nh3ds_menu.count < 0L) /* too much for a long */
+            nh3ds_menu.count = 0L;
+        return 0;
+    } else if (digit((char) ch) || (one && nh3ds_menu_group(ch))) {
+        if (one)
+            return 1;
+    } else if ((cmd = get_menu_key_cmd((char) ch)) != MENUCMD_NONE) {
+        switch (cmd) {
+        case MENUCMD_FIRST_PAGE:
+            nh3ds_menu_turn(0);
+            break;
+        case MENUCMD_LAST_PAGE:
+            nh3ds_menu_turn(nh3ds_menu.n);
+            break;
+        case MENUCMD_NEXT_PAGE:
+            nh3ds_menu_turn(page + 1);
+            break;
+        case MENUCMD_PREVIOUS_PAGE:
+            nh3ds_menu_turn(page - 1);
+            break;
+        case MENUCMD_SELECT_ALL:
+            if (!one)
+                nh3ds_menu_bulk(0, nh3ds_menu.n, 1);
+            break;
+        case MENUCMD_UNSELECT_ALL:
+            nh3ds_menu_bulk(0, nh3ds_menu.n, 2);
+            break;
+        case MENUCMD_INVERT_ALL:
+            if (!one)
+                nh3ds_menu_bulk(0, nh3ds_menu.n, 0);
+            break;
+        case MENUCMD_SELECT_PAGE:
+            if (!one)
+                nh3ds_menu_bulk(nh3ds_menu.top,
+                                nh3ds_menu.top + NH3DS_MENUROWS, 1);
+            break;
+        case MENUCMD_UNSELECT_PAGE:
+            nh3ds_menu_bulk(nh3ds_menu.top,
+                            nh3ds_menu.top + NH3DS_MENUROWS, 2);
+            break;
+        case MENUCMD_INVERT_PAGE:
+            if (!one)
+                nh3ds_menu_bulk(nh3ds_menu.top,
+                                nh3ds_menu.top + NH3DS_MENUROWS, 0);
+            break;
+        case MENUCMD_SEARCH:
+            if (nh3ds_menu_search() && one)
+                return 1;
+            break;
+        default:
+            break;
+        }
+    } else {
+        (void) nh3ds_menu_group(ch);
+    }
+    nh3ds_menu.count = 0L; /* used up */
+    return 0;
+}
+
 /* interactive menu selection; returns the number of picks (or -1) and
  * fills *menulist with a menu_item array (core allocator; the core
  * frees it) */
 static int
 nh3ds_menu_pick(int how, MENU_ITEM_P **menulist)
 {
-    int cursor = -1, i, n;
+    int i, n, res;
     MENU_ITEM_P *out;
 
     nh3ds_menu.how = how;
+    nh3ds_menu.count = 0L;
+    nh3ds_menu.top = 0;
+    nh3ds_menu.cursor = -1;
     nh3ds_menu_assign_accels();
-    for (i = 0; i < nh3ds_menu.n; ++i)
-        if (nh3ds_menu_selectable(i)) {
-            cursor = i;
-            break;
-        }
-    if (cursor < 0)
+    nh3ds_menu.widest = (int) strlen(nh3ds_menu.prompt);
+    for (i = 0; i < nh3ds_menu.n; ++i) {
+        n = 3 + (nh3ds_menu.item[i].ch ? 4 : 0)
+            + (int) strlen(nh3ds_menu.item[i].str);
+        if (n > nh3ds_menu.widest)
+            nh3ds_menu.widest = n;
+        if (nh3ds_menu.cursor < 0 && nh3ds_menu_selectable(i))
+            nh3ds_menu.cursor = i;
+    }
+    if (nh3ds_menu.cursor < 0)
         return -1; /* nothing selectable */
+    if (how == PICK_ONE) /* the core's own choice, if it has one */
+        for (i = 0; i < nh3ds_menu.n; ++i)
+            if (nh3ds_menu_selectable(i)
+                && (nh3ds_menu.item[i].itemflags & MENU_ITEMFLAGS_SELECTED)) {
+                nh3ds_menu_goto(i);
+                break;
+            }
 
-    for (;;) {
+    for (res = 0; !res; ) {
         u32 down;
-        int tcol, trow;
-        boolean done = FALSE;
+        int tcol, trow, ch;
 
-        nh3ds_menu_render(cursor);
+        nh3ds_menu_render();
         down = nh3ds_menu_input(&tcol, &trow);
         if (nh3ds_closing)
             return -1; /* whatever was marked so far */
         if (tcol >= 0) {
-            /* touch: a keyboard key selects by accelerator (shifted
-             * via L for uppercase accelerators, items 27+); the list
-             * itself renders on the top screen and is not touchable */
-            int ch = nh3ds_kbd_map(tcol, trow);
-
-            if (ch) {
-                for (i = 0; i < nh3ds_menu.n; ++i) {
-                    if (nh3ds_menu_selectable(i)
-                        && nh3ds_menu.item[i].ch == ch) {
-                        cursor = i;
-                        if (how == PICK_ONE) {
-                            nh3ds_menu.item[i].itemflags |=
-                                MENU_ITEMFLAGS_SELECTED;
-                            done = TRUE;
-                        } else {
-                            nh3ds_menu.item[i].itemflags ^=
-                                MENU_ITEMFLAGS_SELECTED;
-                        }
-                        break;
-                    }
-                }
-            }
+            /* touch: a key; the list itself is on the top screen and not
+             * touchable */
+            if ((ch = nh3ds_kbd_map(tcol, trow)) != 0)
+                res = nh3ds_menu_key(ch);
         } else if (down & KEY_DUP) {
-            for (i = cursor - 1; i >= 0; --i)
-                if (nh3ds_menu_selectable(i)) {
-                    cursor = i;
+            for (i = nh3ds_menu.cursor - 1; i >= 0; --i)
+                if (nh3ds_menu_selectable(i))
                     break;
-                }
-            if (i < 0) /* top of the list: scroll over to the bottom */
-                for (i = nh3ds_menu.n - 1; i > cursor; --i)
-                    if (nh3ds_menu_selectable(i)) {
-                        cursor = i;
+            if (i < 0) /* top of the list: go on at the bottom */
+                for (i = nh3ds_menu.n - 1; i > nh3ds_menu.cursor; --i)
+                    if (nh3ds_menu_selectable(i))
                         break;
-                    }
+            nh3ds_menu_goto(i);
         } else if (down & KEY_DDOWN) {
-            for (i = cursor + 1; i < nh3ds_menu.n; ++i)
-                if (nh3ds_menu_selectable(i)) {
-                    cursor = i;
+            for (i = nh3ds_menu.cursor + 1; i < nh3ds_menu.n; ++i)
+                if (nh3ds_menu_selectable(i))
                     break;
-                }
-            if (i == nh3ds_menu.n) /* bottom: scroll over to the top */
-                for (i = 0; i < cursor; ++i)
-                    if (nh3ds_menu_selectable(i)) {
-                        cursor = i;
+            if (i == nh3ds_menu.n) /* bottom: go on at the top */
+                for (i = 0; i < nh3ds_menu.cursor; ++i)
+                    if (nh3ds_menu_selectable(i))
                         break;
-                    }
+            nh3ds_menu_goto(i);
         } else if (down & KEY_DLEFT) {
-            cursor -= 26;
-            if (cursor < 0)
-                cursor = 0;
-            cursor = nh3ds_menu_seek(cursor);
+            nh3ds_menu_turn(nh3ds_menu.top / NH3DS_MENUROWS - 1);
         } else if (down & KEY_DRIGHT) {
-            cursor += 26;
-            if (cursor >= nh3ds_menu.n)
-                cursor = nh3ds_menu.n - 1;
-            cursor = nh3ds_menu_seek(cursor);
+            nh3ds_menu_turn(nh3ds_menu.top / NH3DS_MENUROWS + 1);
         } else if (down & KEY_B) {
-            if (how == PICK_ONE)
-                return -1; /* cancel */
-            break;         /* done, keep toggles */
+            if (nh3ds_menu.count)
+                nh3ds_menu.count = 0L; /* only the count */
+            else
+                res = (how == PICK_ONE) ? -1 /* cancel */
+                                        : 1; /* done, keep the marks */
+        } else if ((down & KEY_Y) && nh3ds_menu.widest > TOP_COLS) {
+            nh3ds_font_toggle();
+        } else if ((nh3ds_menu.cursor < nh3ds_menu.top
+                    || nh3ds_menu.cursor >= nh3ds_menu.top + NH3DS_MENUROWS)
+                   && (down & (KEY_A | (how == PICK_ONE ? KEY_START | KEY_X
+                                                        : 0)))) {
+            /* there is nothing to pick on this page: show what would be
+             * picked, don't pick it unseen */
+            nh3ds_menu_goto(nh3ds_menu.cursor);
         } else if (down & (KEY_A | KEY_START)) {
             if (how == PICK_ONE) {
-                nh3ds_menu.item[cursor].itemflags |=
-                    MENU_ITEMFLAGS_SELECTED;
-                done = TRUE;
+                nh3ds_menu_choose(nh3ds_menu.cursor);
+                res = 1;
             } else if (down & KEY_A) {
-                nh3ds_menu.item[cursor].itemflags ^=
-                    MENU_ITEMFLAGS_SELECTED;
+                nh3ds_menu_toggle(&nh3ds_menu.item[nh3ds_menu.cursor]);
+                nh3ds_menu.count = 0L;
             } else {
-                break; /* START: done, keep toggles */
+                res = 1; /* START: done, keep the marks */
             }
         } else if (down & KEY_X) {
             /* grab: in a multi-select menu ("Things that are here")
              * take everything selectable and confirm; PICK_ONE acts
              * like A (take the cursor item) */
             if (how == PICK_ONE) {
-                nh3ds_menu.item[cursor].itemflags |=
-                    MENU_ITEMFLAGS_SELECTED;
+                nh3ds_menu_choose(nh3ds_menu.cursor);
             } else {
                 for (i = 0; i < nh3ds_menu.n; ++i)
                     if (nh3ds_menu_selectable(i))
                         nh3ds_menu.item[i].itemflags |=
                             MENU_ITEMFLAGS_SELECTED;
             }
-            done = TRUE;
+            res = 1;
         }
-        /* SELECT/Y: ignored for now */
-        if (done)
-            break;
+        /* SELECT: ignored for now */
     }
+    if (res < 0)
+        return -1;
     n = 0;
     for (i = 0; i < nh3ds_menu.n; ++i)
         if ((nh3ds_menu.item[i].itemflags & MENU_ITEMFLAGS_SELECTED)
@@ -2199,7 +3013,7 @@ nh3ds_menu_pick(int how, MENU_ITEM_P **menulist)
         if ((nh3ds_menu.item[i].itemflags & MENU_ITEMFLAGS_SELECTED)
             && nh3ds_menu_selectable(i)) {
             out[n].item = nh3ds_menu.item[i].id;
-            out[n].count = -1L; /* "select all" (no count prompt yet) */
+            out[n].count = nh3ds_menu.item[i].count;
             out[n].itemflags = nh3ds_menu.item[i].itemflags;
             ++n;
         }
@@ -2287,6 +3101,8 @@ nh3ds_ext_menu(void)
             nh3ds_ext.cursor = 0;
         if (nh3ds_ext.mtop > nh3ds_ext.cursor)
             nh3ds_ext.mtop = nh3ds_ext.cursor;
+        if (nh3ds_ext.mtop < nh3ds_ext.cursor - (NH3DS_MENUROWS - 1))
+            nh3ds_ext.mtop = nh3ds_ext.cursor - (NH3DS_MENUROWS - 1);
         if (nh3ds_ext.mtop > nh3ds_ext.nm - 1)
             nh3ds_ext.mtop = nh3ds_ext.nm - 1;
         if (nh3ds_ext.mtop < 0)
@@ -2315,8 +3131,15 @@ nh3ds_ext_menu(void)
         if (tcol >= 0) {
             int ch = nh3ds_kbd_map(tcol, trow);
 
-            if (ch
-                && nh3ds_ext.flen < (int) sizeof nh3ds_ext.filter - 1) {
+            if (ch == '\033') {
+                return -1;
+            } else if (ch == NH3DS_DEL) {
+                if (nh3ds_ext.flen) {
+                    nh3ds_ext.filter[--nh3ds_ext.flen] = '\0';
+                    filter_changed = TRUE;
+                }
+            } else if (ch > ' '
+                       && nh3ds_ext.flen < (int) sizeof nh3ds_ext.filter - 1) {
                 nh3ds_ext.filter[nh3ds_ext.flen++] =
                     nh3ds_lower((char) ch);
                 nh3ds_ext.filter[nh3ds_ext.flen] = '\0';
@@ -2341,6 +3164,8 @@ nh3ds_ext_menu(void)
             }
         } else if (down & KEY_START) {
             return -1;
+        } else if (down & KEY_Y) {
+            nh3ds_font_toggle();
         } else if (down & KEY_A) {
             if (nh3ds_ext.nm)
                 return nh3ds_ext.match[nh3ds_ext.cursor];
@@ -2373,11 +3198,13 @@ static const char *const nh3ds_btnfile[NH3DS_NBTNS] = {
 };
 
 /* the front-end options file (nh3ds.cfg in the playground): the
- * A/B/X/Y/SELECT mapping, one "map_<button>=<key>" line each */
+ * A/B/X/Y/SELECT mapping, one "map_<button>=<key>" line each, and the font
+ * for long lines */
 static void
 nh3ds_cfg_save(void)
 {
-    FILE *f = fopen("nh3ds.cfg", "w");
+    /* beside the old one, as commit_nhfile() does it */
+    FILE *f = fopen("nh3ds.cfg" NEWFILE_SUFFIX, "w");
     int b;
 
     if (!f)
@@ -2388,7 +3215,11 @@ nh3ds_cfg_save(void)
                    "# START are fixed (movement, run/travel, save)\n");
     for (b = 0; b < NH3DS_NBTNS; ++b)
         (void) fprintf(f, "%s=%c\n", nh3ds_btnfile[b], nh3ds_btnmap[b]);
-    (void) fclose(f);
+    (void) fprintf(f, "# font for texts and lists with long lines\n"
+                      "long_lines=%s\n", nh3ds_onlylarge ? "large" : "small");
+    if (fclose(f) != 0
+        || rename("nh3ds.cfg" NEWFILE_SUFFIX, "nh3ds.cfg") != 0)
+        (void) unlink("nh3ds.cfg" NEWFILE_SUFFIX);
 }
 
 static void
@@ -2402,6 +3233,8 @@ nh3ds_cfg_load(void)
     while (fgets(buf, (int) sizeof buf, f)) {
         int b;
 
+        if (!strncmp(buf, "long_lines=", 11))
+            nh3ds_onlylarge = !strncmp(buf + 11, "large", 5);
         for (b = 0; b < NH3DS_NBTNS; ++b) {
             size_t nl = strlen(nh3ds_btnfile[b]);
 
@@ -2436,10 +3269,13 @@ nh3ds_options_menu(void)
         if (tcol >= 0) {
             /* the list is on the top screen; taps do nothing here */
         } else if (down & KEY_DUP) {
-            nh3ds_opt_cursor = (nh3ds_opt_cursor + NH3DS_NBTNS - 1)
-                               % NH3DS_NBTNS;
+            nh3ds_opt_cursor = (nh3ds_opt_cursor + NH3DS_NOPTS - 1)
+                               % NH3DS_NOPTS;
         } else if (down & KEY_DDOWN) {
-            nh3ds_opt_cursor = (nh3ds_opt_cursor + 1) % NH3DS_NBTNS;
+            nh3ds_opt_cursor = (nh3ds_opt_cursor + 1) % NH3DS_NOPTS;
+        } else if (nh3ds_opt_cursor == NH3DS_OPT_FONT
+                   && (down & (KEY_A | KEY_X))) {
+            nh3ds_onlylarge = !nh3ds_onlylarge;
         } else if (down & KEY_A) {
             nh3ds_btnmap[nh3ds_opt_cursor] =
                 nh3ds_pal_next(nh3ds_btnmap[nh3ds_opt_cursor], 1);
@@ -2448,6 +3284,7 @@ nh3ds_options_menu(void)
                 nh3ds_pal_next(nh3ds_btnmap[nh3ds_opt_cursor], -1);
         } else if (down & KEY_START) {
             memcpy(nh3ds_btnmap, nh3ds_btnmap_def, sizeof nh3ds_btnmap);
+            nh3ds_onlylarge = FALSE;
         } else if (down & KEY_B) {
             nh3ds_cfg_save();
             nh3ds_full_redraw();
@@ -2559,6 +3396,23 @@ nh3ds_swkbd(const char *hint, char *buf, size_t buflen)
     return TRUE;
 }
 
+/* what the Esc key and B answer at a question.  Esc is tty's: quit, else no,
+ * else the default; "no" can be a choice with consequences, such as wiping
+ * out the engraving that you don't want to add to.  B is labeled "no", so
+ * that comes first there.  An Esc in the response set only separates the
+ * choices that aren't shown, it's never the answer */
+static char
+nh3ds_yn_cancel(const char *resp, char def, boolean setup, boolean b_button)
+{
+    if (setup)
+        return 'n';
+    if (!resp)
+        return '\033';
+    if (b_button && strchr(resp, 'n'))
+        return 'n';
+    return strchr(resp, 'q') ? 'q' : strchr(resp, 'n') ? 'n' : def;
+}
+
 /* ----------------------------------------------------------------------*/
 /* the shim callback                                                      */
 /* ----------------------------------------------------------------------*/
@@ -2610,7 +3464,13 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
     } else if (!strcmp(name, "shim_player_selection")) {
         /* generic role/race/gender/alignment menus (the core's
          * genl setup drives this windowport's own menus) */
-        (void) genl_player_setup(80);
+        if (!genl_player_setup(80)) {
+            /* cancelled: end here, as tty does, and don't go on with a hero
+             * that nobody has asked for */
+            clearlocks();
+            exit_nhwindows((char *) 0);
+            nh_terminate(EXIT_SUCCESS);
+        }
     } else if (!strcmp(name, "shim_player_selection_or_tty")) {
         rint = 0; /* FALSE: don't run the generic tty-style setup */
     } else if (!strcmp(name, "shim_askname")) {
@@ -2672,6 +3532,8 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
             memset(nh3ds_mapunder, 0, sizeof nh3ds_mapunder);
             nh3ds_cur_x = nh3ds_cur_y = -1;
             nh3ds_map_dirty = TRUE;
+        } else if (ty == NHW_MESSAGE) {
+            nh3ds_msg_pass();
         }
     } else if (!strcmp(name, "shim_display_nhwindow")) {
         winid w = (winid) args[0].i;
@@ -2740,7 +3602,10 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
         int ty = (w > 0 && w < NH3DS_MAXWINID) ? nh3ds_wintype[w] - 1 : -1;
 
         if (ty == NHW_MESSAGE) {
-            nh3ds_msg_add(str);
+            if (args[1].i & ATR_NOHISTORY)
+                nh3ds_msg_add_passing(str);
+            else
+                nh3ds_msg_add(str);
         } else if ((ty == NHW_MENU || ty == NHW_TEXT)
                    && w == nh3ds_pop_win) {
             if (nh3ds_pop_n < NH3DS_POPLINES) {
@@ -2783,7 +3648,8 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
                 m->ch = ch;
                 m->gch = (char) args[4].i;
                 m->attr = args[5].i;
-                m->clr = args[6].i;
+                m->clr = (args[6].i == NO_COLOR) ? -1 : args[6].i;
+                m->count = -1L;
                 (void) strncpy(m->str, str, sizeof m->str - 1);
                 m->str[sizeof m->str - 1] = '\0';
                 m->itemflags = (unsigned) args[8].i;
@@ -2812,7 +3678,11 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
             *(MENU_ITEM_P **) args[2].p = (MENU_ITEM_P *) 0;
         if (w != nh3ds_menu.win || !nh3ds_menu.active) {
             rint = -1; /* stale or unbuffered window: cancelled */
-        } else if (how == PICK_NONE) {
+        } else if (how == PICK_NONE
+                   /* what the hero had, at the end: the core lets you pick,
+                    * but does nothing with it, and A should turn the page */
+                   || (program_state.gameover
+                       && w == gc.cached_pickinv_win)) {
             nh3ds_menu_show();
             nh3ds_full_redraw();
             nh3ds_menu.active = FALSE;
@@ -2877,10 +3747,13 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
             (void) snprintf(nh3ds_lastwords, sizeof nh3ds_lastwords,
                             "%s", args[0].s);
     } else if (!strcmp(name, "shim_nhgetch")) {
+        nh3ds_before_key(TRUE);
         rint = nh3ds_read_key();
+        nh3ds_after_key(rint);
     } else if (!strcmp(name, "shim_nh_poskey")) {
+        nh3ds_before_key(FALSE);
         rint = nh3ds_read_key();
-        nh3ds_refresh();
+        nh3ds_after_key(rint);
     } else if (!strcmp(name, "shim_nhbell")) {
         /* nothing */
     } else if (!strcmp(name, "shim_doprev_message")) {
@@ -2908,26 +3781,34 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
         printf("\x1b[2J\x1b[0m");
         nh3ds_detail(query);
         nh3ds_kbd_render();
-        printf("\x1b[29;1H\x1b[36m%-40.40s",
-               pad ? "pad=direction A=here B=cancel tap=key"
-               : (!resp && !setup) ? "tap=key B=cancel"
-                 : oldgame ? "A=recover B=cancel tap y=destroy"
-                   : "A=yes B=no START=def tap=key");
+        if (resp && *resp > ' ' && !strchr(resp, 'y')) /* "Right or Left?" */
+            printf("\x1b[29;1H\x1b[36mA=%c B=cancel tap=key%-20.20s",
+                   (def && strchr(resp, def)) ? def : *resp, "");
+        else
+            printf("\x1b[29;1H\x1b[36m%-40.40s",
+                   pad ? "pad=direction A=here B=cancel tap=key"
+                   : (!resp && !setup) ? "tap=key B=cancel"
+                     : oldgame ? "A=recover B=cancel tap y=destroy"
+                       : "A=yes B=no START=def tap=key");
         for (;;) {
             u32 down;
             int tcol, trow;
 
             down = nh3ds_menu_input(&tcol, &trow);
             if (nh3ds_closing) {
-                ans = def ? def : '\033'; /* as hup_yn_function() */
+                ans = (def || resp) ? def : '\033'; /* no is the default */
                 break;
             }
             if (tcol >= 0) {
                 int ch = nh3ds_kbd_map(tcol, trow);
                 char c;
 
-                if (!ch)
+                if (!ch || ch == NH3DS_DEL)
                     continue;
+                if (ch == '\033') {
+                    ans = nh3ds_yn_cancel(resp, def, setup, FALSE);
+                    break;
+                }
                 c = (char) ch;
                 /* resp == NULL is the getdir() direction prompt:
                  * any tapped char is offered to the core, which
@@ -2988,7 +3869,7 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
                               : (resp ? 'y' : '.');
                 break;
             } else if (down & KEY_B) {
-                ans = (resp && strchr(resp, 'n')) ? 'n' : '\033';
+                ans = nh3ds_yn_cancel(resp, def, setup, TRUE);
                 break;
             } else if (down & KEY_Y) {
                 if (resp && strchr(resp, 'y') && !oldgame) {
@@ -3004,6 +3885,11 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
         }
         if (oldgame && ans != 'n')
             nh3ds_msg_add("Please wait...");
+        if (!resp && !pad && digit(ans)) {
+            /* maybe a count: then the core reads the rest key by key */
+            Snprintf(nh3ds_countquery, sizeof nh3ds_countquery, "%s", query);
+            nh3ds_countdigit = ans;
+        }
         nh3ds_full_redraw();
         rint = ans;
     } else if (!strcmp(name, "shim_getlin")) {
@@ -3085,6 +3971,7 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
         static int gm_next, gm_left;
 
         if (args[0].i) { /* init */
+            nh3ds_msg_pass();
             gm_next = (nh3ds_msg_head - nh3ds_msg_count + NH3DS_NMSGS)
                       % NH3DS_NMSGS;
             gm_left = nh3ds_msg_count;

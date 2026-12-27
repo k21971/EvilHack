@@ -2442,6 +2442,13 @@ enum instruments obj_to_instr(struct obj *) NONNULLARG1;
 
 #ifndef __cplusplus
 
+/* ### nh3dslib.c ### */
+
+#ifdef CROSS_TO_3DS
+extern void nh3ds_level_files(boolean *, int) NONNULLARG1;
+extern void nh3ds_erase_levels(void);
+#endif
+
 /* ### nhlsel.c ### */
 
 #if !defined(CROSSCOMPILE) || defined(CROSSCOMPILE_TARGET)

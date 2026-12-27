@@ -23,8 +23,22 @@ The bottom screen is the control surface: the libctru console shows
 messages and menus, the D-pad walks (hjkl), L+pad runs, R+pad travels,
 A/B/X/Y are rest/inventory/grab/search (remappable -- hold SELECT),
 START saves, a SELECT tap opens help, and the touch screen presses the
-verb buttons (the k:keys verb opens the full keyboard for prompts and
-menus).  ^P browses the full message history on the top screen.
+verb buttons.  ^P browses the full message history on the top screen.
+
+The k:keys button opens a keyboard with every character, and prompts and
+menus bring it up by themselves.  Hold L for the sign in the corner of a
+key or for a capital letter, R for Ctrl.  It closes when you have typed a
+command.  For a count, type the number first: k:keys, 2, 0, s searches 20
+times.  L and Esc together take the last digit back.  At a question that
+takes a number first, such as "What do you want to drop?", the rest of it
+is typed on the keyboard as well; START is Enter there and B cancels.
+
+In a menu, tap the letter of a line or use the D-pad: left and right turn
+the page, A marks, START confirms.  A number before the letter picks that
+many.  The other keys are those of NetHack's menus: a class of objects
+such as ! or ", . for everything, - for nothing, @ to turn the marks
+around, : to search.  Colors from MENUCOLOR lines in .evilhackrc are
+shown.  B in the menus for role and race ends the program.
 
 Closing the game in the HOME menu or with the power button saves it, but
 not in the tutorial.
@@ -36,9 +50,14 @@ and returns to the launcher, and a tap on the y key destroys it.  If the
 game says that it can't be recovered, start it once more and tap y.
 
 A text or a list that is longer than the screen is shown in pages:
-A (or a tap) turns the page, B closes it.  At "In what direction?"
-the D-pad or the circle pad answers when you let it go; hold two
-directions for a diagonal.
+A (or a tap) turns the page, B closes it.  If its lines are too long, it
+is shown on the top screen in a smaller font.  Y changes to the large
+font and back, also in menus, and the game remembers it: long lines then
+go on in the next row, or end at the edge in a menu to pick from.
+
+Two directions together are a diagonal, on the D-pad and the circle pad.
+They don't have to go down in the same moment.  At "In what direction?"
+the pad answers when you let it go.
 
 The three status lines are who you are and how healthy, where you
 are and your attributes, and what is wrong with you followed by the

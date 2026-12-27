@@ -255,15 +255,25 @@ nh3ds_finish_files(const char *dir)
     } while (found);
 }
 
-/* for eraseoldlocks(): remove the level files of the game in gl.lock, but
- * not its #0.  Trying all 513 names takes ten seconds, so look which ones
- * are there.  Upper and lower case are the same to the console's file
- * system, but only for the letters of ASCII is it certain that strncmpi()
- * agrees with it: with others in the name, try them all */
-void
-nh3ds_erase_levels(void)
+/* does a file's name start with the len characters of prefix?  Upper and
+ * lower case are the same to the console's file system, also outside of
+ * ASCII, where we don't know the pairs: any two such bytes will do.  Better a
+ * file that isn't ours than one that is missed */
+static boolean
+same_start(const char *name, const char *prefix, size_t len)
 {
-    boolean there[MAXDUNGEON * MAXLEVEL + 2], all = FALSE;
+    for (; len > 0; --len, ++name, ++prefix)
+        if (lowc(*name) != lowc(*prefix) && !(*name & *prefix & 0x80))
+            return FALSE;
+    return TRUE;
+}
+
+/* which level files, #0 to #n-1, can the game in gl.lock have?  A name that
+ * isn't there takes as long to open or remove as one that is, and there are
+ * hundreds to try, so read the folder instead */
+void
+nh3ds_level_files(boolean *there, int n)
+{
     struct dirent *e;
     const char *s;
     DIR *d;
@@ -272,23 +282,34 @@ nh3ds_erase_levels(void)
 
     set_levelfile_name(gl.lock, 0);
     len = strlen(gl.lock) - 1; /* without the 0 */
-    for (s = gl.lock; *s; ++s)
-        if ((*s & 0x80) != 0)
-            all = TRUE;
-    if ((d = opendir(".")) == 0)
-        all = TRUE;
-    for (i = 0; i < SIZE(there); ++i)
-        there[i] = all;
+    for (i = 0; i < n; ++i)
+        there[i] = FALSE;
+    d = opendir(".");
     while (d && (e = readdir(d)) != 0) {
-        if (strncmpi(e->d_name, gl.lock, (int) len))
+        if (!same_start(e->d_name, gl.lock, len))
             continue;
-        for (i = 0, s = e->d_name + len; digit(*s) && i < SIZE(there); ++s)
+        for (i = 0, s = e->d_name + len; digit(*s) && i < n; ++s)
             i = 10 * i + (*s - '0');
-        if (!*s && i < SIZE(there))
+        if (s > e->d_name + len && !*s && i < n)
             there[i] = TRUE;
     }
     if (d)
         (void) closedir(d);
+    /* the callers know that #0 is there; if it wasn't seen, don't rely on
+     * what was, and try them all */
+    if (!there[0])
+        for (i = 0; i < n; ++i)
+            there[i] = TRUE;
+}
+
+/* for eraseoldlocks(): remove the level files, but not #0 */
+void
+nh3ds_erase_levels(void)
+{
+    boolean there[MAXDUNGEON * MAXLEVEL + 2];
+    int i;
+
+    nh3ds_level_files(there, SIZE(there));
     for (i = 1; i < SIZE(there); ++i)
         if (there[i]) {
             set_levelfile_name(gl.lock, i);
