@@ -21,8 +21,13 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 434: Phase 4 six, 5 three, 6 two,
+- Open rows by phase after session 434: Phase 4 seven, 5 two, 6 two,
   7 five
+- Session 434, second part (2026-12-27): being cured of lycanthropy turns
+  you back at once, by ruling (BUG-3942). 0.9.3's symbols beside objects
+  are back in menus and in curses' permanent inventory (3943); no row had
+  them. A crash of curses at 32 columns or fewer minted as MED (3944). One
+  plan, one reviewer in two passes, three testers
 - Session 434 (2026-12-27), THE FUZZER ON 1.0.0: the script runs this
   branch now, with `--asan` a sanitizer install of its own, and curses has
   no prompt left that waits for a real key (BUG-3938, 3939). For players
@@ -51544,6 +51549,31 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       LANDED 2026-10-21 (session 250, BUG-2490); BUG-579 re-checked
       (mount / dismount refresh Y at once). The narrow-sidebar
       overlay is a Phase 2 LOW row.
+- [ ] MED, CRASH: curses on a terminal of 32 columns or fewer (BUG-3944,
+      minted 2026-12-27, session 434, tester; older than the session).
+      With perm_invent on, which the server's sysconf sets, a resize to 32
+      columns or fewer ends in SIGSEGV: SEEN at 32x12 and 28x8, 33 works,
+      0.9.3 survives all of them. curses_message_win_puts()
+      (win/curses/cursmesg.c) splits a long message at `width - 3`; when
+      that is 0 or less, curses_str_remainder() returns the whole text and
+      the function calls itself without end (47,600 frames, from
+      resize_windows() -> curses_last_messages()). Vanilla has the same
+      split, by reading. Fix: split at one column at least, and see that
+      each round gets shorter, also with the farlook symbol, which takes
+      one more column off. Not tried: a start at that size, perm_invent
+      off. Repro: 100x30, then `tmux resize-window -x 32 -y 12`.
+- [x] MED: 0.9.3's symbols beside objects in menus and in curses' permanent
+      inventory (BUG-3943, minted and closed 2026-12-27, session 434, a
+      question of the maintainer's; no row had it: I35 of the coverage
+      sweep was closed as upstream's own). CLOSED with 9ea2ba8d6. RULED:
+      both places, by default; 0.9.3's look on tty, "a - ) dagger"; a plain
+      menu_objsyms in an rc keeps 5.0's meaning, headings only, and the two
+      off switches turn off everything. Compared side by side with a
+      scratch 0.9.3: form and colors the same. LEFT: "conditional" and
+      "one-or-other" show no symbols in the full inventory (the weight line
+      counts as a heading) nor on tty in a menu with a prompt; `#tip`'s
+      container that can't be chosen is two columns out of line on tty; an
+      rc with both of 0.9.3's options gives an error, the last one counts.
 - [ ] LOW: curses prompts, what is left (minted 2026-12-27, session 434,
       reviewer and testers; vanilla's too unless noted). (a) The message
       window's prompt draws each byte of a UTF-8 character by itself, so
@@ -51733,7 +51763,10 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       63e670b40): SEEN before (3 lumps, then 2, then 1) and after (3 stay
       3, in the quiver too). Left as upstream's: each cancel moves the
       next free inventory letter on by one.
-- [ ] LOW, needs a ruling: a cure for lycanthropy leaves you in beast form
+- [x] LOW: a cure for lycanthropy leaves you in beast form
+      CLOSED 2026-12-27 (session 434, BUG-3942, 7313ea032). RULED: it turns
+      you back at once. The holy water that burns needed its own change.
+      Original row: a cure leaves you in beast form
       while a hostile is beside you (minted 2026-12-27, session 434; TNNT's
       V6, a player's report there; vanilla 5.0's since e93f0dedb, and
       0.9.3's, which has the same line since BUG-974). you_unwere() doesn't
@@ -53943,6 +53976,9 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-27 | CRASH in normal play: SIGFPE when a whole stack of unpaid eggs hatches in the pack with perm_invent on. hatch_egg() lowers quan to 0, then learn_egg_type() and useup() -> useupall() -> setnotworn() redraw the inventory, and doname_base() divides the price by quan (4fae45220, 2026-03-18) (session 434; SEEN on the branch and by TNNT, also on us.hardfought.org; the same at 8e39eb155, by reading; no report found there; BUG-3940). Fix: lower the count only when eggs are left, else useupall(). TNNT's draft (tnnt/.claude/upstream/v7-hatch-egg-quan0.patch) defers only learn_egg_type(): not enough, don't send it as it is | fixed on the branch (af7e35cd1); not sent; triage pending; no patch cut |
 | 2026-12-27 | curses with popup_dialog: text prompts are read by wgetnstr(). ESC needs Enter, arrows go in as text, an empty answer is asked again ten times, a resize takes the half-typed text as the answer, and the debug fuzzer hangs (session 434; SEEN on the branch; the same at 8e39eb155, by reading; no report found there; BUG-3938). Fix: a key loop on curses_read_char(), as in curses_message_win_getline() | fixed on the branch (04a3cbf92); not sent; triage pending; no patch cut |
 | 2026-12-27 | curses under the debug fuzzer: curses_wait_synch() waits on stdin after a raw_print(), and each ESC costs 10 ms in parse_escape_sequence() (session 434; by reading, the same at 8e39eb155; BUG-3939) | fixed on the branch (04a3cbf92); not sent; triage pending; no patch cut |
+| 2026-12-27 | A cure for lycanthropy leaves the hero in beast form while a hostile is adjacent: you_unwere() asks monster_nearby() after the cure as well (e93f0dedb) (session 434; SEEN on the branch and in TNNT; the same at 8e39eb155, by reading; BUG-3942). Fix: ask only while u.ulycn is set, and in peffect_water()'s burning branch cure before calling it; TNNT's `purify \|\|` misses that branch | fixed on the branch (7313ea032); not sent; triage pending; no patch cut |
+| 2026-12-27 | tty: a menu entry's object symbol is gone for good once the entry is selected and deselected, set_item_state() writes "-" over it (a587ccaa2) (session 434; SEEN on the branch; the same at 8e39eb155, by reading). Ours is 0.9.3's own column. Beside it, curses: menu_win_size() doesn't count the symbol of entries that can't be picked, so the longest line of the reroll menu wraps (SEEN) | fixed on the branch (9ea2ba8d6); not sent; triage pending; no patch cut |
+| 2026-12-27 | CRASH: curses, a terminal of 32 columns or fewer with perm_invent on: curses_message_win_puts() splits a message at `width - 3` = 0 and calls itself without end (session 434; SEEN on the branch; the same code at 8e39eb155; BUG-3944) | open on the branch, MED row in Phase 4; not sent; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -54770,6 +54806,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-27 | A level change that is cut off (Phase 4 session 432, "resume phase 4"; no question asked, one plan, approved with the test games). (0) START: tree clean and pushed at a7bdfa73c, CI green on all ten, installed binary df498eb8, var/save empty, upstream 63e670b40 unchanged, GitHub #186 only. The pick was the port state's first offer, note (a) of the cut-off row. APPROVED WITH THE PLAN: on all Unix systems; the files wait as ".new" until the checkpoint is complete and are renamed in a row, #0 last; a rename that fails is a warning and a second try at the next checkpoint, not a panic; no idle checkpoint in the middle of a level change (note (i)). SESSION CALLS from the review (CONDITIONAL PASS three times, each point folded or in the row; the last fold, the name of a suffix, was tested, not read again): obsolete levels go when the new #0 is in place, not whatever became of it; a damaged #0 with a level number that can't be is refused; the 3DS sets the old file aside (".ehprev") in place of marking the new one (".ok"), so that a failed rename loses neither; not ".old", which players use for copies of their own. LEFT AS IT IS, said in the plan: a kill between the last two renames mixes the files; ports that write in place keep the fault. TESTS: scripts in doc/claude/killkit/s432/, which count the things in the game's memory: 9 cut points and 20 endings, failures and ordinary games on the new build and again under ASan and UBSan, all but one of them on the old build too, and a curses build left idle for 12 s in an arrival. In the emulator 21 timed cuts on the new build and 9 on the old (8 of them mixed): every cut before the first rename gave the old state, every one after the last the new; the renames themselves take 33 ms, and a cut there mixes (the row has it). Times unchanged: known level 0.35 s, save 0.31, restore 0.73. LESSONS: a second key for a question that tty leaves on the screen moved the hero, and a dog lost that way looked like the game's fault at first; twelve clean runs didn't explain it, reading the turn counter did. BUG-3933 and 3934 (3935 open); 7c4c7d671. | maintainer (the plan); session, reported (rest) |
 | 2026-12-27 | Games cut off at the very start (Phase 4 session 433, "resume phase 4"; one round of two rulings, one plan, approved with the test games). (0) START: tree clean and pushed at fff4593bf, CI green on all ten, installed binary d90d20e5, var/save empty, GitHub #186 only. Upstream has two commits past our base (8e39eb155, #wizthrowranges, wizard mode only): the hold stands. The pick was the port state's first two offers. RULED: after a cut in the tutorial the start of the real game (not taken: back in the tutorial with the kit in the checkpoint; a new game); a hangup, a panic and a close button there the same (not taken: only panic and Qt; leave all). FOUND while reading for it: the checkpoint in question was written before the game was set up, so every game cut off on level 1 lost its magic chest and its spawn clock. It came first in the plan. SESSION CALLS from the review (CONDITIONAL PASS, then PASS): a second checkpoint before the tutorial question, the tutorial's files go at once, the kit comes back if the way in fails, preserve_locks on every port; the rest is notes (j) to (m) of the cut-off row. WRONG IN THE PLAN: "level 1's file still matches #0" on ports that write in place; not for a Convict's ball, note (j). TESTS: scripts in doc/claude/killkit/s433/, before and after and under ASan and UBSan; an IDLECHECKPOINT build; the 3DS in the emulator and Qt under Xvfb by hand; X11, Qt, MS-DOS, Amiga, Atari, 3DS and both classic Mac builds compile. Installed: d27e422c. Not run: Windows and macOS (CI only), the ports of note (j). LESSONS: in the archive. BUG-3923, 3935 to 3937; a5d9a9e22, 5dfb73567, 1765a8e9a. | maintainer (the two rulings, the plan); session, reported (rest) |
 | 2026-12-27 | The fuzzer on 1.0.0 (session 434, "what's left to do with all phases?", then "yes please" to the fuzzer; AskUserQuestion x1 with three questions; one plan, approved with the test games). (0) START: tree clean and pushed at 72478964f, CI green on all ten, installed binary d27e422c, var/save empty, upstream 8e39eb155 (held), GitHub #186 only. (1) RULED, the first two as recommended: the script runs 1.0.0 ONLY, same name (not taken: both with a switch); the sanitizer build in ITS OWN DIRECTORY (not taken: in place of evilhack50dir; not now); the fuzzer flag MAY be set in gdb for one prompt at a time in a scratch game (not taken: only in the maintainer's run). The maintainer pointed to fuzz-tnnt.sh. (2) IN THE PLAN, approved as written: 0.9.3's own key loop for the popup, not popup_dialog on the don't-toggle list; the egg crash of TNNT's V7 beside it; TNNT's stop at the first error; V6 as a row. (3) REVIEW: FAIL, then PASS. The plan's egg fix (TNNT's) moved the crash one call on; the trap kit was its sibling. (4) SESSION CALLS, reported: detect_leaks=0; the count in the window after an unseen partial hatch; forging and the PDCurses keypad on record only. (5) TESTS: three batteries, 30 legs; no FAIL in the game, two in the script's log (the ASan label could never fire, UBSan's message was missing), fixed and shown again on four planted faults. The script was not run. Installed at d9c117527: 3a815988 in evilhack50dir, the sanitizer build in evilhack50asan. LESSONS: in the archive. BUG-3938 to 3941; 04a3cbf92, af7e35cd1, d9c117527. | maintainer (1, the plan); session, reported (rest) |
+| 2026-12-27 | The lycanthropy cure and 0.9.3's object symbols (session 434, second part; AskUserQuestion x2 with four questions, three as recommended; one plan, approved with the test games). (1) RULED: a cure turns you back at once, hostile or not. (2) RULED: the symbols come back in menus AND in curses' permanent inventory (not taken: one of them, neither); a plain menu_objsyms in an rc means headings only, as in 5.0 (AGAINST the recommendation, headings and items as on 0.9.3); tty has 0.9.3's own column (not taken: 5.0's, repaired); `!menu_objsyms` and `!use_menu_glyphs` turn off everything, as in 5.0 (not taken: only their own part). (3) IN THE PLAN: a were's form without lycanthropy ends when its time is up. (4) SESSION CALL, reported: `+` as tty's mark everywhere, 0.9.3's (5.0 has `*` on a fresh page). BUG-3942 to 3944; 7313ea032, 9ea2ba8d6. | maintainer (1, 2, the plan); session, reported (4) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
