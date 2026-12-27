@@ -220,11 +220,16 @@ endif  # WANT_WIN_QT
 
 ifeq "$(USE_ASAN)" "1"
 CFLAGS+=-fsanitize=address
+# built-in runtime defaults; see __asan_default_options() in unixmain.c
+# (no leak report at the end: with abort_on_error it ends each game in SIGABRT)
+CFLAGS+=-DASAN_DEFAULT_OPTIONS=\"abort_on_error=1:detect_leaks=0\"
 LFLAGS+=-fsanitize=address
 endif
 
 ifeq "$(USE_UBSAN)" "1"
-CFLAGS+=-fsanitize=undefined
+CFLAGS+=-fsanitize=undefined -fno-sanitize-recover=all
+# built-in runtime defaults; see __ubsan_default_options() in unixmain.c
+CFLAGS+=-DUBSAN_DEFAULT_OPTIONS=\"abort_on_error=1\"
 LFLAGS+=-fsanitize=undefined
 endif
 
