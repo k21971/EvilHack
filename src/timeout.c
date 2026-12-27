@@ -1273,12 +1273,13 @@ hatch_egg(anything *arg, long timeout)
     coordxy x, y;
     boolean yours, silent, knows_egg = FALSE;
     boolean cansee_hatchspot = FALSE;
-    int i, mnum, hatchcount = 0;
+    int i, mnum, eggtype, hatchcount = 0;
 
     egg = arg->a_obj;
+    eggtype = egg->corpsenm;
     /* sterilized while waiting; guard mons[]/mvitals[] index bounds
        against save corruption */
-    if (!ismnum(egg->corpsenm))
+    if (!ismnum(eggtype))
         return;
 
     mon = mon2 = (struct monst *) 0;
@@ -1317,7 +1318,6 @@ hatch_egg(anything *arg, long timeout)
             if (!mon)
                 mon = mon2;
             hatchcount -= i;
-            egg->quan -= (long) hatchcount;
         }
 #if 0
     /*
@@ -1414,22 +1414,23 @@ hatch_egg(anything *arg, long timeout)
             break;
         }
 
-        /* the hatching shows what this kind of egg looks like (the egg
-           is used up only below) */
-        if (cansee_hatchspot && knows_egg)
-            learn_egg_type(egg->corpsenm);
-
-        if (egg->quan > 0) {
-            /* still some eggs left; we didn't split the stack, just
-               subtracted from quantity so weight needs to be updated;
+        /* a stack that is used up keeps its count to the end: messages and
+           useupall() can redraw the inventory window, which divides an
+           unpaid stack's price by the count */
+        if (egg->quan > (long) hatchcount) {
+            /* still some eggs left; we don't split the stack, just
+               subtract from quantity so weight needs to be updated;
                for remainder of stack, add a new, short hatch timer */
+            egg->quan -= (long) hatchcount;
             attach_egg_hatch_timeout(egg, (long) rnd(12));
             /* container_weight(arg) updates arg->owt, and if contained,
                its enclosing container arg->ocontainer (recursively)
                [egg won't be contained due to conditions imposed above] */
             container_weight(egg);
+            if (carried(egg))
+                update_inventory();
         } else if (carried(egg)) {
-            useup(egg);
+            useupall(egg);
         } else {
             /* free egg here because we use it above */
             obj_extract_self(egg);
@@ -1437,6 +1438,9 @@ hatch_egg(anything *arg, long timeout)
             if ((mon = m_at(x,y)) && !hideunder(mon) && cansee(x, y))
                 redraw = TRUE;
         }
+        /* the hatching shows what this kind of egg looks like */
+        if (cansee_hatchspot && knows_egg)
+            learn_egg_type(eggtype);
         if (redraw)
             newsym(x, y);
     }

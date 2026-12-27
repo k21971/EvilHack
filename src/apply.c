@@ -3557,18 +3557,16 @@ use_trap_kit(struct obj *obj)
             output->trap_ammo_typ = recipe->comp;
         }
 
-        /* toss out old objects, add new one */
-        if (otmp->otyp == recipe->comp)
+        /* toss out old objects, add new one; recalculate weight of the
+           recipe objects if using a stack */
+        if (otmp->quan > recipe->quan) {
             otmp->quan -= recipe->quan;
-
-        /* recalculate weight of the recipe objects if
-           using a stack */
-        if (otmp->quan > 0L)
             otmp->owt = weight(otmp);
-
-        /* delete recipe objects if quantity reaches zero; the
-           component may be wielded or quivered (spears, ammo) */
-        if (otmp->quan <= 0L) {
+        } else {
+            /* the component may be wielded or quivered (spears, ammo);
+               leave its count alone: emptying the slot redraws the
+               inventory window, which divides an unpaid stack's price
+               by the count */
             if (otmp->owornmask)
                 remove_worn_item(otmp, FALSE);
             delobj(otmp);
