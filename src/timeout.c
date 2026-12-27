@@ -919,9 +919,12 @@ nh_timeout(void)
                     stop_occupation();
                 break;
             case BLINDED: {
-                boolean was_blind = !!Blind;
+                boolean was_blind;
 
+                /* the countdown has already reached 0; ask while the timer
+                   is set, or nobody would ever have been blind */
                 set_itimeout(&HBlinded, 1L);
+                was_blind = !!Blind;
                 make_blinded(0L, TRUE);
                 if (was_blind && !Blind)
                     stop_occupation();
