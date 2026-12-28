@@ -21,8 +21,15 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 436: Phase 4 six, 5 one, 6 one,
+- Open rows by phase after session 437: Phase 4 six, 5 one, 6 one,
   7 five
+- Session 437 (2026-12-28), LOST SAVES: with a full disk the game goes on
+  and says so, where it panicked in the middle of a write; half a .gz, a
+  power cut soon after S, or three days of waiting no longer cost a game;
+  desktop builds offer to recover a crashed one again, as 0.9.3 did
+  (BUG-3961 to 3974). Seven notes of the row of games that are cut off are
+  done, three are left. Three rounds of questions, one plan, one reviewer
+  in three passes, scripted games
 - Session 436 (2026-12-28), SYMBOLS, MENUS AND A RESIZE, WORMS IN GAS:
   what you set with SYMBOLS shows again under Enhanced1 and Enhanced2, for
   classes of objects too (BUG-3947 to 3954); a curses menu or popup that is
@@ -49336,6 +49343,23 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       any crash. On the 3DS an old file that was set aside (".ehprev") and
       couldn't be removed gets its name back at the next start if the game
       has ended since.
+      (b), (d), (e), (f), (g), (k) and (m) FIXED 2026-12-28 (session 437,
+      BUG-3961 to 3974; eda0f1b5c, 4318e4d74, a84eaad14). RULED: with
+      a full disk play goes on; MAXPLAYERS=0 on the desktop, as in 0.9.3;
+      an interrupted game is asked about whatever its age; saves and new
+      levels are forced to the disk (a power cut, in no note); a save that
+      can't be unpacked is asked about; an empty or missing level file
+      stops the recovery and nothing is removed.
+      LEFT: (c), (j), (l). (h) stays as it is: some microseconds on Linux,
+      both answers give a playable game, and choosing by date could drop a
+      game when an admin copies a backup into place. ADDED: (n) A save of
+      a recovered game that lacks a level can't be loaded until somebody
+      puts that right; the game never offers to give it up. (o) The result
+      of close() isn't looked at: a full quota on NFS can show up only
+      there. A checkpoint that replaces another one isn't forced out, which
+      ext4 doesn't need and XFS might. (p) A real power cut was never
+      staged, only the order of the calls and the 30 seconds (this host's
+      guard doesn't allow a scratch file system).
 - [x] LOW: the 3DS front end, what is left (minted 2026-12-26, session
       428, testers; vanilla's too). (a) The letter keyboard of prompts and
       menus has no digits, `-` or `*`: fingers for engraving go through
@@ -54062,6 +54086,16 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-28 | CRASH class, silent with an ordinary malloc: curses, a window that starts past the edge of a terminal that has just shrunk is refreshed before the layout is redone, and wnoutrefresh() reads past the screen line. perm_invent on 132 columns, `n20` half typed, shrink to 76 (session 436; SEEN on the branch as SIGSEGV with a guard-page malloc; the same calls at 63e670b40, by reading; BUG-3958). Fix: move such windows when KEY_RESIZE is read | fixed on the branch (2e6e84c38); not sent; triage pending; no patch cut |
 | 2026-12-28 | curses: a menu or popup that is open during a resize closes or stays laid out for the old size over the start-up text; a y/n popup beside the inventory panel in a narrow terminal loses its choices (session 436; SEEN on the branch; the same at 63e670b40, by reading; BUG-3955, 3956) | fixed on the branch (2e6e84c38); not sent; triage pending; no patch cut |
 | 2026-12-28 | Gas clouds and long worms: membership follows the head only, so after a cut the wrong half is hurt, and a tail that has left goes on being hurt (session 436; SEEN on the branch; the same at 63e670b40, by reading; BUG-3959). Fix: ask every segment once a turn | fixed on the branch (750f9f8f2); not sent; triage pending; no patch cut |
+| 2026-12-28 | DATA LOSS, CRASH: a full disk. bwrite() panics while dosave0() or goto_level() has already freed part of the level, so the panic save reads freed monsters; the panic is logged only after that save, so often not at all (session 437; SEEN on the branch's old build; the same at 63e670b40, by reading; BUG-3961, 3969). Fix: write first, free later, and let play go on; log first | fixed on the branch (eda0f1b5c); not sent; triage pending; no patch cut |
+| 2026-12-28 | savestateinlock(): when #0 can't be created the hero dies of "trickery"; dorecover() deletes the save without asking whether the first checkpoint was written (session 437; SEEN on the branch; the same at 63e670b40, by reading; BUG-3962) | fixed on the branch (eda0f1b5c); not sent; triage pending; no patch cut |
+| 2026-12-28 | DATA LOSS: docompress_file() writes the .gz in place; killed in between, the next start unpacks half a .gz over the good save and removes it (session 437; SEEN on the branch's old build; the same at 63e670b40, by reading; BUG-3963). Fix: write beside and rename | fixed on the branch (eda0f1b5c); not sent; triage pending; no patch cut |
+| 2026-12-28 | DATA LOSS: nothing calls fsync(); on ext4 a new save isn't on the disk for about 30 seconds while the level files are already gone, so a power cut can leave an empty file (session 437; the delay measured, a power cut not staged; BUG-3964) | fixed on the branch (eda0f1b5c); not sent; triage pending; no patch cut |
+| 2026-12-28 | DATA LOSS: a save whose .gz can't be unpacked, for want of room for example, and a new hero starts under the name; he replaces it later (session 437; SEEN on the branch's old build; the same at 63e670b40, by reading; BUG-3965). Fix: ask first. A matter of taste how | fixed on the branch (eda0f1b5c); not sent; triage pending; no patch cut |
+| 2026-12-28 | Recovering a game with an empty level file, which a power cut can leave, removes all level files and gives a save that doesn't load; with one missing the hero dies at the next S (session 437; SEEN on the branch's old build, the second half by reading; BUG-3966) | fixed on the branch (eda0f1b5c); not sent; triage pending; no patch cut |
+| 2026-12-28 | dosave0(): n to "Overwrite the old file?" leaves SIGHUP ignored for the rest of the game and perm_invent off; after a good save nh_compress() turns SIGINT on again, so Ctrl-C at the last --More-- could score a game that can be restored (session 437; the first SEEN on the branch, the second by reading; the same at 63e670b40; BUG-3967, 3968) | fixed on the branch (eda0f1b5c); not sent; triage pending; no patch cut |
+| 2026-12-28 | veryold(): a game that was cut off more than three days ago is erased at the next start without a question, with SELF_RECOVER too; and with MAXPLAYERS above 0, linux.501's value, nobody is ever asked, and a restore that was cut off loses the save (session 437; SEEN on the branch; the same at 63e670b40, by reading; BUG-3970 to 3972) | fixed on the branch (4318e4d74); not sent; triage pending; no patch cut |
+| 2026-12-28 | DATA LOSS: util/recover removes each level file as soon as it is copied, so a full disk leaves half a save and nothing to try again with (session 437; by reading at 63e670b40; BUG-3973). Fix: remove them last | fixed on the branch (a84eaad14); not sent; triage pending; no patch cut |
+| 2026-12-28 | Wizard mode: ^V from the tutorial to the Planes doesn't call tutorial(FALSE): the kit is gone, S refuses, no checkpoints (session 437; SEEN on the branch's old build; the same at 63e670b40, by reading; BUG-3974) | fixed on the branch (eda0f1b5c); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -54892,6 +54926,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-27 | The lycanthropy cure and 0.9.3's object symbols (session 434, second part; AskUserQuestion x2 with four questions, three as recommended; one plan, approved with the test games). (1) RULED: a cure turns you back at once, hostile or not. (2) RULED: the symbols come back in menus AND in curses' permanent inventory (not taken: one of them, neither); a plain menu_objsyms in an rc means headings only, as in 5.0 (AGAINST the recommendation, headings and items as on 0.9.3); tty has 0.9.3's own column (not taken: 5.0's, repaired); `!menu_objsyms` and `!use_menu_glyphs` turn off everything, as in 5.0 (not taken: only their own part). (3) IN THE PLAN: a were's form without lycanthropy ends when its time is up. (4) SESSION CALL, reported: `+` as tty's mark everywhere, 0.9.3's (5.0 has `*` on a fresh page). BUG-3942 to 3944; 7313ea032, 9ea2ba8d6. | maintainer (1, 2, the plan); session, reported (4) |
 | 2026-12-28 | curses in a narrow terminal, and lost letters (Phase 4 session 435, "resume phase 4"; one plan, approved with the test games; AskUserQuestion x2 with one question each, both as recommended). (0) START: tree clean and pushed at 88e591979, CI green on all ten, upstream 8e39eb155 (held), GitHub #186 only. (1) IN THE PLAN: no crash at any size, no letter lost in a long word; the layout stays 0.9.3's (the panel isn't hidden in a narrow terminal). (2) RULED, against the plan's own text: a popup too big for the terminal is cut without impossible(), as the map was on 2026-11-22 (not taken: keep the report with a note). (3) RULED: a message line breaks one column earlier, so " >>" never covers a letter (not taken: ">>" without its blank on a full line, vanilla's look; a LOW row). (4) SESSION CALLS, reported: the `#` prompt's window and the popups' place are fixed in the same commit, as siblings. BUG-3944 to 3946; f952de4eb. | maintainer (the plan, 2, 3); session, reported (4) |
 | 2026-12-28 | Symbols, curses menus and a resize, long worms in gas (Phase 4 session 436, "resume phase 4"; AskUserQuestion x1 with two questions; one plan, approved with the test games). (0) START: tree clean and pushed at 10aaf6cbf, CI green on all ten, upstream 54f43b1d4 (held; the two new ones name the sysconf file in an error message), GitHub #186 only. (1) THE PICK, all three as offered: the symbol notes (recommended), the narrow curses popups, long worms in gas clouds; not taken: the walkthrough of the special levels (Phase 7). (2) RULED: linux-chroot, linux-debug.gha and clang-linux-debug are dropped (not taken: port the clang one; port all three). (3) IN THE PLAN: ROGUESYMBOLS with a U+ value is an error at the start; a statue takes a class symbol but not a class color; a worm is hurt until its last segment is out of the cloud, which is longer than on 0.9.3; a popup is 40 columns wide or as wide as the terminal. (4) SESSION CALLS, reported: S_invisible, the blank boulder, the accessibility overrides and the dumps, windmain.c's IBM sets, and ncurses' read past its lines are fixed with it, as siblings; the message window's own prompt keeps its ruling. BUG-3947 to 3960; eeae3b972, 2e6e84c38, 750f9f8f2. | maintainer (1, 2, the plan); session, reported (4) |
+| 2026-12-28 | Lost saves (Phase 4 session 437, "resume phase 4"; AskUserQuestion x3 with seven questions, six as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at da83a99fe, CI green on all ten, upstream 6bd73569b (held; two commits to its fixes file), GitHub #186 only. (1) THE PICK: the row of games that are cut off (recommended; not taken: curses prompts, symbols and colors, the walkthrough of the special levels). (2) RULED: with a full disk play goes on (not taken: end cleanly). (3) RULED: MAXPLAYERS=0 in the desktop's sysconf, 0.9.3's value (not taken: vanilla's 10). (4) RULED: an interrupted game is asked about whatever its age, on the server too (not taken: the three days). (5) RULED: fsync() for saves and new levels (not taken: saves only; leave it). (6) RULED after the first review: a save that can't be unpacked is asked about before a new hero starts (not taken: leave it). (7) RULED, AGAINST the recommendation: a recovery with an empty or missing level file is refused and all files stay (not taken: make the level anew; leave it). (8) SESSION CALLS, reported: a .gz that can be unpacked still goes before a plain save, not the other way round as the plan said, so an admin's backup counts; note (h) stays as it is; three code commits, not four, because the disk and the power-cut parts share files.c; Ctrl-C after a good save, the paniclog before the panic save and recover's exit code are fixed as siblings. BUG-3961 to 3974; eda0f1b5c, 4318e4d74, a84eaad14. | maintainer (1 to 7, the plan); session, reported (8) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
