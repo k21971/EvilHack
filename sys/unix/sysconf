@@ -55,8 +55,9 @@ GENERICUSERS=play player game games nethack nethacker ec2-user
 # with UID and playername, so each user may have one game at a time,
 # but number of different players is not limited.
 # Setting this to any other value constructs the lock files with
-# letter and "lock" (eg. alock, block, ...)
-MAXPLAYERS=10
+# letter and "lock" (eg. alock, block, ...); then a game that was cut off by
+# a crash or a power failure isn't noticed when its player starts again.
+MAXPLAYERS=0
 
 # Limit the number of rerolls per second when using the reroll option.
 # 0 means that there is no limit on how quickly the user can reroll.

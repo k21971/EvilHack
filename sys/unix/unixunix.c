@@ -16,6 +16,8 @@
 
 static int veryold(int);
 static int eraseoldlocks(void);
+static void tidy_cut_off(boolean);
+static boolean restore_again(void);
 
 #ifdef _M_UNIX
 extern void sco_mapon(void);
@@ -45,6 +47,12 @@ veryold(int fd)
     if (buf.st_size != sizeof (int))
         return 0; /* not an xlock file */
 #endif
+    /* a file that bears the hero's name and has a game in it is never too
+       old: only the player can say whether it is still wanted. Where the
+       names are letters it can't be known whose game that is, and too many
+       of them would keep everybody out */
+    if (!gl.locknum && buf.st_size > (off_t) sizeof (int))
+        return 0;
     /* where the system reports no file dates, a game cut off a minute ago
        would look decades old; only a lock without a game in it (just the
        pid, or not even that) can go unasked there */
@@ -131,14 +139,24 @@ tidy_cut_off(boolean destroyed) /* the player didn't want the old game */
     }
     set_levelfile_name(gl.lock, 0);
 #endif
+    set_savefile_name(TRUE);
+    fq_save = fqname(gs.SAVEF, SAVEPREFIX, 1);
     if (!gl.locknum) {
-        set_savefile_name(TRUE);
-        Snprintf(newname, sizeof newname, "%s%s", gs.SAVEF, NEWFILE_SUFFIX);
-        (void) unlink(fqname(newname, SAVEPREFIX, 1));
-        /* the same for a panic save, see set_error_savefile() */
-        Snprintf(newname, sizeof newname, "%s.e%s", gs.SAVEF, NEWFILE_SUFFIX);
-        (void) unlink(fqname(newname, SAVEPREFIX, 1));
-        fq_save = fqname(gs.SAVEF, SAVEPREFIX, 1);
+        /* a save, a panic save (see set_error_savefile()), and either one
+           while it was being compressed */
+        static const char *const cut_off[] = {
+            "", ".e",
+#ifdef COMPRESS_EXTENSION
+            COMPRESS_EXTENSION, (".e" COMPRESS_EXTENSION),
+#endif
+        };
+        int j;
+
+        for (j = 0; j < SIZE(cut_off); j++) {
+            Snprintf(newname, sizeof newname, "%s%s%s", gs.SAVEF, cut_off[j],
+                     NEWFILE_SUFFIX);
+            (void) unlink(fqname(newname, SAVEPREFIX, 2));
+        }
         if (!stat(fq_save, &buf) && !(buf.st_mode & 0777)) {
 #ifdef SELF_RECOVER
             if (destroyed) /* that is the game in question */
@@ -147,7 +165,34 @@ tidy_cut_off(boolean destroyed) /* the player didn't want the old game */
 #endif
                 (void) chmod(fq_save, FCMASK);
         }
+    } else if (!stat(fq_save, &buf) && !(buf.st_mode & 0777)) {
+        /* several games may be going on under this name; without asking, a
+           new one would begin here and replace the save in the end */
+        if (!restore_again()) {
+            delete_levelfile(0); /* the lock */
+            error("%s", "Your saved game is still there.");
+        }
+        (void) chmod(fq_save, FCMASK);
     }
+}
+
+/* a save file is unreadable, because a restore is under way or was cut off;
+   only the player can know which of the two */
+static boolean
+restore_again(void)
+{
+    static const char restore_prompt[] =
+        "A restore of your saved game didn't finish.  Start it again?";
+    int c;
+
+    if (iflags.window_inited)
+        return (boolean) (y_n(restore_prompt) == 'y');
+    (void) raw_printf("\n%s [yn] ", restore_prompt);
+    (void) fflush(stdout);
+    do {
+        c = getchar();
+    } while (!strchr("yYnN", c) && c != EOF);
+    return (boolean) (c == 'y' || c == 'Y');
 }
 
 void
@@ -296,6 +341,8 @@ getlock(void)
                 goto gotlock;
             } else {
                 unlock_file(HLOCK);
+                if (iflags.window_inited)
+                    wait_synch(); /* recover_savefile() has said why */
                 error("Couldn't recover old game.");
             }
         } else
