@@ -51623,7 +51623,15 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       do. (o) Escape at "Pick a monster, object or location. >>", after `.`
       and `^P` with the first farlook's tip open, leaves the `>>` on the
       screen while the game goes on, until the next farlook (SEEN, on the
-      build before session 435 too; cause not looked for).
+      build before session 435 too; cause not looked for). (p) Shrinking
+      the terminal with a menu open leaves the wrong screen until the next
+      key: with `i` open, 100x30 to 60x24, the copyright lines from the
+      start and nothing else, with `O` open a blank screen; the key puts it
+      right, but the menu can come back at its old place, cut off at the
+      right (SEEN at f952de4eb, whose fix doesn't touch the redrawing; not
+      tried on an older build). (q) At 24x24 and 20x12 with the panel the
+      drop prompt is hidden and its `>>` eats the item letter: `d` Escape,
+      the letter, Escape works (SEEN; part of (m)).
 - [x] Fuzzer input hook (curses_getch chokepoint) re-established.
       CLOSED 2026-12-27 (session 434, BUG-3938 and 3939, 04a3cbf92).
       The popup has its own key loop (0.9.3's way, not the don't-toggle
