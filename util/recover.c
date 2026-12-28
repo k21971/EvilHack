@@ -7,8 +7,8 @@
  *  level files.  Requires that the `checkpoint' option be enabled at the
  *  time NetHack creates those level files.
  */
-#ifdef WIN32
 #include <errno.h>
+#ifdef WIN32
 #include "win32api.h"
 #endif
 
@@ -41,6 +41,8 @@ int restore_savefile(char *);
 void set_levelfile_name(int);
 int open_levelfile(int);
 int create_savefile(void);
+static boolean finish_savefile(int, boolean);
+static boolean empty_file(int);
 extern boolean nh_surrender_privs(void);
 
 extern int get_critical_size_count(void);
@@ -127,7 +129,7 @@ DISABLE_WARNING_UNREACHABLE_CODE
 int
 main(int argc, char *argv[])
 {
-    int argno;
+    int argno, status = EXIT_SUCCESS;
     const char *dir = (char *) 0, *progname = (char *) 0;
 #ifdef AMIGA
     char *startdir = (char *) 0;
@@ -207,13 +209,15 @@ main(int argc, char *argv[])
         if (restore_savefile(argv[argno]) == 0)
             Fprintf(stderr, "recovered \"%s\" to %s\n", argv[argno],
                     savename);
+        else
+            status = EXIT_FAILURE;
         argno++;
     }
 #ifdef AMIGA
     if (startdir)
         (void) chdir(startdir);
 #endif
-    exit(EXIT_SUCCESS);
+    exit(status);
     /*NOTREACHED*/
     return 0;
 }
@@ -250,6 +254,11 @@ open_levelfile(int lev)
     return fd;
 }
 
+#ifdef UNIX
+/* the save file is written beside the one it may replace, as the game does */
+static char newname[sizeof savename + sizeof NEWFILE_SUFFIX];
+#endif
+
 int
 create_savefile(void)
 {
@@ -258,19 +267,61 @@ create_savefile(void)
 #if defined(MICRO) || defined(WIN32) || defined(MSDOS)
     fd = open(savename, O_WRONLY | O_BINARY | O_CREAT | O_TRUNC, FCMASK);
 #else
+#ifdef UNIX
+    (void) snprintf(newname, sizeof newname, "%.*s%s",
+                    (int) sizeof savename - 1, savename, NEWFILE_SUFFIX);
+    fd = creat(newname, FCMASK);
+#else
     fd = creat(savename, FCMASK);
 #endif
+#endif
     return fd;
+}
+
+/* close the save file. If all of it has been written, put it in place and
+   say whether that worked; if not, remove it */
+static boolean
+finish_savefile(int fd, boolean complete)
+{
+#ifdef UNIX
+    /* the level files are going to be removed: it has to be on the disk */
+    if (complete && fsync(fd) != 0 && errno != EINVAL)
+        complete = FALSE;
+    if (close(fd) != 0)
+        complete = FALSE;
+    if (complete && rename(newname, savename) != 0)
+        complete = FALSE;
+    if (!complete)
+        (void) unlink(newname);
+#else
+    if (close(fd) != 0)
+        complete = FALSE;
+    if (!complete)
+        (void) unlink(savename);
+#endif
+    return complete;
+}
+
+/* is there nothing in the file at all? A power cut can leave that */
+static boolean
+empty_file(int fd)
+{
+    off_t size = lseek(fd, (off_t) 0, SEEK_END);
+
+    (void) lseek(fd, (off_t) 0, SEEK_SET);
+    return (boolean) (size == 0);
 }
 
 int
 restore_savefile(char *basename)
 {
     int gfd, lfd, sfd;
-    int res = 0, lev, savelev, hpid, pltmpsiz;
+    int res = -1, lev, savelev, hpid, pltmpsiz;
     xint8 levc;
     struct version_info version_data;
     char plbuf[PL_NSIZ_PLUS], indicator, cscsize;
+    const char *part = "";
+    boolean copied[256];
 
     /* level 0 file contains:
      *  pid of creating process (ignored here)
@@ -348,86 +399,48 @@ restore_savefile(char *basename)
         return -1;
     }
 
+    /* nothing is removed before the save file is complete: until then the
+       level files are all there is */
     lfd = open_levelfile(savelev);
     if (lfd < 0) {
         Fprintf(stderr, "Cannot open level of save for %s.\n", basename);
-        Close(gfd);
-        Close(sfd);
-        return -1;
+    } else if (empty_file(lfd)) {
+        Fprintf(stderr, "%s is empty -- can't recover.\n", lock);
+    } else {
+        assert((size_t) pltmpsiz <= sizeof plbuf);
+        if (write(sfd, (genericptr_t) &indicator, sizeof indicator)
+            != sizeof indicator)
+            part = "indicator";
+        else if (write(sfd, (genericptr_t) &cscsize, sizeof cscsize)
+                 != sizeof cscsize)
+            part = "cscsize";
+        else if (write(sfd, (genericptr_t) &cscbuf, cscsize) != cscsize)
+            part = "critical bytes";
+        else if (write(sfd, (genericptr_t) &version_data,
+                       sizeof version_data) != sizeof version_data)
+            part = "version_data";
+        else if (write(sfd, (genericptr_t) &pltmpsiz, sizeof pltmpsiz)
+                 != sizeof pltmpsiz)
+            part = "player name size";
+        else if (write(sfd, (genericptr_t) plbuf, pltmpsiz) != pltmpsiz)
+            part = "player name";
+        else if (!copy_bytes(lfd, sfd))
+            part = "current level";
+        else if (!copy_bytes(gfd, sfd))
+            part = "game state";
+        else
+            res = 0;
+        if (res != 0)
+            Fprintf(stderr, "Error writing %s (%s); recovery failed.\n",
+                    savename, part);
     }
-
-    if (write(sfd, (genericptr_t) &indicator, sizeof indicator)
-        != sizeof indicator) {
-        Fprintf(stderr, "Error writing %s %s; recovery failed.\n",
-                savename, "indicator");
-        Close(gfd);
-        Close(sfd);
+    if (lfd >= 0)
         Close(lfd);
-        return -1;
-    }
-    if (write(sfd, (genericptr_t) &cscsize, sizeof cscsize) != sizeof cscsize) {
-        Fprintf(stderr, "Error writing %s %s; recovery failed.\n",
-                savename, "cscsize");
-        Close(gfd);
-        Close(sfd);
-        Close(lfd);
-        return -1;
-    }
-    if (write(sfd, (genericptr_t) &cscbuf, cscsize) != cscsize) {
-        Fprintf(stderr, "Error writing %s %s; recovery failed.\n",
-                savename, "critical bytes");
-        Close(gfd);
-        Close(sfd);
-        Close(lfd);
-        return -1;
-    }
-    if (write(sfd, (genericptr_t) &version_data, sizeof version_data)
-        != sizeof version_data) {
-        Fprintf(stderr, "Error writing %s %s; recovery failed.\n",
-                savename, "version_data");
-        Close(gfd);
-        Close(sfd);
-        Close(lfd);
-        return -1;
-    }
-
-    if (write(sfd, (genericptr_t) &pltmpsiz, sizeof pltmpsiz)
-        != sizeof pltmpsiz) {
-        Fprintf(stderr,
-                "Error writing %s; recovery failed (player name size).\n",
-                savename);
-        Close(gfd);
-        Close(sfd);
-        Close(lfd);
-        return -1;
-    }
-
-    assert((size_t) pltmpsiz <= sizeof plbuf);
-    if (write(sfd, (genericptr_t) plbuf, pltmpsiz) != pltmpsiz) {
-        Fprintf(stderr, "Error writing %s; recovery failed (player name).\n",
-                savename);
-        Close(gfd);
-        Close(sfd);
-        Close(lfd);
-        return -1;
-    }
-
-    if (!copy_bytes(lfd, sfd)) {
-        Fprintf(stderr, "file copy failed!\n");
-        exit(EXIT_FAILURE);
-    }
-    Close(lfd);
-    (void) unlink(lock);
-
-    if (!copy_bytes(gfd, sfd)) {
-        Fprintf(stderr, "file copy failed!\n");
-        exit(EXIT_FAILURE);
-    }
     Close(gfd);
-    set_levelfile_name(0);
-    (void) unlink(lock);
 
-    for (lev = 1; lev < 256 && res == 0; lev++) {
+    for (lev = 0; lev < SIZE(copied); lev++)
+        copied[lev] = (lev == 0 || lev == savelev);
+    for (lev = 1; lev < SIZE(copied) && res == 0; lev++) {
         /* level numbers are kept in 'xint8's in save.c, so the
          * maximum level number (for the endlevel) must be < 256
          */
@@ -436,22 +449,36 @@ restore_savefile(char *basename)
             if (lfd >= 0) {
                 /* any or all of these may not exist */
                 levc = (xint8) lev;
-                if (write(sfd, (genericptr_t) &levc, sizeof levc)
-                    != sizeof levc) {
+                if (empty_file(lfd)) {
+                    /* without this level the hero would be lost on going
+                       back there, or on the next save */
+                    Fprintf(stderr, "%s is empty -- can't recover.\n", lock);
                     res = -1;
-                } else {
-                    if (!copy_bytes(lfd, sfd)) {
-                        Fprintf(stderr, "file copy failed!\n");
-                        exit(EXIT_FAILURE);
-                    }
+                } else if (write(sfd, (genericptr_t) &levc, sizeof levc)
+                           != sizeof levc || !copy_bytes(lfd, sfd)) {
+                    Fprintf(stderr,
+                            "Error writing %s (level %d); recovery failed.\n",
+                            savename, lev);
+                    res = -1;
                 }
                 Close(lfd);
-                (void) unlink(lock);
+                copied[lev] = TRUE;
             }
         }
     }
 
-    Close(sfd);
+    if (!finish_savefile(sfd, (boolean) (res == 0))) {
+        if (res == 0)
+            Fprintf(stderr, "Cannot complete savefile %s; recovery failed.\n",
+                    savename);
+        return -1;
+    }
+    /* #0 goes first, it is what makes the rest an interrupted game */
+    for (lev = 0; lev < SIZE(copied); lev++)
+        if (copied[lev]) {
+            set_levelfile_name(lev);
+            (void) unlink(lock);
+        }
 
 #if 0 /* OBSOLETE, HackWB is no longer in use */
 #ifdef AMIGA
