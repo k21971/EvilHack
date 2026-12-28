@@ -839,6 +839,8 @@ dump_everything(
         return;
 
     init_symbols(); /* revert to default symbol set */
+    if (Is_rogue_level(&u.uz))
+        assign_graphics(ROGUESET); /* that level has one of its own */
 
     /* one line version ID, which includes build date+time;
        it's conceivable that the game started with a different

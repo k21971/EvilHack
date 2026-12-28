@@ -143,10 +143,19 @@ get_othersym(int idx, int which_set)
     int oidx = idx + SYM_OFF_X;
 
     if (which_set == ROGUESET)
-        sym = go.ov_rogue_syms[oidx] ? go.ov_rogue_syms[oidx]
-                                    : gr.rogue_syms[oidx];
+        sym = go.ov_rogue_syms[oidx];
     else
-        sym = go.ov_primary_syms[oidx] ? go.ov_primary_syms[oidx]
+        sym = go.ov_primary_syms[oidx];
+    /* without an S_boulder of the player's own their S_rock is for boulders,
+       which are all that is drawn with it */
+    if (!sym && idx == SYM_BOULDER) {
+        if (which_set == ROGUESET)
+            sym = go.ov_rogue_syms[ROCK_CLASS + SYM_OFF_O];
+        else
+            sym = go.ov_primary_syms[ROCK_CLASS + SYM_OFF_O];
+    }
+    if (!sym)
+        sym = (which_set == ROGUESET) ? gr.rogue_syms[oidx]
                                       : gp.primary_syms[oidx];
     if (!sym) {
         switch(idx) {
@@ -239,6 +248,8 @@ assign_graphics(int whichset)
         for (i = 0; i < SYM_MAX; i++)
             gs.showsyms[i] = go.ov_rogue_syms[i] ? go.ov_rogue_syms[i]
                                            : gr.rogue_syms[i];
+        gs.showsyms[SYM_BOULDER + SYM_OFF_X] = get_othersym(SYM_BOULDER,
+                                                            ROGUESET);
 
 #if defined(MSDOS) && defined(TILES_IN_GLYPHMAP)
         if (iflags.grmode)
@@ -252,6 +263,8 @@ assign_graphics(int whichset)
         for (i = 0; i < SYM_MAX; i++)
             gs.showsyms[i] = go.ov_primary_syms[i] ? go.ov_primary_syms[i]
                                              : gp.primary_syms[i];
+        gs.showsyms[SYM_BOULDER + SYM_OFF_X] = get_othersym(SYM_BOULDER,
+                                                            PRIMARYSET);
 
 #if defined(MSDOS) && defined(TILES_IN_GLYPHMAP)
         if (iflags.grmode)
@@ -261,7 +274,9 @@ assign_graphics(int whichset)
         break;
     }
     darkroom_showsym();
-    reset_glyphmap(gm_symchange);
+    /* the map in a dumplog keeps the colors that were on the screen */
+    if (!iflags.in_dumplog)
+        reset_glyphmap(gm_symchange);
 }
 
 /* showsyms[]'s entry for the dark part of a room is not a symbol set's
@@ -286,6 +301,8 @@ switch_symbols(int nondefault)
         for (i = 0; i < SYM_MAX; i++)
             gs.showsyms[i] = go.ov_primary_syms[i] ? go.ov_primary_syms[i]
                                                  : gp.primary_syms[i];
+        gs.showsyms[SYM_BOULDER + SYM_OFF_X] = get_othersym(SYM_BOULDER,
+                                                            PRIMARYSET);
 #ifdef PC9800
         if (SYMHANDLING(H_IBM) && ibmgraphics_mode_callback)
             (*ibmgraphics_mode_callback)();

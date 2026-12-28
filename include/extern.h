@@ -1372,6 +1372,9 @@ extern void clear_all_glyphmap_colors(void);
 extern void reset_customcolors(void);
 extern int glyph_to_cmap(int);
 extern void maybe_shuffle_customizations(void);
+#ifdef ENHANCED_SYMBOLS
+extern void symbols_drawn_as(uint32, boolean *) NONNULLARG2;
+#endif
 
 /* ### hack.c ### */
 

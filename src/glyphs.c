@@ -754,6 +754,8 @@ add_custom_nhcolor_entry(
 staticfn boolean
 player_symbol(int glyph, enum graphics_sets which_set)
 {
+    const nhsym *ov = (which_set == ROGUESET) ? go.ov_rogue_syms
+                                              : go.ov_primary_syms;
     int symidx = glyph_to_symidx(glyph);
 
     if (symidx < 0)
@@ -761,10 +763,38 @@ player_symbol(int glyph, enum graphics_sets which_set)
     /* shown as the lit floor is, see darkroom_showsym() */
     if (symidx == S_darkroom + SYM_OFF_P)
         symidx = S_room + SYM_OFF_P;
-    return ((which_set == ROGUESET) ? go.ov_rogue_syms[symidx]
-                                    : go.ov_primary_syms[symidx]) != 0;
+    /* see get_othersym() */
+    if (symidx == SYM_BOULDER + SYM_OFF_X && !ov[symidx])
+        symidx = ROCK_CLASS + SYM_OFF_O;
+    return (ov[symidx] != 0);
 }
-#endif
+
+/* which of the symbols in showsyms[] stand for something that is drawn as
+   'drawn' is?  With a Unicode symset showsyms[] itself has the plain
+   characters that are not on the screen; alike[] has SYM_MAX elements */
+void
+symbols_drawn_as(uint32 drawn, boolean *alike)
+{
+    const glyph_map *gmap;
+    int glyph, symidx;
+
+    for (symidx = 0; symidx < SYM_MAX; ++symidx)
+        alike[symidx] = FALSE;
+    for (glyph = 0; glyph < MAX_GLYPH; ++glyph) {
+        symidx = glyph_to_symidx(glyph);
+        if (symidx < 0 || alike[symidx])
+            continue;
+        gmap = &glyphmap[glyph];
+        if ((gmap->u ? gmap->u->utf32ch : (uint32) gs.showsyms[symidx])
+            == drawn)
+            alike[symidx] = TRUE;
+    }
+    /* a class without a monster, and so without a glyph; a mimic that isn't
+       posing as anything special shows the strange object */
+    if (alike[ILLOBJ_CLASS + SYM_OFF_O])
+        alike[S_MIMIC_DEF + SYM_OFF_M] = TRUE;
+}
+#endif /* ENHANCED_SYMBOLS */
 
 void
 apply_customizations(

@@ -1682,7 +1682,8 @@ html_print_glyph(
             cp = (long) glyphinfo->gm.u->utf32ch;
         else
 #endif
-        if (htmlsym[glyphinfo->gm.sym.symidx])
+        /* nor does it have line drawing */
+        if (htmlsym[glyphinfo->gm.sym.symidx] && !Is_rogue_level(&u.uz))
             cp = htmlsym[glyphinfo->gm.sym.symidx];
         if (cp)
             fprintf(dumphtml_file, "&#%ld;", cp);

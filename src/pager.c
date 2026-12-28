@@ -12,6 +12,8 @@
 #include "dlb.h"
 
 staticfn boolean is_swallow_sym(int);
+staticfn boolean any_swallow_sym(const boolean *) NONNULLARG1;
+staticfn boolean find_lookalikes(const glyph_info *, boolean *) NONNULLPTRS;
 staticfn int append_str(char *, const char *) NONNULLPTRS;
 staticfn void append_spot_lighting(char *, coordxy, coordxy,
                                    boolean) NONNULLARG1;
@@ -3611,6 +3613,41 @@ add_cmap_descr(
     return found;
 }
 
+/* for do_screen_description(): when a Unicode symset is in use, find the
+   symbols that look the same as this glyph on the screen; returns FALSE if
+   showsyms[] can tell */
+staticfn boolean
+find_lookalikes(const glyph_info *glyphinfo, boolean *alike)
+{
+#ifdef ENHANCED_SYMBOLS
+    /* the Rogue level doesn't show the characters that glyphmap[] has; while
+       the dumplog is written, the default symbols are in use */
+    if ((windowprocs.wincap2 & WC2_U_UTF8STR) != 0 && SYMHANDLING(H_UTF8)
+        && !Is_rogue_level(&u.uz)) {
+        symbols_drawn_as(glyphinfo->gm.u ? glyphinfo->gm.u->utf32ch
+                                         : (uint32) (uchar) glyphinfo->ttychar,
+                         alike);
+        return TRUE;
+    }
+#else
+    nhUse(glyphinfo);
+    nhUse(alike);
+#endif
+    return FALSE;
+}
+
+/* is_swallow_sym() for what find_lookalikes() has found */
+staticfn boolean
+any_swallow_sym(const boolean *alike)
+{
+    int i;
+
+    for (i = S_sw_tl; i <= S_sw_br; i++)
+        if (alike[i + SYM_OFF_P])
+            return TRUE;
+    return FALSE;
+}
+
 int
 do_screen_description(
     coord cc, boolean looked,
@@ -3631,6 +3668,16 @@ do_screen_description(
     const char *x_str;
     nhsym tmpsym;
     glyph_info glyphinfo = nul_glyphinfo;
+    /* with a Unicode symset 'sym' isn't what is on the screen, so go by the
+       symbols that look like the one there */
+    boolean alike[SYM_MAX], by_looks = FALSE;
+    boolean overridden = FALSE; /* once is enough, or an override that is the
+                                 * same as what it stands for never ends */
+
+/* is showsyms[idx] a match?  When asked about a typed character, 'defch', the
+   default one, is what counts */
+#define sym_matches(idx, defch) \
+    (by_looks ? alike[idx] : (sym == (looked ? gs.showsyms[idx] : (defch))))
 
     if (looked) {
         glyph = glyph_at(cc.x, cc.y);
@@ -3640,6 +3687,7 @@ do_screen_description(
                       iflags.in_dumplog ? MG_FLAG_NOOVERRIDE
                                         : MG_FLAG_NORMAL, &glyphinfo);
         sym = glyphinfo.ttychar;
+        by_looks = find_lookalikes(&glyphinfo, alike);
         Sprintf(prefix, "%s        ", encglyph(glyphinfo.glyph));
     } else
         Sprintf(prefix, "%c        ", sym);
@@ -3674,7 +3722,7 @@ do_screen_description(
                    && glyph == cmap_to_glyph(S_stone))) {
         x_str = unreconnoitered;
         need_to_look = FALSE;
-    } else if (is_swallow_sym(sym)) {
+    } else if (by_looks ? any_swallow_sym(alike) : is_swallow_sym(sym)) {
         x_str = mon_interior;
         need_to_look = TRUE; /* for specific monster type */
     }
@@ -3691,8 +3739,10 @@ do_screen_description(
         /* for is_swallow_sym(), we want to list the current symbol's
            other possibilities (wand for '/', throne for '\\', &c) so
            don't jump to the end for the x_str==mon_interior case */
-        if (x_str == unreconnoitered)
+        if (x_str == unreconnoitered) {
+            by_looks = FALSE; /* lookat() would tell */
             goto didlook;
+        }
     }
 
  check_monsters:
@@ -3701,8 +3751,7 @@ do_screen_description(
         for (i = 1; i < MAXMCLASSES; i++) {
             if (i == S_invisible)  /* avoid matching on this */
                 continue;
-            if (sym == (looked ? gs.showsyms[i + SYM_OFF_M]
-                               : def_monsyms[i].sym)
+            if (sym_matches(i + SYM_OFF_M, def_monsyms[i].sym)
                 && def_monsyms[i].explain && *def_monsyms[i].explain) {
                 need_to_look = TRUE;
                 if (!found) {
@@ -3718,7 +3767,7 @@ do_screen_description(
         /* handle '@' as a special case if it refers to you and you're
            playing a character which isn't normally displayed by that
            symbol; firstmatch is assumed to already be set for '@' */
-        if ((looked ? (sym == gs.showsyms[S_HUMAN + SYM_OFF_M]
+        if ((looked ? (sym_matches(S_HUMAN + SYM_OFF_M, 0)
                        && u_at(cc.x, cc.y))
                     : (sym == def_monsyms[S_HUMAN].sym && !flags.showrace))
             && !(Race_if(PM_HUMAN) || Race_if(PM_ELF)
@@ -3729,27 +3778,32 @@ do_screen_description(
     /* Now check for objects */
     if (!iflags.terrainmode || (iflags.terrainmode & TER_OBJ) != 0) {
         const char *oc_ptr;
+        const nhsym *ov = Is_rogue_level(&u.uz) ? go.ov_rogue_syms
+                                                : go.ov_primary_syms;
         nhsym bouldersym;
+        boolean like_boulder;
 
-        j = SYM_BOULDER + SYM_OFF_X;
-        bouldersym = Is_rogue_level(&u.uz) ? go.ov_rogue_syms[j]
-                                           : go.ov_primary_syms[j];
+        /* when asked about a typed character, one that the player has given
+           to boulders counts too; see get_othersym() */
+        bouldersym = ov[SYM_BOULDER + SYM_OFF_X];
+        if (!bouldersym)
+            bouldersym = ov[ROCK_CLASS + SYM_OFF_O];
         if (!bouldersym)
             bouldersym = def_oc_syms[ROCK_CLASS].sym;
+        like_boulder = sym_matches(SYM_BOULDER + SYM_OFF_X, bouldersym);
 
         for (i = 1; i < MAXOCLASSES; i++) {
             if ((i != ROCK_CLASS)
-                ? (sym == (looked ? gs.showsyms[i + SYM_OFF_O]
-                                  : def_oc_syms[i].sym))
+                ? sym_matches(i + SYM_OFF_O, def_oc_syms[i].sym)
                 /* ROCK_CLASS is complicated; statues are displayed as the
                    monster they depict rather than as S_rock; boulders might
                    be displayed as a custom symbol rather than as S_rock */
-                : (glyph_is_statue(glyph) || sym == bouldersym)) {
+                : (glyph_is_statue(glyph) || like_boulder)) {
                 oc_ptr = def_oc_syms[i].explain;
                 /* for added fun, engravings are shown with the same symbol
                    as S_rock which is why we want to shorten this */
                 if (i == ROCK_CLASS && !strcmp(oc_ptr, "boulder or statue")) {
-                    if (sym == bouldersym)
+                    if (like_boulder)
                         oc_ptr = "boulder"; /* discard "or statue" */
                     else if (glyph_is_statue(glyph))
                         oc_ptr = "statue"; /* discard "boulder or" */
@@ -3776,7 +3830,8 @@ do_screen_description(
         }
     }
 
-    if (sym == DEF_INVISIBLE) {
+    if (by_looks ? alike[SYM_INVISIBLE + SYM_OFF_X]
+                 : (sym == DEF_INVISIBLE)) {
         /* for active clairvoyance, use alternate "unseen creature" */
         boolean usealt = (EDetect_monsters & I_SPECIAL) != 0L;
         const char *unseen_explain = (usealt || Blind) ? altinvisexplain
@@ -3791,7 +3846,7 @@ do_screen_description(
         }
     }
     if ((glyph && glyph_is_nothing(glyph))
-        || (looked && sym == gs.showsyms[SYM_NOTHING + SYM_OFF_X])) {
+        || (looked && sym_matches(SYM_NOTHING + SYM_OFF_X, 0))) {
         x_str = "the dark part of a room";
         if (!found) {
             Sprintf(out_str, "%s%s", prefix, x_str);
@@ -3802,7 +3857,7 @@ do_screen_description(
         }
     }
     if ((glyph && glyph_is_unexplored(glyph))
-        || (looked && sym == gs.showsyms[SYM_UNEXPLORED + SYM_OFF_X])) {
+        || (looked && sym_matches(SYM_UNEXPLORED + SYM_OFF_X, 0))) {
         x_str = "unexplored";
         if (submerged)
             x_str = "land"; /* replace "unexplored" */
@@ -3842,7 +3897,7 @@ do_screen_description(
         if (!*x_str)
             continue;
 
-        if (sym == (looked ? gs.showsyms[alt_i] : defsyms[alt_i].sym)) {
+        if (sym_matches(alt_i + SYM_OFF_P, defsyms[alt_i].sym)) {
             int article; /* article==2 => "the", 1 => "an", 0 => (none) */
 
             /* check if dark part of a room was already included above */
@@ -3901,7 +3956,9 @@ do_screen_description(
     /* Now check for warning symbols */
     for (i = 1; i < WARNCOUNT; i++) {
         x_str = def_warnsyms[i].explanation;
-        if (sym == (looked ? gw.warnsyms[i] : def_warnsyms[i].sym)) {
+        if (by_looks ? alike[i + SYM_OFF_W]
+                     : (sym == (looked ? gw.warnsyms[i]
+                                       : def_warnsyms[i].sym))) {
             if (!found) {
                 Sprintf(out_str, "%s%s", prefix, x_str);
                 *firstmatch = x_str;;
@@ -3938,7 +3995,7 @@ do_screen_description(
             continue;       /* already handled above */
         tmpsym = Is_rogue_level(&u.uz) ? go.ov_rogue_syms[j]
                                        : go.ov_primary_syms[j];
-        if (tmpsym && sym == tmpsym) {
+        if (tmpsym && sym == tmpsym && !overridden) {
             switch (j) {
 #if 0
             case SYM_BOULDER + SYM_OFF_X: {
@@ -3956,15 +4013,19 @@ do_screen_description(
 #endif
             case SYM_PET_OVERRIDE + SYM_OFF_X:
                 if (looked) {
+                    overridden = TRUE;
                     /* convert to symbol without override in effect */
                     map_glyphinfo(cc.x, cc.y, glyph, MG_FLAG_NOOVERRIDE,
                                   &glyphinfo);
                     sym = glyphinfo.ttychar;
+                    by_looks = find_lookalikes(&glyphinfo, alike);
                     goto check_monsters;
                 }
                 break;
             case SYM_HERO_OVERRIDE + SYM_OFF_X:
+                overridden = TRUE;
                 sym = gs.showsyms[S_HUMAN + SYM_OFF_M];
+                by_looks = FALSE;
                 goto check_monsters;
             }
         }
@@ -3984,8 +4045,12 @@ do_screen_description(
  didlook:
     if (looked) {
         struct permonst *pm = (struct permonst *) 0;
+        /* one explanation is enough unless lookat() has something to add,
+           such as which cloud it is or that the stairs are blocked */
+        boolean only_if_more = (by_looks && found == 1 && !need_to_look
+                                && glyph_is_cmap(glyph));
 
-        if (found > 1 || need_to_look) {
+        if (found > 1 || need_to_look || only_if_more) {
             char monbuf[BUFSZ];
             char temp_buf[BUFSZ];
 
@@ -3998,6 +4063,9 @@ do_screen_description(
                 && on_level(&u.uz, &qstart_level) && !ok_to_quest())
                 Strcpy(look_buf, "blocked staircase down");
 
+            if (only_if_more && (look_buf[0] == '\0'
+                                 || !strcmp(look_buf, *firstmatch)))
+                goto described;
             if (look_buf[0] != '\0')
                 *firstmatch = look_buf;
             if (*(*firstmatch)) {
@@ -4025,6 +4093,7 @@ do_screen_description(
                                BUFSZ - strlen(out_str) - 1);
             }
         }
+ described:
         /* is the described spot lit or dark */
         if (found && glyph_is_monster(glyph)) {
             /* only while a creature is actually there; a remembered
@@ -4042,6 +4111,7 @@ do_screen_description(
     }
 
     return found;
+#undef sym_matches
 }
 
 /* when farlook is reporting on an engraving, include its text */
