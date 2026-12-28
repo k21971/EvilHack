@@ -1991,7 +1991,11 @@ menu_pick_pay_items(
         otmp = ibill[i].obj;
         save_quan = otmp->quan;
         otmp->quan = ibill[i].quan; /* in case it's partly used */
+        if (ibill[i].usedup <= PartlyUsedUp)
+            iflags.suppress_worn++; /* only what is left can be in use */
         p = paydoname(otmp);
+        if (ibill[i].usedup <= PartlyUsedUp)
+            iflags.suppress_worn--;
         otmp->quan = save_quan;
         amt = ibill[i].cost;
         /* this doesn't support hallucinatory currency because shopkeeper
@@ -2585,6 +2589,8 @@ dopayobj(
 
     obj->quan = quan;        /* to be used by doname() */
     iflags.suppress_price++; /* affects containers */
+    if (consumed)
+        iflags.suppress_worn++; /* only what is left can be in use */
     buy = PAY_BUY; /* flag; if changed then return early */
 
     if (itemize) {
@@ -2628,6 +2634,8 @@ dopayobj(
     /* restore obj to original state */
     obj->quan = save_quan; /* restore original count */
     iflags.suppress_price--;
+    if (consumed)
+        iflags.suppress_worn--;
 
     return buy;
 }
@@ -5271,8 +5279,10 @@ doinvbill(
             thisused = bp->price * uquan;
             totused += thisused;
             iflags.suppress_price++; /* suppress "(unpaid)" suffix */
+            iflags.suppress_worn++; /* only what is left can be in use */
             /* Why 'x'?  To match `I x', more or less. */
             buf_p = xprname(obj, (char *) 0, 'x', FALSE, thisused, uquan);
+            iflags.suppress_worn--;
             iflags.suppress_price--;
             putstr(datawin, 0, buf_p);
         }

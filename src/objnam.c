@@ -2015,7 +2015,8 @@ doname_base(
                                             : "unspecified gender");
     }
 
-    if ((obj->owornmask & W_WEP) && !gm.mrg_to_wielded) {
+    if ((obj->owornmask & W_WEP) && !gm.mrg_to_wielded
+        && !iflags.suppress_worn) {
         boolean twoweap_primary = (obj == uwep && u.twoweap),
                 /* the Hammer tethers only for the hero; carried(), not
                    uwep, since ready_weapon() names it before setuwep() */
@@ -2066,7 +2067,7 @@ doname_base(
             && strlen(glowbuf) <= bpspaceleft)
             ConcatF1(bp, 1, "%s", glowbuf);
     }
-    if (obj->owornmask & W_SWAPWEP) {
+    if ((obj->owornmask & W_SWAPWEP) && !iflags.suppress_worn) {
         boolean in_use = TRUE;
 
         if (mcarried(obj) && MON_WEP2(obj->ocarry) == obj) {
@@ -4745,6 +4746,12 @@ wizterrainwish(struct _readobjnam_data *d)
     }
 
     if (madeterrain) {
+        /* a headstone's text goes with the grave, and not all terrain can
+           have an engraving; see engraving_sanity_check() */
+        if ((IS_GRAVE(oldtyp) && !IS_GRAVE(lev->typ))
+            || is_pool_or_lava(x, y) || IS_AIR(SURFACE_AT(x, y))
+            || !ACCESSIBLE(SURFACE_AT(x, y)))
+            del_engr_at(x, y);
         feel_newsym(x, y); /* map the spot where the wish occurred */
 
         /* hero started at <x,y> but might not be there anymore (create

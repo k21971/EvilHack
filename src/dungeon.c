@@ -29,7 +29,6 @@ struct lchoice {
     schar lev[MAXLINFO];
     schar playerlev[MAXLINFO];
     xint16 dgn[MAXLINFO];
-    char menuletter;
 };
 
 static mapseen *load_mapseen(NHFILE *);
@@ -2382,20 +2381,17 @@ tport_menu(
     lchoices->playerlev[lchoices->idx] = depth(lvl_p);
     any = cg.zeroany;
     if (cannotreach) {
-        /* not selectable, but still consumes next menuletter;
-           prepend padding in place of missing menu selector */
+        /* not selectable; prepend padding in place of missing menu
+           selector */
         Sprintf(tmpbuf, "    %s", entry);
         entry = tmpbuf;
     } else {
         any.a_int = lchoices->idx + 1;
     }
-    add_menu(win, &nul_glyphinfo, &any, lchoices->menuletter, 0,
+    /* there are more than 52 interesting levels, so the interface gives out
+       the letters, as it does for other long menus */
+    add_menu(win, &nul_glyphinfo, &any, 0, 0,
              ATR_NONE, clr, entry, MENU_ITEMFLAGS_NONE);
-    /* this assumes there are at most 52 interesting levels */
-    if (lchoices->menuletter == 'z')
-        lchoices->menuletter = 'A';
-    else
-        lchoices->menuletter++;
     lchoices->idx++;
     return;
 }
@@ -2467,7 +2463,6 @@ print_dungeon(boolean bymenu, schar *rlev, xint16 *rdgn)
     if (bymenu) {
         start_menu(win, MENU_BEHAVE_STANDARD);
         lchoices.idx = 0;
-        lchoices.menuletter = 'a';
     }
 
     for (i = 0, dptr = svd.dungeons; i < svn.n_dgns; i++, dptr++) {

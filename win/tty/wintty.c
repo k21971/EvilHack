@@ -1380,7 +1380,8 @@ process_menu_window(winid window, struct WinDesc *cw)
     tty_menu_item *page_start, *page_end, *curr;
     long count;
     int n, attr_n, curr_page, page_lines, resp_len, previous_page_lines;
-    boolean finished, counting, reset_count, show_obj_syms;
+    boolean finished, counting, reset_count, show_obj_syms,
+            redraw_page = FALSE;
     char *cp, *rp, resp[QBUFSZ], gacc[QBUFSZ], *msave, *morestr, really_morc;
     boolean explicit_choice; /* the key is a menu entry's own letter */
 #define MENU_EXPLICIT_CHOICE 0x7f /* pseudo menu manipulation char */
@@ -1815,6 +1816,7 @@ process_menu_window(winid window, struct WinDesc *cw)
                     int lineno = 0;
 
                     tty_getlin("Search for:", tmpbuf);
+                    redraw_page = TRUE; /* the prompt went over its top */
                     if (!tmpbuf[0] || tmpbuf[0] == '\033')
                         break;
                     Sprintf(searchbuf, "*%s*", tmpbuf);
@@ -1840,6 +1842,10 @@ process_menu_window(winid window, struct WinDesc *cw)
                 break;
             default:
                 break;
+            }
+            if (redraw_page) {
+                redraw_page = FALSE;
+                page_start = 0;
             }
             if (menucmd != MENUCMD_NONE)
                 break;
@@ -4091,6 +4097,20 @@ tty_cliparound(int x, int y)
 }
 #endif /* CLIPPING */
 
+/* can the terminal draw a background color? */
+static boolean
+has_bgcolor(void)
+{
+#if defined(TOS)
+    return FALSE; /* term_start_bgcolor() is for ANSI, this is a VT52 */
+#elif !defined(NO_TERMS)
+    /* init_hilite() gives all colors the same highlighting if there are none */
+    return (hilites[CLR_RED] && hilites[CLR_RED] != hilites[CLR_GREEN]);
+#else
+    return TRUE;
+#endif
+}
+
 /*
  *  tty_print_glyph
  *
@@ -4178,7 +4198,7 @@ tty_print_glyph(
         && iflags.hilite_hidden_stairs
         && color % BRIGHT != CLR_RED)
         framecolor = CLR_RED;
-    if (iflags.use_color && framecolor != NO_COLOR) {
+    if (iflags.use_color && framecolor != NO_COLOR && has_bgcolor()) {
         ttyDisplay->framecolor = framecolor;
         term_start_bgcolor(framecolor);
     } else if ((special & MG_PET) != 0 && iflags.hilite_pet) {

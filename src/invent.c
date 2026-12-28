@@ -3157,7 +3157,7 @@ learn_unseen_invent(void)
 void
 update_inventory(void)
 {
-    int save_suppress_price;
+    int save_suppress_price, save_suppress_worn;
 
     if (!program_state.in_moveloop) /* not covered by suppress_map_output */
         return;
@@ -3180,9 +3180,11 @@ update_inventory(void)
      * paying for used-up shop items; that follows a different code path.)
      */
     save_suppress_price = iflags.suppress_price;
-    iflags.suppress_price = 0;
+    save_suppress_worn = iflags.suppress_worn;
+    iflags.suppress_price = iflags.suppress_worn = 0;
     (*windowprocs.win_update_inventory)(0);
     iflags.suppress_price = save_suppress_price;
+    iflags.suppress_worn = save_suppress_worn;
 }
 
 /* the #perminv command - call interface's persistent inventory routine */

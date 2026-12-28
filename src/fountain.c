@@ -17,6 +17,7 @@ staticfn int forge_ok(struct obj *);
 staticfn int affix_weapon_ok(struct obj *);
 staticfn int affix_gem_ok(struct obj *);
 staticfn boolean affix_success_roll(struct obj *) NONNULLARG1;
+staticfn void use_component(struct obj *, long) NONNULLARG1;
 
 DISABLE_WARNING_FORMAT_NONLITERAL
 
@@ -1172,6 +1173,20 @@ affix_success_roll(struct obj *gem)
     return (rn2(100) < chance);
 }
 
+/* 'count' of a stack goes into what is being forged; a stack that is used up
+   keeps its count until it is gone: taking things out of the pack redraws the
+   persistent inventory, which divides an unpaid stack's price by the count */
+staticfn void
+use_component(struct obj *obj, long count)
+{
+    if (obj->quan > count) {
+        obj->quan -= count;
+        obj->owt = weight(obj);
+    } else {
+        delobj(obj);
+    }
+}
+
 /* the #forge command */
 int
 doforging(void)
@@ -1598,26 +1613,10 @@ doforging(void)
 
             /* toss out old objects, add new one; use swapped to
                determine which object matched which recipe slot */
-            if (!swapped) {
-                obj1->quan -= recipe->quan_typ1;
-                obj2->quan -= recipe->quan_typ2;
-            } else {
-                obj2->quan -= recipe->quan_typ1;
-                obj1->quan -= recipe->quan_typ2;
-            }
-
-            /* recalculate weight of the recipe objects if
-               using a stack */
-            if (obj1->quan > 0)
-                obj1->owt = weight(obj1);
-            if (obj2->quan > 0)
-                obj2->owt = weight(obj2);
-
-            /* delete recipe objects if quantity reaches zero */
-            if (obj1->quan <= 0)
-                delobj(obj1);
-            if (obj2->quan <= 0)
-                delobj(obj2);
+            use_component(obj1, swapped ? recipe->quan_typ2
+                                        : recipe->quan_typ1);
+            use_component(obj2, swapped ? recipe->quan_typ1
+                                        : recipe->quan_typ2);
 
             /* prevent large stacks of ammo-type weapons from being
                formed; cap quantity BEFORE addinv() to avoid destroying
