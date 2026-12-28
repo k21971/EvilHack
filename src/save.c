@@ -17,6 +17,7 @@ int dotcnt, dotrow; /* also used in restore */
 #endif
 
 staticfn boolean ending_anyway(void);
+staticfn int copy_levelfile(NHFILE *, xint8, char *);
 staticfn void savelevchn(NHFILE *);
 staticfn void savelevl(NHFILE *);
 staticfn void savedamage(NHFILE *);
@@ -83,16 +84,68 @@ ending_anyway(void)
     return (boolean) (program_state.panicking != 0);
 }
 
-/* returns 1 if save successful */
+enum levelcopy { lvcopy_ok, lvcopy_unreadable, lvcopy_tricked };
+
+/* append the file of another level to the save file, as it is: it has the form
+   that savelev() would give it. If that can't be done the reason is put in
+   whynot[]; whether everything could be written is for commit_nhfile() to
+   say */
+staticfn int
+copy_levelfile(NHFILE *nhfp, xint8 lev, char *whynot)
+{
+    char buf[BUFSIZ];
+    int len, hpid = 0, res = lvcopy_ok;
+    xint8 dlvl = 0;
+    NHFILE *onhfp = open_levelfile(lev, whynot);
+
+    if (!onhfp)
+        return lvcopy_tricked;
+    /* the same tests as in getlev() */
+    if (read(onhfp->fd, (genericptr_t) &hpid, sizeof hpid) != sizeof hpid
+        || read(onhfp->fd, (genericptr_t) &dlvl, sizeof dlvl) != sizeof dlvl) {
+        res = lvcopy_unreadable;
+    } else if (hpid != svh.hackpid) {
+        Sprintf(whynot, "PID (%d) doesn't match saved PID (%d)!", hpid,
+                svh.hackpid);
+        res = lvcopy_tricked;
+    } else if (dlvl != lev) {
+        Sprintf(whynot, "This is level %d, not %d!", dlvl, lev);
+        res = lvcopy_tricked;
+    } else {
+        Sfo_xint8(nhfp, &lev, "gamestate-level_number");
+        rewind_nhfile(onhfp);
+        while ((len = (int) read(onhfp->fd, (genericptr_t) buf,
+                                 sizeof buf)) > 0)
+            bwrite(nhfp->fd, (genericptr_t) buf, (unsigned) len);
+        if (len < 0)
+            res = lvcopy_unreadable;
+    }
+    if (res == lvcopy_unreadable)
+        Sprintf(whynot, "Cannot read the file of level %d.", lev);
+    close_nhfile(onhfp);
+    return res;
+}
+
+/* returns 1 if save successful; if not, nothing is lost, and unless the game
+   ends anyway it goes on */
 int
 dosave0(void)
 {
     const char *fq_save;
     xint8 ltmp;
     char whynot[BUFSZ];
-    NHFILE *nhfp, *onhfp;
-    int res = 0;
-    boolean saved;
+    NHFILE *nhfp;
+    int copied, res = 0;
+    boolean had_perm_invent = iflags.perm_invent,
+            /* while the hero is swallowed they are nowhere */
+            loose_ball = (uball && uball->where == OBJ_FREE),
+            loose_chain = (uchain && uchain->where == OBJ_FREE);
+#ifndef NO_SIGNAL
+    boolean signals_off = FALSE;
+#if defined(UNIX) && defined(SA_RESTART)
+    struct sigaction hup_was; /* X11 has a handler of its own */
+#endif
+#endif
 
 #ifdef WHEREIS_FILE
     delete_whereis();
@@ -131,20 +184,26 @@ dosave0(void)
         if (!program_state.panicking)
             HUP pline("The tutorial can't be saved.");
         /* with checkpointing off there is only the pid in #0 */
-        if (!gh.havestate && ending_anyway())
+        if (!program_state.have_checkpoint && ending_anyway())
             program_state.something_worth_saving = 0;
         goto done;
     }
 
     fq_save = fqname(gs.SAVEF, SAVEPREFIX, 1); /* level files take 0 */
 #ifndef NO_SIGNAL
+#if defined(UNIX) && defined(SA_RESTART)
+    (void) sigaction(SIGHUP, (struct sigaction *) 0, &hup_was);
+#endif
 #if defined(UNIX) || defined(VMS)
     sethanguphandler((void (*)(int) ) SIG_IGN);
 #endif
     (void) signal(SIGINT, SIG_IGN);
+    signals_off = TRUE;
 #endif
 
-    HUP if (iflags.window_inited) {
+    /* one that is there because dorecover() couldn't do without it is this
+       game's own */
+    HUP if (iflags.window_inited && !savefile_is_kept()) {
         nh_uncompress(fq_save);
         nhfp = open_savefile();
         if (nhfp) {
@@ -159,9 +218,8 @@ dosave0(void)
         }
     }
 
-    /* a defeated Ice Queen awaiting her revival is revived before
-       vision is shut down below, so the hero can see it happen;
-       savelev() would revive her unseen */
+    /* a defeated Ice Queen awaiting her revival is revived before the
+       writing starts, so that the hero can see it happen */
     HUP if (pending_icequeen())
         dmonsfree();
 
@@ -179,9 +237,6 @@ dosave0(void)
         nhfp->rcount = nhfp->wcount = 0L;
     }
 
-    vision_recalc(2); /* shut down vision to prevent problems
-                         in the event of an impossible() call */
-
     /* date-dependent luck adjustments made at startup time (ut-sally!fletcher
        and unido!ab) are left out of the file by savegamestate() */
     if (iflags.window_inited)
@@ -194,37 +249,21 @@ dosave0(void)
     if (!WINDOWPORT(X11))
         putstr(WIN_MAP, 0, "Saving:");
 #endif
-    nhfp->mode = WRITING | FREEING;
+    /* only WRITING, as in a checkpoint: as long as the save isn't complete
+       the game may have to go on. What is in memory is released when the
+       program ends, see freedynamicdata() */
+    nhfp->mode = WRITING;
     store_version(nhfp);
     store_plname_in_file(nhfp);
-    /* savelev() might save uball and uchain, releasing their memory if
-       FREEING, so we need to check their status now; if hero is swallowed,
-       uball and uchain will persist beyond saving map floor and inventory
-       so these copies of their pointers will be valid and savegamestate()
-       will know to save them separately (from floor and invent); when not
-       swallowed, uchain will be stale by then, and uball will be too if
-       ball is on the floor rather than carried */
+    /* if ball and/or chain aren't on floor or in invent, keep a copy
+       of their pointers; not valid when on floor or in invent */
     gl.looseball = BALL_IN_MON ? uball : 0;
     gl.loosechain = CHAIN_IN_MON ? uchain : 0;
     savelev(nhfp, ledger_no(&u.uz));
     savegamestate(nhfp);
 
-    /* While copying level files around, zero out u.uz to keep
-     * parts of the restore code from completely initializing all
-     * in-core data structures, since all we're doing is copying.
-     * This also avoids at least one nasty core dump.
-     * [gu.uz_save is used by save_bubbles() as well as to restore u.uz]
-     */
-    gu.uz_save = u.uz;
-    u.uz.dnum = u.uz.dlevel = 0;
-    /* these pointers are no longer valid, and at least u.usteed
-     * may mislead place_monster() on other levels
-     */
-    set_ustuck((struct monst *) 0); /* also clears u.uswallow */
-    u.usteed = (struct monst *) 0;
-
     for (ltmp = (xint8) 1; ltmp <= maxledgerno(); ltmp++) {
-        if (ltmp == ledger_no(&gu.uz_save))
+        if (ltmp == ledger_no(&u.uz))
             continue;
         if (!(svl.level_info[ltmp].flags & LFILE_EXISTS))
             continue;
@@ -239,43 +278,42 @@ dosave0(void)
         }
         mark_synch();
 #endif
-        onhfp = open_levelfile(ltmp, whynot);
-        if (!onhfp) {
+        copied = copy_levelfile(nhfp, ltmp, whynot);
+        if (copied != lvcopy_ok) {
             HUP pline1(whynot);
             discard_savefile(nhfp);
-            HUP Strcpy(svk.killer.name, whynot);
-            /* done() comes back in wizard mode; the hero has to be
-               back on a level by then */
-            u.uz = gu.uz_save;
-            gu.uz_save.dnum = gu.uz_save.dlevel = 0;
-            HUP done(TRICKED);
+            if (copied == lvcopy_tricked) {
+                HUP Strcpy(svk.killer.name, whynot);
+                HUP done(TRICKED); /* comes back in wizard mode */
+            } else {
+                HUP pline("Your game has not been saved.");
+            }
             goto done;
         }
-        getlev(onhfp, svh.hackpid, ltmp);
-        close_nhfile(onhfp);
-        Sfo_xint8(nhfp, &ltmp, "gamestate-level_number");
-        savelev(nhfp, ltmp);     /* actual level*/
     }
-    saved = commit_nhfile(nhfp);
-
-    u.uz = gu.uz_save;
-    gu.uz_save.dnum = gu.uz_save.dlevel = 0;
-
-    if (saved) {
-        /* the level files are no longer needed, and not before now: until
-           the save is complete they are all there is to recover; #0 goes
-           first, it is what makes them an interrupted game */
-        for (ltmp = (xint8) 0; ltmp <= maxledgerno(); ltmp++)
-            delete_levelfile(ltmp);
-        nh_sfconvert(fq_save);
-        nh_compress(fq_save);
-    } else {
-        HUP pline("Cannot complete the save file.%s",
-                  flags.ins_chkpt
-                  ? "  Your game can be recovered from its level files." : "");
-        program_state.preserve_locks = 1;
+    if (!commit_nhfile(nhfp)) {
+        HUP pline("Cannot write the save file: %s.", why_not_written());
+        HUP pline("Your game has not been saved.");
+#ifndef UNIX /* it has been written in place */
+        (void) delete_savefile();
+#endif
+        goto done;
     }
-    /* this should probably come sooner... */
+
+    /* the level files are no longer needed, and not before now: until the
+       save is complete they are all there is to recover; #0 goes first, it
+       is what makes them an interrupted game */
+    for (ltmp = (xint8) 0; ltmp <= maxledgerno(); ltmp++)
+        delete_levelfile(ltmp);
+    drop_kept_savefile(TRUE);
+    nh_sfconvert(fq_save);
+    nh_compress(fq_save);
+#ifndef NO_SIGNAL
+    /* nh_compress() has turned this on again; there is nothing left to quit,
+       and quitting would put a game that can be restored on the score list */
+    (void) signal(SIGINT, SIG_IGN);
+#endif
+    vision_recalc(2); /* shut down vision, there is nothing more to see */
     program_state.something_worth_saving = 0;
     res = 1;
 
@@ -285,6 +323,38 @@ dosave0(void)
         program_state.preserve_locks = 1;
     notice_mon_on();
     program_state.saving--;
+    if (!res && !ending_anyway()) {
+        /* the game goes on: put back what was switched off for the save */
+#ifndef NO_SIGNAL
+        if (signals_off) {
+#if defined(UNIX) && defined(SA_RESTART)
+            (void) sigaction(SIGHUP, &hup_was, (struct sigaction *) 0);
+#ifdef SIGXCPU
+            /* always set together with SIGHUP */
+            (void) sigaction(SIGXCPU, &hup_was, (struct sigaction *) 0);
+#endif
+#elif defined(UNIX) || defined(VMS)
+            sethanguphandler((void (*)(int)) hangup);
+#endif
+            (void) signal(SIGINT, (SIG_RET_TYPE) done1);
+        }
+#endif
+        if (had_perm_invent && !iflags.perm_invent) {
+            iflags.perm_invent = TRUE;
+            perm_invent_toggled(FALSE);
+        }
+        /* done_object_cleanup() has put them on the floor below the engulfer;
+           unstuck() places them only if they aren't anywhere yet */
+        if (u.uswallow) {
+            if (loose_chain && uchain && uchain->where == OBJ_FLOOR)
+                obj_extract_self(uchain);
+            if (loose_ball && uball && uball->where == OBJ_FLOOR)
+                obj_extract_self(uball);
+        }
+#ifdef WHEREIS_FILE
+        touch_whereis();
+#endif
+    }
     return res;
 }
 
@@ -341,22 +411,19 @@ savegamestate(NHFILE *nhfp)
     Sfo_long(nhfp, &svw.wreserve, "wreserve");
     Sfo_int32(nhfp, &svw.wtreserved, "wtreserved");
     /*
-     * In a normal save operation initiated by the player,
-     * the u.ustuck_mid and u.usteed_mid were already set
-     * by savemonchn() called from savelev_core(). Under
-     * that operation, u.ustuck and u.usteed pointers no longer
-     * point to valid locations here. Their non-zero values serve
-     * only to flag that they are were set, but the pointers
-     * must not be dereferenced.
+     * When a level is written and freed, u.ustuck_mid and
+     * u.usteed_mid are set by savemonchn() called from
+     * savelev_core(), and the u.ustuck and u.usteed pointers no
+     * longer point to valid locations here. Their non-zero values
+     * serve only to flag that they were set, but the pointers must
+     * not be dereferenced.
      */
-    if (program_state.in_checkpoint && !release_data(nhfp)) {
+    if (!release_data(nhfp)) {
         /*
          * It is critical to ensure that u.ustuck_mid and u.usteed_mid
-         * hold current and correct data, in case this is needed by
-         * recover. The pointers, if set, are still pointing at
-         * valid data during a checkpoint operation, unlike during
-         * a synchronized save operation (or a panic save which has
-         * interrupted a checkpoint).
+         * hold current and correct data. The pointers, if set, are
+         * still pointing at valid data as long as nothing is freed,
+         * and that goes for checkpoints and save files alike.
          */
         u.ustuck_mid = (u.ustuck) ? u.ustuck->m_id : 0;
         u.usteed_mid = (u.usteed) ? u.usteed->m_id : 0;
@@ -462,15 +529,18 @@ tricked_fileremoved(NHFILE *nhfp, char *whynot)
 }
 
 #ifdef INSURANCE
-void
+/* returns False if there was something to write and it couldn't be done; the
+   checkpoint before this one is still good then */
+boolean
 savestateinlock(void)
 {
     int hpid = 0;
     char whynot[BUFSZ];
     NHFILE *nhfp;
+    boolean ok;
 
     if (!program_state.something_worth_saving || program_state.in_self_recover)
-        return;
+        return TRUE;
 
     program_state.saving++; /* inhibit status and perm_invent updates */
     /* When checkpointing is on, the full state needs to be written
@@ -492,9 +562,13 @@ savestateinlock(void)
          * readable by an external utility
          */
         nhfp = open_levelfile(0, whynot);
+        /* here and below: the end of this game, but no fault of the hero's;
+           a save file that is still there stays for the next start */
+        if (!nhfp)
+            program_state.save_kept = 0;
         if (tricked_fileremoved(nhfp, whynot)) {
             program_state.saving--;
-            return;
+            return FALSE;
         }
 
         Sfi_int(nhfp, &hpid, "gamestate-hackpid");
@@ -502,14 +576,6 @@ savestateinlock(void)
             Sprintf(whynot, "Level #0 pid (%d) doesn't match ours (%d)!",
                     hpid, svh.hackpid);
             close_nhfile(nhfp);
-            goto giveup;
-        }
-        close_nhfile(nhfp);
-
-        nhfp = create_levelfile(0, whynot);
-        if (!nhfp) {
-            pline1(whynot);
- giveup:
             Strcpy(svk.killer.name, whynot);
             /* done(TRICKED) will return when running in wizard mode;
                clear the display-update-suppression flag before rather
@@ -517,8 +583,19 @@ savestateinlock(void)
                game data shouldn't be inconsistent yet, unlike it would
                become midway through saving */
             program_state.saving--;
+            program_state.save_kept = 0;
             done(TRICKED);
-            return;
+            return FALSE;
+        }
+        close_nhfile(nhfp);
+
+        nhfp = create_levelfile(0, whynot);
+        if (!nhfp) {
+            /* no room or no file handle left; that isn't trickery */
+            program_state.saving--;
+            if (!program_state.in_idlecheckpoint)
+                pline1(whynot);
+            return FALSE;
         }
         nhfp->mode = WRITING;
         Sfo_int(nhfp, &svh.hackpid, "gamestate-hackpid");
@@ -536,15 +613,22 @@ savestateinlock(void)
             gl.loosechain = CHAIN_IN_MON ? uchain : 0;
             savegamestate(nhfp);
         }
-        hold_levelfile(nhfp, 0);
+        if (!hold_levelfile(nhfp, 0)) {
+            program_state.saving--;
+            if (!program_state.in_idlecheckpoint)
+                pline("Cannot write a checkpoint: %s.", why_not_written());
+            return FALSE;
+        }
     }
     /* the level files belong to #0; put them in place together, also when
        #0 didn't have to be written */
-    if (!commit_levelfiles()) /* the previous checkpoint is still good */
-        impossible("cannot replace the checkpoint files");
+    ok = commit_levelfiles();
     program_state.saving--;
-    gh.havestate = flags.ins_chkpt;
-    return;
+    if (ok)
+        gh.havestate = program_state.have_checkpoint = flags.ins_chkpt;
+    else /* the previous checkpoint is still good */
+        impossible("cannot replace the checkpoint files");
+    return ok;
 }
 #endif
 

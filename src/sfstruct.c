@@ -5,6 +5,7 @@
 
 #include "hack.h"
 #include "sfprocs.h"
+#include <errno.h>
 
 /* #define SFLOGGING */          /* debugging */
 
@@ -324,6 +325,7 @@ static long floc = 0L;
  */
 
 staticfn int getidx(int, int);
+staticfn boolean bw_remember(int);
 
 #if defined(UNIX) || defined(WIN32) || defined(SFSTRUCT_BUFFERING)
 #define USE_BUFFERING
@@ -343,6 +345,10 @@ static int bw_buffered[MAXFD] = {0,0,0,0,0};
 #ifdef USE_BUFFERING
 static FILE *bw_FILE[MAXFD] = {0,0,0,0,0};
 #endif
+/* for files whose writer asks at the end whether all of it could be written,
+   see bw_report() */
+static boolean bw_reports[MAXFD];
+static int bw_errno[MAXFD]; /* why a write failed, or 0 */
 
 #ifdef SFLOGGING
 static FILE *ofp[20] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -425,6 +431,43 @@ close_check(int fd)
     return retval;
 }
 
+/* from now on a write to this file that fails doesn't end the game: it is
+   remembered, and what comes after it is dropped */
+void
+bw_report(int fd)
+{
+    int idx = getidx(fd, NOFLG);
+
+    if (idx >= 0) {
+        bw_reports[idx] = TRUE;
+        bw_errno[idx] = 0;
+    }
+}
+
+/* has everything been written so far? 0 if so, otherwise the errno of the
+   write that failed */
+int
+bw_failure(int fd)
+{
+    int idx = (fd >= 0) ? getidx(fd, NOSLOT) : -1;
+
+    if (idx < 0)
+        return 0;
+    bflush(fd);
+    return bw_errno[idx];
+}
+
+/* a write has failed; is somebody going to ask about it? */
+staticfn boolean
+bw_remember(int idx)
+{
+    if (!bw_reports[idx])
+        return FALSE;
+    if (!bw_errno[idx])
+        bw_errno[idx] = errno ? errno : EIO;
+    return TRUE;
+}
+
 void
 bufon(int fd)
 {
@@ -478,6 +521,8 @@ bclose(int fd)
             close(fd);
         /* return the idx to the pool */
         bw_sticky[idx] = -1;
+        bw_reports[idx] = FALSE;
+        bw_errno[idx] = 0;
     }
 #ifdef SFLOGGING
     if (fd >= 0 && fd <= SIZE(ofp)) {
@@ -501,7 +546,8 @@ bflush(int fd)
     if (idx >= 0) {
 #ifdef USE_BUFFERING
         if (bw_FILE[idx]) {
-           if (fflush(bw_FILE[idx]) == EOF)
+           errno = 0;
+           if (fflush(bw_FILE[idx]) == EOF && !bw_remember(idx))
                panic("flush of savefile failed!");
         }
 #endif
@@ -536,7 +582,10 @@ bwrite(int fd, const genericptr_t loc, unsigned num)
                success/failure indication when writing 0 bytes */
             return;
         }
+        if (bw_errno[idx])
+            return; /* the file has a gap already */
 
+        errno = 0;
 #ifdef USE_BUFFERING
         if (bw_buffered[idx] && bw_FILE[idx]) {
             failed = (fwrite(loc, (int) num, 1, bw_FILE[idx]) != 1);
@@ -550,7 +599,7 @@ bwrite(int fd, const genericptr_t loc, unsigned num)
             failed = ((long) write(fd, loc, num) != (long) num);
 #endif
         }
-        if (failed) {
+        if (failed && !bw_remember(idx)) {
 #if defined(HANGUPHANDLING)
             if (program_state.done_hup)
                 nh_terminate(EXIT_FAILURE);

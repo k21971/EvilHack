@@ -888,6 +888,10 @@ struct sinfo {
 #endif
     int preserve_locks;         /* don't remove level files prior to exit */
     int something_worth_saving; /* in case of panic */
+    int save_kept;              /* the save file that this game was restored
+                                 * from is still there, because there is no
+                                 * checkpoint yet */
+    int have_checkpoint;        /* there is a complete one to recover */
     int in_newgame;             /* newgame() has set the hero up and is
                                  * showing the opening screen */
     int panicking;              /* `panic' is in progress */

@@ -5,6 +5,9 @@
 
 #include "hack.h"
 #include "tcap.h" /* for TERMLIB and ASCIIGRAPH */
+#ifdef UNIX
+#include <sys/stat.h> /* chmod() */
+#endif
 
 #if defined(MICRO)
 extern int dotcnt; /* shared with save */
@@ -28,6 +31,7 @@ staticfn void ghostfruit(struct obj *);
 staticfn boolean restgamestate(NHFILE *);
 staticfn void restlevelstate(void);
 staticfn void restmonsteeds(struct monst *, boolean);
+staticfn void cannot_restore(const char *);
 staticfn int restlevelfile(xint8);
 staticfn int rest_doorindex(void);
 staticfn void rest_bubbles(NHFILE *);
@@ -934,6 +938,21 @@ restlevelstate(void)
     return;
 }
 
+/* there is no room for the level files, or one is missing: stop, and leave
+   the save file as it is; it hasn't been touched yet. Doesn't return, but
+   not every port has told the compiler that error() doesn't */
+staticfn void
+cannot_restore(const char *why)
+{
+    program_state.something_worth_saving = 0;
+    clearlocks();
+#ifdef UNIX
+    /* main() has made it unreadable for the time of the restore */
+    (void) chmod(fqname(gs.SAVEF, SAVEPREFIX, 0), FCMASK);
+#endif
+    error("Cannot restore your game: %s\nThe save file is still there.", why);
+}
+
 /* after getlev(), put current level into a level/lock file;
    essential when splitting a save file into individual level files */
 /*ARGSUSED*/
@@ -945,17 +964,17 @@ restlevelfile(xint8 ltmp)
 
     nhfp = create_levelfile(ltmp, whynot);
     if (!nhfp) {
-        /* failed to create a new file; don't attempt to make a panic save */
-        program_state.something_worth_saving = 0;
-        panic("restlevelfile: %s", whynot);
+        cannot_restore(whynot);
+        return 0; /*NOTREACHED*/
     }
     bufon(nhfp->fd);
     nhfp->mode = WRITING | FREEING;
     savelev(nhfp, ltmp);
     if (!commit_nhfile(nhfp)) {
-        program_state.something_worth_saving = 0;
-        panic("restlevelfile: cannot replace the file of level %d",
-              (int) ltmp);
+        Sprintf(whynot, "Cannot write the file of level %d: %.80s.",
+                (int) ltmp, why_not_written());
+        cannot_restore(whynot);
+        return 0; /*NOTREACHED*/
     }
     return 2;
 }
@@ -979,8 +998,9 @@ int
 dorecover(NHFILE *nhfp)
 {
     xint8 ltmp = 0;
-    int rtmp, plnres = 0;
-    char plname[PL_NSIZ_PLUS];
+    int rtmp, lev, plnres = 0;
+    char plname[PL_NSIZ_PLUS], whynot[BUFSZ];
+    boolean read_in[256];
 
     /* suppress map display if some part of the code tries to update that */
     program_state.restoring = REST_GSTATE;
@@ -1064,12 +1084,15 @@ dorecover(NHFILE *nhfp)
     if (!WINDOWPORT(X11))
         putstr(WIN_MAP, 0, "Restoring:");
 #endif
+    (void) memset((genericptr_t) read_in, 0, sizeof read_in);
+    read_in[(uchar) ledger_no(&u.uz)] = TRUE;
     restoreinfo.mread_flags = 1; /* return despite error */
     while (1) {
         Sfi_xint8(nhfp, &ltmp, "gamestate-level_number");
         if (nhfp->eof)
             break;
         getlev(nhfp, 0, ltmp);
+        read_in[(uchar) ltmp] = TRUE;
 #ifdef MICRO
         curs(WIN_MAP, 1 + dotcnt++, dotrow);
         if (dotcnt >= (COLNO - 1)) {
@@ -1086,6 +1109,17 @@ dorecover(NHFILE *nhfp)
             return rtmp; /* dorecover called recursively */
     }
     restoreinfo.mread_flags = 0;
+
+    /* a game that was recovered without the file of one of its levels: the
+       next save, or going back there, would be the end of the hero. Leave it
+       to somebody who may still find that file */
+    for (lev = 1; lev <= maxledgerno() && lev < SIZE(read_in); lev++)
+        if ((svl.level_info[lev].flags & LFILE_EXISTS) && !read_in[lev]) {
+            Sprintf(whynot, "Level %d is missing from it.", lev);
+            if (!wizard)
+                cannot_restore(whynot);
+            pline("%s", whynot);
+        }
 
     rewind_nhfile(nhfp);        /* return to beginning of file */
     (void) validate(nhfp, (char *) 0, FALSE, 0);
@@ -1115,11 +1149,15 @@ dorecover(NHFILE *nhfp)
         gu.uplift_needed_rev0_to_rev1 = 0;
     }
 
+    /* the save file goes when there is a checkpoint, see below; the other
+       modes ask whether to keep it */
+    if (!wizard && !discover)
+        keep_savefile();
 #ifdef INSURANCE
     /* first checkpoint of the restored session; every level file has been
        written and the current level has been read back in, so recover has
        something to work with even if the player never changes level. It
-       comes before the save file is deleted: a game that is cut off in
+       removes the save file when it is complete: a game that is cut off in
        between must have one or the other. The flag of a game that has just
        been recovered would prevent it */
     {
@@ -1128,13 +1166,13 @@ dorecover(NHFILE *nhfp)
 
         program_state.in_self_recover = 0;
         program_state.restoring = 0;
-        save_currentstate();
+        (void) save_currentstate();
         program_state.restoring = save_restoring;
         program_state.in_self_recover = save_self_recover;
     }
+#else
+    drop_kept_savefile(FALSE);
 #endif
-    if (!wizard && !discover)
-        (void) delete_savefile();
     if (Is_rogue_level(&u.uz))
         assign_graphics(ROGUESET);
     reset_glyphmap(gm_levelchange);

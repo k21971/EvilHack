@@ -38,8 +38,13 @@
 #include "wintty.h" /* more() */
 #endif
 
-#if defined(WHEREIS_FILE) && defined(UNIX)
-#include <sys/stat.h> /* whereis-file chmod() */
+#ifdef UNIX
+#include <sys/stat.h> /* stat(), and chmod() for the whereis file */
+/* what must survive a power cut is forced out to the disk; on the 3DS
+   closing a file does that */
+#ifndef CROSS_TO_3DS
+#define FORCE_TO_DISK
+#endif
 #endif
 
 #if (!defined(MAC68K) && !defined(O_WRONLY) && !defined(AZTEC_C)) \
@@ -175,6 +180,10 @@ staticfn char *set_bonesfile_name(char *, d_level *);
 staticfn char *set_bonestemp_name(void);
 #ifdef COMPRESS
 staticfn void redirect(const char *, const char *, FILE *, boolean);
+staticfn boolean put_in_place(const char *, const char *);
+#endif
+#if defined(FORCE_TO_DISK) && (!defined(SFCTOOL) || defined(COMPRESS))
+staticfn int force_to_disk(int);
 #endif
 #if defined(COMPRESS) || defined(ZLIB_COMP)
 staticfn void docompress_file(const char *, boolean);
@@ -194,6 +203,7 @@ staticfn boolean make_converted_name(const char *);
 staticfn int creat_beside(NHFILE *, const char *);
 #endif
 staticfn NHFILE *viable_nhfile(NHFILE *);
+staticfn boolean only_compressed(const char *);
 #ifdef SELECTSAVED
 staticfn int QSORTCALLBACK strcmp_wrap(const void *, const void *);
 #endif
@@ -583,20 +593,83 @@ rewind_nhfile(NHFILE *nhfp)
     }
 }
 
+#if defined(FORCE_TO_DISK) && (!defined(SFCTOOL) || defined(COMPRESS))
+/* wait until a file is on the disk. Without that a new one can come back
+   empty from a power cut for half a minute or so, although it was renamed
+   and what it was made from is gone. Returns 0 or errno; a file system that
+   can't do it is no reason to give up */
+staticfn int
+force_to_disk(int fd)
+{
+    if (fsync(fd) == 0)
+        return 0;
+    return (errno == EIO || errno == ENOSPC
+#ifdef EDQUOT
+            || errno == EDQUOT
+#endif
+            ) ? errno : 0;
+}
+#endif /* FORCE_TO_DISK && (!SFCTOOL || COMPRESS) */
+
 #ifndef SFCTOOL
+static int write_errno; /* set by nhfile_complete() and commit_nhfile() */
+
+/* the reason why the last file that failed couldn't be written */
+const char *
+why_not_written(void)
+{
+    const char *why = write_errno ? strerror(write_errno) : 0;
+
+    return why ? why : "unknown reason";
+}
+
+/* has all of a level or save file been written? To be asked before it is
+   closed; if not, close_nhfile() is all that is left to do */
+boolean
+nhfile_complete(
+    NHFILE *nhfp,
+    boolean for_good) /* it is going to be put in place */
+{
+    write_errno = nhfp->structlevel ? bw_failure(nhfp->fd) : 0;
+#ifdef FORCE_TO_DISK
+    if (!write_errno && for_good && nhfp->finalname) {
+        struct stat old;
+
+        /* a file that replaces another one is written out in time by the
+           file system; a save has nothing to replace, nor has the first
+           file of a level. After a restore the save file goes as soon as
+           there is a checkpoint, so that one has to be there for certain,
+           and what the restore has written before that as well */
+        if (nhfp->ftype == NHF_SAVEFILE
+            || program_state.save_kept || program_state.restoring
+            || stat(nhfp->finalname, &old) != 0)
+            write_errno = force_to_disk(nhfp->fd);
+    }
+#else
+    nhUse(for_good);
+#endif
+    return (boolean) !write_errno;
+}
+
 /* close a file that has been written to its end and put it in the place of
-   the one it replaces; if that fails, the old one is still there */
+   the one it replaces; if not all of it could be written or it can't be put
+   there, the old one stays */
 boolean
 commit_nhfile(NHFILE *nhfp)
 {
     char newname[NEWNAMESIZE], *finalname = nhfp->finalname;
     boolean ok = TRUE;
 
+    if (!nhfile_complete(nhfp, TRUE)) {
+        close_nhfile(nhfp);
+        return FALSE;
+    }
     nhfp->finalname = (char *) 0;
     close_nhfile(nhfp);
     if (finalname) {
         Snprintf(newname, sizeof newname, "%s%s", finalname, NEWFILE_SUFFIX);
         if (rename(newname, finalname) != 0) {
+            write_errno = errno;
             (void) unlink(newname);
             ok = FALSE;
         }
@@ -739,6 +812,7 @@ create_levelfile(int lev, char errbuf[])
 #endif /* MICRO || WIN32 */
 
         if (nhfp->fd >= 0) {
+            bw_report(nhfp->fd);
             svl.level_info[lev].flags |= LFILE_EXISTS;
             level_held[lev] = FALSE; /* that one has just been truncated */
         } else if (errbuf) /* failure explanation */
@@ -756,15 +830,20 @@ create_levelfile(int lev, char errbuf[])
 
 /* close a level file that has been written to its end, but leave it beside
    the one it replaces until commit_levelfiles(); where files are written in
-   place there is nothing to wait for */
-void
+   place there is nothing to wait for. False if not all of it could be
+   written; the one it was going to replace is still there then, except
+   where files are written in place */
+boolean
 hold_levelfile(NHFILE *nhfp, int lev)
 {
-    if (nhfp->finalname) {
+    boolean ok = nhfile_complete(nhfp, TRUE);
+
+    if (ok && nhfp->finalname) {
         free((genericptr_t) nhfp->finalname), nhfp->finalname = (char *) 0;
         level_held[lev] = TRUE;
     }
     close_nhfile(nhfp);
+    return ok;
 }
 
 /* the level can't be reached any more, see goto_level() */
@@ -884,6 +963,7 @@ clearlocks(void)
 
     if (program_state.preserve_locks)
         return;
+    drop_kept_savefile(FALSE); /* the game is over */
 #ifndef NO_SIGNAL
     (void) signal(SIGINT, SIG_IGN);
 #if defined(UNIX) || defined(VMS)
@@ -1515,6 +1595,8 @@ create_savefile(void)
             if (nhfp->fd >= 0)
                 (void) setmode(nhfp->fd, O_BINARY);
 #endif
+            if (nhfp->fd >= 0)
+                bw_report(nhfp->fd);
         }
     }
 #if defined(VMS) && !defined(SECURE)
@@ -1583,6 +1665,57 @@ delete_savefile(void)
     (void) unlink(sfname);
     (void) delete_convertedfile(sfname);
     return 0; /* for restore_saved_game() (ex-xxxmain.c) test */
+}
+
+static char kept_savef[SAVESIZE]; /* gs.SAVEF at the time of the restore */
+
+/* a game has been restored, but there is no checkpoint of it yet: until there
+   is one, the save file has to stay */
+void
+keep_savefile(void)
+{
+    Strcpy(kept_savef, gs.SAVEF);
+    program_state.save_kept = 1;
+}
+
+/* is it that file which a save would replace now? */
+boolean
+savefile_is_kept(void)
+{
+    return (boolean) (program_state.save_kept
+                      && !strcmp(kept_savef, gs.SAVEF));
+}
+
+/* the save file that keep_savefile() left in place isn't needed any more:
+   there is a checkpoint or a newer save, or the game is over and must not be
+   played again from there */
+void
+drop_kept_savefile(
+    boolean saved) /* a save has just been written as gs.SAVEF */
+{
+    char savef[SAVESIZE];
+#if defined(COMPRESS) && defined(COMPRESS_EXTENSION)
+    char cfn[FQN_MAX_FILENAME + (int) sizeof COMPRESS_EXTENSION];
+#endif
+    boolean replaced = (saved && savefile_is_kept());
+
+    if (!program_state.save_kept)
+        return;
+    program_state.save_kept = 0;
+#if defined(COMPRESS) && defined(COMPRESS_EXTENSION)
+    /* nh_uncompress() has removed the compressed one, unless it couldn't be
+       unpacked and there was the other one to go on with; it is out of date
+       in any case, and the next start would prefer it */
+    Snprintf(cfn, sizeof cfn, "%s%s", fqname(kept_savef, SAVEPREFIX, 0),
+             COMPRESS_EXTENSION);
+    (void) unlink(cfn);
+#endif
+    if (replaced)
+        return;
+    Strcpy(savef, gs.SAVEF); /* a panic save has another name */
+    Strcpy(gs.SAVEF, kept_savef);
+    (void) delete_savefile();
+    Strcpy(gs.SAVEF, savef);
 }
 
 /* give up on a save file that isn't complete; one that was written beside
@@ -1709,6 +1842,22 @@ recover_panic_save(void)
 }
 #endif /* CHECK_PANIC_SAVE */
 
+/* is there a save that hasn't been or can't be unpacked, and no other? */
+staticfn boolean
+only_compressed(const char *fq_save)
+{
+#if defined(COMPRESS) && defined(COMPRESS_EXTENSION)
+    char cfn[FQN_MAX_FILENAME + (int) sizeof COMPRESS_EXTENSION];
+    struct stat sbuf;
+
+    Snprintf(cfn, sizeof cfn, "%s%s", fq_save, COMPRESS_EXTENSION);
+    return (boolean) (stat(cfn, &sbuf) == 0 && stat(fq_save, &sbuf) != 0);
+#else
+    nhUse(fq_save);
+    return FALSE;
+#endif
+}
+
 /* try to open up a save file and prepare to restore it */
 NHFILE *
 restore_saved_game(void)
@@ -1730,6 +1879,17 @@ restore_saved_game(void)
         nhfp = open_savefile();
     }
 #endif
+    /* there is a save, but it is damaged or there is no room to unpack it;
+       a new hero would replace it sooner or later. check_panic_save() has
+       used fqname()'s buffer for another name */
+    fq_save = fqname(gs.SAVEF, SAVEPREFIX, 0);
+    if (!nhfp && only_compressed(fq_save)
+        && (!iflags.window_inited
+            || y_n("Your saved game can't be unpacked."
+                   "  Start a new one instead?") != 'y')) {
+        clearlocks();
+        error("%s", "Your saved game is still there.");
+    }
     if (nhfp) {
         if ((sfstatus = validate(nhfp, fq_save, FALSE, 0)) != SF_UPTODATE) {
             close_nhfile(nhfp);
@@ -2063,17 +2223,40 @@ redirect(
     }
 }
 
+/* the compressor is through with newname: make it the file it stands for */
+staticfn boolean
+put_in_place(const char *newname, const char *finalname)
+{
+#ifdef FORCE_TO_DISK
+    int fd = open(newname, O_RDONLY, 0), err;
+
+    /* what it was made from is going to be removed */
+    if (fd < 0)
+        return FALSE;
+    err = force_to_disk(fd);
+    (void) close(fd);
+    if (err)
+        return FALSE;
+#endif
+    return (boolean) (rename(newname, finalname) == 0);
+}
+
 /*
  * using system() is simpler, but opens up security holes and causes
  * problems on at least Interactive UNIX 3.0.1 (SVR3.2), where any
  * setuid is renounced by /bin/sh, so the files cannot be accessed.
  *
  * cf. child() in unixunix.c.
+ *
+ * The result is written beside the file that it is going to be, like a save
+ * file itself: should this be cut off, the next start must not find half a
+ * compressed file and unpack it over the save that it was made from.
  */
 staticfn void
 docompress_file(const char *filename, boolean uncomp)
 {
-    char *cfn = 0;
+    char *cfn = 0, *newname;
+    const char *result; /* what we're asked to make: filename or cfn */
     const char *xtra;
     FILE *cf;
     const char *args[10];
@@ -2111,6 +2294,11 @@ docompress_file(const char *filename, boolean uncomp)
         }
         (void) fclose(cf);
     }
+    result = uncomp ? filename : cfn;
+    newname = (char *) alloc((unsigned) (strlen(result)
+                                         + sizeof NEWFILE_SUFFIX));
+    Strcpy(newname, result);
+    Strcat(newname, NEWFILE_SUFFIX);
 
     args[0] = COMPRESS;
     /* leave one slot reserved for the trailing NULL terminator */
@@ -2174,13 +2362,8 @@ docompress_file(const char *filename, boolean uncomp)
          * without explicit filenames.  this is true of at least
          * compress and gzip, those mentioned in config.h.
          */
-        if (uncomp) {
-            redirect(cfn, RDBMODE, stdin, uncomp);
-            redirect(filename, WRBMODE, stdout, uncomp);
-        } else {
-            redirect(filename, RDBMODE, stdin, uncomp);
-            redirect(cfn, WRBMODE, stdout, uncomp);
-        }
+        redirect(uncomp ? cfn : filename, RDBMODE, stdin, uncomp);
+        redirect(newname, WRBMODE, stdout, uncomp);
         if (nh_surrender_privs())
             (void) execv(args[0], (char *const *) args);
         perror((char *) 0);
@@ -2194,6 +2377,7 @@ docompress_file(const char *filename, boolean uncomp)
     } else if (f == -1) {
         perror((char *) 0);
         pline("Fork to %scompress %s failed.", uncomp ? "un" : "", filename);
+        free((genericptr_t) newname);
         free((genericptr_t) cfn);
         return;
     }
@@ -2231,21 +2415,19 @@ docompress_file(const char *filename, boolean uncomp)
      */
     childstatus = 1; /* non-zero => failure */
 #endif
-    if (childstatus == 0) {
+    if (childstatus == 0 && put_in_place(newname, result)) {
         /* (un)compress succeeded: remove file left behind */
         if (uncomp)
             (void) unlink(cfn);
         else
             (void) unlink(filename);
     } else {
-        /* (un)compress failed; remove the new, bad file */
-        if (uncomp) {
+        /* (un)compress failed; remove the new, bad file; an old one that it
+           was going to replace is still there */
+        (void) unlink(newname);
+        /* no message needed for compress case; life will go on */
+        if (uncomp)
             raw_printf("Unable to uncompress %s", filename);
-            (void) unlink(filename);
-        } else {
-            /* no message needed for compress case; life will go on */
-            (void) unlink(cfn);
-        }
 #ifdef TTY_GRAPHICS
         /* Give them a chance to read any error messages from the
          * compression--these would go to stdout or stderr and would get
@@ -2262,6 +2444,7 @@ docompress_file(const char *filename, boolean uncomp)
 #endif
     }
 
+    free((genericptr_t) newname);
     free((genericptr_t) cfn);
     return;
 }
@@ -3367,6 +3550,18 @@ testinglog(const char *filenm,   /* ad hoc file name */
 
 extern uchar critical_sizes[], cscbuf[];  /* version.c */
 
+staticfn boolean empty_file(NHFILE *);
+
+/* is there nothing in the file at all? A power cut can leave that */
+staticfn boolean
+empty_file(NHFILE *nhfp)
+{
+    off_t size = lseek(nhfp->fd, 0L, SEEK_END);
+
+    (void) lseek(nhfp->fd, 0L, SEEK_SET);
+    return (boolean) (size == 0);
+}
+
 boolean
 recover_savefile(void)
 {
@@ -3416,7 +3611,7 @@ recover_savefile(void)
          * if there is. */
         set_savefile_name(TRUE);
         fq_save = fqname(gs.SAVEF, SAVEPREFIX, 0);
-        if (access(fq_save, F_OK) == 0) {
+        if (access(fq_save, F_OK) == 0 || only_compressed(fq_save)) {
             close_nhfile(gnhfp);
             delete_levelfile(0);
             /* tells the caller that there is a save file to load, the
@@ -3499,6 +3694,16 @@ recover_savefile(void)
         discard_savefile(snhfp);
         return FALSE;
     }
+    if (empty_file(lnhfp)) {
+        /* a save made of that couldn't be restored, and the files of all
+           other levels would be gone */
+        raw_printf("\nThe file of level %d is empty -- can't recover.\n",
+                   savelev);
+        close_nhfile(lnhfp);
+        close_nhfile(gnhfp);
+        discard_savefile(snhfp);
+        return FALSE;
+    }
 
     store_version(snhfp);
 
@@ -3550,7 +3755,15 @@ recover_savefile(void)
 #endif
         if (lev != savelev) {
             lnhfp = open_levelfile(lev, (char *) 0);
-            if (lnhfp) {
+            if (lnhfp && empty_file(lnhfp)) {
+                /* without this level the hero would be lost on going back
+                   there, or on the next save */
+                raw_printf("\nThe file of level %d is empty -- can't"
+                           " recover.\n", lev);
+                close_nhfile(lnhfp);
+                discard_savefile(snhfp);
+                return FALSE;
+            } else if (lnhfp) {
                 /* any or all of these may not exist */
                 levc = (xint8) lev;
                 if (write(snhfp->fd, (genericptr_t) &levc, sizeof levc)
@@ -3575,7 +3788,11 @@ recover_savefile(void)
     if (snhfp->structlevel)
         bufon(snhfp->fd);
     if (!commit_nhfile(snhfp)) {
-        raw_printf("\nCannot recover savefile %s.\n", gs.SAVEF);
+        raw_printf("\nCannot recover savefile %s: %s.\n", gs.SAVEF,
+                   why_not_written());
+#ifndef UNIX /* written in place */
+        (void) delete_savefile();
+#endif
         return FALSE;
     }
     /*

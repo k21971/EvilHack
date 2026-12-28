@@ -15,7 +15,6 @@ staticfn void vault_tele(void);
 staticfn void rloc_to_core(struct monst *, coordxy, coordxy, unsigned);
 staticfn void mvault_tele(struct monst *);
 staticfn boolean m_blocks_teleporting(struct monst *);
-staticfn void wiz_endgame_prereq(d_level *);
 staticfn boolean heros_own_goods(struct obj *) NONNULLARG1;
 
 /* does monster block others from teleporting? */
@@ -1301,13 +1300,15 @@ dotele(
 /* wizard mode level teleport into the Planes from outside them: hand
    over the Amulet if the hero lacks it, or for an Infidel the imbued
    Idol of Moloch that goto_level() requires instead (Infidels start
-   with the Amulet itself, so it is no guide for them) */
-staticfn void
+   with the Amulet itself, so it is no guide for them). Not while the
+   tutorial has the hero's own pack: goto_level() gives that back first
+   and asks again */
+void
 wiz_endgame_prereq(d_level *newlevel)
 {
     struct obj *amu;
 
-    if (!In_endgame(newlevel) || In_endgame(&u.uz))
+    if (!In_endgame(newlevel) || In_endgame(&u.uz) || gg.gmst_stored)
         return;
     if (Role_if(PM_INFIDEL) && !u.uevent.uimbued_idol) {
         for (amu = gi.invent; amu; amu = amu->nobj)

@@ -19,6 +19,7 @@ staticfn boolean u_stuck_cannot_go(const char *);
 staticfn boolean u_entangled_cannot_go(void);
 staticfn const char *stairs_or_ladder(stairway *);
 staticfn NHFILE *currentlevel_rewrite(void);
+staticfn boolean level_fits(void);
 staticfn void familiar_level_msg(void);
 staticfn void final_level(void);
 staticfn void dlords_stalk(void);
@@ -1654,11 +1655,38 @@ currentlevel_rewrite(void)
          * Another possibility is that the directory was not
          * writable.
          */
-        pline1(whynot);
+        if (!program_state.in_idlecheckpoint)
+            pline1(whynot);
         return (NHFILE *) 0;
     }
 
     return nhfp;
+}
+
+/* is there room for the level that the hero is about to leave? Asked by
+   writing it once, because there is no way back after the pets have been
+   collected and the level has been released */
+staticfn boolean
+level_fits(void)
+{
+    NHFILE *nhfp = currentlevel_rewrite();
+    boolean ok;
+
+    if (!nhfp)
+        return FALSE;
+    if (nhfp->structlevel)
+        bufon(nhfp->fd);
+    nhfp->mode = WRITING;
+    program_state.changing_level = 1; /* an idle checkpoint uses this file */
+    savelev(nhfp, ledger_no(&u.uz));
+    program_state.changing_level = 0;
+    ok = nhfile_complete(nhfp, FALSE);
+    if (!ok) {
+        pline("Cannot write the file of this level: %s.", why_not_written());
+        You_cant("leave it now.");
+    }
+    close_nhfile(nhfp); /* it was only a test */
+    return ok;
 }
 
 void
@@ -1694,20 +1722,24 @@ do_idlecheckpoint(void)
 
 #ifdef INSURANCE
 
-void
+/* write a checkpoint; False if there should have been one and it couldn't be
+   written. The game goes on with the previous one then, which is still whole
+   unless files are written in place */
+boolean
 save_currentstate(void)
 {
     NHFILE *nhfp;
+    boolean ok;
 
     if (!program_state.something_worth_saving
         || program_state.in_self_recover
         || program_state.in_checkpoint)
-        return;
+        return TRUE;
     /* the hero's own things are put away and wouldn't be in it; leaving the
        tutorial brings back the hero who went in, and so does the checkpoint
        from before that, as long as it stays the last one */
     if (tutorial_active())
-        return;
+        return TRUE;
 
     program_state.in_checkpoint++;
     if (flags.ins_chkpt) {
@@ -1715,18 +1747,26 @@ save_currentstate(void)
         nhfp = currentlevel_rewrite();
         if (!nhfp) {
             program_state.in_checkpoint--;
-            return;
+            return FALSE;
         }
         if (nhfp->structlevel)
             bufon(nhfp->fd);
         nhfp->mode = WRITING;
         savelev(nhfp,ledger_no(&u.uz));
-        hold_levelfile(nhfp, ledger_no(&u.uz));
+        if (!hold_levelfile(nhfp, ledger_no(&u.uz))) {
+            program_state.in_checkpoint--;
+            if (!program_state.in_idlecheckpoint)
+                pline("Cannot write a checkpoint: %s.", why_not_written());
+            return FALSE;
+        }
     }
 
     /* write out non-level state and put all of it in place */
-    savestateinlock();
+    ok = savestateinlock();
     program_state.in_checkpoint--;
+    if (ok)
+        drop_kept_savefile(FALSE); /* now it can be recovered without it */
+    return ok;
 }
 #endif
 
@@ -1865,6 +1905,12 @@ goto_level(
 
             newlev.dnum = astral_level.dnum;
             newlev.dlevel = svd.dungeons[astral_level.dnum].entry_lev;
+            if (wizard && In_tutorial(&u.uz)) {
+                /* by ^V, which has left it to us to hand over what is needed
+                   there: the pack that is worn now goes with the tutorial */
+                tutorial(FALSE);
+                wiz_endgame_prereq(newlevel);
+            }
             /* an Infidel's starting Amulet does not open the Planes;
                only the imbued Idol of Moloch carries its power */
             if ((!u.uhave.amulet
@@ -2015,7 +2061,11 @@ goto_level(
     if (u_tethered())
         buried_ball_to_punishment(); /* (before we save/leave old level) */
 
-    nhfp = currentlevel_rewrite();
+    cant_go_back = ((newdungeon && In_endgame(newlevel)) || leaving_tutorial);
+    if (cant_go_back || level_fits())
+        nhfp = currentlevel_rewrite();
+    else
+        nhfp = (NHFILE *) 0;
     if (!nhfp) {
         /* not going to the tutorial after all: give the hero's things back,
            nothing could be saved without them */
@@ -2081,7 +2131,6 @@ goto_level(
      * for the level being left, to recover dynamic memory in use and
      * to avoid dangling timers and light sources.
      */
-    cant_go_back = ((newdungeon && In_endgame(newlevel)) || leaving_tutorial);
     if (!cant_go_back) {
         update_mlstmv(); /* current monsters are becoming inactive */
         if (nhfp->structlevel)
@@ -2098,7 +2147,19 @@ goto_level(
            hero on this level, with the pack and the pets of the time when
            the old file was written, and the two must go together if the
            game is cut off on the way */
-        hold_levelfile(nhfp, ledger_no(&u.uz));
+        if (!hold_levelfile(nhfp, ledger_no(&u.uz))) {
+            /* it did fit a moment ago, see level_fits(). The level is gone,
+               and nothing that could be saved now would be worth it: leave
+               the last checkpoint for the next start to recover */
+            Sprintf(whynot, "Cannot write the file of level %d: %.80s.",
+                    ledger_no(&u.uz), why_not_written());
+            paniclog("error", whynot);
+            program_state.something_worth_saving = 0;
+            program_state.preserve_locks = 1;
+            error("%s%s", whynot, !program_state.have_checkpoint ? ""
+                  : "\nYour game can be recovered as it was at the last"
+                    " checkpoint.");
+        }
     } else {
         close_nhfile(nhfp); /* there is nothing in it */
         /* discard unreachable levels; keep #0. The files themselves stay

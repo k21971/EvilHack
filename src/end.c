@@ -670,6 +670,14 @@ panic VA_DECL(const char *, str)
                        maybe_rebuild);
     }
 #endif /* ?NOTIFY_NETHACK_BUGS */
+#endif /* !MICRO */
+
+    /* log the reason first: the save below may crash or run into another
+       panic, and then it would never be known */
+    (void) vsnprintf(buf, sizeof buf, str, VA_ARGS);
+    paniclog("panic", buf);
+
+#ifndef MICRO
     /* XXX can we move this above the prints?  Then we'd be able to
      * suppress "it may be possible to rebuild" based on dosave0()
      * or say it's NOT possible to rebuild. */
@@ -681,11 +689,15 @@ panic VA_DECL(const char *, str)
                 raw_printf("%s", sysopt.recover);
         }
     }
-#endif /* !MICRO */
+#else
+    /* nothing is saved here, so leave the last checkpoint, or the save file
+       if there hasn't been one yet, for the next start */
+    if (program_state.something_worth_saving && !iflags.debug_fuzzer
+        && (program_state.have_checkpoint || program_state.save_kept))
+        program_state.preserve_locks = 1;
+#endif /* ?MICRO */
 
-    (void) vsnprintf(buf, sizeof buf, str, VA_ARGS);
     raw_print(buf);
-    paniclog("panic", buf);
 
 #ifdef WIN32
     interject(INTERJECT_PANIC);

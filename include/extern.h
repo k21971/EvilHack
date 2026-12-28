@@ -751,7 +751,7 @@ extern int doddrop(void);
 extern int dodown(void);
 extern int doup(void);
 #ifdef INSURANCE
-extern void save_currentstate(void);
+extern boolean save_currentstate(void);
 #endif
 extern void u_collide_m(struct monst *);
 extern void goto_level(d_level *, boolean, boolean, boolean) NONNULLARG1;
@@ -1228,7 +1228,9 @@ extern boolean commit_nhfile(NHFILE *) NONNULLARG1;
 extern void rewind_nhfile(NHFILE *) NONNULLARG1;
 extern void set_levelfile_name(char *, int) NONNULLARG1;
 extern NHFILE *create_levelfile(int, char *);
-extern void hold_levelfile(NHFILE *, int) NONNULLARG1;
+extern const char *why_not_written(void);
+extern boolean nhfile_complete(NHFILE *, boolean) NONNULLARG1;
+extern boolean hold_levelfile(NHFILE *, int) NONNULLARG1;
 extern boolean commit_levelfiles(void);
 extern NHFILE *open_levelfile(int, char *);
 extern void delete_levelfile(int);
@@ -1249,6 +1251,9 @@ extern NHFILE *create_savefile(void);
 extern void discard_savefile(NHFILE *) NONNULLARG1;
 extern NHFILE *open_savefile(void);
 extern int delete_savefile(void);
+extern void keep_savefile(void);
+extern boolean savefile_is_kept(void);
+extern void drop_kept_savefile(boolean);
 extern NHFILE *get_freeing_nhfile(void);
 extern NHFILE *restore_saved_game(void);
 extern int check_panic_save(void);
@@ -3291,7 +3296,7 @@ extern int dosave(void);
 extern int dosave0(void);
 extern boolean tricked_fileremoved(NHFILE *, char *) NONNULLARG2;
 #ifdef INSURANCE
-extern void savestateinlock(void);
+extern boolean savestateinlock(void);
 #endif
 extern void savelev(NHFILE *, xint8) NONNULLARG1;
 /* extern genericptr_t mon_to_buffer(struct monst *, int *); */
@@ -3348,6 +3353,8 @@ extern void selection_force_newsyms(struct selectionvar *) NONNULLARG1;
 /* ### sfstruct.c ### */
 
 extern boolean close_check(int);
+extern void bw_report(int);
+extern int bw_failure(int);
 /* extern void newread(NHFILE *, int, int, genericptr_t, unsigned); */
 extern void bufon(int);
 extern void bufoff(int);
@@ -3726,6 +3733,7 @@ extern boolean m_dotelekinesis(struct monst *) NONNULLARG1;
 
 /* ### teleport.c ### */
 
+extern void wiz_endgame_prereq(d_level *) NONNULLARG1;
 extern boolean noteleport_level(struct monst *) NONNULLARG1;
 extern boolean covetous_noteleport(struct monst *) NONNULLARG1;
 extern boolean demons_prevent_u(const char *) NONNULLARG1;
