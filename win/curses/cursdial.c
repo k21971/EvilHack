@@ -35,6 +35,7 @@ typedef struct nhmi {
     anything identifier;        /* Value returned if item selected */
     char accelerator;           /* Character used to select item from menu */
     char group_accel;           /* Group accelerator for menu item, if any */
+    boolean auto_accel;         /* 'accelerator' was assigned for display */
     int attr;                   /* Text attributes for item */
     int color;                  /* Color for item */
     const char *str;            /* Text of menu item */
@@ -57,9 +58,12 @@ typedef struct nhm {
     int num_pages;              /* Number of display pages for menu */
     int height;                 /* Window height of menu */
     int width;                  /* Window width of menu */
+    int resizes;                /* curs_resize_count when it was laid out */
     unsigned long mbehavior;    /* menu flags */
     boolean reuse_accels;       /* Non-unique accelerators per page */
+    boolean wants_bottom;       /* bottom_heavy whenever it is multi-page */
     boolean bottom_heavy;       /* display multi-page menu starting at end */
+    int num_pads;               /* blank entries added in front for that */
     boolean show_obj_syms;      /* handle iflags.menuobjsyms */
     struct nhm *prev_menu;      /* Pointer to previous menu */
     struct nhm *next_menu;      /* Pointer to next menu */
@@ -74,7 +78,12 @@ typedef enum menu_op_type {
 static nhmenu_item *curs_new_menu_item(winid, const char *) NONNULL;
 static void curs_pad_menu(nhmenu *, boolean) NONNULLARG1;
 static nhmenu *get_menu(winid wid); /* might return Null */
-static void question_resized(WINDOW *);
+static int popup_maxwidth(void);
+static void line_popup(const char *, int, WINDOW **, WINDOW **,
+                       int *, int *) NONNULLPTRS;
+static WINDOW *question_popup(const char *) NONNULLARG1;
+static void repair_for_popup(void);
+static WINDOW *question_resized(WINDOW *, const char *);
 static char menu_get_accel(boolean first);
 static void menu_determine_pages(nhmenu *menu) NONNULLARG1;
 static int menu_entry_cols(nhmenu *menu, nhmenu_item *item,
@@ -90,8 +99,11 @@ static void menu_put_brackets(WINDOW *win, const char *str, int color,
                               int attr, boolean *in_brackets) NONNULLPTRS;
 static void menu_display_page(WINDOW *win, nhmenu *menu, int page_num,
                               char *, char *) NONNULLARG12;
-static int menu_get_selections(WINDOW *win, nhmenu *menu,
-                                                        int how) NONNULLARG12;
+static WINDOW *menu_create_window(nhmenu *menu) NONNULLARG1;
+static boolean menu_is_outdated(nhmenu *menu) NONNULLARG1;
+static WINDOW *menu_resized(WINDOW *win, nhmenu *menu,
+                            int *curpage_p) NONNULLPTRS;
+static int menu_get_selections(nhmenu *menu, int how) NONNULLARG1;
 static void menu_select_deselect(WINDOW *win, nhmenu_item *item,
                                          menu_op operation, int) NONNULLARG12;
 static int menu_operation(WINDOW *win, nhmenu *menu, menu_op operation,
@@ -108,48 +120,37 @@ static nhmenu *nhmenus = NULL;  /* NetHack menu array */
    have some '#' overflow entries and isn't used to select items */
 
 
-/* Get a line of text from the player, such as asking for a character name
-   or a wish.  Note: EDIT_GETLIN not supported for popup prompting. */
-
-void
-curses_line_input_dialog(
-    const char *prompt,
-    char *answer,
-    int buffer)
+/* columns that the text in a popup can take up; a popup goes over the map,
+   but with the inventory next to that there can be hardly any map left */
+static int
+popup_maxwidth(void)
 {
-    int map_height, map_width, maxwidth, winx, winy, count;
-    WINDOW *askwin, *bwin;
-    char *tmpstr;
-    int prompt_width, prompt_height = 1, height = prompt_height,
-        answerx = 0, answery = 0, trylim, ch, len = 0;
-    char input[BUFSZ];
+    int map_height, map_width = term_cols, least = min(term_cols, 40);
 
-    /* if messages were being suppressed for the remainder of the turn,
-       re-activate them now that input is being requested */
-    curses_got_input();
-    /* resized at a More>> just now; don't lay this out for the old size */
-    if (curs_resized && !activemenu)
-        (void) curses_repair_screen();
-
-    if (buffer > (int) sizeof input)
-        buffer = (int) sizeof input;
-    /* +1: space between prompt and answer; buffer already accounts for \0 */
-    prompt_width = (int) strlen(prompt) + 1 + buffer;
-    maxwidth = term_cols - 2;
-
-    if (iflags.window_inited) {
-        if (!iflags.wc_popup_dialog) {
-            curses_message_win_getline(prompt, answer, buffer);
-            return;
-        }
+    if (svm.moves > 0 && curses_get_nhwin(MAP_WIN)) {
         curses_get_window_size(MAP_WIN, &map_height, &map_width);
-        if ((prompt_width + 2) > map_width)
-            maxwidth = map_width - 2;
+        /* before and after play it can be from before a resize */
+        map_width = min(map_width, term_cols);
     }
-    /* a resize can leave the terminal or the map narrower than this
-       needs; the wrapping below divides by the width */
-    if (maxwidth < 1)
-        maxwidth = 1;
+    /* -2: borders; the wrapping divides by the result */
+    return max(max(map_width, least) - 2, 1);
+}
+
+/* show the prompt for a line of text in a popup, with room for the answer;
+   'bwin' is the box, 'askwin' its inside, where the answer starts at
+   <answery,answerx> */
+static void
+line_popup(
+    const char *prompt,
+    int buffer, /* size of the answer, including \0 */
+    WINDOW **bwin, WINDOW **askwin,
+    int *answery, int *answerx)
+{
+    int winx, winy, winh, winw, count, prompt_height = 1, height = 1,
+        maxwidth = popup_maxwidth(),
+        /* +1: space between prompt and answer */
+        prompt_width = (int) strlen(prompt) + 1 + buffer;
+    char *tmpstr;
 
     if (prompt_width > maxwidth) {
         prompt_height = curses_num_lines(prompt, maxwidth);
@@ -162,26 +163,61 @@ curses_line_input_dialog(
         free(tmpstr);
     }
 
-    bwin = curses_create_window(TEXT_WIN, prompt_width, height,
-                                iflags.window_inited ? UP : CENTER);
-    curses_set_wid_colors(TEXT_WIN, bwin);
-    wrefresh(bwin);
-    getbegyx(bwin, winy, winx);
-    askwin = newwin(height, prompt_width, winy + 1, winx + 1);
+    *bwin = curses_create_window(TEXT_WIN, prompt_width, height,
+                                 iflags.window_inited ? UP : CENTER);
+    curses_set_wid_colors(TEXT_WIN, *bwin);
+    wrefresh(*bwin);
+    getbegyx(*bwin, winy, winx);
+    getmaxyx(*bwin, winh, winw);
+    /* the box can have been cut to a small terminal */
+    *askwin = newwin(max(min(height, winh - 2), 1),
+                     max(min(prompt_width, winw - 2), 1),
+                     min(winy + 1, term_rows - 1),
+                     min(winx + 1, term_cols - 1));
 
     for (count = 0; count < prompt_height; count++) {
         tmpstr = curses_break_str(prompt, maxwidth, count + 1);
-        mvwaddstr(askwin, count, 0, tmpstr);
+        mvwaddstr(*askwin, count, 0, tmpstr);
         if (count == prompt_height - 1) { /* Last line */
             if ((int) strlen(tmpstr) < maxwidth)
-                waddch(askwin, ' ');
+                waddch(*askwin, ' ');
             else
-                wmove(askwin, count + 1, 0);
+                wmove(*askwin, count + 1, 0);
         }
         free(tmpstr);
         /* remember where user's typed response will start */
-        getyx(askwin, answery, answerx);
+        getyx(*askwin, *answery, *answerx);
     }
+}
+
+/* Get a line of text from the player, such as asking for a character name
+   or a wish.  Note: EDIT_GETLIN not supported for popup prompting. */
+
+void
+curses_line_input_dialog(
+    const char *prompt,
+    char *answer,
+    int buffer)
+{
+    WINDOW *askwin, *bwin;
+    int answerx = 0, answery = 0, trylim, ch, len = 0;
+    char input[BUFSZ];
+
+    /* if messages were being suppressed for the remainder of the turn,
+       re-activate them now that input is being requested */
+    curses_got_input();
+    /* resized at a More>> just now; don't lay this out for the old size */
+    if (curs_resized && !activemenu)
+        (void) curses_repair_screen();
+
+    if (buffer > (int) sizeof input)
+        buffer = (int) sizeof input;
+
+    if (iflags.window_inited && !iflags.wc_popup_dialog) {
+        curses_message_win_getline(prompt, answer, buffer);
+        return;
+    }
+    line_popup(prompt, buffer, &bwin, &askwin, &answery, &answerx);
 
     /* the keys do what they do in curses_message_win_getline(); wgetnstr()
        would read the terminal itself, without the fuzzer's keys that
@@ -213,9 +249,11 @@ curses_line_input_dialog(
         }
 
         if (curs_resize_key) {
-            /* not a key; keep what has been typed */
-            question_resized(bwin);
-            touchwin(askwin);
+            /* not a key; lay it out again and keep what has been typed */
+            delwin(askwin);
+            delwin(bwin);
+            (void) question_resized((WINDOW *) 0, (char *) 0);
+            line_popup(prompt, buffer, &bwin, &askwin, &answery, &answerx);
             continue;
         }
 
@@ -256,21 +294,86 @@ curses_line_input_dialog(
 }
 
 
-/* the terminal has changed size while a question waits for its answer; when
-   in play, repair the screen, which shows the latest message (the question,
-   unless it is in a popup) again */
+/* put the screen right after a resize, for a popup or a menu that will be
+   laid out again on top of it */
 static void
-question_resized(WINDOW *askwin) /* the popup, or Null */
+repair_for_popup(void)
 {
     curs_resize_key = FALSE;
     (void) curses_repair_screen();
+    /* there is nothing to repair before the game or after its end, or when a
+       prompt that was opened from a menu has done it, and the old menu or
+       popup would stay on the screen; stdscr would be drawn over the new one
+       by the next read of a key if it was left for that */
+    if (svm.moves > 0)
+        werase(stdscr); /* it can still have the start-up text */
+    touchwin(stdscr);
+    wnoutrefresh(stdscr);
+    curses_refresh_nethack_windows();
+}
+
+/* the terminal has changed size while a question waits for its answer; when
+   in play, repair the screen, which shows the latest message (the question,
+   unless it is in a popup) again; returns the popup for the new size */
+static WINDOW *
+question_resized(
+    WINDOW *askwin,     /* the popup, or Null */
+    const char *askstr) /* the question, or Null if the caller shows it */
+{
+    WINDOW *mesgwin;
+
     if (askwin) {
-        touchwin(askwin);
-        wrefresh(askwin);
-    } else if (curses_get_nhwin(MESSAGE_WIN)) {
-        /* puts the cursor back behind the question */
-        wrefresh(curses_get_nhwin(MESSAGE_WIN));
+        /* not curses_destroy_win(), the screen isn't repaired yet */
+        delwin(askwin);
+        activemenu = NULL;
     }
+    repair_for_popup();
+    if (askwin) {
+        askwin = question_popup(askstr);
+    } else if (askstr && (mesgwin = curses_get_nhwin(MESSAGE_WIN)) != 0) {
+        /* puts the cursor back behind the question; before the game the
+           question itself has just been drawn over */
+        touchwin(mesgwin);
+        wrefresh(mesgwin);
+    }
+    return askwin;
+}
+
+/* show a question that takes a single key in a popup */
+static WINDOW *
+question_popup(const char *askstr)
+{
+    WINDOW *askwin;
+    char *linestr;
+    int count, prompt_height = 1, maxwidth = popup_maxwidth(),
+        /* +1: room for a trailing space where the cursor will rest */
+        prompt_width = (int) strlen(askstr) + 1;
+#ifdef PDCURSES
+    int x, y;
+#endif
+
+    if ((prompt_width + 2) > maxwidth) {
+        prompt_height = curses_num_lines(askstr, maxwidth);
+        prompt_width = maxwidth;
+    }
+
+    askwin = curses_create_window(TEXT_WIN, prompt_width, prompt_height, UP);
+    activemenu = askwin;
+
+    for (count = 0; count < prompt_height; count++) {
+        linestr = curses_break_str(askstr, maxwidth, count + 1);
+        mvwaddstr(askwin, count + 1, 1, linestr);
+        free(linestr);
+    }
+
+    curses_set_wid_colors(TEXT_WIN, askwin);
+#ifdef PDCURSES
+    getyx(askwin, y, x);
+    wmove(askwin, y, x);
+    curs_set(1);
+#endif
+    wrefresh(askwin);
+    return askwin;
 }
 
 /* Get a single character response from the player, such as a y/n prompt */
@@ -283,17 +386,11 @@ curses_character_input_dialog(const char *prompt, const char *choices,
 #ifdef PDCURSES
     WINDOW *message_window;
 #endif
-    int answer, count, maxwidth, map_height, map_width;
-    char *linestr;
+    int answer, count;
     char askstr[BUFSZ + QBUFSZ];
     char choicestr[QBUFSZ];
-    int prompt_width;
-    int prompt_height = 1;
     boolean any_choice = FALSE;
     boolean accept_count = FALSE;
-#ifdef PDCURSES
-    int x, y;
-#endif
 
     /* as tty does: a count left by an earlier prompt must not answer
        this one (a leading 0, or any reply that sets no count) */
@@ -305,20 +402,6 @@ curses_character_input_dialog(const char *prompt, const char *choices,
     /* as in curses_line_input_dialog() */
     if (curs_resized && !activemenu)
         (void) curses_repair_screen();
-
-    if (svm.moves > 0 || !program_state.beyond_savefile_load) {
-        curses_get_window_size(MAP_WIN, &map_height, &map_width);
-    } else {
-        map_height = term_rows;
-        map_width = term_cols;
-    }
-
-#ifdef PDCURSES
-    message_window = curses_get_nhwin(MESSAGE_WIN);
-#endif
-    maxwidth = map_width - 2;
-    if (maxwidth < 1) /* as in curses_line_input_dialog() */
-        maxwidth = 1;
 
     if (choices != NULL) {
         for (count = 0; choices[count] != '\0'; count++) {
@@ -353,32 +436,8 @@ curses_character_input_dialog(const char *prompt, const char *choices,
         any_choice = TRUE;
     }
 
-    /* +1: room for a trailing space where the cursor will rest */
-    prompt_width = (int) strlen(askstr) + 1;
-
-    if ((prompt_width + 2) > maxwidth) {
-        prompt_height = curses_num_lines(askstr, maxwidth);
-        prompt_width = maxwidth;
-    }
-
     if (iflags.wc_popup_dialog /*|| curses_stupid_hack*/) {
-        askwin =
-            curses_create_window(TEXT_WIN, prompt_width, prompt_height, UP);
-        activemenu = askwin;
-
-        for (count = 0; count < prompt_height; count++) {
-            linestr = curses_break_str(askstr, maxwidth, count + 1);
-            mvwaddstr(askwin, count + 1, 1, linestr);
-            free(linestr);
-        }
-
-        curses_set_wid_colors(TEXT_WIN, askwin);
-#ifdef PDCURSES
-        getyx(askwin, y, x);
-        wmove(askwin, y, x);
-        curs_set(1);
-#endif
-        wrefresh(askwin);
+        askwin = question_popup(askstr);
     } else {
         /* TODO: add SUPPRESS_HISTORY flag, then after getting a response,
            append it and use put_msghistory() on combined prompt+answer */
@@ -389,7 +448,7 @@ curses_character_input_dialog(const char *prompt, const char *choices,
     while (1) {
         /* the question itself can stop at a More>> and be resized there */
         if (curs_resized)
-            question_resized(askwin);
+            askwin = question_resized(askwin, askstr);
 #ifdef PDCURSES
         message_window = curses_get_nhwin(MESSAGE_WIN);
         if (WIN_MESSAGE != WIN_ERR)
@@ -408,7 +467,8 @@ curses_character_input_dialog(const char *prompt, const char *choices,
         }
 
         if (curs_resize_key) {
-            question_resized(askwin); /* not an answer; go on asking */
+            /* not an answer; go on asking */
+            askwin = question_resized(askwin, askstr);
             continue;
         }
 
@@ -455,7 +515,7 @@ curses_character_input_dialog(const char *prompt, const char *choices,
                 if (curs_resize_key) {
                     /* a resize ended it; the ESC is not the player's */
                     (void) getch();
-                    question_resized(askwin);
+                    askwin = question_resized(askwin, askstr);
                 }
                 continue;
             }
@@ -694,7 +754,9 @@ curses_create_nhmenu(winid wid, unsigned long mbehavior)
         new_menu->width = 0;
         new_menu->mbehavior = mbehavior;
         new_menu->reuse_accels = FALSE;
+        new_menu->wants_bottom = FALSE;
         new_menu->bottom_heavy = FALSE;
+        new_menu->num_pads = 0;
         new_menu->show_obj_syms = FALSE;
         return;
     }
@@ -708,7 +770,9 @@ curses_create_nhmenu(winid wid, unsigned long mbehavior)
     new_menu->width = 0;
     new_menu->mbehavior = mbehavior;
     new_menu->reuse_accels = FALSE;
+    new_menu->wants_bottom = FALSE;
     new_menu->bottom_heavy = FALSE;
+    new_menu->num_pads = 0;
     new_menu->show_obj_syms = FALSE;
     new_menu->next_menu = NULL;
 
@@ -738,6 +802,7 @@ curs_new_menu_item(winid wid, const char *str)
     new_item->identifier = cg.zeroany;
     new_item->accelerator = '\0';
     new_item->group_accel = '\0';
+    new_item->auto_accel = FALSE;
     new_item->attr = ATR_NONE;
     new_item->color = NO_COLOR;
     new_item->str = new_str;
@@ -828,6 +893,7 @@ curs_pad_menu(
         current_menu->entries->prev_item = menu_item_ptr;
         current_menu->entries = menu_item_ptr;
         current_menu->num_entries += 1;
+        current_menu->num_pads += 1;
 
         menu_determine_pages(current_menu);
     } while (current_menu->num_pages == numpages);
@@ -835,6 +901,7 @@ curs_pad_menu(
     /* we inserted blank lines at beginning until final entry spilled
        over to another page; take the most recent blank one back out */
     current_menu->num_entries -= 1;
+    current_menu->num_pads -= 1;
     current_menu->entries = menu_item_ptr->next_item;
     current_menu->entries->prev_item = (nhmenu_item *) 0;
     free((genericptr_t) menu_item_ptr->str);
@@ -857,6 +924,7 @@ curs_menu_set_bottom_heavy(winid wid)
      * Called after end_menu + finalize_nhmenu,
      * before select_menu + display_nhmenu.
      */
+    menu->wants_bottom = TRUE;
     menu_win_size(menu); /* (normally not done until display_nhmenu) */
     if (menu_is_multipage(menu, menu->width, menu->height)) {
         menu->bottom_heavy = TRUE;
@@ -903,7 +971,6 @@ curses_display_nhmenu(
     nhmenu *current_menu = get_menu(wid);
     nhmenu_item *menu_item_ptr;
     int num_chosen, count;
-    WINDOW *win;
     MENU_ITEM_P *selected = NULL;
 
     *_selected = NULL;
@@ -932,21 +999,7 @@ curses_display_nhmenu(
         menu_item_ptr = menu_item_ptr->next_item;
     }
 
-    menu_win_size(current_menu);
-    menu_determine_pages(current_menu);
-
-    /* Display pre and post-game menus centered */
-    if (svm.moves == 0 || program_state.gameover) {
-        win = curses_create_window(wid, current_menu->width,
-                                   current_menu->height, CENTER);
-    } else { /* Display during-game menus on the right out of the way */
-        win = curses_create_window(wid, current_menu->width,
-                                   current_menu->height, RIGHT);
-    }
-
-    curses_set_wid_colors(wid, win);
-    num_chosen = menu_get_selections(win, current_menu, how);
-    curses_destroy_win(win);
+    num_chosen = menu_get_selections(current_menu, how);
 
     if (num_chosen > 0) {
         selected = (MENU_ITEM_P *) alloc((unsigned)
@@ -1481,6 +1534,7 @@ menu_display_page(
                     curletter = menu_get_accel(FALSE);
                 }
                 menu_item_ptr->accelerator = curletter;
+                menu_item_ptr->auto_accel = TRUE;
             }
             /* we have a selector letter; tell caller about it */
             if (selectors)
@@ -1761,9 +1815,83 @@ curs_nonselect_menu_action(
     return dismiss;
 }
 
-static int
-menu_get_selections(WINDOW *win, nhmenu *menu, int how)
+/* lay a menu out for the terminal's present size and open its window */
+static WINDOW *
+menu_create_window(nhmenu *menu)
 {
+    WINDOW *win;
+
+    menu_win_size(menu);
+    menu_determine_pages(menu);
+
+    /* Display pre and post-game menus centered, during-game menus on the
+       right out of the way */
+    win = curses_create_window(menu->wid, menu->width, menu->height,
+                               (svm.moves == 0 || program_state.gameover)
+                                   ? CENTER : RIGHT);
+    curses_set_wid_colors(menu->wid, win);
+    menu->resizes = curs_resize_count;
+    return win;
+}
+
+/* has the terminal changed size since the menu was laid out? The sizes alone
+   can't tell, it might be back at the old one after having cut the window */
+static boolean
+menu_is_outdated(nhmenu *menu)
+{
+    int rows, cols;
+
+    getmaxyx(stdscr, rows, cols);
+    return (menu->resizes != curs_resize_count
+            || rows != term_rows || cols != term_cols);
+}
+
+/* the terminal has changed size while a menu is open: repair the screen and
+   open the menu on it again, at the page that has the entry which was at the
+   top; returns the new window, caller needs to call menu_display_page() */
+static WINDOW *
+menu_resized(WINDOW *win, nhmenu *menu, int *curpage_p)
+{
+    nhmenu_item *item, *top = NULL;
+    boolean at_end = (menu->wants_bottom && *curpage_p == menu->num_pages);
+
+    /* the blank lines that made ^P's last page a full one */
+    for (; menu->num_pads > 0; menu->num_pads -= 1) {
+        item = menu->entries;
+        menu->entries = item->next_item;
+        menu->entries->prev_item = (nhmenu_item *) 0;
+        menu->num_entries -= 1;
+        free((genericptr_t) item->str);
+        free((genericptr_t) item);
+    }
+    menu->bottom_heavy = FALSE;
+
+    for (item = menu->entries; item; item = item->next_item) {
+        if (!top && item->page_num == *curpage_p)
+            top = item;
+        /* these letters start again on each page, and the pages change */
+        if (item->auto_accel) {
+            item->accelerator = '\0';
+            item->auto_accel = FALSE;
+        }
+    }
+    menu->reuse_accels = FALSE;
+
+    /* not curses_destroy_win(), the screen isn't repaired yet */
+    delwin(win);
+    activemenu = NULL;
+    repair_for_popup();
+    if (menu->wants_bottom)
+        curs_menu_set_bottom_heavy(menu->wid);
+    activemenu = win = menu_create_window(menu);
+    *curpage_p = (at_end || !top) ? menu->num_pages : top->page_num;
+    return win;
+}
+
+static int
+menu_get_selections(nhmenu *menu, int how)
+{
+    WINDOW *win = menu_create_window(menu);
     int curletter, menucmd;
     long count = -1L;
     int count_letter = '\0';
@@ -1777,7 +1905,15 @@ menu_get_selections(WINDOW *win, nhmenu *menu, int how)
     menu_display_page(win, menu, curpage, selectors, groupaccels);
 
     while (!dismiss) {
+        /* a resize isn't a key; a prompt or a count that was answered with
+           the menu open may have taken the notice of it */
+        if (menu_is_outdated(menu)) {
+            win = menu_resized(win, menu, &curpage);
+            menu_display_page(win, menu, curpage, selectors, (char *) 0);
+        }
         curletter = curses_getch();
+        if (curs_resize_key)
+            continue;
 
         if (curletter == ERR) {
             iflags.term_gone = 1;
@@ -1845,6 +1981,13 @@ menu_get_selections(WINDOW *win, nhmenu *menu, int how)
                 && isdigit(curletter) && !selectors[curletter]
                 && !groupaccels[curletter]) {
                 count = curses_get_count(curletter, (int *) 0);
+                if (curs_resize_key) {
+                    /* a resize ended it; the ESC is not the player's */
+                    (void) getch();
+                    curses_count_window(NULL);
+                    count = -1L;
+                    continue;
+                }
                 /* after count, we know some non-digit is already pending */
                 curletter = curses_getch();
                 count_letter = (count > 0L) ? curletter : '\0';
@@ -1862,10 +2005,8 @@ menu_get_selections(WINDOW *win, nhmenu *menu, int how)
             dismiss = curs_nonselect_menu_action(win, (void *) menu, how,
                                                  curletter, &curpage,
                                                  selectors, &num_selected);
-            if (num_selected == -1) {
-                activemenu = NULL;
-                return -1;
-            }
+            if (num_selected == -1)
+                break;
         }
 
         menu_item_ptr = menu->entries;
@@ -1921,7 +2062,7 @@ menu_get_selections(WINDOW *win, nhmenu *menu, int how)
         }
     }
 
-    activemenu = NULL;
+    curses_destroy_win(win); /* resets activemenu */
     return num_selected;
 }
 

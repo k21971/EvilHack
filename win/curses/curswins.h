@@ -21,6 +21,7 @@ int curses_win_clr_inited(int wid);
 void curses_set_wid_colors(int wid, WINDOW *win);
 void curses_destroy_win(WINDOW * win);
 void curses_refresh_nethack_windows(void);
+void curses_park_windows(void);
 WINDOW *curses_get_nhwin(winid wid);
 void curses_parse_wid_colors(int wid, char *fg, char *bg);
 void curses_add_nhwin(winid wid, int height, int width, int y, int x,

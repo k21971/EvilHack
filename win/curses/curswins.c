@@ -237,7 +237,8 @@ curses_destroy_win(WINDOW *win)
     getmaxyx(win, dummyht, winwidth); /* macro, assigns to its args */
     if (mapwin)
         getmaxyx(mapwin, dummyht, mapwidth);
-    if (winwidth > mapwidth) {
+    /* not one that starts past the edge, see curses_park_windows() */
+    if (winwidth > mapwidth && getbegx(win) < getmaxx(stdscr)) {
         werase(win);
         wnoutrefresh(win);
     }
@@ -294,6 +295,33 @@ curses_refresh_nethack_windows(void)
             wnoutrefresh(inv_window);
         }
         doupdate();
+    }
+}
+
+
+/* The terminal has just become smaller, and until the windows are laid out
+   again any of them can still be refreshed.  curses cuts a window to the new
+   size but leaves it at its place; when that is past the right edge, ncurses
+   reads beyond the end of its screen lines.  Keep such a window as a blank in
+   the corner. */
+
+void
+curses_park_windows(void)
+{
+    WINDOW *win;
+    int i, rows, cols;
+
+    getmaxyx(stdscr, rows, cols);
+    for (i = 0; i <= NHWIN_MAX; i++) {
+        win = (i < NHWIN_MAX) ? nhwins[i].curwin : activemenu;
+        if (!win)
+            continue;
+        /* one below the last row is left out by ncurses itself */
+        if (getbegx(win) >= cols) {
+            (void) wresize(win, 1, 1);
+            (void) mvwin(win, rows - 1, cols - 1);
+            werase(win);
+        }
     }
 }
 

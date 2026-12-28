@@ -7,6 +7,7 @@
 #include "hack.h"
 #include "wincurs.h"
 #include "cursmisc.h"
+#include "curswins.h"
 #include "func_tab.h"
 #include "dlb.h"
 
@@ -41,14 +42,21 @@ boolean curs_resize_half_done = FALSE;
    the time that most callers see it, it has been turned into ESC */
 boolean curs_resize_key = FALSE;
 
+/* how many of those there have been, for whoever has to know whether there
+   was one since */
+int curs_resize_count = 0;
+
 /* called for each key as it comes from the terminal */
 void
 curses_note_resize(int key)
 {
 #ifdef KEY_RESIZE
     curs_resize_key = (key == KEY_RESIZE);
-    if (curs_resize_key)
+    if (curs_resize_key) {
         curs_resized = TRUE, curs_resize_half_done = FALSE;
+        curs_resize_count++;
+        curses_park_windows();
+    }
 #else
     nhUse(key);
 #endif

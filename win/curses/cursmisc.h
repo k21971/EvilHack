@@ -11,6 +11,7 @@
 #define CURSES_NUM_BACKGROUND_COLORS 8
 
 extern boolean curs_resized, curs_resize_half_done, curs_resize_key;
+extern int curs_resize_count;
 
 void curses_note_resize(int key);
 int curses_getch(void);

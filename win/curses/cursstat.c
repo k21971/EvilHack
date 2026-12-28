@@ -6,6 +6,7 @@
 #include "curses.h"
 #include "hack.h"
 #include "wincurs.h"
+#include "cursmisc.h"
 #include "cursstat.h"
 
 /* Status window functions for curses interface */
@@ -215,6 +216,20 @@ draw_status(void)
     orient statorient = (orient) curses_get_window_orientation(STATUS_WIN);
     boolean horiz = (statorient != ALIGN_RIGHT && statorient != ALIGN_LEFT);
     boolean border = curses_window_has_border(STATUS_WIN);
+
+    /* the terminal has changed size and in play the windows will be made
+       again soon, with the status in them; this one has been cut, which would
+       look like a changed 'statuslines' below.  Before that the flag stays
+       set, so go on once the new size is known, unless the window has been
+       taken out of the way */
+    if (curs_resized && !curs_resize_half_done) {
+        int rows, cols;
+
+        getmaxyx(stdscr, rows, cols);
+        if (program_state.in_moveloop || rows != term_rows
+            || cols != term_cols || getmaxx(win) < 2)
+            return;
+    }
 
     /* Figure out if we have proper window dimensions for horizontal
        statusbar. */

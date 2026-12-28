@@ -401,12 +401,32 @@ resize_windows(int how)
 boolean
 curses_repair_screen(void)
 {
-    if (!program_state.in_moveloop || !curses_get_nhwin(MAP_WIN))
+    boolean old_bot_disabled = gb.bot_disabled;
+    int rows, cols;
+
+    if (!program_state.in_moveloop || !curses_get_nhwin(MAP_WIN)) {
+        /* a menu or a popup goes by the size; curs_resized stays set for
+           the windows that are still to come */
+#ifdef PDCURSES
+        if (is_termresized())
+            resize_term(0, 0);
+#endif
+        getmaxyx(base_term, rows, cols);
+        if (rows != term_rows || cols != term_cols)
+            curs_resized = TRUE;
+        term_rows = rows;
+        term_cols = cols;
         return FALSE;
+    }
     /* what the map shows can be something special, detected monsters or known
        terrain, that docrt() would replace by the ordinary view */
     resize_windows(docrtRefresh);
+    /* getlin() and select_menu() hold the status back while they wait, but
+       its window is a new one, without anything in it */
+    if (!program_state.panicking)
+        gb.bot_disabled = FALSE;
     flush_screen(1); /* the map and status wait for this */
+    gb.bot_disabled = old_bot_disabled;
     if (gg.getposx >= 1) /* picking a position */
         curs(WIN_MAP, gg.getposx, gg.getposy);
     return TRUE;

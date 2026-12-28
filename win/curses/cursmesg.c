@@ -683,6 +683,9 @@ curses_count_window(const char *count_text)
        we want to avoid the curses overhead for the operations below... */
     if (!*count_text)
         return;
+    /* the terminal has shrunk and the message window isn't laid out again */
+    if (winx >= getmaxx(stdscr))
+        return;
 
     counting = TRUE;
 #ifdef PDCURSES

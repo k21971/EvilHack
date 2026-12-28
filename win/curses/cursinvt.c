@@ -193,6 +193,10 @@ curs_scroll_invt(WINDOW *win UNUSED)
     curses_note_resize(ch);
     curses_count_window((char *) 0);
     curses_clear_unhighlight_message_window();
+    /* the panel may be gone from its place until the screen is repaired,
+       which has to wait for the end of this */
+    if (curs_resize_key)
+        return -1;
 
     menucmd = ch;
     switch (menucmd) {
