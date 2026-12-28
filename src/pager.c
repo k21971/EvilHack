@@ -287,7 +287,8 @@ mhidden_description(
     }
 
     /* FIXME: <x,y> isn't right when looking at long worm tails */
-    if ((reg = visible_region_at(x, y)) != 0
+    if (!(isyou && hero_sealed_from_gas())
+        && (reg = visible_region_at(x, y)) != 0
         && (buflen = strlen(outbuf)) < BUFSZ - 1) {
         int r = (u.xray_range > 1) ? u.xray_range : 1;
 

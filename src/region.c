@@ -430,9 +430,7 @@ resync_regions(void)
 
     update_player_regions();
     for (mon = fmon; mon; mon = mon->nmon) {
-        /* a long worm counts as inside when any segment is, which
-           add_region() has looked at and its head's position can't tell */
-        if (DEADMONSTER(mon) || mon->wormno)
+        if (DEADMONSTER(mon))
             continue;
         /* the hero's steed is off the map but shares the hero's position;
            a monster's steed isn't affected by regions */
@@ -632,7 +630,8 @@ update_player_regions(void)
 }
 
 /*
- * Ditto for a specified monster.
+ * Ditto for a specified monster.  A long worm is inside when any of its
+ * segments is, as in add_region().
  */
 void
 update_monster_region(struct monst *mon)
@@ -640,7 +639,8 @@ update_monster_region(struct monst *mon)
     int i;
 
     for (i = 0; i < svn.n_regions; i++) {
-        if (inside_region(gr.regions[i], mon->mx, mon->my)) {
+        if (mon->wormno ? worm_in_region(mon, gr.regions[i])
+                        : inside_region(gr.regions[i], mon->mx, mon->my)) {
             if (!mon_in_region(gr.regions[i], mon))
                 add_mon_to_reg(gr.regions[i], mon);
         } else {

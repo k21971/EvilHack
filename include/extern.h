@@ -4569,6 +4569,7 @@ extern void place_worm_tail_randomly(struct monst *, coordxy, coordxy) NONNULLAR
 extern int size_wseg(struct monst *) NONNULLARG1;
 extern int count_wsegs(struct monst *) NONNULLARG1;
 extern boolean worm_known(struct monst *) NONNULLARG1;
+extern boolean worm_in_region(struct monst *, NhRegion *) NONNULLARG12;
 extern boolean worm_cross(int, int, int, int);
 extern int wseg_at(struct monst *, int, int) NO_NNARGS;
 extern void flip_worm_segs_vertical(struct monst *, int, int) NONNULLARG1;

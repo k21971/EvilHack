@@ -1941,11 +1941,11 @@ rloc_to_core(
     place_monster(mtmp, x, y); /* put monster down */
     if (blocker)
         recalc_block_point(x, y);
-    update_monster_region(mtmp);
     update_monsteed(mtmp); /* drag a monster steed along */
 
     if (mtmp->wormno) /* now put down tail */
         place_worm_tail_randomly(mtmp, x, y);
+    update_monster_region(mtmp); /* asks a worm's tail too */
 
     if (u.ustuck == mtmp) {
         if (u.uswallow) {

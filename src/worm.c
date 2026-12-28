@@ -958,6 +958,22 @@ worm_known(struct monst *worm)
     return FALSE;
 }
 
+/*  worm_in_region()
+ *  Is any segment of this worm, the head included, inside the region?
+ */
+boolean
+worm_in_region(struct monst *worm, NhRegion *reg)
+{
+    struct wseg *curr = wtails[worm->wormno];
+
+    while (curr) {
+        if (inside_region(reg, curr->wx, curr->wy))
+            return TRUE;
+        curr = curr->nseg;
+    }
+    return FALSE;
+}
+
 /* would moving from <x1,y1> to <x2,y2> involve passing between two
    consecutive segments of the same worm? */
 boolean
