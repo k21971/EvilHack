@@ -21,8 +21,16 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 435: Phase 4 six, 5 two, 6 two,
+- Open rows by phase after session 436: Phase 4 six, 5 one, 6 one,
   7 five
+- Session 436 (2026-12-28), SYMBOLS, MENUS AND A RESIZE, WORMS IN GAS:
+  what you set with SYMBOLS shows again under Enhanced1 and Enhanced2, for
+  classes of objects too (BUG-3947 to 3954); a curses menu or popup that is
+  open while the terminal changes size is laid out again, and ncurses no
+  longer reads past its lines then (3955 to 3958); a cloud knows where a
+  long worm is (3959, 3960). The Phase 5 worm row and the Phase 6 hints row
+  closed. One round of picks, one plan, two reviewers in two and three
+  passes, scripted games
 - Session 435 (2026-12-28), CURSES IN A NARROW TERMINAL: shrinking it to
   32 columns or fewer no longer crashes the game (BUG-3944). Letters that
   got lost at any size are back: one at each break of a word longer than
@@ -51086,6 +51094,16 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       file roguesymset:default below another roguesymset line doesn't
       take that set's symbols back, and leaves the Rogue level in color;
       "Default Symbols" in the menu does both. Vanilla's too.
+      (o) to (u) FIXED 2026-12-28 (session 436, BUG-3947 to 3954, eeae3b972).
+      Found beside them: object classes never took a U+ value, S_invisible
+      did nothing, boulders stayed blank after the Blank set, and with
+      ACCESSIBILITY=1 pets could be drawn as nothing. (d) to (j) are left.
+      ADDED 2026-12-28 (session 436, reviewer): (v) a plain S_rock:0 does
+      nothing for boulders, in 0.9.3 neither, though the Guidebook says that
+      it does; its U+ value works, and with S_boulder in the same list the
+      one further left wins. (w) The dormant #saveoptions code keeps one
+      entry per name, so S_boulder:0 with S_boulder:/255-0-0 would save the
+      last only.
 - [x] MED: master's themed wall and floor colors unported (minted
       2026-11-11 by the audit; master mapglyph.c). Every wall on the
       branch is gray (display.c wallcolors[] holds 5.0's defaults).
@@ -51632,6 +51650,13 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       tried on an older build). (q) At 24x24 and 20x12 with the panel the
       drop prompt is hidden and its `>>` eats the item letter: `d` Escape,
       the letter, Escape works (SEEN; part of (m)).
+      (b), (l), (n) and (p) FIXED 2026-12-28 (session 436, BUG-3955 to 3958,
+      2e6e84c38). (b) was the status line switched off by getlin() and
+      select_menu(). (l) was not only the menu: any window that started past
+      the new edge, a SIGSEGV with a guard-page malloc. Left by the ruling
+      on text prompts: the message window's own prompt loses what was typed
+      on a resize, and with a menu open the screen behind it is only
+      repaired when the prompt ends.
 - [x] Fuzzer input hook (curses_getch chokepoint) re-established.
       CLOSED 2026-12-27 (session 434, BUG-3938 and 3939, 04a3cbf92).
       The popup has its own key loop (0.9.3's way, not the don't-toggle
@@ -51817,7 +51842,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       purified." and you stay a wererat for up to 1,000 turns. The test was
       meant for the change that the timer brings. By reading here, SEEN in
       TNNT. Fix: `(purify || !monster_nearby())`.
-- [ ] LOW: long worms and gas clouds, and one line of text (minted
+- [x] LOW: long worms and gas clouds, and one line of text (minted
       2026-12-26, session 427, reviewer and tester T3; vanilla's too).
       (a) A worm is put on a cloud's list by any segment when the cloud is
       made and by its head when it moves; resync_regions() leaves worms
@@ -51827,6 +51852,10 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       fix asks every segment, once a turn. (b) Farlook at yourself inside
       a purple worm in gas says "in a cloud of poison gas", though none
       reaches you (SEEN); the stethoscope's line leaves it out.
+      CLOSED 2026-12-28 (session 436, BUG-3959 and 3960, 750f9f8f2): every
+      segment is asked, once a turn, and the line is gone. IN PLAY a worm is
+      hurt until its last segment is out, before until its head was: one of
+      eight that crosses a single square of gas is hurt on seven turns.
 - [x] LOW: other ways of being carried don't look at gas clouds (minted
       2026-12-26, session 426, reviewer; by reading; vanilla's too but
       for the drawbridge and the ball). The siblings of BUG-3889: the
@@ -52950,7 +52979,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       and Windows need no seed file. `make update` installs the seed
       only where none is there yet (the reviewer's MEDIUM). Battery
       in the sysconf row below.
-- [ ] hints reconciliation (EvilHack vs NetHack50 hardfought hints;
+- [x] hints reconciliation (EvilHack vs NetHack50 hardfought hints;
       hints/hardfought + linux-debug + linux-minimal exist in BOTH
       trees; EvilHack-only hints needing re-derive: linux-chroot,
       linux-debug.gha, clang-linux-debug; upstream hints now
@@ -52971,6 +53000,10 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       /nh500.0-hdf. linux.500 / macOS.500 builds get
       vanilla's defaults back (-g, tty only, playground / ~/nh/install).
       Keep the includes vanilla on later catch-ups.
+      CLOSED 2026-12-28 (session 436). RULED: linux-chroot,
+      linux-debug.gha and clang-linux-debug are dropped. hints/hardfought
+      does the chroot build, the CI jobs use linux-debug and linux.501, and
+      the macOS job compiles with clang.
 - [x] sysconf reconciliation (minted 2026-10-21, session 249, ruled
       with the sparkle slice). The adopted sys/unix/sysconf is the
       Hardfought vanilla server's. Session 249 restored master's
@@ -54022,6 +54055,13 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-27 | tty: a menu entry's object symbol is gone for good once the entry is selected and deselected, set_item_state() writes "-" over it (a587ccaa2) (session 434; SEEN on the branch; the same at 8e39eb155, by reading). Ours is 0.9.3's own column. Beside it, curses: menu_win_size() doesn't count the symbol of entries that can't be picked, so the longest line of the reroll menu wraps (SEEN) | fixed on the branch (9ea2ba8d6); not sent; triage pending; no patch cut |
 | 2026-12-27 | CRASH: curses, a narrow terminal with perm_invent on: curses_message_win_puts() splits a message at `width - 3`; when that is below 0 (a message window of 2 columns or fewer, so a terminal of 31 with borders) curses_str_remainder() aborts on its assert (session 434, corrected in 435: upstream's helpers run alone, 3 columns still end well there; the crash at 32 was the branch's, whose helpers had a floor the caller lacked; SEEN on the branch; the code at 8e39eb155 is the same; BUG-3944; goes with the row of 2026-11-13). Beside it in 435: below 27 columns the panel's x is negative, newwin() fails and every inventory update builds all windows again; the `#` prompt asks for a window 0 wide at 2 columns; the end of a popup too tall for the space over the map is cut off | fixed on the branch (f952de4eb); not sent; no patch cut |
 | 2026-12-28 | curses: a word longer than the line loses a letter at every break in menus, popups, the wrapped inventory panel and messages: curses_num_lines(), curses_break_str() and curses_str_remainder() skip the character at the break even when it isn't a blank (session 435; upstream's functions run alone; SEEN on the branch; the same at 8e39eb155; BUG-3945). Fix: skip a blank only, and hold the width of curses_num_lines() at 1 | fixed on the branch (f952de4eb); not sent; triage pending; no patch cut |
+| 2026-12-28 | SYMBOLS and symset lines with a U+ value for an object class go to the wrong object: glyph_find_core() compares glyph_to_obj() with the class's place in loadsyms[] (from 0, so one too low), so Enhanced2's S_amulet draws generic rings, and S_potion:U+00A1 no potion. S_boulder, S_nothing and S_unexplored are "Unknown glyph name", and S_invisible finds the monster class of that name, also with a plain character (session 436; SEEN on the branch; the same at 63e670b40, by reading; BUG-3947, 3951) | fixed on the branch (eeae3b972); not sent; triage pending; no patch cut |
+| 2026-12-28 | A plain character from SYMBOLS loses to the symset's U+ value; a bad entry in a comma list drops all to its left and the message names one of those; an entry with '=' takes a later entry's value; ROGUESYMBOLS takes a U+ value and never draws it (session 436; SEEN on the branch; the same at 63e670b40, by reading; BUG-3948 to 3950) | fixed on the branch (eeae3b972); not sent; triage pending; no patch cut |
+| 2026-12-28 | roguesymset:default (row of 2026-12-27) and symset:default after Blank keep old symbols, get_othersym() returns the old S_boulder; windmain.c loads the IBM sets over any set without a handling, a chosen one too (session 436; SEEN on the branch, Windows by reading; BUG-3953) | fixed on the branch (eeae3b972); not sent; triage pending; no patch cut |
+| 2026-12-28 | ACCESSIBILITY=1: reset_glyphmap() uses the pet override character as an index into showsyms[]; with an S_stone other than a blank and no override pets are drawn as NUL. In the dumplog a pet with an override is missing and its row moves (session 436; SEEN on the branch; the same at 63e670b40, by reading; BUG-3954) | fixed on the branch (eeae3b972); not sent; triage pending; no patch cut |
+| 2026-12-28 | CRASH class, silent with an ordinary malloc: curses, a window that starts past the edge of a terminal that has just shrunk is refreshed before the layout is redone, and wnoutrefresh() reads past the screen line. perm_invent on 132 columns, `n20` half typed, shrink to 76 (session 436; SEEN on the branch as SIGSEGV with a guard-page malloc; the same calls at 63e670b40, by reading; BUG-3958). Fix: move such windows when KEY_RESIZE is read | fixed on the branch (2e6e84c38); not sent; triage pending; no patch cut |
+| 2026-12-28 | curses: a menu or popup that is open during a resize closes or stays laid out for the old size over the start-up text; a y/n popup beside the inventory panel in a narrow terminal loses its choices (session 436; SEEN on the branch; the same at 63e670b40, by reading; BUG-3955, 3956) | fixed on the branch (2e6e84c38); not sent; triage pending; no patch cut |
+| 2026-12-28 | Gas clouds and long worms: membership follows the head only, so after a cut the wrong half is hurt, and a tail that has left goes on being hurt (session 436; SEEN on the branch; the same at 63e670b40, by reading; BUG-3959). Fix: ask every segment once a turn | fixed on the branch (750f9f8f2); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -54851,6 +54891,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-27 | The fuzzer on 1.0.0 (session 434, "what's left to do with all phases?", then "yes please" to the fuzzer; AskUserQuestion x1 with three questions; one plan, approved with the test games). (0) START: tree clean and pushed at 72478964f, CI green on all ten, installed binary d27e422c, var/save empty, upstream 8e39eb155 (held), GitHub #186 only. (1) RULED, the first two as recommended: the script runs 1.0.0 ONLY, same name (not taken: both with a switch); the sanitizer build in ITS OWN DIRECTORY (not taken: in place of evilhack50dir; not now); the fuzzer flag MAY be set in gdb for one prompt at a time in a scratch game (not taken: only in the maintainer's run). The maintainer pointed to fuzz-tnnt.sh. (2) IN THE PLAN, approved as written: 0.9.3's own key loop for the popup, not popup_dialog on the don't-toggle list; the egg crash of TNNT's V7 beside it; TNNT's stop at the first error; V6 as a row. (3) REVIEW: FAIL, then PASS. The plan's egg fix (TNNT's) moved the crash one call on; the trap kit was its sibling. (4) SESSION CALLS, reported: detect_leaks=0; the count in the window after an unseen partial hatch; forging and the PDCurses keypad on record only. (5) TESTS: three batteries, 30 legs; no FAIL in the game, two in the script's log (the ASan label could never fire, UBSan's message was missing), fixed and shown again on four planted faults. The script was not run. Installed at d9c117527: 3a815988 in evilhack50dir, the sanitizer build in evilhack50asan. LESSONS: in the archive. BUG-3938 to 3941; 04a3cbf92, af7e35cd1, d9c117527. | maintainer (1, the plan); session, reported (rest) |
 | 2026-12-27 | The lycanthropy cure and 0.9.3's object symbols (session 434, second part; AskUserQuestion x2 with four questions, three as recommended; one plan, approved with the test games). (1) RULED: a cure turns you back at once, hostile or not. (2) RULED: the symbols come back in menus AND in curses' permanent inventory (not taken: one of them, neither); a plain menu_objsyms in an rc means headings only, as in 5.0 (AGAINST the recommendation, headings and items as on 0.9.3); tty has 0.9.3's own column (not taken: 5.0's, repaired); `!menu_objsyms` and `!use_menu_glyphs` turn off everything, as in 5.0 (not taken: only their own part). (3) IN THE PLAN: a were's form without lycanthropy ends when its time is up. (4) SESSION CALL, reported: `+` as tty's mark everywhere, 0.9.3's (5.0 has `*` on a fresh page). BUG-3942 to 3944; 7313ea032, 9ea2ba8d6. | maintainer (1, 2, the plan); session, reported (4) |
 | 2026-12-28 | curses in a narrow terminal, and lost letters (Phase 4 session 435, "resume phase 4"; one plan, approved with the test games; AskUserQuestion x2 with one question each, both as recommended). (0) START: tree clean and pushed at 88e591979, CI green on all ten, upstream 8e39eb155 (held), GitHub #186 only. (1) IN THE PLAN: no crash at any size, no letter lost in a long word; the layout stays 0.9.3's (the panel isn't hidden in a narrow terminal). (2) RULED, against the plan's own text: a popup too big for the terminal is cut without impossible(), as the map was on 2026-11-22 (not taken: keep the report with a note). (3) RULED: a message line breaks one column earlier, so " >>" never covers a letter (not taken: ">>" without its blank on a full line, vanilla's look; a LOW row). (4) SESSION CALLS, reported: the `#` prompt's window and the popups' place are fixed in the same commit, as siblings. BUG-3944 to 3946; f952de4eb. | maintainer (the plan, 2, 3); session, reported (4) |
+| 2026-12-28 | Symbols, curses menus and a resize, long worms in gas (Phase 4 session 436, "resume phase 4"; AskUserQuestion x1 with two questions; one plan, approved with the test games). (0) START: tree clean and pushed at 10aaf6cbf, CI green on all ten, upstream 54f43b1d4 (held; the two new ones name the sysconf file in an error message), GitHub #186 only. (1) THE PICK, all three as offered: the symbol notes (recommended), the narrow curses popups, long worms in gas clouds; not taken: the walkthrough of the special levels (Phase 7). (2) RULED: linux-chroot, linux-debug.gha and clang-linux-debug are dropped (not taken: port the clang one; port all three). (3) IN THE PLAN: ROGUESYMBOLS with a U+ value is an error at the start; a statue takes a class symbol but not a class color; a worm is hurt until its last segment is out of the cloud, which is longer than on 0.9.3; a popup is 40 columns wide or as wide as the terminal. (4) SESSION CALLS, reported: S_invisible, the blank boulder, the accessibility overrides and the dumps, windmain.c's IBM sets, and ncurses' read past its lines are fixed with it, as siblings; the message window's own prompt keeps its ruling. BUG-3947 to 3960; eeae3b972, 2e6e84c38, 750f9f8f2. | maintainer (1, 2, the plan); session, reported (4) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
