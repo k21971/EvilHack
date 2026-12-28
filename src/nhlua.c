@@ -703,6 +703,7 @@ nhl_getlin(lua_State *L)
         const char *prompt = luaL_checkstring(L, 1);
         char buf[BUFSZ];
 
+        buf[0] = '\0'; /* for EDIT_GETLIN */
         getlin(prompt, buf);
         lua_pushstring(L, buf);
         return 1;

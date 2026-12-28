@@ -7,7 +7,9 @@
 #include "hack.h"
 #include "wincurs.h"
 #include "cursmisc.h"
+#include "cursinit.h"
 #include "cursinvt.h"
+#include "curswins.h"
 
 static void curs_invt_updated(WINDOW *);
 static unsigned pi_article_skip(const char *);
@@ -83,8 +85,8 @@ curs_update_invt(int arg)
     /* Check if the inventory window is enabled in first place */
     if (!win) {
         /* It's not. Re-initialize the main windows if the
-           option was enabled. */
-        if (iflags.perm_invent) {
+           option was enabled, unless the terminal is too narrow for it. */
+        if (iflags.perm_invent && curses_inv_fits()) {
             /* [core_]status_initialize, curses_create_main_windows,
                curses_last_messages, [core_]doredraw; doredraw will
                call (*update_inventory) [curses_update_inventory] which
@@ -92,6 +94,8 @@ curs_update_invt(int arg)
             curs_reset_windows(TRUE, FALSE);
             /* if the window can't be created, the recursion ends in docrt(),
                which does nothing when it is called from itself */
+        } else if (iflags.perm_invent && arg) {
+            pline("This screen has no room for the persistent inventory.");
         }
         return;
     }
@@ -143,7 +147,7 @@ curs_invt_updated(WINDOW *win)
     curs_show_invt(win);
 
     if (curses_window_has_border(INV_WIN))
-        box(win, 0, 0);
+        curses_box(win);
 
     wnoutrefresh(win);
 }

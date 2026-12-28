@@ -61,8 +61,11 @@ static void unscroll_window(winid wid);
 static void directional_scroll(winid wid, int nlines);
 static void mesg_add_line(const char *mline);
 static nhprev_mesg *get_msg_line(boolean reverse, int mindex);
+static void draw_typed_line(WINDOW *win, int row, const char *text);
+static void draw_top_line(WINDOW *win, const char *text, const char *next);
 #ifdef USE_CURSES_PUTMIXED
 static int curscolor(int nhcolor, boolean *boldon);
+static void mesg_symbol(char *buf, size_t bufsz);
 #endif
 
 static int turn_lines = 0;
@@ -130,7 +133,8 @@ curses_message_win_puts(const char *message, boolean recursed)
     if (my < border_space)
         my = border_space;
 
-    if (strcmp(message, "#") == 0) {    /* Extended command or Count: */
+    /* Extended command or Count:, not the last piece of a long message */
+    if (!recursed && strcmp(message, "#") == 0) {
         if ((strcmp(gt.toplines, "#") != 0)
             /* Bottom of message window */
             && (my >= (height - 1 + border_space)) && (height != 1)) {
@@ -143,9 +147,17 @@ curses_message_win_puts(const char *message, boolean recursed)
     }
 
     if (!recursed) {
+        char symbuf[10];
+
+        symbuf[0] = '\0';
+#ifdef USE_CURSES_PUTMIXED
+        /* it is in front of the message when that is shown again, too */
+        if (mesg_mixed)
+            mesg_symbol(symbuf, sizeof symbuf);
+#endif
         /* gt.toplines[TBUFSZ] is followed by gt.thrownobj; truncate */
-        Snprintf(gt.toplines, sizeof gt.toplines, "%s", message);
-        mesg_add_line(message);
+        Snprintf(gt.toplines, sizeof gt.toplines, "%s%s", symbuf, message);
+        mesg_add_line(gt.toplines);
     }
 
     /* -4: room for trailing " >> " (in case More>> is needed), see
@@ -165,6 +177,7 @@ curses_message_win_puts(const char *message, boolean recursed)
         attr_t leadin_attr;
 
         leadin_color = curscolor(glyphinfo_color(&mesg_gi), &adjustbold);
+        leadin_color = curses_window_pair(win, leadin_color);
         leadin_attr = (bold || adjustbold) ? A_BOLD : A_NORMAL;
         /*
          * curses_putmixed() skipped past the \GNNNNNNNN encoding
@@ -320,7 +333,36 @@ curscolor(int nhcolor, boolean *boldon)
     }
     return curses_color;
 }
+
+/* the symbol in front of a message, as text */
+static void
+mesg_symbol(char *buf, size_t bufsz)
+{
+    int ch = (int) (uchar) mesg_gi.ttychar, symidx = mesg_gi.gm.sym.symidx;
+#ifdef ENHANCED_SYMBOLS
+    int uval = 0;
+
+    if ((windowprocs.wincap2 & WC2_U_UTF8STR) && SYMHANDLING(H_UTF8)
+        && mesg_gi.gm.u)
+        uval = (int) mesg_gi.gm.u->utf32ch;
+#ifdef CURSES_UNICODE
+    else if (SYMHANDLING(H_IBM))
+        uval = curses_cp437_to_unicode(ch);
 #endif
+    /* only where the text can have such characters */
+    if (uval >= 0x80 && MB_CUR_MAX > 1
+        && unicodeval_to_utf8str(uval, (uint8 *) buf, bufsz))
+        return;
+#else
+    nhUse(bufsz);
+#endif /* ENHANCED_SYMBOLS */
+    /* a line drawing character is nothing without its attribute */
+    if (ch >= 0x80)
+        ch = (symidx >= 0 && symidx < MAXPCHARS) ? defsyms[symidx].sym : ' ';
+    buf[0] = (char) ch;
+    buf[1] = '\0';
+}
+#endif /* USE_CURSES_PUTMIXED */
 
 void
 curses_got_input(void)
@@ -351,15 +393,23 @@ curses_block(
     static int prev_x = -1, prev_y = -1, blink = 0;
     int height, width, moreattr, oldcrsr, ret = 0,
         brdroffset = curses_window_has_border(MESSAGE_WIN) ? 1 : 0,
-        morewidth = (iflags.msg_is_alert ? 6 : 3); /* 3/6 for ">>" / "<TAB>" */
+        morewidth;
+    const char *moretext = iflags.msg_is_alert ? " <TAB>" : " >>";
     WINDOW *win = curses_get_nhwin(MESSAGE_WIN);
 
+    morewidth = (int) strlen(moretext);
     curses_get_window_size(MESSAGE_WIN, &height, &width);
     if (mx - brdroffset > width - morewidth - 1) {
-        if (my - brdroffset < height - 1)
+        if (my - brdroffset < height - 1) {
             ++my, mx = brdroffset;
-        else
+        } else if (iflags.msg_is_alert) {
+            /* curses_message_win_puts() leaves four columns */
+            moretext = " TAB";
+            morewidth = (int) strlen(moretext);
+            mx = min(mx, max(width - morewidth, 0) + brdroffset);
+        } else {
             mx = max(width - morewidth - 1, 0) + brdroffset;
+        }
     }
     /* if ">>" (--More--) is being rendered at the same spot as before,
        toggle attributes so that the first '>' starts blinking if it wasn't
@@ -371,16 +421,17 @@ curses_block(
         blink = 0;
     }
     moreattr = !iflags.wc2_guicolor ? (int) A_REVERSE : NONE;
-    curses_toggle_color_attr(win, MORECOLOR, moreattr, ON);
     curses_set_wid_colors(MESSAGE_WIN, NULL);
+    curses_toggle_color_attr(win, MORECOLOR, moreattr, ON);
     if (blink) {
         wattron(win, A_BLINK);
-        mvwprintw(win, my, mx, (iflags.msg_is_alert ? " <TAB" : " >")), mx += morewidth - 1;
+        mvwprintw(win, my, mx, "%.*s", morewidth - 1, moretext);
         wattroff(win, A_BLINK);
-        waddstr(win, ">"), mx += 1;
+        waddstr(win, &moretext[morewidth - 1]);
     } else {
-        mvwprintw(win, my, mx, (iflags.msg_is_alert ? " <TAB>" : " >>")), mx += morewidth;
+        mvwprintw(win, my, mx, "%s", moretext);
     }
+    mx += morewidth;
     curses_toggle_color_attr(win, MORECOLOR, moreattr, OFF);
     curses_set_wid_colors(MESSAGE_WIN, NULL);
     if (iflags.msg_is_alert) {
@@ -458,8 +509,8 @@ curses_clear_unhighlight_message_window(void)
     } else {
         mx = mw + brdroffset; /* Force new line on new turn */
 
-        for (ry = brdroffset; ry < mh; ry++) {
-            for (rx = brdroffset; rx < mw; rx++) {
+        for (ry = brdroffset; ry < mh + brdroffset; ry++) {
+            for (rx = brdroffset; rx < mw + brdroffset; rx++) {
 #ifdef CURSES_WIDE_PAIRS
                 /* PAIR_NUMBER() of a chtype is truncated to 8 bits */
                 cchar_t cc;
@@ -480,9 +531,8 @@ curses_clear_unhighlight_message_window(void)
                 mvwchgat(win, ry, rx, 1, attrs & A_ALTCHARSET, pair, NULL);
             }
         }
-
-        wnoutrefresh(win);
     }
+    wnoutrefresh(win);
     wmove(win, my, mx);
 }
 
@@ -525,11 +575,15 @@ curses_last_messages(void)
         if (mesg && mesg->str && *mesg->str)
             curses_message_win_puts(mesg->str, TRUE);
     }
-    curses_message_win_puts(gt.toplines, TRUE);
+    /* the latest one, unless that is the prompt for a command */
+    if (strcmp(gt.toplines, "#") != 0)
+        curses_message_win_puts(gt.toplines, TRUE);
+    else if ((mesg = get_msg_line(TRUE, 0)) != 0 && *mesg->str)
+        curses_message_win_puts(mesg->str, TRUE);
     --last_messages;
 
     if (border)
-        box(win, 0, 0);
+        curses_box(win);
     wrefresh(win);
 }
 
@@ -696,7 +750,7 @@ curses_count_window(const char *count_text)
        but not for dolook's autodescribe when it refers to a named monster */
     if (!countwin)
         countwin = newwin(1, messagew, winy, winx);
-    curses_set_wid_colors(MESSAGE_WIN, NULL);
+    curses_set_wid_colors(MESSAGE_WIN, countwin);
     werase(countwin);
 
     mvwprintw(countwin, 0, 0, "%s", count_text);
@@ -707,6 +761,40 @@ curses_count_window(const char *count_text)
     }
 }
 
+/* Draw the line that is being typed, with the cursor behind it; as a whole,
+   not each byte as it arrives, because a UTF-8 character can have several */
+static void
+draw_typed_line(WINDOW *win, int row, const char *text)
+{
+    int height, width, endx,
+        startx = curses_window_has_border(MESSAGE_WIN) ? 1 : 0;
+
+    curses_get_window_size(MESSAGE_WIN, &height, &width);
+    nhUse(height);
+    endx = startx + width;
+    /* the blank takes up the first bytes of a character that curses still
+       waits to complete */
+    mvwaddch(win, row, startx, ' ');
+    mvwaddstr(win, row, startx, text);
+    mx = getcurx(win);
+    if (mx < endx)
+        mvwprintw(win, row, mx, "%*s", endx - mx, "");
+    wmove(win, row, mx);
+}
+
+/* the window has been scrolled back and has room at its top for the line of
+   the typed text that starts at 'text'; the one below it starts at 'next' */
+static void
+draw_top_line(WINDOW *win, const char *text, const char *next)
+{
+    int startx = curses_window_has_border(MESSAGE_WIN) ? 1 : 0,
+        len = (int) (next - text);
+
+    if (len > 0 && text[len - 1] == ' ')
+        --len;
+    mvwprintw(win, startx, startx, "%.*s", len, text);
+}
+
 /* Gets a "line" (buffer) of input. */
 void
 curses_message_win_getline(const char *prompt, char *answer, int buffer)
@@ -714,14 +802,12 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
     int height, width; /* of window */
     char *tmpbuf, *p_answer; /* combined prompt + answer */
     int nlines, maxlines, i; /* prompt + answer */
-    int promptline;
-    int promptx;
     char **linestarts; /* pointers to start of each line */
     char *tmpstr; /* for free() */
-    int maxy, maxx; /* linewrap / scroll */
+    int maxy; /* scroll */
     int ch;
     int border_space = 0;
-    int ltmp, len; /* of answer string */
+    int len; /* of answer string */
     boolean border = curses_window_has_border(MESSAGE_WIN);
     WINDOW *win = curses_get_nhwin(MESSAGE_WIN);
 
@@ -742,7 +828,6 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
             my = 1;
     }
     maxy = height - 1 + border_space;
-    maxx = width - 1 + border_space;
 
     /* +2? buffer already includes room for terminator; +1: "prompt answer" */
     tmpbuf = (char *) alloc((unsigned) ((int) strlen(prompt) + buffer + 2));
@@ -761,7 +846,8 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
     len = 0;
     *answer = '\0';
 #endif
-    nlines = curses_num_lines(tmpbuf, width);
+    /* -1: the last column is for the cursor */
+    nlines = curses_num_lines(tmpbuf, width - 1);
     maxlines += nlines * 2;
     /* in a very narrow window each character can end up on its own line */
     if (maxlines < (int) strlen(prompt) + buffer + 2)
@@ -786,69 +872,41 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
             linestarts[i + 1]++;
         mvwaddstr(win, my, mx, tmpstr);
         free(tmpstr);
-        if (++my >= maxy) {
+        if (++my > maxy) {
             scroll_window(MESSAGE_WIN);
             my--;
         }
     }
-    promptline = nlines - 1;
-    mvwaddstr(win, my, mx, linestarts[promptline]);
-    ltmp = (int) strlen(linestarts[promptline]);
-    mx = promptx = ltmp + border_space;
-#ifdef EDIT_GETLIN
-    if (len <= ltmp) {
-        /* preloaded answer fits on same line as [last line of] prompt */
-        promptx -= len;
-    } else {
-        int ltmp2 = len;
-
-        /* preloaded answer spans lines so will be trickier to erase
-           if that is called for; find where the end of the prompt will
-           be without the answer appended */
-        while (ltmp2 > 0) {
-            if ((ltmp2 -= ltmp) < 0) {
-                ltmp = -ltmp2;
-                break;
-            }
-            promptline -= 1;
-            ltmp = linestarts[promptline + 1] - linestarts[promptline];
-        }
-        promptx = ltmp + border_space;
-    }
-#endif
 
     while (1) {
-        mx = (int) strlen(linestarts[nlines - 1]) + border_space;
-        if (mx > maxx) {
+        while ((int) strlen(linestarts[nlines - 1]) > width - 1) {
             if (nlines < maxlines) {
                 tmpstr = curses_break_str(linestarts[nlines - 1],
                                           width - 1, 1);
-                mx = (int) strlen(tmpstr) + border_space;
-                mvwprintw(win, my, mx, "%*c", maxx - mx + 1, ' ');
+                draw_typed_line(win, my, tmpstr);
                 if (++my > maxy) {
                     scroll_window(MESSAGE_WIN);
                     my--;
                 }
-                mx = border_space;
                 linestarts[nlines] = linestarts[nlines - 1]
                                     + (int) strlen(tmpstr);
                 if (*linestarts[nlines] == ' ')
                     linestarts[nlines]++;
-                mvwaddstr(win, my, mx, linestarts[nlines]);
-                mx = (int) strlen(linestarts[nlines]) + border_space;
                 nlines++;
                 free(tmpstr);
+            } else if (len > 0) {
+                len = curses_erase_char(p_answer);
             } else {
-                p_answer[--len] = '\0';
-                mvwaddch(win, my, --mx, ' ');
+                break;
             }
         }
-        wmove(win, my, mx);
+        draw_typed_line(win, my, linestarts[nlines - 1]);
         curs_set(1);
         wrefresh(win);
         curses_got_input(); /* despite its name, before rather than after... */
 #ifdef PDCURSES
         ch = wgetch(win);
+        curses_note_resize(ch);
 #else
         ch = curses_read_text_char();
 #endif
@@ -877,22 +935,18 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
                 goto alldone;
             }
             /* otherwise, discard current input and start over;
-               first need to blank it from the screen */
-            while (nlines - 1 > promptline) {
+               first need to blank it from the screen, back to the line
+               that has the end of the prompt */
+            while (nlines > 1 && linestarts[nlines - 1] >= p_answer) {
                 if (nlines-- > height) {
                     unscroll_window(MESSAGE_WIN);
-                    tmpstr = curses_break_str(linestarts[nlines - height],
-                                              width - 1, 1);
-                    mvwaddstr(win, border_space, border_space, tmpstr);
-                    free(tmpstr);
+                    if (height > 1)
+                        draw_top_line(win, linestarts[nlines - height],
+                                      linestarts[nlines - height + 1]);
                 } else {
-                    mx = border_space;
-                    mvwprintw(win, my, mx, "%*c", maxx - mx, ' ');
-                    my--;
+                    draw_typed_line(win, my--, "");
                 }
             }
-            mx = promptx;
-            mvwprintw(win, my, mx, "%*c", maxx - mx, ' ');
             *p_answer = '\0';
             len = 0;
             break;
@@ -922,26 +976,20 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
         case KEY_DC: /* delete-character */
         case '\b': /* ^H (Backspace: '\010') */
         case KEY_BACKSPACE:
-            if (len < 1) {
-                len = 1;
-                mx = promptx;
-            }
-            p_answer[--len] = '\0';
-            mvwaddch(win, my, --mx, ' ');
+            if (!len)
+                break;
+            len = curses_erase_char(p_answer);
             /* try to unwrap back to the previous line if there is one */
             if (nlines > 1 && (int) strlen(linestarts[nlines - 2]) < width) {
-                mvwaddstr(win, my - 1, border_space, linestarts[nlines - 2]);
                 if (nlines-- > height) {
                     unscroll_window(MESSAGE_WIN);
-                    tmpstr = curses_break_str(linestarts[nlines - height],
-                                              width - 1, 1);
-                    mvwaddstr(win, border_space, border_space, tmpstr);
-                    free(tmpstr);
+                    if (height > 1)
+                        draw_top_line(win, linestarts[nlines - height],
+                                      linestarts[nlines - height + 1]);
                 } else {
                     /* clean up the leftovers on the next line,
                        if we didn't scroll it away */
-                    mvwprintw(win, my--, border_space, "%*c",
-                              (int) strlen(linestarts[nlines]), ' ');
+                    draw_typed_line(win, my--, "");
                 }
             }
             break;
@@ -951,12 +999,10 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
                would otherwise be truncated into an unrelated byte */
             if (ch < ' ' || ch > 0xff)
                 break;
-            p_answer[len++] = ch;
-            if (len >= buffer)
-                len = buffer - 1;
-            else
-                mvwaddch(win, my, mx, ch);
-            p_answer[len] = '\0';
+            if (len < buffer - 1) {
+                p_answer[len++] = (char) ch;
+                p_answer[len] = '\0';
+            }
         }
     }
 
@@ -1011,7 +1057,7 @@ directional_scroll(winid wid, int nlines)
         mx = border ? 1 : 0;
     }
     if (border) {
-        box(win, 0, 0);
+        curses_box(win);
     }
     wrefresh(win);
 }

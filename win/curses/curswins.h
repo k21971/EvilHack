@@ -19,6 +19,8 @@ WINDOW *curses_create_window(int wid, int width, int height, orient orientation)
 
 int curses_win_clr_inited(int wid);
 void curses_set_wid_colors(int wid, WINDOW *win);
+int curses_window_pair(WINDOW *win, int colorpair);
+void curses_box(WINDOW *win);
 void curses_destroy_win(WINDOW * win);
 void curses_refresh_nethack_windows(void);
 void curses_park_windows(void);

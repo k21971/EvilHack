@@ -8,6 +8,7 @@
 #include "wincurs.h"
 #include "cursmisc.h"
 #include "cursstat.h"
+#include "curswins.h"
 
 /* Status window functions for curses interface */
 
@@ -256,7 +257,7 @@ draw_status(void)
         draw_vertical(border);
 
     if (border)
-        box(win, 0, 0);
+        curses_box(win);
     wnoutrefresh(win);
 }
 

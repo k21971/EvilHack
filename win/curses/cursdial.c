@@ -174,6 +174,10 @@ line_popup(
                      max(min(prompt_width, winw - 2), 1),
                      min(winy + 1, term_rows - 1),
                      min(winx + 1, term_cols - 1));
+    curses_set_wid_colors(TEXT_WIN, *askwin);
+#ifdef PDCURSES
+    keypad(*askwin, TRUE); /* or neither Delete nor a resize arrives */
+#endif
 
     for (count = 0; count < prompt_height; count++) {
         tmpstr = curses_break_str(prompt, maxwidth, count + 1);
@@ -191,7 +195,7 @@ line_popup(
 }
 
 /* Get a line of text from the player, such as asking for a character name
-   or a wish.  Note: EDIT_GETLIN not supported for popup prompting. */
+   or a wish. */
 
 void
 curses_line_input_dialog(
@@ -224,6 +228,11 @@ curses_line_input_dialog(
        curses_getch() hands out and without noticing a lost terminal */
     trylim = 10;
     input[0] = '\0';
+#ifdef EDIT_GETLIN
+    /* what the caller has put there is offered for editing */
+    (void) strncat(input, answer, buffer - 1);
+    len = (int) strlen(input);
+#endif
     while (1) {
         /* show the answer as a whole, not each byte as it is typed: a
            UTF-8 character can have several; curses wraps a long one.
@@ -278,8 +287,7 @@ curses_line_input_dialog(
         } else if (ch == '\b' || ch == '\177' || ch == KEY_BACKSPACE
                    || ch == KEY_DC
                    || (erase_char && ch == (int) (uchar) erase_char)) {
-            if (len > 0)
-                input[--len] = '\0';
+            len = curses_erase_char(input);
         } else if (ch >= ' ' && ch <= 0xff && len < buffer - 1) {
             /* plain bytes only, no control characters or KEY_xxx codes */
             input[len++] = (char) ch;
@@ -594,6 +602,7 @@ curses_ext_cmd(void)
         getmaxyx(extwin2, h, w);
         /* a width of 0 would mean up to the edge of the screen */
         extwin = newwin(1, max(w - 2, 1), y0 + 1, x0 + 1);
+        curses_set_wid_colors(TEXT_WIN, extwin);
         if (w - 4 < maxlen)
             maxlen = w - 4;
         nhUse(h); /* needed only to give getmaxyx three arguments */
@@ -608,6 +617,7 @@ curses_ext_cmd(void)
 
         winy += messageh - 1;
         extwin = newwin(1, max(messagew - 2, 1), winy, winx);
+        curses_set_wid_colors(MESSAGE_WIN, extwin);
         if (messagew - 4 < maxlen)
             maxlen = messagew - 4;
         custompline(OVERRIDE_MSGTYPE, "#");
@@ -1637,7 +1647,7 @@ menu_display_page(
     }
     if (curses_win_clr_inited(MENU_WIN) < 1)
         curses_toggle_color_attr(win, DIALOG_BORDER_COLOR, NONE, ON);
-    box(win, 0, 0);
+    curses_box(win);
     if (curses_win_clr_inited(MENU_WIN) < 1)
         curses_toggle_color_attr(win, DIALOG_BORDER_COLOR, NONE, OFF);
     wrefresh(win);
@@ -2012,9 +2022,11 @@ menu_get_selections(nhmenu *menu, int how)
         menu_item_ptr = menu->entries;
         while (menu_item_ptr != NULL) {
             if (menu_item_ptr->identifier.a_void != NULL) {
+                /* a letter that is on the page goes for that entry only, in
+                   case another page has the same one */
                 if ((curletter == menu_item_ptr->accelerator
                      && (curpage == menu_item_ptr->page_num
-                         || !menu->reuse_accels))
+                         || (!menu->reuse_accels && !selectors[curletter])))
                     || (menu_item_ptr->group_accel
                         && curletter == menu_item_ptr->group_accel)) {
                     if (curpage != menu_item_ptr->page_num) {

@@ -94,6 +94,34 @@ set_window_position(int *winx, int *winy, int *winw, int *winh,
     }
 }
 
+/* does the main windows' frame get drawn? */
+static boolean
+main_borders(void)
+{
+    switch (iflags.wc2_windowborders) {
+    case 1: /* On */
+    case 3: /* On, but not for perm_invent */
+        return TRUE;
+    case 2: /* Auto */
+    case 4: /* Auto, but not for perm_invent */
+        return (term_cols >= 80 + 2 && term_rows >= 24 + 2);
+    default: /* Off */
+        break;
+    }
+    return FALSE;
+}
+
+/* is the terminal wide enough for the persistent inventory?  That takes up
+   25 columns; a prompt or ">>" in what it leaves for the messages can't be
+   read when that is much less */
+boolean
+curses_inv_fits(void)
+{
+    int border_space = main_borders() ? 2 : 0;
+
+    return (term_cols - (25 + border_space) - border_space >= 25);
+}
+
 /* Create the "main" nonvolatile windows used by nethack */
 void
 curses_create_main_windows(void)
@@ -103,30 +131,10 @@ curses_create_main_windows(void)
     int status_orientation = 0;
     int border_space = 0;
     int hspace = term_cols - 80;
-    boolean borders = FALSE, noperminv_borders = FALSE;
-
-    switch (iflags.wc2_windowborders) {
-    default:
-    case 0:                     /* Off */
-        borders = FALSE;
-        break;
-
-    case 3:
-        noperminv_borders = TRUE;
-        FALLTHROUGH;
-        /*FALLTHRU*/
-    case 1:                     /* On */
-        borders = TRUE;
-        break;
-
-    case 4:
-        noperminv_borders = TRUE;
-        FALLTHROUGH;
-        /*FALLTHRU*/
-    case 2:                     /* Auto */
-        borders = (term_cols >= 80 + 2 && term_rows >= 24 + 2);
-        break;
-    }
+    boolean borders = main_borders(),
+            noperminv_borders = (iflags.wc2_windowborders == 3
+                                 || iflags.wc2_windowborders == 4),
+            show_inv = (iflags.perm_invent && curses_inv_fits());
 
     if (borders) {
         border_space = 2;
@@ -219,7 +227,7 @@ curses_create_main_windows(void)
                                 &map_x, &map_y, &map_width, &map_height,
                                 border_space, 20, 26);
 
-        if (iflags.perm_invent) {
+        if (show_inv) {
             /* Take up all width unless msgbar is also vertical. */
             int width = msg_vertical ? 25 : -25;
 
@@ -276,7 +284,7 @@ curses_create_main_windows(void)
         curses_add_nhwin(MESSAGE_WIN, message_height, message_width, message_y,
                          message_x, message_orientation, borders);
 
-        if (iflags.perm_invent)
+        if (show_inv)
             curses_add_nhwin(INV_WIN, inv_height, inv_width, inv_y, inv_x,
                              ALIGN_RIGHT,
                              /* suppress perm_invent borders, part II */
@@ -371,12 +379,18 @@ curses_init_pair(int fg, int bg)
     if (pairs_used < COLOR_PAIRS - 1
         && nh_init_pair(pairs_used + 1, fg, bg) == OK)
         return ++pairs_used;
+    /* a terminal with 8 colors has no pairs left; the map's, made by
+       curses_init_nhcolors(), have all combinations except those with a
+       black background */
+    if (has_colors() && iflags.colorcount == 8
+        && fg >= 0 && fg < 8 && bg != 0 && bg < 8)
+        return 8 * max(bg, 0) + fg + 1;
     return 0;
 }
 
-/* Initialize curses colors to colors used by NetHack */
-void
-curses_init_nhcolors(void)
+/* the curses color that a NetHack color is drawn in */
+int
+curses_nhcolor_fg(int nhclr)
 {
     /* COLOR_foo + 8 means COLOR | A_BOLD when COLORS < 16 */
     /* otherwise assume the terminal has least 16 different colors */
@@ -387,6 +401,18 @@ curses_init_nhcolors(void)
         -1, COLOR_RED + 8, COLOR_GREEN + 8, COLOR_YELLOW + 8,
         COLOR_BLUE + 8, COLOR_MAGENTA + 8, COLOR_CYAN + 8, COLOR_WHITE + 8
     };
+
+#ifdef USE_DARKGRAY
+    if (nhclr == CLR_BLACK && COLORS >= 16 && iflags.wc2_darkgray)
+        return COLOR_BLACK + 8;
+#endif
+    return (nhclr < 16) ? basic_fg_clr[nhclr] : nhclr;
+}
+
+/* Initialize curses colors to colors used by NetHack */
+void
+curses_init_nhcolors(void)
+{
     static const int bg_clr[CURSES_NUM_BACKGROUND_COLORS] = {
         -1, COLOR_RED, COLOR_GREEN, COLOR_YELLOW,
         COLOR_BLUE, COLOR_MAGENTA, COLOR_CYAN, COLOR_WHITE
@@ -404,7 +430,8 @@ curses_init_nhcolors(void)
 
     for (nhclr = CLR_BLACK; nhclr < maxc; nhclr++) {
         for (bg = 0; bg < CURSES_NUM_BACKGROUND_COLORS; bg++) {
-            int fg_color = (nhclr < 16) ? basic_fg_clr[nhclr] : nhclr;
+            int fg_color = (nhclr == CLR_BLACK) ? COLOR_BLACK
+                                                : curses_nhcolor_fg(nhclr);
             nh_init_pair((maxc * bg) + nhclr + 1, fg_color, bg_clr[bg]);
         }
     }

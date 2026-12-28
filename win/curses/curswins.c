@@ -167,7 +167,7 @@ curses_create_window(int wid, int width, int height, orient orientation)
 
     if (nhwins[wid].clr_inited < 1)
         curses_toggle_color_attr(win, DIALOG_BORDER_COLOR, NONE, ON);
-    box(win, 0, 0);
+    curses_box(win);
     if (nhwins[wid].clr_inited < 1)
         curses_toggle_color_attr(win, DIALOG_BORDER_COLOR, NONE, OFF);
     return win;
@@ -214,6 +214,48 @@ curses_set_wid_colors(int wid, WINDOW *win)
         wbkgd(w, COLOR_PAIR(nhwins[wid].colorpair));
 #endif
     }
+}
+
+/* the color pair to draw with in a window when 'colorpair' is wanted, which
+   goes with the terminal's own background: 'windowcolors' can have given the
+   window another one */
+int
+curses_window_pair(WINDOW *win, int colorpair)
+{
+    static short pairs[NHWIN_MAX][CLR_EXT_MAX]; /* those made so far */
+    int wid, clr = colorpair - 1;
+    short bkgd;
+
+    /* a color that comes with a background of its own keeps that */
+    if (win == mapwin || clr < 0 || clr >= (int) iflags.colorcount
+        || clr >= CLR_EXT_MAX || (bkgd = curses_background_pair(win)) == 0)
+        return colorpair;
+
+    for (wid = 0; wid < NHWIN_MAX; wid++)
+        if (nhwins[wid].clr_inited > 0 && nhwins[wid].colorpair == bkgd)
+            break;
+    if (wid == NHWIN_MAX || nhwins[wid].bg < 0)
+        return colorpair;
+    /* it couldn't be seen */
+    if (curses_nhcolor_fg(clr) == nhwins[wid].bg)
+        return bkgd;
+
+    if (!pairs[wid][clr])
+        pairs[wid][clr] = (short) curses_init_pair(curses_nhcolor_fg(clr),
+                                                   nhwins[wid].bg);
+    return pairs[wid][clr] ? pairs[wid][clr] : colorpair;
+}
+
+/* draw the border of a window in the window's color; box() has room for 8 bits
+   of a pair number only */
+void
+curses_box(WINDOW *win)
+{
+#ifdef CURSES_WIDE_PAIRS
+    (void) box_set(win, (const cchar_t *) 0, (const cchar_t *) 0);
+#else
+    (void) box(win, 0, 0);
+#endif
 }
 
 /* Erase and delete curses window, and refresh standard windows */
@@ -441,9 +483,9 @@ curses_add_nhwin(
     nhwins[wid].x = x;
     nhwins[wid].y = y;
     nhwins[wid].orientation = orientation;
-    nhwins[wid].fg = nhwins[wid].bg = 0;
-    nhwins[wid].colorpair = -1;
-    nhwins[wid].clr_inited = 0;
+    /* fg, bg, colorpair and clr_inited stay as they are when the window is
+       made anew: 'windowcolors' can't change during play, and the number of
+       color pairs is limited */
 
     real_width = width;
     real_height = height;
@@ -458,6 +500,9 @@ curses_add_nhwin(
     switch (wid) {
     case MESSAGE_WIN:
         messagewin = win;
+#ifdef PDCURSES
+        keypad(win, TRUE); /* keys are read from here, and a resize is one */
+#endif
         curses_parse_wid_colors(wid, iflags.wcolors[wcolor_message].fg,
                                 iflags.wcolors[wcolor_message].bg);
         curses_set_wid_colors(wid, NULL);
@@ -475,7 +520,7 @@ curses_add_nhwin(
     }
 
     if (border) {
-        box(win, 0, 0);
+        curses_box(win);
     }
 
 }
@@ -782,7 +827,7 @@ curses_clear_nhwin(winid wid)
     werase(win);
 
     if (border) {
-        box(win, 0, 0);
+        curses_box(win);
     }
 #ifdef MAP_SCROLLBARS
     /* the map's scrollbars are part of its window, as the border is,
@@ -807,7 +852,7 @@ curses_alert_win_border(winid wid, boolean onoff)
     curses_set_wid_colors(wid, NULL);
     if (onoff)
         curses_toggle_color_attr(win, ALERT_BORDER_COLOR, NONE, ON);
-    box(win, 0, 0);
+    curses_box(win);
     if (onoff)
         curses_toggle_color_attr(win, ALERT_BORDER_COLOR, NONE, OFF);
     wnoutrefresh(win);

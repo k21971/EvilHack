@@ -175,8 +175,8 @@ curses_has_256color(void)
 
 /* the color pair of a window's background: 0, the default one, unless
    'windowcolors' has given it another */
-static short
-background_pair(WINDOW *win)
+short
+curses_background_pair(WINDOW *win)
 {
     short pair = 0;
 #ifdef CURSES_WIDE_PAIRS
@@ -250,7 +250,9 @@ curses_toggle_color_attr(WINDOW *win, int color, int attr, int onoff)
             }
             /* opts must be NULL; a curses built without extended colors
                rejects a non-NULL opts and then sets no color at all */
-            (void) wcolor_set(win, (short) curses_color, NULL);
+            (void) wcolor_set(win, (short) curses_window_pair(win,
+                                                              curses_color),
+                              NULL);
         }
 
         if (attr != NONE) {
@@ -273,7 +275,7 @@ curses_toggle_color_attr(WINDOW *win, int color, int attr, int onoff)
 # endif/* DARKGRAY */
             /* COLOR_PAIR() only carries 8 bits of pair number, so it
                cannot clear a pair above 255; go back to the window's own */
-            (void) wcolor_set(win, background_pair(win), NULL);
+            (void) wcolor_set(win, curses_background_pair(win), NULL);
         }
 
         if (attr != NONE) {
@@ -371,6 +373,49 @@ curses_copy_of(const char *s)
 }
 
 
+/* the place in a text where the UTF-8 character that has byte 'idx' starts;
+   'idx' itself if that byte isn't part of one */
+static int
+char_start(const char *str, int idx)
+{
+    int start = idx, need;
+    uchar lead;
+
+    while (start > 0 && idx - start < 3 && ((uchar) str[start] & 0xC0) == 0x80)
+        --start;
+    lead = (uchar) str[start];
+    need = (lead >= 0xF0 && lead < 0xF8) ? 4
+           : (lead >= 0xE0 && lead < 0xF0) ? 3
+             : (lead >= 0xC2 && lead < 0xE0) ? 2
+               : 1;
+    return (idx - start < need) ? start : idx;
+}
+
+/* where to break a word that is longer than the line: 'idx' is what the line
+   has room for, or a bit less to keep a UTF-8 character whole */
+static int
+word_break(const char *str, int idx)
+{
+    int start = char_start(str, idx);
+
+    /* a line has to take up something of the text */
+    return (start > 0) ? start : idx;
+}
+
+/* take the last character off a text that is being typed; returns the text's
+   new length */
+int
+curses_erase_char(char *str)
+{
+    int len = (int) strlen(str);
+
+    if (len > 0) {
+        len = char_start(str, len - 1);
+        str[len] = '\0';
+    }
+    return len;
+}
+
 /* Determine the number of lines needed for a string for a dialog window
    of the given width */
 
@@ -397,7 +442,7 @@ curses_num_lines(const char *str, int width)
 
         }
         if (last_space == 0) {  /* No spaces found */
-            last_space = count - 1;
+            last_space = word_break(substr, count - 1);
         }
         /* a space at the break is dropped; the next letter of a word that
            is too long for the line isn't */
@@ -464,7 +509,7 @@ curses_break_str(const char *str, int width, int line_num)
             }
         }
         if (last_space == 0) {  /* No spaces found */
-            last_space = count - 1;
+            last_space = word_break(substr, count - 1);
         }
         for (count = 0; count < last_space; count++) {
             curstr[count] = substr[count];
@@ -545,7 +590,7 @@ curses_str_remainder(const char *str, int width, int line_num)
             }
         }
         if (last_space == 0) {  /* No spaces found */
-            last_space = count - 1;
+            last_space = word_break(substr, count - 1);
         }
         assert(IndexOk(last_space, substr));
         if (substr[last_space] == '\0') {

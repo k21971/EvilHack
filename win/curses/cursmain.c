@@ -570,7 +570,7 @@ curses_display_nhwindow(winid wid, boolean block)
         /* actually display the window */
         wnoutrefresh(win);
         if (border)
-            box(win, 0, 0);
+            curses_box(win);
         /* flush pending writes from other windows too */
         doupdate();
     }
