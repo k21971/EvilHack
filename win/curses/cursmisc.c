@@ -369,13 +369,16 @@ curses_copy_of(const char *s)
 int
 curses_num_lines(const char *str, int width)
 {
-    int last_space, count;
+    int last_space, count, rest;
     int curline = 1;
     char substr[BUFSZ];
     char tmpstr[BUFSZ];
 
     strncpy(substr, str, BUFSZ-1);
     substr[BUFSZ-1] = '\0';
+
+    if (width < 1) /* window was resized down to nothing */
+        width = 1;
 
     while (strlen(substr) > (size_t) width) {
         last_space = 0;
@@ -388,10 +391,13 @@ curses_num_lines(const char *str, int width)
         if (last_space == 0) {  /* No spaces found */
             last_space = count - 1;
         }
-        for (count = (last_space + 1); count < (int) strlen(substr); count++) {
-            tmpstr[count - (last_space + 1)] = substr[count];
+        /* a space at the break is dropped; the next letter of a word that
+           is too long for the line isn't */
+        rest = last_space + (substr[last_space] == ' ' ? 1 : 0);
+        for (count = rest; count < (int) strlen(substr); count++) {
+            tmpstr[count - rest] = substr[count];
         }
-        tmpstr[count - (last_space + 1)] = '\0';
+        tmpstr[count - rest] = '\0';
         strcpy(substr, tmpstr);
         curline++;
     }
@@ -406,7 +412,7 @@ given width */
 char *
 curses_break_str(const char *str, int width, int line_num)
 {
-    int last_space, count;
+    int last_space, count, rest;
     char *retstr;
     int curline = 0;
     int strsize = (int) strlen(str) + 1;
@@ -459,10 +465,12 @@ curses_break_str(const char *str, int width, int line_num)
         if (substr[count] == '\0') {
             break;
         }
-        for (count = (last_space + 1); count < (int) strlen(substr); count++) {
-            tmpstr[count - (last_space + 1)] = substr[count];
+        /* as in curses_num_lines() */
+        rest = last_space + (substr[last_space] == ' ' ? 1 : 0);
+        for (count = rest; count < (int) strlen(substr); count++) {
+            tmpstr[count - rest] = substr[count];
         }
-        tmpstr[count - (last_space + 1)] = '\0';
+        tmpstr[count - rest] = '\0';
         strcpy(substr, tmpstr);
     }
 
@@ -481,12 +489,13 @@ curses_break_str(const char *str, int width, int line_num)
 }
 
 
-/* Return the remaining portion of a string after hacking-off line_num lines */
+/* Return the remaining portion of a string after hacking-off line_num lines;
+   an empty string if there is nothing left */
 
 char *
 curses_str_remainder(const char *str, int width, int line_num)
 {
-    int last_space, count;
+    int last_space, count, rest;
     char *retstr;
     int curline = 0;
     int strsize = strlen(str) + 1;
@@ -532,17 +541,16 @@ curses_str_remainder(const char *str, int width, int line_num)
         }
         assert(IndexOk(last_space, substr));
         if (substr[last_space] == '\0') {
+            substr[0] = '\0'; /* all the rest fits on this line */
             break;
         }
-        for (count = (last_space + 1); count < (int) strlen(substr); count++) {
-            tmpstr[count - (last_space + 1)] = substr[count];
+        /* as in curses_num_lines() */
+        rest = last_space + (substr[last_space] == ' ' ? 1 : 0);
+        for (count = rest; count < (int) strlen(substr); count++) {
+            tmpstr[count - rest] = substr[count];
         }
-        tmpstr[count - (last_space + 1)] = '\0';
+        tmpstr[count - rest] = '\0';
         strcpy(substr, tmpstr);
-    }
-
-    if (curline < line_num) {
-        return NULL;
     }
 
     retstr = curses_copy_of(substr);

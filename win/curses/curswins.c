@@ -93,9 +93,9 @@ curses_create_window(int wid, int width, int height, orient orientation)
     width += 2;                 /* leave room for bounding box */
     height += 2;
 
+    /* cut to a terminal that is too small for it, without a report: that is
+       the player's doing, and a report can ask a question in a popup too */
     if ((width > term_cols) || (height > term_rows)) {
-        impossible(
-                "curses_create_window: Terminal too small for dialog window");
         width = term_cols;
         height = term_rows;
     }
@@ -151,6 +151,12 @@ curses_create_window(int wid, int width, int height, orient orientation)
     if (starty < 0) {
         starty = 0;
     }
+    /* it is placed over the map, which doesn't start at the top left; the
+       end of a long question has the answers to choose from */
+    if (startx + width > term_cols)
+        startx = term_cols - width;
+    if (starty + height > term_rows)
+        starty = term_rows - height;
 
     win = newwin(height, width, starty, startx);
 
@@ -373,8 +379,7 @@ curses_add_nhwin(
     orient orientation, boolean border)
 {
     WINDOW *win;
-    int real_width = width;
-    int real_height = height;
+    int real_width, real_height;
 
     if (!is_main_window(wid)) {
         impossible("curses_add_nhwin: wid %d out of range. Not a main window.",
@@ -388,6 +393,19 @@ curses_add_nhwin(
         nhwins[wid].curwin = NULL;
     }
 
+    /* a small terminal, more so with perm_invent or a vertical status
+       window, can leave nothing for a window or put it left of the screen
+       or above it; newwin() would fail (or, for a size of 0, take all there
+       is), so hold it at 1 and at the edge (a small terminal is the
+       player's doing, not a fault to report) */
+    width = max(width, 1);
+    height = max(height, 1);
+    x = max(x, 0);
+    y = max(y, 0);
+    /* ncurses reads past the end of the screen's lines for a window that
+       reaches past the right edge */
+    width = min(width, max(term_cols - x - (border ? 2 : 0), 1));
+
     nhwins[wid].nhwin = wid;
     nhwins[wid].border = border;
     nhwins[wid].width = width;
@@ -399,6 +417,8 @@ curses_add_nhwin(
     nhwins[wid].colorpair = -1;
     nhwins[wid].clr_inited = 0;
 
+    real_width = width;
+    real_height = height;
     if (border) {
         real_width += 2;        /* leave room for bounding box */
         real_height += 2;

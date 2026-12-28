@@ -79,7 +79,7 @@ static int last_messages = 0;
 void
 curses_message_win_puts(const char *message, boolean recursed)
 {
-    int height, width, border_space, linespace;
+    int height, width, border_space, room, linespace;
     char *tmpstr;
     WINDOW *win;
     boolean bold, border, adjustbold = FALSE;
@@ -148,8 +148,11 @@ curses_message_win_puts(const char *message, boolean recursed)
         mesg_add_line(message);
     }
 
-    /* -3: room for trailing ">> " (in case More>> is needed) */
-    linespace = width - 3 - (mx - border_space);
+    /* -4: room for trailing " >> " (in case More>> is needed), see
+       curses_block(); with less, it would cover the end of the text;
+       a narrow terminal can have no more columns than that */
+    room = max(width - 4, 1);
+    linespace = room - (mx - border_space);
     /* -2: for leading "  " (if combining this message with preceding one) */
     if (mx > border_space)
         linespace -= 2;
@@ -239,12 +242,12 @@ curses_message_win_puts(const char *message, boolean recursed)
         curses_toggle_color_attr(win, NONE, A_BOLD, ON);
 
     /* will this message fit as-is or do we need to split it? */
-    if (mx == border_space && message_length > width - 3) {
+    if (mx == border_space && message_length > room) {
         /* split needed */
-        int brkwidth = width - 3;
+        int brkwidth = room;
 
 #ifdef USE_CURSES_PUTMIXED
-        if (have_mixed_leadin)
+        if (have_mixed_leadin && brkwidth > 1)
             --brkwidth; /* the symbol in front takes a column */
 #endif
         tmpstr = curses_break_str(message, brkwidth, 1);
@@ -267,7 +270,8 @@ curses_message_win_puts(const char *message, boolean recursed)
         if (bold || adjustbold)
             curses_toggle_color_attr(win, NONE, A_BOLD, OFF);
         tmpstr = curses_str_remainder(message, brkwidth, 1);
-        curses_message_win_puts(tmpstr, TRUE);
+        if (*tmpstr)
+            curses_message_win_puts(tmpstr, TRUE);
         free(tmpstr);
     } else {
 #ifdef USE_CURSES_PUTMIXED
@@ -355,7 +359,7 @@ curses_block(
         if (my - brdroffset < height - 1)
             ++my, mx = brdroffset;
         else
-            mx = width - morewidth - 1 + brdroffset;
+            mx = max(width - morewidth - 1, 0) + brdroffset;
     }
     /* if ">>" (--More--) is being rendered at the same spot as before,
        toggle attributes so that the first '>' starts blinking if it wasn't

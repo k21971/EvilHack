@@ -317,6 +317,8 @@ curses_character_input_dialog(const char *prompt, const char *choices,
     message_window = curses_get_nhwin(MESSAGE_WIN);
 #endif
     maxwidth = map_width - 2;
+    if (maxwidth < 1) /* as in curses_line_input_dialog() */
+        maxwidth = 1;
 
     if (choices != NULL) {
         for (count = 0; choices[count] != '\0'; count++) {
@@ -356,7 +358,7 @@ curses_character_input_dialog(const char *prompt, const char *choices,
 
     if ((prompt_width + 2) > maxwidth) {
         prompt_height = curses_num_lines(askstr, maxwidth);
-        prompt_width = map_width - 2;
+        prompt_width = maxwidth;
     }
 
     if (iflags.wc_popup_dialog /*|| curses_stupid_hack*/) {
@@ -530,7 +532,8 @@ curses_ext_cmd(void)
         /* create window inside window to prevent overwriting of border */
         getbegyx(extwin2, y0, x0);
         getmaxyx(extwin2, h, w);
-        extwin = newwin(1, w - 2, y0 + 1, x0 + 1);
+        /* a width of 0 would mean up to the edge of the screen */
+        extwin = newwin(1, max(w - 2, 1), y0 + 1, x0 + 1);
         if (w - 4 < maxlen)
             maxlen = w - 4;
         nhUse(h); /* needed only to give getmaxyx three arguments */
@@ -544,7 +547,7 @@ curses_ext_cmd(void)
         }
 
         winy += messageh - 1;
-        extwin = newwin(1, messagew - 2, winy, winx);
+        extwin = newwin(1, max(messagew - 2, 1), winy, winx);
         if (messagew - 4 < maxlen)
             maxlen = messagew - 4;
         custompline(OVERRIDE_MSGTYPE, "#");

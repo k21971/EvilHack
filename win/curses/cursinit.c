@@ -258,14 +258,6 @@ curses_create_main_windows(void)
             map_width = COLNO;
         if (map_height > ROWNO)
             map_height = ROWNO;
-        /* a narrow terminal with perm_invent or a vertical status
-           window can leave nothing for the map; a size below 1 would
-           make the window fail, so it is held at 1 (a small terminal
-           is the player's doing, not a fault to report) */
-        if (map_width < 1)
-            map_width = 1;
-        if (map_height < 1)
-            map_height = 1;
 
         if (curses_get_nhwin(STATUS_WIN)) {
             curses_del_nhwin(STATUS_WIN);

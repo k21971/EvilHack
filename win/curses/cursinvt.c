@@ -90,8 +90,8 @@ curs_update_invt(int arg)
                call (*update_inventory) [curses_update_inventory] which
                will call us but 'win' should be defined that time */
             curs_reset_windows(TRUE, FALSE);
-            /* TODO: guard against window creation failure [if that's
-               possible] which would lead to uncontrolled recursion */
+            /* if the window can't be created, the recursion ends in docrt(),
+               which does nothing when it is called from itself */
         }
         return;
     }
