@@ -3633,8 +3633,11 @@ do_screen_description(
 
     if (looked) {
         glyph = glyph_at(cc.x, cc.y);
-        /* Convert glyph at selected position to a symbol for use below. */
-        map_glyphinfo(cc.x, cc.y, glyph, 0, &glyphinfo);
+        /* Convert glyph at selected position to a symbol for use below;
+           during the HTML dump the overrides are gone already */
+        map_glyphinfo(cc.x, cc.y, glyph,
+                      iflags.in_dumplog ? MG_FLAG_NOOVERRIDE
+                                        : MG_FLAG_NORMAL, &glyphinfo);
         sym = glyphinfo.ttychar;
         Sprintf(prefix, "%s        ", encglyph(glyphinfo.glyph));
     } else

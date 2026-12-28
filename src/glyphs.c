@@ -12,12 +12,10 @@ extern struct enum_dump objdump[];
 #define Fprintf (void) fprintf
 
 enum reserved_activities { res_nothing, res_dump_glyphnames };
-enum things_to_find { find_nothing, find_pm, find_oc, find_cmap, find_glyph };
+enum things_to_find { find_nothing, find_symidx, find_glyph };
 struct find_struct {
     enum things_to_find findtype;
     int val;
-    int loadsyms_offset;
-    int loadsyms_count;
     int *extraval;
     uint32 color;
     const char *unicode_val; /* U+NNNN format */
@@ -43,9 +41,13 @@ staticfn int compose_glyph_name(int glyph, char *buf, size_t bufsz);
 staticfn int get_cmap_offset(void);
 staticfn void to_custom_symset_entry_callback(int glyph,
                                             struct find_struct *findwhat);
+staticfn int glyph_to_symidx(int glyph);
 staticfn int parse_id(const char *id, struct find_struct *findwhat);
 staticfn int glyph_find_core(const char *id, struct find_struct *findwhat);
 staticfn char *fix_glyphname(char *str);
+#ifdef ENHANCED_SYMBOLS
+staticfn boolean player_symbol(int glyph, enum graphics_sets which_set);
+#endif
 staticfn void shuffle_customizations(void);
 staticfn void reshow_shuffled_objects(void);
 /* staticfn void purge_custom_entries(enum graphics_sets which_set); */
@@ -79,7 +81,10 @@ to_custom_symset_entry_callback(
                               gs.symset_which_set, findwhat->from_options);
     }
 #endif
-    if (findwhat->color) {
+    /* a statue is drawn with its monster's symbol; it doesn't take the
+       color given to that symbol, which would make it look alive */
+    if (findwhat->color
+        && !(findwhat->findtype == find_symidx && glyph_is_statue(glyph))) {
         add_custom_nhcolor_entry(set_name, glyph, findwhat->color,
                                  gs.symset_which_set,
                                  findwhat->from_options);
@@ -193,8 +198,13 @@ glyphrep_to_custom_map_entries(
         }
     }
     reslt = glyph_find_core(c_glyphname, &to_custom_symbol_find);
-    if (!reslt && from_options)
-        config_error_add("Unknown glyph name '%s'", c_glyphname);
+    if (!reslt && from_options) {
+        if (to_custom_symbol_find.findtype == find_symidx)
+            config_error_add("Symbol '%s' takes a plain character only",
+                             c_glyphname);
+        else
+            config_error_add("Unknown glyph name '%s'", c_glyphname);
+    }
     return reslt;
 }
 
@@ -483,56 +493,62 @@ glyph_to_cmap(int glyph)
                               * of trailing fencepost entry */
 }
 
+/* index into showsyms[] of the symbol that a glyph is drawn with, the one
+   that reset_glyphmap() puts into glyphmap[]; that can't be asked, because
+   the config file is read before the first call of reset_glyphmap() */
+staticfn int
+glyph_to_symidx(int glyph)
+{
+    int cmap, otyp;
+
+    if (glyph_is_nothing(glyph))
+        return SYM_NOTHING + SYM_OFF_X;
+    if (glyph_is_unexplored(glyph))
+        return SYM_UNEXPLORED + SYM_OFF_X;
+    if (glyph_is_invisible(glyph))
+        return SYM_INVISIBLE + SYM_OFF_X;
+    if (glyph_is_warning(glyph))
+        return glyph_to_warning(glyph) + SYM_OFF_W;
+    if (glyph_is_monster(glyph))
+        return mons[glyph_to_mon(glyph)].mlet + SYM_OFF_M;
+    /* before the other objects: a statue looks like its monster */
+    if (glyph_is_statue(glyph))
+        return mons[glyph_to_statue_corpsenm(glyph)].mlet + SYM_OFF_M;
+    if (glyph_is_object(glyph)) {
+        otyp = glyph_to_obj(glyph); /* CORPSE for a body */
+        return (otyp == BOULDER) ? (SYM_BOULDER + SYM_OFF_X)
+                                 : (objects[otyp].oc_class + SYM_OFF_O);
+    }
+    cmap = glyph_to_cmap(glyph);
+    return (cmap < MAXPCHARS) ? (cmap + SYM_OFF_P) : -1;
+}
+
 staticfn int
 glyph_find_core(
     const char *id,
     struct find_struct *findwhat)
 {
-    int glyph;
-    boolean do_callback, end_find = FALSE;
+    int glyph, symidx, found = 0;
 
-    if (parse_id(id, findwhat)) {
-        if (findwhat->findtype == find_glyph) {
-            (*findwhat->callback)(findwhat->val, findwhat);
-        } else {
-            for (glyph = 0; glyph < MAX_GLYPH; ++glyph) {
-                do_callback = FALSE;
-                switch (findwhat->findtype) {
-                case find_cmap:
-                    if (glyph_to_cmap(glyph) == findwhat->val)
-                        do_callback = TRUE;
-                    break;
-                case find_pm:
-                    if (glyph_is_monster(glyph)
-                        && mons[glyph_to_mon(glyph)].mlet
-                           == findwhat->val)
-                        do_callback = TRUE;
-                    break;
-                case find_oc:
-                    if (glyph_is_object(glyph)
-                        && glyph_to_obj(glyph) == findwhat->val)
-                        do_callback = TRUE;
-                    break;
-                case find_glyph:
-                    if (glyph == findwhat->val) {
-                        do_callback = TRUE;
-                        end_find = TRUE;
-                    }
-                    break;
-                case find_nothing:
-                default:
-                    end_find = TRUE;
-                    break;
-                }
-                if (do_callback)
-                    (findwhat->callback)(glyph, findwhat);
-                if (end_find)
-                    break;
-            }
-        }
+    if (!parse_id(id, findwhat))
+        return 0;
+    if (findwhat->findtype == find_glyph) {
+        (*findwhat->callback)(findwhat->val, findwhat);
         return 1;
     }
-    return 0;
+    /* a symbol: every glyph that is drawn with it; there are none for
+       S_pet_override and S_hero_override; S_rock is for boulders, except
+       that they have a symbol of their own, S_boulder */
+    for (glyph = 0; glyph < MAX_GLYPH; ++glyph) {
+        symidx = glyph_to_symidx(glyph);
+        if (symidx == findwhat->val
+            || (symidx == SYM_BOULDER + SYM_OFF_X
+                && findwhat->val == ROCK_CLASS + SYM_OFF_O)) {
+            (*findwhat->callback)(glyph, findwhat);
+            found = 1;
+        }
+    }
+    return found;
 }
 
 /*
@@ -732,6 +748,24 @@ add_custom_nhcolor_entry(
     return 1;
 }
 
+#ifdef ENHANCED_SYMBOLS
+/* has the player given the symbol that a glyph is drawn with a character of
+   their own, with SYMBOLS or the boulder option? */
+staticfn boolean
+player_symbol(int glyph, enum graphics_sets which_set)
+{
+    int symidx = glyph_to_symidx(glyph);
+
+    if (symidx < 0)
+        return FALSE;
+    /* shown as the lit floor is, see darkroom_showsym() */
+    if (symidx == S_darkroom + SYM_OFF_P)
+        symidx = S_room + SYM_OFF_P;
+    return ((which_set == ROGUESET) ? go.ov_rogue_syms[symidx]
+                                    : go.ov_primary_syms[symidx]) != 0;
+}
+#endif
+
 void
 apply_customizations(
     enum graphics_sets which_set,
@@ -744,6 +778,7 @@ apply_customizations(
         do_colors = ((docustomize & do_custom_colors) != 0);
 #ifdef ENHANCED_SYMBOLS
     boolean do_symbols = ((docustomize & do_custom_symbols) != 0);
+    int glyph;
 #endif
     int custs;
 
@@ -758,8 +793,13 @@ apply_customizations(
 #ifdef ENHANCED_SYMBOLS
                 if (iflags.customsymbols && do_symbols) {
                     if (sc->custtype == custom_ureps) {
-                        gmap = &glyphmap[details->content.urep.glyphidx];
-                        if (gs.symset[which_set].handling == H_UTF8)
+                        glyph = details->content.urep.glyphidx;
+                        gmap = &glyphmap[glyph];
+                        /* the player's own character for a symbol goes
+                           before the one that the symset has */
+                        if (gs.symset[which_set].handling == H_UTF8
+                            && (details->from_options
+                                || !player_symbol(glyph, which_set)))
                             (void) set_map_u(gmap,
                                              details->content.urep.u.utf32ch,
                                              details->content.urep.u.utf8str);
@@ -1070,9 +1110,8 @@ parse_id(
     struct find_struct *findwhat)
 {
     FILE *fp = (FILE *) 0;
-    int i = 0, glyph,
-        pm_offset = 0, oc_offset = 0, cmap_offset = 0,
-        pm_count = 0, oc_count = 0, cmap_count = 0;
+    int glyph;
+    const struct symparse *symp;
     boolean dump_ids = FALSE, is_S = FALSE, is_G = FALSE;
     char buf[BUFSZ];
 
@@ -1090,23 +1129,6 @@ parse_id(
     is_G = (id && id[0] == 'G' && id[1] == '_');
     is_S = (id && id[0] == 'S' && id[1] == '_');
 
-    if (dump_ids || is_S) {
-        while (loadsyms[i].range) {
-            if (!pm_offset && loadsyms[i].range == SYM_MON)
-                pm_offset = i;
-            if (!pm_count && pm_offset && loadsyms[i].range != SYM_MON)
-                pm_count = i - pm_offset;
-            if (!oc_offset && loadsyms[i].range == SYM_OC)
-                oc_offset = i;
-            if (!oc_count && oc_offset && loadsyms[i].range != SYM_OC)
-                oc_count = i - oc_offset;
-            if (!cmap_offset && loadsyms[i].range == SYM_PCHAR)
-                cmap_offset = i;
-            if (!cmap_count && cmap_offset && loadsyms[i].range != SYM_PCHAR)
-                cmap_count = i - cmap_offset;
-            i++;
-        }
-    }
     if (is_G && id) {
         if (glyphname_hash_indices_ptr) {
             /* Fast path: bsearch the populated index. */
@@ -1115,7 +1137,6 @@ parse_id(
             if (val >= 0) {
                 findwhat->findtype = find_glyph;
                 findwhat->val = val;
-                findwhat->loadsyms_offset = 0;
                 return 1;
             }
         } else {
@@ -1125,7 +1146,6 @@ parse_id(
                     && !strcmpi(id, buf)) {
                     findwhat->findtype = find_glyph;
                     findwhat->val = glyph;
-                    findwhat->loadsyms_offset = 0;
                     return 1;
                 }
             }
@@ -1149,37 +1169,17 @@ parse_id(
         return 1;
     }
     if (is_S) {
-        /* cmap entries */
-        for (i = 0; i < cmap_count; ++i) {
-            if (!strcmpi(loadsyms[i + cmap_offset].name + 2, id + 2)) {
-                findwhat->findtype = find_cmap;
-                findwhat->val = i;
-                findwhat->loadsyms_offset = i + cmap_offset;
-                return 1;
-            }
-        }
-        /* objclass entries */
-        for (i = 0; i < oc_count; ++i) {
-            if (!strcmpi(loadsyms[i + oc_offset].name + 2, id + 2)) {
-                findwhat->findtype = find_oc;
-                findwhat->val = i;
-                findwhat->loadsyms_offset = i + oc_offset;
-                return 1;
-            }
-        }
-        /* permonst entries */
-        for (i = 0; i < pm_count; ++i) {
-            if (!strcmpi(loadsyms[i + pm_offset].name + 2, id + 2)) {
-                findwhat->findtype = find_pm;
-                findwhat->val = i + 1; /* starts at 1 */
-                findwhat->loadsyms_offset = i + pm_offset;
-                return 1;
-            }
+        /* takes the alternate spellings too */
+        Snprintf(buf, sizeof buf, "%s", id);
+        symp = match_sym(buf);
+        if (symp && symp->range != SYM_CONTROL) {
+            findwhat->findtype = find_symidx;
+            findwhat->val = symp->idx;
+            return 1;
         }
     }
     findwhat->findtype = find_nothing;
     findwhat->val = 0;
-    findwhat->loadsyms_offset = 0;
     return 0;
 }
 

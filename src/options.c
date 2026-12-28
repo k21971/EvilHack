@@ -688,11 +688,11 @@ parseoptions(
     if (!got_match) {
         /* Is it a symbol? When the rc file is read again for one option
            only, the line and any error in it have been dealt with */
-        if (!config_unmatched_ignored()
-            && strstr(opts, "S_") == opts && parsesymbols(opts, PRIMARYSET)) {
+        if (!config_unmatched_ignored() && !strncmp(opts, "S_", 2)) {
+            optresult = parsesymbols(opts, PRIMARYSET)
+                        ? optn_ok : optn_silenterr; /* it reported why */
             switch_symbols(TRUE);
             check_gold_symbol();
-            optresult = optn_ok;
         }
     }
 
@@ -1271,6 +1271,8 @@ optfn_boulder(
                 if (sym)
                     gs.showsyms[SYM_BOULDER + SYM_OFF_X] = sym;
                 go.opt_need_redraw = TRUE;
+                /* it goes before a U+ value that the symset has for it */
+                go.opt_reset_customcolors = TRUE;
             }
         }
         return optn_ok;
@@ -4470,6 +4472,8 @@ symset_core(
                    set, and on that level its own have to come back */
                 if (symsetidx == PRIMARYSET)
                     switch_symbols(gs.symset[PRIMARYSET].name != (char *) 0);
+                else if (!gs.symset[ROGUESET].name)
+                    init_rogue_symbols(); /* back to the default ones */
                 if (!go.opt_initial && Is_rogue_level(&u.uz))
                     assign_graphics(ROGUESET);
                 go.opt_need_redraw = go.opt_need_glyph_reset = TRUE;

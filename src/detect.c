@@ -2629,7 +2629,9 @@ dump_map(void)
 
             glyph = reveal_terrain_getglyph(x, y, u.uswallow,
                                             default_glyph, subset);
-            map_glyphinfo(x, y, glyph, 0, &glyphinfo);
+            /* the default symbols are in use by now; they have none for the
+               pet and hero overrides */
+            map_glyphinfo(x, y, glyph, MG_FLAG_NOOVERRIDE, &glyphinfo);
             /* a peaceful monster's flag isn't part of its glyph */
             glyphinfo.gm.glyphflags |= glyph_xflags_at(x, y, glyph);
 #ifdef DUMPHTML

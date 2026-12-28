@@ -185,8 +185,11 @@ init_primary_symbols(void)
         gp.primary_syms[i + SYM_OFF_M] = def_monsyms[i].sym;
     for (i = 0; i < WARNCOUNT; i++)
         gp.primary_syms[i + SYM_OFF_W] = def_warnsyms[i].sym;
-    for (i = 0; i < MAXOTHER; i++)
+    for (i = 0; i < MAXOTHER; i++) {
+        /* or get_othersym() would return what an earlier symset had */
+        gp.primary_syms[i + SYM_OFF_X] = (nhsym) 0;
         gp.primary_syms[i + SYM_OFF_X] = get_othersym(i, PRIMARYSET);
+    }
 
     clear_symsetentry(PRIMARYSET, FALSE);
 }
@@ -212,8 +215,10 @@ init_rogue_symbols(void)
         gr.rogue_syms[i + SYM_OFF_M] = def_monsyms[i].sym;
     for (i = 0; i < WARNCOUNT; i++)
         gr.rogue_syms[i + SYM_OFF_W] = def_warnsyms[i].sym;
-    for (i = 0; i < MAXOTHER; i++)
+    for (i = 0; i < MAXOTHER; i++) {
+        gr.rogue_syms[i + SYM_OFF_X] = (nhsym) 0; /* as for primary_syms */
         gr.rogue_syms[i + SYM_OFF_X] = get_othersym(i, ROGUESET);
+    }
 
     clear_symsetentry(ROGUESET, FALSE);
     /* default on Rogue level is no color
@@ -804,10 +809,13 @@ savedsym_strbuf(strbuf_t *sbuf)
     }
 }
 
-/* Parse the value of a SYMBOLS line from a config file */
+/* Parse the value of a SYMBOLS line from a config file; what is wrong with
+   an entry is reported here and doesn't keep the others from being used;
+   returns FALSE if an entry couldn't be used at all */
 boolean
 parsesymbols(char *opts, int which_set)
 {
+    boolean others_ok = TRUE;
     int val;
     char *symname, *strval, *ch,
          *first_unquoted_comma = 0, *first_unquoted_colon = 0;
@@ -828,7 +836,8 @@ parsesymbols(char *opts, int which_set)
         if (*ch == ',') {
             if (*prech == '\'' && *postch == '\'')
                 continue;
-            if (*prech == '\\')
+            /* two of them are a backslash, not an escaped comma */
+            if (*prech == '\\' && (prech == opts || prech[-1] != '\\'))
                 continue;
         }
         if (*ch == ':') {
@@ -837,13 +846,13 @@ parsesymbols(char *opts, int which_set)
         }
         if (*ch == ',' && !first_unquoted_comma)
             first_unquoted_comma = ch;
-        if (*ch == ':' && !first_unquoted_colon)
+        /* one after the comma belongs to another entry */
+        if (*ch == ':' && !first_unquoted_colon && !first_unquoted_comma)
             first_unquoted_colon = ch;
     }
     if (first_unquoted_comma != 0) {
         *first_unquoted_comma++ = '\0';
-        if (!parsesymbols(first_unquoted_comma, which_set))
-            return FALSE;
+        others_ok = parsesymbols(first_unquoted_comma, which_set);
     }
 
     /* S_sample:string */
@@ -851,8 +860,10 @@ parsesymbols(char *opts, int which_set)
     strval = first_unquoted_colon;
     if (!strval)
         strval = strchr(opts, '=');
-    if (!strval)
+    if (!strval) {
+        config_error_add("No value for symbol '%s'", symname);
         return FALSE;
+    }
     *strval++ = '\0';
 
     /* strip leading and trailing white space from symname and strval */
@@ -873,36 +884,46 @@ parsesymbols(char *opts, int which_set)
     if (!symp && symname[0] == 'G' && symname[1] == '_') {
         is_glyph = match_glyph(symname);
     }
-    if (!symp && !is_glyph)
+    if (!is_glyph && (!symp || symp->range == SYM_CONTROL)) {
+        config_error_add("Unknown symbol '%s'", symname);
         return FALSE;
-    is_uval = (lowc(strval[0]) == 'u' && strval[1] == '+');
+    }
+    /* a U+ value, with or without a color, or a color alone; a '/' by
+       itself is an ordinary character */
+    is_uval = ((lowc(strval[0]) == 'u' && strval[1] == '+')
+               || (strval[0] == '/' && strval[1]));
+    /* glyphmap[], where the others go, never holds the Rogue level's */
+    if (which_set == ROGUESET && (is_glyph || is_uval)) {
+        config_error_add(
+                       "ROGUESYMBOLS takes plain characters only, not '%s:%s'",
+                         symname, strval);
+        return FALSE;
+    }
     /* a glyph has no plain character of its own */
     if (is_glyph && !is_uval) {
-        config_error_add("Glyph '%s' needs a U+ value", symname);
-        return TRUE; /* reported; not a reason to drop the entries before it */
+        config_error_add("Glyph '%s' needs a U+ value or a color", symname);
+        return FALSE;
     }
-    if (is_glyph || symp) {
-        if (is_glyph || (symp->range && symp->range != SYM_CONTROL)) {
-            /* a plain character goes to the overrides with a UTF8 symset
-               too; one the set has a U+ value for still shows that */
-            if (is_uval) {
-                char buf[BUFSZ];
-                int glyph;
+    if (is_uval) {
+        char buf[BUFSZ];
+        int glyph;
 
-                Snprintf(buf, sizeof buf, "%s:%s", opts, strval);
-                if (!glyphrep_to_custom_map_entries(buf, &glyph, TRUE))
-                    return TRUE; /* has reported why */
-            } else {
-                    val = sym_val(strval);
-                    if (which_set == ROGUESET)
-                        update_ov_rogue_symset(symp, val);
-                    else
-                        update_ov_primary_symset(symp, val);
-            }
-        }
+        /* match_sym() isn't particular about upper and lower case */
+        Snprintf(buf, sizeof buf, "%s:%s", symp ? symp->name : symname,
+                 strval);
+        if (!glyphrep_to_custom_map_entries(buf, &glyph, TRUE))
+            return FALSE; /* has reported why */
+    } else {
+        /* goes before what the symset has, a U+ value included; see
+           apply_customizations() */
+        val = sym_val(strval);
+        if (which_set == ROGUESET)
+            update_ov_rogue_symset(symp, val);
+        else
+            update_ov_primary_symset(symp, val);
     }
-    savedsym_add(opts, strval, which_set);
-    return TRUE;
+    savedsym_add(symname, strval, which_set);
+    return others_ok;
 }
 
 const struct symparse *
@@ -955,15 +976,17 @@ search_loadsyms(const char *buf, size_t len)
     /* Sorted index to loadsyms */
     static boolean first_time = TRUE;
     static const struct symparse *loadsyms_sorted[SIZE(loadsyms) - 1];
+    static size_t sorted_count = 0;
     if (first_time) {
         const struct symparse *sp = loadsyms;
-        size_t i = 0;
         while (sp->range) {
-            loadsyms_sorted[i] = sp;
+            /* "S_invisible" is there twice; the one that is drawn is the
+               symbol for an unseen monster, not the monster class */
+            if (sp->range != SYM_MON || sp->idx != S_invisible + SYM_OFF_M)
+                loadsyms_sorted[sorted_count++] = sp;
             ++sp;
-            ++i;
         }
-        qsort((struct symparse **)loadsyms_sorted, SIZE(loadsyms_sorted),
+        qsort((struct symparse **)loadsyms_sorted, sorted_count,
               sizeof(loadsyms_sorted[0]), symparse_compare);
         first_time = FALSE;
     }
@@ -971,7 +994,7 @@ search_loadsyms(const char *buf, size_t len)
     bstr.str = buf;
     bstr.len = len;
     const struct symparse **sp = bsearch(&bstr, loadsyms_sorted,
-            SIZE(loadsyms_sorted), sizeof(loadsyms_sorted[0]),
+            sorted_count, sizeof(loadsyms_sorted[0]),
             symparse_find);
     return sp ? *sp : NULL;
 }

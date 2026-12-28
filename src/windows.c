@@ -1676,7 +1676,9 @@ html_print_glyph(
         long cp = 0;
 
 #ifdef ENHANCED_SYMBOLS
-        if (glyphinfo->gm.u && glyphinfo->gm.u->utf32ch)
+        /* the Rogue level doesn't show the ones that glyphmap[] has */
+        if (glyphinfo->gm.u && glyphinfo->gm.u->utf32ch
+            && !Is_rogue_level(&u.uz))
             cp = (long) glyphinfo->gm.u->utf32ch;
         else
 #endif

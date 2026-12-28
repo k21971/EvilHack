@@ -370,7 +370,9 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
         toggle_mouse_support();
 #endif
 
-    if (gs.symset[PRIMARYSET].handling == H_UNK
+    /* one that was picked by name can have no handling, "default" above all */
+    if ((gs.symset[PRIMARYSET].handling == H_UNK
+         && !gs.symset[PRIMARYSET].explicitly)
         || (gs.symset[PRIMARYSET].handling
             && !symset_is_compatible(gs.symset[PRIMARYSET].handling,
                                      windowprocs.wincap2))) {
@@ -378,7 +380,8 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
            not compatible, feature-wise. Use IBM defaults */
         load_symset("IBMGraphics_2", PRIMARYSET);
     }
-    if (gs.symset[ROGUESET].handling == H_UNK
+    if ((gs.symset[ROGUESET].handling == H_UNK
+         && !gs.symset[ROGUESET].explicitly)
         || (gs.symset[ROGUESET].handling
             && !symset_is_compatible(gs.symset[ROGUESET].handling,
                                      windowprocs.wincap2))) {

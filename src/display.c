@@ -3258,6 +3258,12 @@ map_glyphinfo(
            turn off override symbol if caller has specified NOOVERRIDE */
         glyphinfo->gm.sym.symidx = mons[glyph_to_mon(glyph)].mlet + SYM_OFF_M;
     }
+#ifdef ENHANCED_SYMBOLS
+    /* the override is a plain character; a U+ value would hide it */
+    if (glyphinfo->gm.sym.symidx == SYM_HERO_OVERRIDE + SYM_OFF_X
+        || glyphinfo->gm.sym.symidx == SYM_PET_OVERRIDE + SYM_OFF_X)
+        glyphinfo->gm.u = (struct unicode_representation *) 0;
+#endif
     set_cell_color(glyphinfo, glyph, color, palclr);
     glyphinfo->ttychar = gs.showsyms[glyphinfo->gm.sym.symidx];
     glyphinfo->glyph = glyph;
@@ -3711,11 +3717,12 @@ reset_glyphmap(enum glyphmap_change_triggers trigger)
         /* This was requested by a blind player to enhance screen reader use
          */
         if (sysopt.accessibility == 1 && (gmap->glyphflags & MG_PET) != 0) {
-            int pet_override = ((gg.glyphmap_perlevel_flags & GMAP_ROGUELEVEL)
+            nhsym pet_override = ((gg.glyphmap_perlevel_flags
+                                   & GMAP_ROGUELEVEL)
                          ? go.ov_rogue_syms[SYM_PET_OVERRIDE + SYM_OFF_X]
                          : go.ov_primary_syms[SYM_PET_OVERRIDE + SYM_OFF_X]);
 
-            if (gs.showsyms[pet_override] != ' ')
+            if (pet_override)
                 gmap->sym.symidx = SYM_PET_OVERRIDE + SYM_OFF_X;
         }
         /* Turn off color if no color defined, or rogue level w/o PC graphics.

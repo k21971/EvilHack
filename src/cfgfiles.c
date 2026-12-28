@@ -1362,24 +1362,19 @@ cnf_line_WARNINGS(char *bufp)
 staticfn boolean
 cnf_line_ROGUESYMBOLS(char *bufp)
 {
-    if (parsesymbols(bufp, ROGUESET)) {
-        switch_symbols(TRUE);
-        return TRUE;
-    }
-    config_error_add("Error in ROGUESYMBOLS definition '%s'", bufp);
-    return FALSE;
+    boolean ok = parsesymbols(bufp, ROGUESET); /* has reported any error */
+
+    switch_symbols(TRUE);
+    return ok;
 }
 
 staticfn boolean
 cnf_line_SYMBOLS(char *bufp)
 {
-    if (parsesymbols(bufp, PRIMARYSET)) {
-        switch_symbols(TRUE);
-        return TRUE;
-    }
-    if (!config_unmatched_ignored())
-        config_error_add("Error in SYMBOLS definition '%s'", bufp);
-    return FALSE;
+    boolean ok = parsesymbols(bufp, PRIMARYSET); /* has reported any error */
+
+    switch_symbols(TRUE);
+    return ok;
 }
 
 staticfn boolean
