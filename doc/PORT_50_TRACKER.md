@@ -21,8 +21,14 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 434: Phase 4 seven, 5 two, 6 two,
+- Open rows by phase after session 435: Phase 4 six, 5 two, 6 two,
   7 five
+- Session 435 (2026-12-28), CURSES IN A NARROW TERMINAL: shrinking it to
+  32 columns or fewer no longer crashes the game (BUG-3944). Letters that
+  got lost at any size are back: one at each break of a word longer than
+  the line (3945), and the last one of a full line under " >>" (3946). The
+  last MED row of Phase 4 closed. One plan, two rulings, one reviewer in
+  three passes, two testers
 - Session 434, second part (2026-12-27): being cured of lycanthropy turns
   you back at once, by ruling (BUG-3942). 0.9.3's symbols beside objects
   are back in menus and in curses' permanent inventory (3943); no row had
@@ -51549,19 +51555,25 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       LANDED 2026-10-21 (session 250, BUG-2490); BUG-579 re-checked
       (mount / dismount refresh Y at once). The narrow-sidebar
       overlay is a Phase 2 LOW row.
-- [ ] MED, CRASH: curses on a terminal of 32 columns or fewer (BUG-3944,
-      minted 2026-12-27, session 434, tester; older than the session).
-      With perm_invent on, which the server's sysconf sets, a resize to 32
-      columns or fewer ends in SIGSEGV: SEEN at 32x12 and 28x8, 33 works,
-      0.9.3 survives all of them. curses_message_win_puts()
-      (win/curses/cursmesg.c) splits a long message at `width - 3`; when
-      that is 0 or less, curses_str_remainder() returns the whole text and
-      the function calls itself without end (47,600 frames, from
-      resize_windows() -> curses_last_messages()). Vanilla has the same
-      split, by reading. Fix: split at one column at least, and see that
-      each round gets shorter, also with the farlook symbol, which takes
-      one more column off. Not tried: a start at that size, perm_invent
-      off. Repro: 100x30, then `tmux resize-window -x 32 -y 12`.
+- [x] MED, CRASH: curses on a terminal of 32 columns or fewer (BUG-3944,
+      minted 2026-12-27, session 434, tester). CLOSED 2026-12-28 (session
+      435, f952de4eb). With perm_invent on, which the server's sysconf sets,
+      a resize to 32 columns or fewer ended the game. The mechanism noted
+      here was not quite it: curses_str_remainder() gave the whole text
+      back when it fitted, so one last letter went round for ever, or NULL
+      for an empty text. The helpers held their width at 1 since 3fee9f6a3,
+      their caller didn't. FOUND ON THE WAY and in the same commit: a word
+      longer than the line lost a letter at every break (BUG-3945, vanilla's
+      too); " >>" covered the last letter of a full line at any terminal
+      size (BUG-3946, EvilHack's own); the `#` prompt blanked the panel's
+      first row, a tall popup lost its end, the panel stuck out of the
+      screen. RULED: a popup too big for the terminal is cut without a
+      report; a message line breaks one column earlier. The layout in a
+      narrow terminal stays 0.9.3's. PLAYED, old beside new: ten layouts
+      from 100x30 down to 1x1; the old build died in all ten (six at
+      32x12, without the panel at 1x1), the new one in none. A start below
+      40x15 is refused, as before. What is left is in the next LOW row,
+      (h) to (o).
 - [x] MED: 0.9.3's symbols beside objects in menus and in curses' permanent
       inventory (BUG-3943, minted and closed 2026-12-27, session 434, a
       question of the maintainer's; no row had it: I35 of the coverage
@@ -51590,6 +51602,28 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       for" (SEEN). (g) Not curses, EvilHack's own, no way to it known:
       doforging() lowers both counts before it deletes the first object,
       the fault of BUG-3941, but no shop has a forge.
+      ADDED 2026-12-28 (session 435): (h) An alert's " <TAB>" is six
+      columns wide and covers up to three letters of a line of 74 to 76 at
+      80 columns (EvilHack's own, 0.9.3 too; by reading). (i) In the
+      one-line window at 80x24 a prompt with a typed answer of 77 letters
+      or more can have its end covered by the next `>>` (by reading). (j) A
+      split message whose last piece is just "#" isn't drawn, it is taken
+      for the command prompt (by reading). (k) The symbol in front of a
+      farlook message is gone when the message is shown again, in ^P and
+      after a resize (SEEN). (l) A menu closed after the terminal shrank,
+      or windowborders changed in `O` then, draws the old panel past the
+      right edge once: ncurses reads outside its row, harmless with an
+      ordinary malloc (reviewer, guard pages). (m) At 31 columns or fewer
+      with borders and the panel the `>>` can't be seen or only half of it,
+      and a typed prompt runs over the borders (SEEN). (n) With
+      popup_dialog, the panel and 30 columns or fewer a y/n popup wraps to
+      the map's few columns, one to three letters a line, and its "[yn]" is
+      cut off; the answer is still taken (SEEN; 33 columns are fine, and so
+      is 26 without the panel). It could use the terminal's width, as menus
+      do. (o) Escape at "Pick a monster, object or location. >>", after `.`
+      and `^P` with the first farlook's tip open, leaves the `>>` on the
+      screen while the game goes on, until the next farlook (SEEN, on the
+      build before session 435 too; cause not looked for).
 - [x] Fuzzer input hook (curses_getch chokepoint) re-established.
       CLOSED 2026-12-27 (session 434, BUG-3938 and 3939, 04a3cbf92).
       The popup has its own key loop (0.9.3's way, not the don't-toggle
@@ -53978,7 +54012,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-27 | curses under the debug fuzzer: curses_wait_synch() waits on stdin after a raw_print(), and each ESC costs 10 ms in parse_escape_sequence() (session 434; by reading, the same at 8e39eb155; BUG-3939) | fixed on the branch (04a3cbf92); not sent; triage pending; no patch cut |
 | 2026-12-27 | A cure for lycanthropy leaves the hero in beast form while a hostile is adjacent: you_unwere() asks monster_nearby() after the cure as well (e93f0dedb) (session 434; SEEN on the branch and in TNNT; the same at 8e39eb155, by reading; BUG-3942). Fix: ask only while u.ulycn is set, and in peffect_water()'s burning branch cure before calling it; TNNT's `purify \|\|` misses that branch | fixed on the branch (7313ea032); not sent; triage pending; no patch cut |
 | 2026-12-27 | tty: a menu entry's object symbol is gone for good once the entry is selected and deselected, set_item_state() writes "-" over it (a587ccaa2) (session 434; SEEN on the branch; the same at 8e39eb155, by reading). Ours is 0.9.3's own column. Beside it, curses: menu_win_size() doesn't count the symbol of entries that can't be picked, so the longest line of the reroll menu wraps (SEEN) | fixed on the branch (9ea2ba8d6); not sent; triage pending; no patch cut |
-| 2026-12-27 | CRASH: curses, a terminal of 32 columns or fewer with perm_invent on: curses_message_win_puts() splits a message at `width - 3` = 0 and calls itself without end (session 434; SEEN on the branch; the same code at 8e39eb155; BUG-3944) | open on the branch, MED row in Phase 4; not sent; no patch cut |
+| 2026-12-27 | CRASH: curses, a narrow terminal with perm_invent on: curses_message_win_puts() splits a message at `width - 3`; when that is below 0 (a message window of 2 columns or fewer, so a terminal of 31 with borders) curses_str_remainder() aborts on its assert (session 434, corrected in 435: upstream's helpers run alone, 3 columns still end well there; the crash at 32 was the branch's, whose helpers had a floor the caller lacked; SEEN on the branch; the code at 8e39eb155 is the same; BUG-3944; goes with the row of 2026-11-13). Beside it in 435: below 27 columns the panel's x is negative, newwin() fails and every inventory update builds all windows again; the `#` prompt asks for a window 0 wide at 2 columns; the end of a popup too tall for the space over the map is cut off | fixed on the branch (f952de4eb); not sent; no patch cut |
+| 2026-12-28 | curses: a word longer than the line loses a letter at every break in menus, popups, the wrapped inventory panel and messages: curses_num_lines(), curses_break_str() and curses_str_remainder() skip the character at the break even when it isn't a blank (session 435; upstream's functions run alone; SEEN on the branch; the same at 8e39eb155; BUG-3945). Fix: skip a blank only, and hold the width of curses_num_lines() at 1 | fixed on the branch (f952de4eb); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -54807,6 +54842,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-27 | Games cut off at the very start (Phase 4 session 433, "resume phase 4"; one round of two rulings, one plan, approved with the test games). (0) START: tree clean and pushed at fff4593bf, CI green on all ten, installed binary d90d20e5, var/save empty, GitHub #186 only. Upstream has two commits past our base (8e39eb155, #wizthrowranges, wizard mode only): the hold stands. The pick was the port state's first two offers. RULED: after a cut in the tutorial the start of the real game (not taken: back in the tutorial with the kit in the checkpoint; a new game); a hangup, a panic and a close button there the same (not taken: only panic and Qt; leave all). FOUND while reading for it: the checkpoint in question was written before the game was set up, so every game cut off on level 1 lost its magic chest and its spawn clock. It came first in the plan. SESSION CALLS from the review (CONDITIONAL PASS, then PASS): a second checkpoint before the tutorial question, the tutorial's files go at once, the kit comes back if the way in fails, preserve_locks on every port; the rest is notes (j) to (m) of the cut-off row. WRONG IN THE PLAN: "level 1's file still matches #0" on ports that write in place; not for a Convict's ball, note (j). TESTS: scripts in doc/claude/killkit/s433/, before and after and under ASan and UBSan; an IDLECHECKPOINT build; the 3DS in the emulator and Qt under Xvfb by hand; X11, Qt, MS-DOS, Amiga, Atari, 3DS and both classic Mac builds compile. Installed: d27e422c. Not run: Windows and macOS (CI only), the ports of note (j). LESSONS: in the archive. BUG-3923, 3935 to 3937; a5d9a9e22, 5dfb73567, 1765a8e9a. | maintainer (the two rulings, the plan); session, reported (rest) |
 | 2026-12-27 | The fuzzer on 1.0.0 (session 434, "what's left to do with all phases?", then "yes please" to the fuzzer; AskUserQuestion x1 with three questions; one plan, approved with the test games). (0) START: tree clean and pushed at 72478964f, CI green on all ten, installed binary d27e422c, var/save empty, upstream 8e39eb155 (held), GitHub #186 only. (1) RULED, the first two as recommended: the script runs 1.0.0 ONLY, same name (not taken: both with a switch); the sanitizer build in ITS OWN DIRECTORY (not taken: in place of evilhack50dir; not now); the fuzzer flag MAY be set in gdb for one prompt at a time in a scratch game (not taken: only in the maintainer's run). The maintainer pointed to fuzz-tnnt.sh. (2) IN THE PLAN, approved as written: 0.9.3's own key loop for the popup, not popup_dialog on the don't-toggle list; the egg crash of TNNT's V7 beside it; TNNT's stop at the first error; V6 as a row. (3) REVIEW: FAIL, then PASS. The plan's egg fix (TNNT's) moved the crash one call on; the trap kit was its sibling. (4) SESSION CALLS, reported: detect_leaks=0; the count in the window after an unseen partial hatch; forging and the PDCurses keypad on record only. (5) TESTS: three batteries, 30 legs; no FAIL in the game, two in the script's log (the ASan label could never fire, UBSan's message was missing), fixed and shown again on four planted faults. The script was not run. Installed at d9c117527: 3a815988 in evilhack50dir, the sanitizer build in evilhack50asan. LESSONS: in the archive. BUG-3938 to 3941; 04a3cbf92, af7e35cd1, d9c117527. | maintainer (1, the plan); session, reported (rest) |
 | 2026-12-27 | The lycanthropy cure and 0.9.3's object symbols (session 434, second part; AskUserQuestion x2 with four questions, three as recommended; one plan, approved with the test games). (1) RULED: a cure turns you back at once, hostile or not. (2) RULED: the symbols come back in menus AND in curses' permanent inventory (not taken: one of them, neither); a plain menu_objsyms in an rc means headings only, as in 5.0 (AGAINST the recommendation, headings and items as on 0.9.3); tty has 0.9.3's own column (not taken: 5.0's, repaired); `!menu_objsyms` and `!use_menu_glyphs` turn off everything, as in 5.0 (not taken: only their own part). (3) IN THE PLAN: a were's form without lycanthropy ends when its time is up. (4) SESSION CALL, reported: `+` as tty's mark everywhere, 0.9.3's (5.0 has `*` on a fresh page). BUG-3942 to 3944; 7313ea032, 9ea2ba8d6. | maintainer (1, 2, the plan); session, reported (4) |
+| 2026-12-28 | curses in a narrow terminal, and lost letters (Phase 4 session 435, "resume phase 4"; one plan, approved with the test games; AskUserQuestion x2 with one question each, both as recommended). (0) START: tree clean and pushed at 88e591979, CI green on all ten, upstream 8e39eb155 (held), GitHub #186 only. (1) IN THE PLAN: no crash at any size, no letter lost in a long word; the layout stays 0.9.3's (the panel isn't hidden in a narrow terminal). (2) RULED, against the plan's own text: a popup too big for the terminal is cut without impossible(), as the map was on 2026-11-22 (not taken: keep the report with a note). (3) RULED: a message line breaks one column earlier, so " >>" never covers a letter (not taken: ">>" without its blank on a full line, vanilla's look; a LOW row). (4) SESSION CALLS, reported: the `#` prompt's window and the popups' place are fixed in the same commit, as siblings. BUG-3944 to 3946; f952de4eb. | maintainer (the plan, 2, 3); session, reported (4) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
