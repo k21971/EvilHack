@@ -1237,6 +1237,13 @@ tracker; sNNN = port session.
 - [x] The 3DS port's two status rows, its fourth help line, one-page texts
   and 16 map colors -> three rows, pages and the 256-color palette (ruled
   s428, BUG-3902, BUG-3903, f247a1458).
+- [x] Farlook listing what the default character of a symbol stands for
+  while a Unicode symset is in use (do_screen_description()) -> what
+  looks like the symbol on the screen, as on 0.9.3 (s438, BUG-3981,
+  cbfd8417d). A catch-up hunk there goes through sym_matches().
+- [x] The letters of the ^V list, given out by the core from a to Z and
+  on -> none, each interface letters its pages; the list has more than
+  52 entries here (s438, BUG-3988, 57263ef4b).
 
 ### 2.5 Levels and content
 

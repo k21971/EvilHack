@@ -21,8 +21,18 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 437: Phase 4 six, 5 one, 6 one,
+- Open rows by phase after session 438: Phase 4 four, 5 one, 6 one,
   7 five
+- Session 438 (2026-12-28), PROMPTS, COLORS AND FARLOOK: accented letters
+  show right at a curses prompt, an answered >> goes away at 80x24, and a
+  terminal under 50 columns drops the inventory panel so that prompts can
+  be read (ruled). windowcolors reaches borders, menu letters and input
+  lines, with 8 colors too. Farlook lists what looks like the symbol on
+  the screen, as in 0.9.3, and no longer hangs when an override symbol is
+  the same as the thing's own (found by the reviewer). Smaller faults
+  beside these on tty, on shop bills and in wizard mode (BUG-3975 to
+  3990). Both of Phase 4's rows of leftover notes closed. Two rounds of
+  questions, one plan, two reviewers in two passes each, scripted games
 - Session 437 (2026-12-28), LOST SAVES: with a full disk the game goes on
   and says so, where it panicked in the middle of a write; half a .gz, a
   power cut soon after S, or three days of waiting no longer cost a game;
@@ -51060,7 +51070,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       pixels, with 208, 99 and 154 in its status and menus as the
       closest basic color.
       WHAT IS LEFT: the LOW row below.
-- [ ] LOW: glyph and window colors, what is left (minted 2026-12-25,
+- [x] LOW: glyph and window colors, what is left (minted 2026-12-25,
       session 424, reviewer and testers; vanilla's too unless noted).
       (a) Picking another symset in play, primary or Rogue, drops the
       player's glyph: colors until customcolors is toggled:
@@ -51128,6 +51138,13 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       one further left wins. (w) The dormant #saveoptions code keeps one
       entry per name, so S_boulder:0 with S_boulder:/255-0-0 would save the
       last only.
+      CLOSED 2026-12-28 (session 438, 75f988780 to 57263ef4b): (d) BUG-3979,
+      (e) 3986, (f) 3983, (g) 3987, (h) 3981, (i) 3985, (v) 3984. Beside
+      them BUG-3982, an endless loop in farlook with
+      SYMBOLS=S_hero_override:@. (j) stays: farlook calls a dark doorway
+      dark floor too, as in 0.9.3 (ruled 2026-12-09). (w) stays with
+      #saveoptions, which is off by ruling; whoever turns it on has to
+      look at it.
 - [x] MED: master's themed wall and floor colors unported (minted
       2026-11-11 by the audit; master mapglyph.c). Every wall on the
       branch is gray (display.c wallcolors[] holds 5.0's defaults).
@@ -51628,7 +51645,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       counts as a heading) nor on tty in a menu with a prompt; `#tip`'s
       container that can't be chosen is two columns out of line on tty; an
       rc with both of 0.9.3's options gives an error, the last one counts.
-- [ ] LOW: curses prompts, what is left (minted 2026-12-27, session 434,
+- [x] LOW: curses prompts, what is left (minted 2026-12-27, session 434,
       reviewer and testers; vanilla's too unless noted). (a) The message
       window's prompt draws each byte of a UTF-8 character by itself, so
       "é" shows as M-) (by reading, and seen in a small curses program).
@@ -51681,6 +51698,19 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       on text prompts: the message window's own prompt loses what was typed
       on a resize, and with a menu open the screen behind it is only
       repaired when the prompt ends.
+      CLOSED 2026-12-28 (session 438, 75f988780 and 57263ef4b): (a), (m)
+      BUG-3975, (c) 3976, (o) 3977, (m), (q) 3978, (d), (h), (j), (k) and
+      the curses half of (e) 3980, the other half 3988, (f) 3989, (g) 3990
+      (a crash, SEEN: SIGFPE at a forge that was wished into a shop).
+      RULED: the inventory panel is left out when messages and map would
+      get fewer than 25 columns, under 50 or 54 with borders, and comes
+      back; 0.9.3 keeps it at any width. (i) stays: >> covers only the end
+      of what you have just typed yourself. (d) is by reading, nobody has
+      run it on Windows or MS-DOS; an arrow key at a y/n question is ESC
+      there now. Still so: a line of accented letters breaks early, it is
+      measured in bytes; a blank typed exactly at the end of a line starts
+      the next one, which hides the text in a one-line window until the
+      next letter.
 - [x] Fuzzer input hook (curses_getch chokepoint) re-established.
       CLOSED 2026-12-27 (session 434, BUG-3938 and 3939, 04a3cbf92).
       The popup has its own key loop (0.9.3's way, not the don't-toggle
@@ -53392,6 +53422,12 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
 ## Phase 7 - Validation and release
 
 - [ ] Build matrix; Lua test harness (test/) wired in
+      NOTE 2026-12-28 (session 438): test/test_lev.lua can't finish here.
+      It stops at "castle", because it names 8 vanilla files that we don't
+      have (asmodeus, baalz, castle, fakewiz1, fakewiz2, juiblex, knox,
+      oracle), and never loads 79 of our 192 level files, those of the four
+      roles vanilla lacks, Goblin Town, the Ice Queen's Realm, Vecna's
+      Domain and Purgatory among them.
 - [ ] Long ASan/UBSan fuzzer campaign
       READY 2026-12-27 (session 434): `/root/fuzz-evilhack.sh --asan`, tty
       as `~/.evilhackrc` stands, curses with OPTIONS=windowtype:curses in
@@ -54096,6 +54132,15 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-28 | veryold(): a game that was cut off more than three days ago is erased at the next start without a question, with SELF_RECOVER too; and with MAXPLAYERS above 0, linux.501's value, nobody is ever asked, and a restore that was cut off loses the save (session 437; SEEN on the branch; the same at 63e670b40, by reading; BUG-3970 to 3972) | fixed on the branch (4318e4d74); not sent; triage pending; no patch cut |
 | 2026-12-28 | DATA LOSS: util/recover removes each level file as soon as it is copied, so a full disk leaves half a save and nothing to try again with (session 437; by reading at 63e670b40; BUG-3973). Fix: remove them last | fixed on the branch (a84eaad14); not sent; triage pending; no patch cut |
 | 2026-12-28 | Wizard mode: ^V from the tutorial to the Planes doesn't call tutorial(FALSE): the kit is gone, S refuses, no checkpoints (session 437; SEEN on the branch's old build; the same at 63e670b40, by reading; BUG-3974) | fixed on the branch (eda0f1b5c); not sent; triage pending; no patch cut |
+| 2026-12-28 | curses, text prompts in the message window: each byte of a UTF-8 character is drawn by itself, and in a narrow window the last line runs over the border (counted for `width`, broken at `width - 1`); after ESC typed text can stay on the screen with EDIT_GETLIN (session 438; SEEN on the branch; the same at 63e670b40, by reading; BUG-3975). With popup_dialog EDIT_GETLIN's old text isn't offered (BUG-3976) | fixed on the branch (75f988780); not sent; triage pending; no patch cut |
+| 2026-12-28 | curses, a message window of one line (80x24): curses_clear_unhighlight_message_window() erases it without a refresh, so `>>` stays after ESC (session 438; SEEN on the branch; the same at 63e670b40, by reading; BUG-3977). Fix: wnoutrefresh() in that arm too, two lines | fixed on the branch (75f988780); not sent; triage pending; no patch cut |
+| 2026-12-28 | curses, perm_invent in a terminal of 31 columns or fewer: `>>` can't be seen and eats the next key (session 438; SEEN on the branch; the same layout at 63e670b40, by reading; BUG-3978). Ours leaves the panel out below 50 columns, a matter of taste | fixed on the branch (75f988780); not sent; triage pending; no patch cut |
+| 2026-12-28 | curses, windowcolors: COLOR_PAIR() and box() have 8 bits for a pair number and the pairs start at 2066 with 256 colors; colored text goes back to the terminal's background; the # line, a popup's input line and the count line never get the colors; with 8 colors no pair is left (session 438; SEEN on the branch, box() also in a small program; the same calls at 63e670b40, by reading; BUG-3979) | fixed on the branch (75f988780); not sent; triage pending; no patch cut |
+| 2026-12-28 | curses, small: the symbol of a farlook message is missing in ^P and after a resize; the last piece "#" of a split message isn't drawn; a letter that is on two pages of a menu goes to the first; PDCurses reads its prompts without keypad() (session 438; SEEN on the branch, the last by reading; the same at 63e670b40; BUG-3980) | fixed on the branch (75f988780); not sent; triage pending; no patch cut |
+| 2026-12-28 | CRASH class: do_screen_description() loops for ever when an override symbol is the one that it stands for: SYMBOLS=S_hero_override:@ and farlook at yourself, S_pet_override:d and a dog (session 438; SEEN on the branch at 100% CPU; the same `goto check_monsters` at 63e670b40, by reading; BUG-3982). Fix: follow an override once, four lines | fixed on the branch (cbfd8417d); not sent; triage pending; no patch cut |
+| 2026-12-28 | Farlook with a Unicode symset lists what the default character stands for (BUG-3981); S_rock does nothing for boulders though the Guidebook says so (BUG-3984); the dumplog of the Rogue level has the ordinary symbols (BUG-3983) (session 438; SEEN on the branch; the same at 63e670b40, by reading) | fixed on the branch (cbfd8417d); not sent; triage pending; no patch cut |
+| 2026-12-28 | tty: a menu's title is gone after a `:` search (BUG-3985); a background color for highlighted positions goes to terminals without color (BUG-3986). Shop bill: used-up goods are "(in quiver)" when the rest of the stack is (BUG-3989) (session 438; SEEN on the branch; the same at 63e670b40, by reading) | fixed on the branch (57263ef4b); not sent; triage pending; no patch cut |
+| 2026-12-28 | Wizard mode: a wished grave's text outlives the grave ("engraving sanity: illegal surface", BUG-3987); the ^V list gives [ \ ] ^ _ as letters after Z, and on tty the hidden letter of a level that can't be reached reads lev[-1] (BUG-3988) (session 438; SEEN on the branch, the read by reading; the same at 63e670b40) | fixed on the branch (57263ef4b); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -54927,6 +54972,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-28 | curses in a narrow terminal, and lost letters (Phase 4 session 435, "resume phase 4"; one plan, approved with the test games; AskUserQuestion x2 with one question each, both as recommended). (0) START: tree clean and pushed at 88e591979, CI green on all ten, upstream 8e39eb155 (held), GitHub #186 only. (1) IN THE PLAN: no crash at any size, no letter lost in a long word; the layout stays 0.9.3's (the panel isn't hidden in a narrow terminal). (2) RULED, against the plan's own text: a popup too big for the terminal is cut without impossible(), as the map was on 2026-11-22 (not taken: keep the report with a note). (3) RULED: a message line breaks one column earlier, so " >>" never covers a letter (not taken: ">>" without its blank on a full line, vanilla's look; a LOW row). (4) SESSION CALLS, reported: the `#` prompt's window and the popups' place are fixed in the same commit, as siblings. BUG-3944 to 3946; f952de4eb. | maintainer (the plan, 2, 3); session, reported (4) |
 | 2026-12-28 | Symbols, curses menus and a resize, long worms in gas (Phase 4 session 436, "resume phase 4"; AskUserQuestion x1 with two questions; one plan, approved with the test games). (0) START: tree clean and pushed at 10aaf6cbf, CI green on all ten, upstream 54f43b1d4 (held; the two new ones name the sysconf file in an error message), GitHub #186 only. (1) THE PICK, all three as offered: the symbol notes (recommended), the narrow curses popups, long worms in gas clouds; not taken: the walkthrough of the special levels (Phase 7). (2) RULED: linux-chroot, linux-debug.gha and clang-linux-debug are dropped (not taken: port the clang one; port all three). (3) IN THE PLAN: ROGUESYMBOLS with a U+ value is an error at the start; a statue takes a class symbol but not a class color; a worm is hurt until its last segment is out of the cloud, which is longer than on 0.9.3; a popup is 40 columns wide or as wide as the terminal. (4) SESSION CALLS, reported: S_invisible, the blank boulder, the accessibility overrides and the dumps, windmain.c's IBM sets, and ncurses' read past its lines are fixed with it, as siblings; the message window's own prompt keeps its ruling. BUG-3947 to 3960; eeae3b972, 2e6e84c38, 750f9f8f2. | maintainer (1, 2, the plan); session, reported (4) |
 | 2026-12-28 | Lost saves (Phase 4 session 437, "resume phase 4"; AskUserQuestion x3 with seven questions, six as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at da83a99fe, CI green on all ten, upstream 6bd73569b (held; two commits to its fixes file), GitHub #186 only. (1) THE PICK: the row of games that are cut off (recommended; not taken: curses prompts, symbols and colors, the walkthrough of the special levels). (2) RULED: with a full disk play goes on (not taken: end cleanly). (3) RULED: MAXPLAYERS=0 in the desktop's sysconf, 0.9.3's value (not taken: vanilla's 10). (4) RULED: an interrupted game is asked about whatever its age, on the server too (not taken: the three days). (5) RULED: fsync() for saves and new levels (not taken: saves only; leave it). (6) RULED after the first review: a save that can't be unpacked is asked about before a new hero starts (not taken: leave it). (7) RULED, AGAINST the recommendation: a recovery with an empty or missing level file is refused and all files stay (not taken: make the level anew; leave it). (8) SESSION CALLS, reported: a .gz that can be unpacked still goes before a plain save, not the other way round as the plan said, so an admin's backup counts; note (h) stays as it is; three code commits, not four, because the disk and the power-cut parts share files.c; Ctrl-C after a good save, the paniclog before the panic save and recover's exit code are fixed as siblings. BUG-3961 to 3974; eda0f1b5c, 4318e4d74, a84eaad14. | maintainer (1 to 7, the plan); session, reported (8) |
+| 2026-12-28 | Curses prompts, window colors, farlook (Phase 4 session 438, "resume phase 4"; AskUserQuestion x2 with two questions; one plan, approved with the test games). (0) START: tree clean and pushed at d6648522d, CI green on all ten, upstream 6bd73569b (held, unchanged), GitHub #186 only. (1) THE PICK, against the recommendation: both rows of leftover curses and symbol notes (not taken: Phase 7's walkthrough of every special level). (2) RULED: the curses inventory panel is left out when messages and map would get fewer than 25 columns (not taken: only below 35; leave it as in 0.9.3). (3) SESSION CALLS, reported: prompts (i) and colors (j) and (w) closed without a change; the level list's letters come from the interface; the forge's crash fixed though only a wish leads there; the farlook hang, found by the reviewer in no note, fixed with it; at a y/n question on PDCurses an arrow key is ESC now. BUG-3975 to 3990; 75f988780, cbfd8417d, 57263ef4b. | maintainer (1, 2, the plan); session, reported (3) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
