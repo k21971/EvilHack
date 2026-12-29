@@ -184,6 +184,13 @@
 #define SELF_RECOVER /* NetHack itself can recover games */
 #endif
 
+/* without these a new game writes over one that was cut off, and there is no
+   separate recover program in the packages */
+#if defined(AMIGA) || defined(TOS)
+#define PC_LOCKING
+#define SELF_RECOVER
+#endif
+
 #ifdef MSDOS
 #ifndef EXEPATH
 #define EXEPATH /* HACKDIR is .exe location if not explicitly defined */

@@ -861,6 +861,30 @@ amii_loadlib(void)
 {
 }
 
+/* for getlock(), when there is no message window to ask in yet: is a game that
+   was cut off to be recovered (y), destroyed (d) or left alone (n)? */
+char
+amii_ask_old_game(void)
+{
+    struct EasyStruct easy = {
+        sizeof(struct EasyStruct), 0, "EvilHack Request",
+        "Old game in progress.\nWhat do you want to do with it?",
+        "Recover|Destroy|Quit"
+    };
+
+    if (!IntuitionBase || IntuitionBase->LibNode.lib_Version < 37)
+        return 'y'; /* no requesters like that; at least nothing is lost */
+    switch (EasyRequestArgs(NULL, &easy, NULL, NULL)) {
+    case 1:
+        return 'y';
+    case 2:
+        return 'd';
+    default: /* the last button is 0 */
+        break;
+    }
+    return 'n';
+}
+
 #ifdef CROSS_TO_AMIGA
 extern void Abort(long) NORETURN;
 #endif

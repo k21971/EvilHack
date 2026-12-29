@@ -86,6 +86,14 @@ Menu color examples (after OPTIONS=menucolors):
     MENUCOLOR=" uncursed "=cyan
 
 
+Crashed Games
+-------------
+After a crash or a power loss, start EvilHack again with the same
+name.  It finds the old game and asks what to do with it.  Recover
+brings it back as it was when you came to the level that you were on;
+Destroy gives it up for a new hero.
+
+
 Building from Source
 --------------------
 Cross-compilation from Linux using bebbo's m68k-amigaos-gcc toolchain

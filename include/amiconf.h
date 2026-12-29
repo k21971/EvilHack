@@ -46,6 +46,10 @@
 
 extern void nethack_exit(int);
 
+/* ### amiwind.c ### */
+
+extern char amii_ask_old_game(void);
+
 /* ### winreq.c ### */
 
 extern void amii_setpens(int);
