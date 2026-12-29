@@ -21,8 +21,16 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 439: Phase 4 four, 5 two, 6 one,
+- Open rows by phase after session 440: Phase 4 four, 5 three, 6 one,
   7 four
+- Session 440 (2026-12-29), THE FUZZER'S FIRST FIND: it stopped after
+  460,073 turns because the hero's weaken spell killed a rat and left it
+  with -5 max HP, which the sanity check rejects even in the dead. No
+  memory fault, and nothing a player would notice. Fixed with the drain
+  breath, drain life, the Eye and the Hand of Vecna (a living monster
+  above its max HP) and genocided monsters on a bones level (BUG-3996 to
+  4000). One LOW row minted. One round of questions, one plan, one
+  reviewer in two passes, scripted games
 - Session 439 (2026-12-29), EVERY SPECIAL LEVEL: Phase 7's walk is done.
   All 192 level files hold what they ask for, their stairs and portals lead
   where they should, and a save changes nothing; no level file had to be
@@ -51825,6 +51833,18 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       only "ring", "amulet" and "potion" before it stop that, not their
       plurals. 0.9.3 has the same scan, but not these shields. A fix
       looks the whole name up in objects[] first.
+- [ ] LOW: max HP, two leftovers (minted 2026-12-29, session 440, found
+      by the reviewer; both by reading, neither seen in a game). (a) A
+      monster hits with a life-draining artifact and the same blow knocks
+      the victim down a hole: artifact_hit() has cut mhpmax, mdamagem()
+      returns before the damage, and the victim leaves the level with
+      more HP than its max. Capping mhp at the cut would count the drain
+      twice, because the damage holds it too. (b) A shapeshifter on a
+      bones level whose own species is extinct can stay in the game: when
+      the hero arrives with protection from shape changers, getlev()
+      calls restore_cham() after restmonchn() has set the -100 marker,
+      newcham() rolls new max HP over it, and getbones() doesn't find it.
+      Vanilla 5.0 has the same order at 6bd73569b.
 - [ ] LOW: restore readers, what is left (minted 2026-11-14, session
       333, stress test, reviewers and batteries; none of it has a
       master counterpart). (a) Short reads on a BONES file are silent
@@ -53455,6 +53475,10 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       it. Started by the maintainer only. Both sanitizers together: 20
       minutes of ordinary play in curses and tty, some fifteen levels, no
       report.
+      FIRST RUN 2026-12-29, on the ASan install (0cded2988): 460,073 turns,
+      nothing from the sanitizers, stopped by the sanity check over a dead
+      monster's max HP (session 440, BUG-3996). The install needs a rebuild
+      with that fix before the next run.
 - [ ] sfctool/sfexpasc save-format inspection pass
 - [x] Scripted wizmode walkthrough of every special level
       CLOSED 2026-12-29 (session 439). All 192 level files by the real way
@@ -54179,6 +54203,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-28 | Wizard mode: a wished grave's text outlives the grave ("engraving sanity: illegal surface", BUG-3987); the ^V list gives [ \ ] ^ _ as letters after Z, and on tty the hidden letter of a level that can't be reached reads lev[-1] (BUG-3988) (session 438; SEEN on the branch, the read by reading; the same at 63e670b40) | fixed on the branch (57263ef4b); not sent; triage pending; no patch cut |
 | 2026-12-29 | nhl_push_obj() is declared NONNULLARG12, but lspo_object() gives it the null that create_object() returns when an item merges with one that the monster carries (session 439, BUG-3992; SEEN on the branch with UBSan; gcc -O3 drops the null test in l_obj_push() and would write to 0x88, disassembled; the same at 6bd73569b, by reading). Fix: NONNULLARG1, one word | fixed on the branch (c16e21f71); not sent; triage pending; no patch cut |
 | 2026-12-29 | test/test_lev.lua fails on its first level: the Lua sandbox has no require(), and the README's "compile without DLB" doesn't help (session 439, BUG-3994; SEEN on the branch; the same at 6bd73569b, by reading). Fix: a require() for #wizloadlua only, through nhl_loadlua(), so nhdat works too; go on after a failure | fixed on the branch (0cded2988); not sent; triage pending; no patch cut |
+| 2026-12-29 | getbones() removes a genocided or extinct monster with DEFUNCT_MONSTER (-100) still in mhpmax, and sanity_check() reports "0 cur HP, -100 max HP" until the next purge (session 440, BUG-4000; SEEN on the branch, only with !checkpoint: the checkpoint's savelev() purges it first; the same at 6bd73569b, by reading). Fix: mhpmax = 1 before mongone(). Beside it, unfixed: restore_cham() can wipe the marker first (Phase 5 LOW row, session 440) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
+| 2026-12-29 | Drain life can leave a dead monster below 1 max HP, which sanity_check() reports: life saving goes off inside resist(), then the same spell cuts max HP again (session 440, BUG-3997; SEEN on the branch; the same at 6bd73569b, by reading, there only with a damage of 10 or 11, so very rare). Fix: a floor of 1 before killed() | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -55012,6 +55038,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-28 | Lost saves (Phase 4 session 437, "resume phase 4"; AskUserQuestion x3 with seven questions, six as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at da83a99fe, CI green on all ten, upstream 6bd73569b (held; two commits to its fixes file), GitHub #186 only. (1) THE PICK: the row of games that are cut off (recommended; not taken: curses prompts, symbols and colors, the walkthrough of the special levels). (2) RULED: with a full disk play goes on (not taken: end cleanly). (3) RULED: MAXPLAYERS=0 in the desktop's sysconf, 0.9.3's value (not taken: vanilla's 10). (4) RULED: an interrupted game is asked about whatever its age, on the server too (not taken: the three days). (5) RULED: fsync() for saves and new levels (not taken: saves only; leave it). (6) RULED after the first review: a save that can't be unpacked is asked about before a new hero starts (not taken: leave it). (7) RULED, AGAINST the recommendation: a recovery with an empty or missing level file is refused and all files stay (not taken: make the level anew; leave it). (8) SESSION CALLS, reported: a .gz that can be unpacked still goes before a plain save, not the other way round as the plan said, so an admin's backup counts; note (h) stays as it is; three code commits, not four, because the disk and the power-cut parts share files.c; Ctrl-C after a good save, the paniclog before the panic save and recover's exit code are fixed as siblings. BUG-3961 to 3974; eda0f1b5c, 4318e4d74, a84eaad14. | maintainer (1 to 7, the plan); session, reported (8) |
 | 2026-12-28 | Curses prompts, window colors, farlook (Phase 4 session 438, "resume phase 4"; AskUserQuestion x3 with four questions, three as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at d6648522d, CI green on all ten, upstream 6bd73569b (held, unchanged), GitHub #186 only. (1) THE PICK, against the recommendation: both rows of leftover curses and symbol notes (not taken: Phase 7's walkthrough of every special level). (2) RULED: the curses inventory panel is left out when messages and map would get fewer than 25 columns (not taken: only below 35; leave it as in 0.9.3). (3) SESSION CALLS, reported: prompts (i) and colors (j) and (w) closed without a change; the forge's crash fixed though only a wish leads there; the farlook hang, found by the reviewer in no note, fixed with it. (4) RULED after the commits, both kept: each page of the ^V list has letters of its own (not taken: fixed letters up to Z, as in 0.9.3); at a y/n question on PDCurses an arrow or function key counts as ESC, as under ncurses (not taken: ignored there, as before). BUG-3975 to 3990; 75f988780, cbfd8417d, 57263ef4b. | maintainer (1, 2, 4, the plan); session, reported (3) |
 | 2026-12-29 | The walk of every special level, the Lua tests (Phase 7 session 439, "resume phase 4"; AskUserQuestion x3 with four questions, all as recommended; two plans, the first approved with the test games). (0) START 2026-12-28: tree clean and pushed at 678c726e8, CI nine of ten (no runner for macOS; green after a rerun), upstream 6bd73569b (held, unchanged), GitHub #186 only, nothing from the fuzzer. (1) THE PICK: Phase 7's special levels (not taken: a 5.0 fixes session, the restore readers, games that are cut off). (2) RULED: rivers and trees that cut a level in two stay as in 0.9.3 (not taken: trees only; trees and rivers; numbers in the Phase 7 row). (3) RULED: a wish for "studded leather armor", vanilla's name, gives studded armor (not taken: random armor, as in 0.9.3). (4) RULED after the review: "armour" before the first look at the spellings, plural drow items, the Hand of Vecna's guard in full (not taken: only armour; none now). (5) SESSION CALLS, reported: no level file changed; the scripts of the walk stay out of the repo (doc/claude/killkit/s439); items whose own name is read as a property became a LOW row. BUG-3991 to 3995; c16e21f71, 0cded2988. | maintainer (1 to 4, the plans); session, reported (5) |
+| 2026-12-29 | The fuzzer's first find, max HP below 1 (session 440, "I ran the fuzzer, produced a crash after 460k turns"; AskUserQuestion x1 with one question, as recommended; one plan, approved with the test games). (0) START: tree clean at 8f660534e. (1) The floor is 1, not 0: the check rejects 0 and newcham() divides by max HP; the check itself stays as it is. (2) RULED after the review: the Vecna relics and the bones marker in the same commit (not taken: one of the two; neither, tracker rows). The question said that the bones case is reported at once; the games showed it only with !checkpoint, and the maintainer was told. (3) SESSION CALLS, reported: the two leftovers became a LOW row; no upstream patch, neither row is crash class. BUG-3996 to 4000; commit pending. | maintainer (1, 2, the plan); session, reported (3) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
