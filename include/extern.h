@@ -1232,6 +1232,9 @@ extern const char *why_not_written(void);
 extern boolean nhfile_complete(NHFILE *, boolean) NONNULLARG1;
 extern boolean hold_levelfile(NHFILE *, int) NONNULLARG1;
 extern boolean commit_levelfiles(void);
+extern boolean finish_levelfiles(void);
+extern void find_levelfile0(void);
+extern void tidy_levelfiles(void);
 extern NHFILE *open_levelfile(int, char *);
 extern void delete_levelfile(int);
 extern void clearlocks(void);
@@ -1251,6 +1254,7 @@ extern NHFILE *create_savefile(void);
 extern void discard_savefile(NHFILE *) NONNULLARG1;
 extern NHFILE *open_savefile(void);
 extern int delete_savefile(void);
+extern boolean set_savefile_aside(char *, size_t) NONNULLARG1;
 extern void keep_savefile(void);
 extern boolean savefile_is_kept(void);
 extern void drop_kept_savefile(boolean);
@@ -2455,8 +2459,9 @@ enum instruments obj_to_instr(struct obj *) NONNULLARG1;
 /* ### nh3dslib.c ### */
 
 #ifdef CROSS_TO_3DS
-extern void nh3ds_level_files(boolean *, int) NONNULLARG1;
+extern void nh3ds_level_files(boolean *, int, const char *) NONNULLARG1;
 extern void nh3ds_erase_levels(void);
+extern void nh3ds_tidy_levels(void);
 #endif
 
 /* ### nhlsel.c ### */
@@ -3364,7 +3369,7 @@ extern void bufoff(int);
 extern void bflush(int);
 extern void bwrite(int, const genericptr_t, unsigned) NONNULLARG2;
 extern void mread(int, genericptr_t, unsigned) NONNULLARG2;
-extern void bclose(int);
+extern int bclose(int);
 
 /* ### shk.c ### */
 

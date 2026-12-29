@@ -9,6 +9,7 @@
 #include "hack.h"
 #include "macwin.h"
 
+#include <errno.h>
 #include <Files.h>
 #include <Errors.h>
 #include <Resources.h>
@@ -236,7 +237,11 @@ name_fsspec(const char *name, FSSpec *spec)
     Str255 s;
 
     C2P(name, s);
-    if (has_suffix(name, SAVE_EXTENSION) || has_suffix(name, MAC_ERRSAVE_EXT))
+    /* a new level file ends in .nXX and not in NEWFILE_SUFFIX */
+    if (has_suffix(name, SAVE_EXTENSION) || has_suffix(name, MAC_ERRSAVE_EXT)
+        || has_suffix(name, NEWFILE_SUFFIX)
+        || has_suffix(name, PREVFILE_SUFFIX)
+        || has_suffix(name, BAKFILE_SUFFIX))
         mac_fsspec(spec, theDirs.saveRefNum, theDirs.saveDirID, s);
     else
         mac_fsspec(spec, theDirs.dataRefNum, theDirs.dataDirID, s);
@@ -370,6 +375,24 @@ macunlink(const char *name)
 
     name_fsspec(name, &spec);
     return (FSpDelete(&spec) == noErr ? 0 : -1);
+}
+
+/* fails if there is a file called newname, or if the two names belong into
+   different folders */
+int
+macrename(const char *oldname, const char *newname)
+{
+    FSSpec from, to;
+
+    name_fsspec(oldname, &from);
+    name_fsspec(newname, &to);
+    if (from.parID != to.parID || from.vRefNum != to.vRefNum
+        || FSpRename(&from, to.name) != noErr) {
+        errno = EIO;
+        return -1;
+    }
+    FlushVol((StringPtr) 0, from.vRefNum);
+    return 0;
 }
 
 /* ---------------------------------------------------------------------- */

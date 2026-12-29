@@ -71,7 +71,8 @@ game's files are present.  Run the Recover application and choose
 the crashed game's ".0" file (the level files are named after your
 character: "1Brunhilda.0", "1Brunhilda.1", ...) to rebuild a save
 file you can restore from.  To abandon the crashed game instead,
-delete those numbered files from the game folder.
+delete all files with that name ("1Brunhilda.0", "1Brunhilda.n05",
+...) from the game folder.
 
 Notes
 -----

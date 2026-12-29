@@ -237,6 +237,26 @@ make_save_spec(const unsigned char *name, FSSpec *spec)
     spec->parID = saveDirID;
 }
 
+/* the save is written under this name until it is complete */
+static unsigned char newsavename[SAVESIZE + sizeof NEWFILE_SUFFIX];
+
+/* beside_name() of hacklib.c for pascal strings: put the suffix in the place
+   of what follows the last dot */
+static void
+beside_pname(unsigned char *to, const unsigned char *name, const char *suffix)
+{
+    short len, i;
+
+    for (len = name[0]; len > 0 && name[len] != '.'; len--)
+        ;
+    len = (len > 0) ? len - 1 : name[0];
+    for (i = 1; i <= len; i++)
+        to[i] = name[i];
+    while (*suffix)
+        to[++len] = (unsigned char) *suffix++;
+    to[0] = (unsigned char) len;
+}
+
 /* player name from the checkpoint, NUL-terminated (store_plname_in_file) */
 static char plbuf[PL_NSIZ_PLUS];
 /* level files copied into the save; deleted only once it is complete */
@@ -266,6 +286,7 @@ static short saveRezStrings(void);
 
 /* analogous prototypes from util/recover.c */
 static void set_levelfile_name(long);
+static Boolean finish_levelfiles(void);
 static short open_levelfile(long);
 static short create_savefile(unsigned char *);
 static void copy_bytes(short, short);
@@ -984,6 +1005,11 @@ beginRecover(void)
     }
     find_savedir();
 
+    if (!finish_levelfiles()) {
+        note(noErr, alidNote, P_STRING_CONV("Sorry: File Rename Error"));
+        return;
+    }
+
     /* open the progress thermometer dialog */
     (void) GetNewDialog(dlogProgress, (Ptr) &dlgThermo, (WindowPtr) -1L);
     if (ResError() || MemError())
@@ -1052,7 +1078,7 @@ endRecover(void)
         (void) FSClose(saveRefNum);
         (void) FlushVol((StringPtr) 0L, vRefNum);
         /* its corrupted so trash it ... */
-        make_save_spec(savename, &spec);
+        make_save_spec(newsavename, &spec);
         (void) FSpDelete(&spec);
     }
 
@@ -1142,6 +1168,87 @@ set_levelfile_name(long lev)
     *tf = '.';
 }
 
+/* the name of a level file until it is put in place, as in beside_name() */
+static void
+new_levelfile_name(unsigned char *name, long lev)
+{
+    static const char hex[] = "0123456789abcdef";
+    char suffix[sizeof ".n00"];
+
+    strcpy(suffix, ".n00");
+    suffix[2] = hex[(lev >> 4) & 0x0f];
+    suffix[3] = hex[lev & 0x0f];
+    set_levelfile_name(lev);
+    beside_pname(name, lock, suffix);
+}
+
+/* 0: there is no such file; 1: it is empty; 2: it isn't, 3: can't tell */
+static short
+file_state(const unsigned char *name)
+{
+    FSSpec spec;
+    short fRefNum;
+    long len = 0L;
+    OSErr err;
+
+    make_spec(name, &spec);
+    if ((err = FSpOpenDF(&spec, fsRdPerm, &fRefNum)) != noErr)
+        return (err == fnfErr || err == bdNamErr) ? 0 : 3;
+    (void) GetEOF(fRefNum, &len);
+    (void) FSClose(fRefNum);
+    return (len == 0L) ? 1 : 2;
+}
+
+static Boolean
+replace_file(const unsigned char *from, const unsigned char *to)
+{
+    FSSpec fromspec, tospec;
+
+    make_spec(from, &fromspec);
+    make_spec(to, &tospec);
+    (void) FSpDelete(&tospec);
+    return (Boolean) (FSpRename(&fromspec, tospec.name) == noErr);
+}
+
+/* if the game was cut off while it put the files of a complete checkpoint in
+   place, do the rest of that; the same as finish_levelfiles() in files.c.
+   False if it can't be done */
+static Boolean
+finish_levelfiles(void)
+{
+    unsigned char allname[256], levname[256];
+    long lev;
+    short pass, state;
+
+    set_levelfile_name(0L);
+    beside_pname(allname, lock, ALLFILES_SUFFIX);
+    state = file_state(allname);
+    if (!state)
+        return true;
+    if (state == 3)
+        return false;
+
+    /* a power cut can leave files that have their new names but are empty:
+       look at all of them before any old file goes */
+    for (pass = 0; pass < 2 && state != 1; pass++)
+        for (lev = 1L; lev < MAX_RECOVER_COUNT && state != 1; lev++) {
+            new_levelfile_name(levname, lev);
+            state = file_state(levname);
+            if (state == 3
+                || (pass == 1 && state && !replace_file(levname, lock)))
+                return false;
+        }
+    set_levelfile_name(0L);
+    if (state == 1) {
+        FSSpec spec;
+
+        make_spec(allname, &spec); /* so the old ones have to do */
+        (void) FSpDelete(&spec);
+        return true;
+    }
+    return replace_file(allname, lock);
+}
+
 static short
 open_levelfile(long lev)
 {
@@ -1152,7 +1259,8 @@ open_levelfile(long lev)
     set_levelfile_name(lev);
     if (!in.Recover)
         return (-1);
-    /* past the HFS 31-character limit (e.g. "1<27 chars>.100"): the game
+    /* past the HFS 31-character limit ("1<27 chars>.100" of a build that
+       used 27 characters of the player's name): the game
        never creates such a level, and opening it would fail with bdNamErr
        rather than fnfErr and abort the recovery */
     if (*lock > 31)
@@ -1191,7 +1299,23 @@ create_savefile(unsigned char *savename)
         *savename = nameLen;
     }
 
-    make_save_spec(savename, &spec);
+    beside_pname(newsavename, savename, NEWFILE_SUFFIX);
+
+    /* a save that is there already isn't replaced */
+    {
+        FInfo info;
+
+        make_save_spec(savename, &spec);
+        if (FSpGetFInfo(&spec, &info) == noErr) {
+            endRecover();
+            note(noErr, alidNote,
+                 P_STRING_CONV("Sorry: There is a save file already"));
+            return (-1);
+        }
+    }
+
+    make_save_spec(newsavename, &spec);
+    (void) FSpDelete(&spec); /* left by a recovery that was cut off */
     if (FSpCreate(&spec, MAC_CREATOR, SAVE_TYPE, smSystemScript)
         || FSpOpenDF(&spec, fsRdWrPerm, &fRefNum)) {
         endRecover();
@@ -1200,6 +1324,23 @@ create_savefile(unsigned char *savename)
     }
 
     return fRefNum;
+}
+
+/* the save file is complete and closed: give it its name */
+static void
+name_savefile(void)
+{
+    FSSpec from, to;
+
+    make_save_spec(newsavename, &from);
+    make_save_spec(savename, &to);
+    if (FSpRename(&from, to.name) != noErr) {
+        endRecover();
+        (void) FSpDelete(&from);
+        note(noErr, alidNote, P_STRING_CONV("Sorry: File Rename Error"));
+        return;
+    }
+    (void) FlushVol((StringPtr) 0L, vRefNum);
 }
 
 static void
@@ -1385,8 +1526,11 @@ restore_savefile(void)
         }
     }
 
-    if (in.Recover == MAX_RECOVER_COUNT)
+    if (in.Recover == MAX_RECOVER_COUNT) {
         close_file(&saveRefNum);
+        if (in.Recover)
+            name_savefile();
+    }
 
     if (in.Recover)
         in.Recover++;
@@ -1452,6 +1596,14 @@ remove_level_files(void)
         err = FSpDelete(&spec);
         if (err != noErr && err != fnfErr)
             failed++;
+    }
+    /* what a checkpoint that didn't get finished has left */
+    for (lev = 0; lev < MAX_RECOVER_COUNT; lev++) {
+        unsigned char levname[256];
+
+        new_levelfile_name(levname, lev);
+        make_spec(levname, &spec);
+        (void) FSpDelete(&spec);
     }
     return failed;
 }

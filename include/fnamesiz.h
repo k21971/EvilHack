@@ -84,4 +84,28 @@
 #define SAVESIZE FILENAME
 #endif
 
+/*
+ *  Levels, checkpoints and saves are written beside the file that they are
+ *  going to replace; see commit_nhfile() and commit_levelfiles() in files.c.
+ *  VMS still writes over the old one.
+ */
+#ifndef VMS
+#define WRITE_BESIDE
+#endif
+/* what a file is called until it is put in place */
+#define NEWFILE_SUFFIX ".new"
+/* the #0 of a checkpoint whose files are all complete but not in place yet */
+#define ALLFILES_SUFFIX ".all"
+/* the old save while the new one is put in place, where that takes two steps;
+   not ".old", which is what players call a copy of their own */
+#define PREVFILE_SUFFIX ".prv"
+/* a save that was given up; no list of saved games offers it */
+#define BAKFILE_SUFFIX ".bak"
+/* names of 8.3 characters, or 31 on the Mac, have no room for a second suffix:
+   it takes the place of the one that is there. None of these systems can be
+   relied on to rename a file to a name that exists */
+#if defined(MICRO) || defined(MAC68K)
+#define ONE_SUFFIX_ONLY
+#endif
+
 #endif /* FNAMESIZ_H */

@@ -1151,9 +1151,6 @@ struct nh_file {
 
 typedef struct nh_file NHFILE;
 
-/* what a file is called until it is put in place */
-#define NEWFILE_SUFFIX ".new"
-
 /* Monster name articles */
 #define ARTICLE_NONE 0
 #define ARTICLE_THE 1

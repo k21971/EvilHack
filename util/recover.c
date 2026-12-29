@@ -43,6 +43,10 @@ int open_levelfile(int);
 int create_savefile(void);
 static boolean finish_savefile(int, boolean);
 static boolean empty_file(int);
+#ifdef WRITE_BESIDE
+static boolean replace_file(const char *, const char *);
+static boolean finish_levelfiles(void);
+#endif
 extern boolean nh_surrender_privs(void);
 
 extern int get_critical_size_count(void);
@@ -254,28 +258,85 @@ open_levelfile(int lev)
     return fd;
 }
 
-#ifdef UNIX
+#ifdef WRITE_BESIDE
 /* the save file is written beside the one it may replace, as the game does */
 static char newname[sizeof savename + sizeof NEWFILE_SUFFIX];
+
+/* give a file the name of the one that it replaces. Where that takes two
+   steps the old one is gone for a moment; whoever calls this has something
+   else to go back to until it is done */
+static boolean
+replace_file(const char *from, const char *to)
+{
+#ifdef WIN32
+    return (boolean) (MoveFileExA(from, to, MOVEFILE_REPLACE_EXISTING) != 0);
+#else
+#ifdef ONE_SUFFIX_ONLY
+    (void) unlink(to);
 #endif
+    return (boolean) (rename(from, to) == 0);
+#endif
+}
+
+/* if the game was cut off while it put the files of a complete checkpoint in
+   place, do the rest of that; the same as finish_levelfiles() in files.c.
+   False if it can't be done */
+static boolean
+finish_levelfiles(void)
+{
+    char allname[sizeof lock + sizeof ALLFILES_SUFFIX],
+         levname[sizeof lock + sizeof NEWFILE_SUFFIX];
+    int fd, lev, pass;
+    boolean empty;
+
+    set_levelfile_name(0);
+    (void) beside_name(allname, sizeof allname, lock, ALLFILES_SUFFIX);
+    errno = 0; /* not every open() sets it */
+    if ((fd = open(allname, O_RDONLY, 0)) < 0)
+        return (boolean) (!errno || errno == ENOENT); /* there is none */
+    empty = empty_file(fd);
+    Close(fd);
+
+    /* a power cut can leave files that have their new names but are empty:
+       look at all of them before any old file goes */
+    for (pass = 0; pass < 2 && !empty; pass++)
+        for (lev = 1; lev < 256 && !empty; lev++) {
+            set_levelfile_name(lev);
+            (void) beside_name(levname, sizeof levname, lock,
+                               NEWFILE_SUFFIX);
+            errno = 0;
+            if ((fd = open(levname, O_RDONLY, 0)) < 0) {
+                if (errno && errno != ENOENT)
+                    return FALSE;
+                continue;
+            }
+            empty = empty_file(fd);
+            Close(fd);
+            if (pass == 1 && !empty && !replace_file(levname, lock))
+                return FALSE;
+        }
+    set_levelfile_name(0);
+    if (empty) {
+        (void) unlink(allname); /* so the old ones have to do */
+        return TRUE;
+    }
+    return replace_file(allname, lock);
+}
+#endif /* WRITE_BESIDE */
 
 int
 create_savefile(void)
 {
-    int fd;
+    const char *fname = savename;
 
+#ifdef WRITE_BESIDE
+    fname = beside_name(newname, sizeof newname, savename, NEWFILE_SUFFIX);
+#endif
 #if defined(MICRO) || defined(WIN32) || defined(MSDOS)
-    fd = open(savename, O_WRONLY | O_BINARY | O_CREAT | O_TRUNC, FCMASK);
+    return open(fname, O_WRONLY | O_BINARY | O_CREAT | O_TRUNC, FCMASK);
 #else
-#ifdef UNIX
-    (void) snprintf(newname, sizeof newname, "%.*s%s",
-                    (int) sizeof savename - 1, savename, NEWFILE_SUFFIX);
-    fd = creat(newname, FCMASK);
-#else
-    fd = creat(savename, FCMASK);
+    return creat(fname, FCMASK);
 #endif
-#endif
-    return fd;
 }
 
 /* close the save file. If all of it has been written, put it in place and
@@ -283,13 +344,19 @@ create_savefile(void)
 static boolean
 finish_savefile(int fd, boolean complete)
 {
-#ifdef UNIX
+#ifdef WRITE_BESIDE
     /* the level files are going to be removed: it has to be on the disk */
+#if defined(UNIX) || defined(MSDOS)
     if (complete && fsync(fd) != 0 && errno != EINVAL)
         complete = FALSE;
+#endif
+#ifdef WIN32
+    if (complete && _commit(fd) != 0)
+        complete = FALSE;
+#endif
     if (close(fd) != 0)
         complete = FALSE;
-    if (complete && rename(newname, savename) != 0)
+    if (complete && !replace_file(newname, savename))
         complete = FALSE;
     if (!complete)
         (void) unlink(newname);
@@ -322,6 +389,9 @@ restore_savefile(char *basename)
     char plbuf[PL_NSIZ_PLUS], indicator, cscsize;
     const char *part = "";
     boolean copied[256];
+#ifdef WRITE_BESIDE
+    char levname[sizeof lock + sizeof NEWFILE_SUFFIX];
+#endif
 
     /* level 0 file contains:
      *  pid of creating process (ignored here)
@@ -331,6 +401,13 @@ restore_savefile(char *basename)
      *  and game state
      */
     (void) strcpy(lock, basename);
+#ifdef WRITE_BESIDE
+    if (!finish_levelfiles()) {
+        Fprintf(stderr, "Cannot put the files of the last checkpoint of %s"
+                        " in place.\n", basename);
+        return -1;
+    }
+#endif
     gfd = open_levelfile(0);
     if (gfd < 0) {
 #if defined(WIN32) && !defined(WIN_CE)
@@ -380,6 +457,7 @@ restore_savefile(char *basename)
         Close(gfd);
         return -1;
     }
+    savename[sizeof savename - 1] = '\0';
 
     /* save file should contain:
      *  format indicator (1 byte)
@@ -474,11 +552,16 @@ restore_savefile(char *basename)
         return -1;
     }
     /* #0 goes first, it is what makes the rest an interrupted game */
-    for (lev = 0; lev < SIZE(copied); lev++)
-        if (copied[lev]) {
-            set_levelfile_name(lev);
+    for (lev = 0; lev < SIZE(copied); lev++) {
+        set_levelfile_name(lev);
+        if (copied[lev])
             (void) unlink(lock);
-        }
+#ifdef WRITE_BESIDE
+        /* what a checkpoint that didn't get finished has left */
+        (void) unlink(beside_name(levname, sizeof levname, lock,
+                                  NEWFILE_SUFFIX));
+#endif
+    }
 
 #if 0 /* OBSOLETE, HackWB is no longer in use */
 #ifdef AMIGA

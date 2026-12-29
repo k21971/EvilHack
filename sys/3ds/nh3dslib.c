@@ -214,9 +214,29 @@ rename(const char *from, const char *to)
     return 0;
 }
 
+/* is this "*.new" the level file of a checkpoint that is complete but hasn't
+ * been put in place? finish_levelfiles() does that when the player wants the
+ * game back */
+static boolean
+is_vouched_for(const char *dir, const char *newname)
+{
+    char allname[BUFSZ], *p;
+
+    Snprintf(allname, sizeof allname, "%s/%.*s", dir,
+             (int) (strlen(newname) - (sizeof NEWFILE_SUFFIX - 1)), newname);
+    p = strrchr(allname, '.');
+    if (!p || !digit(p[1]))
+        return FALSE;
+    *p = '\0';
+    Snprintf(eos(allname), sizeof allname - strlen(allname), ".0%s",
+             ALLFILES_SUFFIX);
+    return (boolean) (access(allname, F_OK) == 0);
+}
+
 /* clean up after a write that was cut off, before the game looks for its
  * files: "*.ehprev" gets its name back, unless there is a file of that
- * name, which is the newer one then; "*.new" isn't complete and goes */
+ * name, which is the newer one then; "*.new" isn't complete and goes, but
+ * for the level files of a complete checkpoint */
 void
 nh3ds_finish_files(const char *dir)
 {
@@ -237,7 +257,8 @@ nh3ds_finish_files(const char *dir)
                 Snprintf(target, sizeof target, "%s/%.*s", dir,
                          (int) (n - (sizeof OLD_SUFFIX - 1)), e->d_name);
                 found = TRUE;
-            } else if (str_end_is(e->d_name, NEWFILE_SUFFIX)) {
+            } else if (str_end_is(e->d_name, NEWFILE_SUFFIX)
+                       && !is_vouched_for(dir, e->d_name)) {
                 Snprintf(name, sizeof name, "%s/%s", dir, e->d_name);
                 target[0] = '\0';
                 found = TRUE;
@@ -267,36 +288,39 @@ same_start(const char *name, const char *prefix, size_t len)
     return TRUE;
 }
 
-/* which level files, #0 to #n-1, can the game in gl.lock have?  A name that
- * isn't there takes as long to open or remove as one that is, and there are
- * hundreds to try, so read the folder instead */
+/* which level files, #0 to #n-1, can the game in gl.lock have, with that
+ * suffix after the number?  A name that isn't there takes as long to open or
+ * remove as one that is, and there are hundreds to try, so read the folder
+ * instead */
 void
-nh3ds_level_files(boolean *there, int n)
+nh3ds_level_files(boolean *there, int n, const char *suffix)
 {
     struct dirent *e;
     const char *s;
     DIR *d;
     int i;
     size_t len;
+    boolean readable;
 
     set_levelfile_name(gl.lock, 0);
     len = strlen(gl.lock) - 1; /* without the 0 */
     for (i = 0; i < n; ++i)
         there[i] = FALSE;
     d = opendir(".");
+    readable = (d != 0);
     while (d && (e = readdir(d)) != 0) {
         if (!same_start(e->d_name, gl.lock, len))
             continue;
         for (i = 0, s = e->d_name + len; digit(*s) && i < n; ++s)
             i = 10 * i + (*s - '0');
-        if (s > e->d_name + len && !*s && i < n)
+        if (s > e->d_name + len && !strcmpi(s, suffix) && i < n)
             there[i] = TRUE;
     }
     if (d)
         (void) closedir(d);
     /* the callers know that #0 is there; if it wasn't seen, don't rely on
-     * what was, and try them all */
-    if (!there[0])
+     * what was, and try them all; also if the folder can't be read */
+    if (!readable || (!there[0] && !*suffix))
         for (i = 0; i < n; ++i)
             there[i] = TRUE;
 }
@@ -308,12 +332,24 @@ nh3ds_erase_levels(void)
     boolean there[MAXDUNGEON * MAXLEVEL + 2];
     int i;
 
-    nh3ds_level_files(there, SIZE(there));
+    nh3ds_level_files(there, SIZE(there), "");
     for (i = 1; i < SIZE(there); ++i)
         if (there[i]) {
             set_levelfile_name(gl.lock, i);
             (void) unlink(fqname(gl.lock, LEVELPREFIX, 0));
         }
+}
+
+/* tidy_levelfiles(), by reading the folder */
+void
+nh3ds_tidy_levels(void)
+{
+    char allname[BUFSZ];
+
+    set_levelfile_name(gl.lock, 0);
+    (void) unlink(beside_name(allname, sizeof allname, gl.lock,
+                              ALLFILES_SUFFIX));
+    nh3ds_finish_files(".");
 }
 
 /* ----------------------------------------------------------------------*/

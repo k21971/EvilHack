@@ -1723,8 +1723,9 @@ do_idlecheckpoint(void)
 #ifdef INSURANCE
 
 /* write a checkpoint; False if there should have been one and it couldn't be
-   written. The game goes on with the previous one then, which is still whole
-   unless files are written in place */
+   written or put in place. The game goes on with the previous one then, or
+   with a new one that waits (see commit_levelfiles()); either is whole unless
+   files are written in place */
 boolean
 save_currentstate(void)
 {

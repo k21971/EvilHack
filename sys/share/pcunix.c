@@ -9,7 +9,7 @@
 #include "wintty.h"
 
 #include <sys/stat.h>
-#if defined(MSDOS)
+#if defined(MSDOS) || defined(PC_LOCKING)
 #include <errno.h>
 #endif
 
@@ -30,12 +30,9 @@ static struct stat buf;
 static struct stat hbuf;
 #endif
 
-#if defined(PC_LOCKING) && !defined(SELF_RECOVER)
-static int eraseoldlocks(void);
-#endif
-
 #if defined(PC_LOCKING)
-#if !defined(SELF_RECOVER)
+static int eraseoldlocks(void);
+
 static int
 eraseoldlocks(void)
 {
@@ -50,6 +47,7 @@ eraseoldlocks(void)
         set_levelfile_name(gl.lock, i);
         (void) unlink(fqname(gl.lock, LEVELPREFIX, 0));
     }
+    tidy_levelfiles();
     set_levelfile_name(gl.lock, 0);
 #ifdef HOLD_LOCKFILE_OPEN
     really_close();
@@ -58,14 +56,21 @@ eraseoldlocks(void)
         return 0; /* cannot remove it */
     return (1);   /* success! */
 }
-#endif /* SELF_RECOVER */
 
 void
 getlock(void)
 {
-    int fd, c, ci, ct;
+    int fd, c;
+#ifndef AMIGA
+    int ci, ct;
+#endif
     int fcmask = FCMASK;
+#ifndef SELF_RECOVER
     char tbuf[BUFSZ];
+#elif !defined(AMIGA)
+    static const char old_game_prompt[]
+        = "Old game in progress.  Recover [y], destroy [d], or quit [n]?";
+#endif
     const char *fq_lock;
 #if defined(MSDOS) && defined(NO_TERMS)
     int grmode = iflags.grmode;
@@ -80,7 +85,10 @@ getlock(void)
     }
 
     /* regularize(lock); */ /* already done in pcmain */
+#ifndef SELF_RECOVER
     Sprintf(tbuf, "%s", fqname(gl.lock, LEVELPREFIX, 0));
+#endif
+    find_levelfile0(); /* puts level 0 into gl.lock as well */
     set_levelfile_name(gl.lock, 0);
     fq_lock = fqname(gl.lock, LEVELPREFIX, 1);
     if ((fd = open(fq_lock, 0)) == -1) {
@@ -96,15 +104,17 @@ getlock(void)
 
     (void) nhclose(fd);
 
+#ifdef AMIGA
+    c = amii_ask_old_game();
+#else
     if (iflags.window_inited) {
 #ifdef SELF_RECOVER
-        c = y_n("There are files from a game in progress under your name. "
-               "Recover?");
+        c = yn_function(old_game_prompt, "ydn", 'n', FALSE);
 #else
         pline("There is already a game in progress under your name.");
         pline("You may be able to use \"recover %s\" to get it back.\n",
               tbuf);
-        c = y_n("Do you want to destroy the old game?");
+        c = y_n("Do you want to destroy the old game?") == 'y' ? 'd' : 'n';
 #endif
     } else {
 #if defined(MSDOS) && defined(NO_TERMS)
@@ -115,29 +125,32 @@ getlock(void)
         c = 'n';
         ct = 0;
 #ifdef SELF_RECOVER
-        msmsg("There are files from a game in progress under your name. "
-              "Recover? [yn]");
+        msmsg("%s [ydn] ", old_game_prompt);
 #else
         msmsg("\nThere is already a game in progress under your name.\n");
         msmsg("If this is unexpected, you may be able to use \n");
         msmsg("\"recover %s\" to get it back.", tbuf);
         msmsg("\nDo you want to destroy the old game? [yn] ");
 #endif
-        while ((ci = nhgetch()) != '\n') {
+        while ((ci = nhgetch()) != '\n' && ci != '\r') {
             if (ct > 0) {
                 msmsg("\b \b");
                 ct = 0;
                 c = 'n';
             }
-            if (ci == 'y' || ci == 'n' || ci == 'Y' || ci == 'N') {
+            if (ci > 0 && strchr("yYdDnN", ci)) {
                 ct = 1;
                 c = ci;
                 msmsg("%c", c);
             }
         }
-    }
-    if (c == 'y' || c == 'Y')
 #ifndef SELF_RECOVER
+        /* here y means to destroy it */
+        c = (c == 'y' || c == 'Y') ? 'd' : 'n';
+#endif
+    }
+#endif /* !AMIGA */
+    if (c == 'd' || c == 'D') {
         if (eraseoldlocks()) {
             goto gotlock;
         } else {
@@ -147,7 +160,8 @@ getlock(void)
 #endif
             error("Couldn't destroy old game.");
         }
-#else /*SELF_RECOVER*/
+#ifdef SELF_RECOVER
+    } else if (c == 'y' || c == 'Y') {
         if (recover_savefile()) {
 #if defined(TTY_GRAPHICS)
             if (WINDOWPORT(tty))
@@ -162,15 +176,23 @@ getlock(void)
             error("Couldn't recover old game.");
         }
 #endif /*SELF_RECOVER*/
-    else {
+    } else {
         unlock_file(HLOCK);
 #if defined(CHDIR) && !defined(NOCWD_ASSUMPTIONS)
         chdirx(orgdir, 0);
 #endif
+#ifdef AMIGA
+        /* that was the "Quit" button; error() would raise an alert */
+        exit_nhwindows((char *) 0);
+        nh_terminate(EXIT_SUCCESS);
+#else
         error("%s", "Cannot start a new game.");
+#endif
     }
 
 gotlock:
+    set_levelfile_name(gl.lock, 0); /* the old game's levels were in there */
+    fq_lock = fqname(gl.lock, LEVELPREFIX, 1);
     fd = creat(fq_lock, fcmask);
     unlock_file(HLOCK);
     if (fd == -1) {
@@ -200,6 +222,7 @@ gotlock:
 }
 #endif /* PC_LOCKING */
 
+#ifndef AMIGA /* it has one of its own */
 void
 regularize(char *s)
 /*
@@ -218,6 +241,7 @@ regularize(char *s)
             *lp == '|' || *lp >= 127 || (*lp >= '[' && *lp <= ']'))
             *lp = '_';
 }
+#endif /* !AMIGA */
 
 #ifdef __EMX__
 void

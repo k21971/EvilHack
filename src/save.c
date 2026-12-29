@@ -228,7 +228,7 @@ dosave0(void)
     nhfp = create_savefile();
     if (!nhfp) {
         HUP pline("Cannot open save file.");
-#ifndef UNIX /* there an old one hasn't been touched yet */
+#ifndef WRITE_BESIDE /* otherwise an old one hasn't been touched yet */
         (void) delete_savefile(); /* ab@unido */
 #endif
         goto done;
@@ -294,7 +294,7 @@ dosave0(void)
     if (!commit_nhfile(nhfp)) {
         HUP pline("Cannot write the save file: %s.", why_not_written());
         HUP pline("Your game has not been saved.");
-#ifndef UNIX /* it has been written in place */
+#ifndef WRITE_BESIDE
         (void) delete_savefile();
 #endif
         goto done;
@@ -626,7 +626,7 @@ savestateinlock(void)
     program_state.saving--;
     if (ok)
         gh.havestate = program_state.have_checkpoint = flags.ins_chkpt;
-    else /* the previous checkpoint is still good */
+    else /* the previous or the new one is still good, but not a mix */
         impossible("cannot replace the checkpoint files");
     return ok;
 }

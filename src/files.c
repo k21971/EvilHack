@@ -46,6 +46,9 @@
 #define FORCE_TO_DISK
 #endif
 #endif
+#if defined(WIN32) || defined(MSDOS)
+#define FORCE_TO_DISK
+#endif
 
 #if (!defined(MAC68K) && !defined(O_WRONLY) && !defined(AZTEC_C)) \
     || defined(USE_FCNTL)
@@ -123,6 +126,7 @@ static volatile sig_atomic_t whereis_signalled = 0;
 #include <io.h>
 #define F_OK 0
 #define access _access
+#define fsync _commit
 #endif
 
 #ifdef WHEREIS_FILE
@@ -152,12 +156,16 @@ extern void amii_set_text_font(char *, int);
 /*from windsys.c */
 extern char *translate_path_variables(const char *, char *);
 extern boolean get_user_home_folder(char *, size_t);
+extern boolean win32_replace_file(const char *, const char *);
 #endif
 #endif
 
 #ifdef MAC68K
+/* those of the C library always fail */
 #undef unlink
 #define unlink macunlink
+#undef rename
+#define rename macrename
 #endif
 
 #if (defined(macintosh) && (defined(__SC__) || defined(__MRC__))) \
@@ -198,10 +206,13 @@ staticfn int doconvert_file(const char *, int, boolean);
 #endif /* SFCTOOL */
 staticfn boolean make_converted_name(const char *);
 
+staticfn boolean shut_nhfile(NHFILE *) NONNULLARG1;
 #ifndef SFCTOOL
-#ifdef UNIX
+staticfn boolean replace_file(const char *, const char *);
+staticfn boolean replace_savefile(const char *, const char *);
 staticfn int creat_beside(NHFILE *, const char *);
-#endif
+staticfn int file_state(const char *);
+staticfn void find_savefile(const char *);
 staticfn NHFILE *viable_nhfile(NHFILE *);
 staticfn boolean only_compressed(const char *);
 #ifdef SELECTSAVED
@@ -555,13 +566,28 @@ free_nhfile(NHFILE *nhfp)
    or the new one but never half of one */
 #define NEWNAMESIZE (FQN_MAX_FILENAME + (int) sizeof NEWFILE_SUFFIX)
 
-void
-close_nhfile(NHFILE *nhfp)
+#ifndef SFCTOOL
+static int write_errno; /* why the last file couldn't be written, or 0 */
+#endif
+
+/* close_nhfile(), but tell whether closing it worked: some file systems find
+   out only then that there is no room left */
+staticfn boolean
+shut_nhfile(NHFILE *nhfp)
 {
-    if (nhfp->structlevel && nhfp->fd != -1)
-        (void) nhclose(nhfp->fd), nhfp->fd = -1;
-    else if (nhfp->fpdef)
-        (void) fclose(nhfp->fpdef), nhfp->fpdef = (FILE *) 0;
+    boolean ok = TRUE;
+
+    if (nhfp->structlevel && nhfp->fd != -1) {
+        ok = (nhclose(nhfp->fd) == 0);
+        nhfp->fd = -1;
+    } else if (nhfp->fpdef) {
+        ok = (fclose(nhfp->fpdef) == 0);
+        nhfp->fpdef = (FILE *) 0;
+    }
+#ifndef SFCTOOL
+    if (!ok)
+        write_errno = errno ? errno : EIO;
+#endif
     if (nhfp->fplog)
         (void) fprintf(nhfp->fplog, "# closing\n");
     if (nhfp->fplog)
@@ -572,11 +598,17 @@ close_nhfile(NHFILE *nhfp)
         char newname[NEWNAMESIZE];
 
         /* not committed, so it isn't complete */
-        Snprintf(newname, sizeof newname, "%s%s", nhfp->finalname,
-                 NEWFILE_SUFFIX);
-        (void) unlink(newname);
+        (void) unlink(beside_name(newname, sizeof newname, nhfp->finalname,
+                                  NEWFILE_SUFFIX));
     }
     free_nhfile(nhfp);
+    return ok;
+}
+
+void
+close_nhfile(NHFILE *nhfp)
+{
+    (void) shut_nhfile(nhfp);
 }
 
 void
@@ -612,8 +644,6 @@ force_to_disk(int fd)
 #endif /* FORCE_TO_DISK && (!SFCTOOL || COMPRESS) */
 
 #ifndef SFCTOOL
-static int write_errno; /* set by nhfile_complete() and commit_nhfile() */
-
 /* the reason why the last file that failed couldn't be written */
 const char *
 why_not_written(void)
@@ -633,6 +663,8 @@ nhfile_complete(
     write_errno = nhfp->structlevel ? bw_failure(nhfp->fd) : 0;
 #ifdef FORCE_TO_DISK
     if (!write_errno && for_good && nhfp->finalname) {
+        boolean in_time = FALSE;
+#ifdef UNIX
         struct stat old;
 
         /* a file that replaces another one is written out in time by the
@@ -640,9 +672,12 @@ nhfile_complete(
            file of a level. After a restore the save file goes as soon as
            there is a checkpoint, so that one has to be there for certain,
            and what the restore has written before that as well */
-        if (nhfp->ftype == NHF_SAVEFILE
-            || program_state.save_kept || program_state.restoring
-            || stat(nhfp->finalname, &old) != 0)
+        if (nhfp->ftype != NHF_SAVEFILE
+            && !program_state.save_kept && !program_state.restoring
+            && stat(nhfp->finalname, &old) == 0)
+            in_time = TRUE;
+#endif
+        if (!in_time)
             write_errno = force_to_disk(nhfp->fd);
     }
 #else
@@ -651,46 +686,103 @@ nhfile_complete(
     return (boolean) !write_errno;
 }
 
+/* give a complete file the name of the one that it replaces. Where that takes
+   two steps there is neither of them for a moment, so this is only for level
+   files: until their #0 is in place as well there is something else to go
+   back to, see commit_levelfiles() */
+staticfn boolean
+replace_file(const char *newname, const char *finalname)
+{
+#ifdef WIN32
+    return win32_replace_file(newname, finalname);
+#else
+#ifdef ONE_SUFFIX_ONLY
+    (void) unlink(finalname);
+#endif
+    return (boolean) (rename(newname, finalname) == 0);
+#endif
+}
+
+/* the same for a save file, which has nothing else to go back to */
+staticfn boolean
+replace_savefile(const char *newname, const char *finalname)
+{
+#ifdef ONE_SUFFIX_ONLY
+    char prevname[NEWNAMESIZE];
+
+    (void) unlink(beside_name(prevname, sizeof prevname, finalname,
+                              PREVFILE_SUFFIX));
+    (void) rename(finalname, prevname); /* there may be none */
+    if (rename(newname, finalname) != 0) {
+        int errnosv = errno;
+
+        (void) rename(prevname, finalname);
+        errno = errnosv;
+        return FALSE;
+    }
+    (void) unlink(prevname);
+    return TRUE;
+#else
+    return replace_file(newname, finalname);
+#endif
+}
+
 /* close a file that has been written to its end and put it in the place of
    the one it replaces; if not all of it could be written or it can't be put
-   there, the old one stays */
+   there, the old one stays (but see replace_file() about level files) */
 boolean
 commit_nhfile(NHFILE *nhfp)
 {
     char newname[NEWNAMESIZE], *finalname = nhfp->finalname;
-    boolean ok = TRUE;
+    boolean ok, is_save = (nhfp->ftype == NHF_SAVEFILE);
 
     if (!nhfile_complete(nhfp, TRUE)) {
         close_nhfile(nhfp);
         return FALSE;
     }
     nhfp->finalname = (char *) 0;
-    close_nhfile(nhfp);
+    ok = shut_nhfile(nhfp);
     if (finalname) {
-        Snprintf(newname, sizeof newname, "%s%s", finalname, NEWFILE_SUFFIX);
-        if (rename(newname, finalname) != 0) {
+        (void) beside_name(newname, sizeof newname, finalname,
+                           NEWFILE_SUFFIX);
+        if (ok && !(is_save ? replace_savefile(newname, finalname)
+                            : replace_file(newname, finalname))) {
             write_errno = errno;
-            (void) unlink(newname);
             ok = FALSE;
         }
+        if (!ok)
+            (void) unlink(newname);
         free((genericptr_t) finalname);
     }
     return ok;
 }
 
-#ifdef UNIX
-/* creat() for a file that commit_nhfile() or, for a level file,
-   commit_levelfiles() is going to put in place */
+/* creat() for a level or save file; it is written beside the one that it is
+   going to replace, and commit_nhfile() or, for a level file,
+   commit_levelfiles() puts it in place */
 staticfn int
 creat_beside(NHFILE *nhfp, const char *fq_name)
 {
+#ifdef WRITE_BESIDE
     char newname[NEWNAMESIZE];
 
     nhfp->finalname = dupstr(fq_name);
-    Snprintf(newname, sizeof newname, "%s%s", fq_name, NEWFILE_SUFFIX);
-    return creat(newname, FCMASK);
-}
+    fq_name = beside_name(newname, sizeof newname, fq_name, NEWFILE_SUFFIX);
+#else
+    nhUse(nhfp);
 #endif
+#if defined(MICRO) || defined(WIN32)
+    /* Use O_TRUNC to force the file to be shortened if it already
+     * exists and is currently longer.
+     */
+    return open(fq_name, O_WRONLY | O_CREAT | O_TRUNC | O_BINARY, FCMASK);
+#elif defined(MAC68K)
+    return maccreat(fq_name,
+                    (nhfp->ftype == NHF_SAVEFILE) ? SAVE_TYPE : LEVL_TYPE);
+#else
+    return creat(fq_name, FCMASK);
+#endif
+}
 
 staticfn NHFILE *
 viable_nhfile(NHFILE *nhfp)
@@ -733,7 +825,7 @@ nhclose(int fd)
 
     if (fd >= 0) {
         if (close_check(fd))
-            bclose(fd);
+            retval = bclose(fd);
         else
             retval = close(fd);
     }
@@ -748,6 +840,9 @@ nhclose(int fd)
    of them are there, see commit_levelfiles(). Not one of level_info[].flags,
    which are written into #0 */
 static boolean level_held[MAXLINFO];
+/* #0 has been renamed to say that all of them are complete, but not every one
+   could be put in place yet */
+static boolean levels_marked = FALSE;
 
 /* Construct a file name for a level-type file, which is of the form
  * something.level (with any old level stripped off).
@@ -778,6 +873,13 @@ create_levelfile(int lev, char errbuf[])
 
     if (errbuf)
         *errbuf = '\0';
+    /* a file that waits for its place, with all others that belong to it,
+       must not be written over; is it possible now to put them there? */
+    if (levels_marked && !commit_levelfiles()) {
+        if (errbuf)
+            Strcpy(errbuf, "Cannot replace the files of the last checkpoint.");
+        return nhfp;
+    }
     set_levelfile_name(gl.lock, lev);
     fq_lock = fqname(gl.lock, LEVELPREFIX, 0);
 
@@ -793,23 +895,7 @@ create_levelfile(int lev, char errbuf[])
         nhfp->fnidx = historical;
         nhfp->fd = -1;
         nhfp->fpdef = (FILE *) 0;
-#if defined(MICRO) || defined(WIN32)
-        /* Use O_TRUNC to force the file to be shortened if it already
-         * exists and is currently longer.
-         */
-        nhfp->fd = open(fq_lock, O_WRONLY | O_CREAT | O_TRUNC | O_BINARY,
-                        FCMASK);
-#else
-#ifdef MAC68K
-        nhfp->fd = maccreat(fq_lock, LEVL_TYPE);
-#else
-#ifdef UNIX
         nhfp->fd = creat_beside(nhfp, fq_lock);
-#else
-        nhfp->fd = creat(fq_lock, FCMASK);
-#endif
-#endif
-#endif /* MICRO || WIN32 */
 
         if (nhfp->fd >= 0) {
             bw_report(nhfp->fd);
@@ -836,13 +922,23 @@ create_levelfile(int lev, char errbuf[])
 boolean
 hold_levelfile(NHFILE *nhfp, int lev)
 {
+    char newname[NEWNAMESIZE], *finalname = nhfp->finalname;
     boolean ok = nhfile_complete(nhfp, TRUE);
 
-    if (ok && nhfp->finalname) {
-        free((genericptr_t) nhfp->finalname), nhfp->finalname = (char *) 0;
-        level_held[lev] = TRUE;
+    if (!ok) {
+        close_nhfile(nhfp);
+        return FALSE;
     }
-    close_nhfile(nhfp);
+    nhfp->finalname = (char *) 0;
+    ok = shut_nhfile(nhfp);
+    if (finalname) {
+        if (ok)
+            level_held[lev] = TRUE;
+        else /* commit_levelfiles() is going to vouch for all that are there */
+            (void) unlink(beside_name(newname, sizeof newname, finalname,
+                                      NEWFILE_SUFFIX));
+        free((genericptr_t) finalname);
+    }
     return ok;
 }
 
@@ -853,24 +949,46 @@ hold_levelfile(NHFILE *nhfp, int lev)
 
 /* put all level files that are waiting in place, #0 last, because it names
    the level that the hero is on, and remove those that only the previous #0
-   needed; if one of them can't be put in place, it and the rest go on waiting
-   for the next checkpoint */
+   needed.
+   Before the first of them gets there, the new #0 is renamed to say that all
+   are complete: from then on the new files count and not the old ones, and if
+   the game is cut off, finish_levelfiles() does the rest. If one of them can't
+   be put in place, they stay as they are, which is as good, and
+   create_levelfile() tries again */
 boolean
 commit_levelfiles(void)
 {
-    char newname[NEWNAMESIZE];
+    char newname[NEWNAMESIZE], allname[NEWNAMESIZE];
     const char *fq_lock;
     int lev;
 
-    for (lev = maxledgerno(); lev >= 0; --lev) {
+    set_levelfile_name(gl.lock, 0);
+    fq_lock = fqname(gl.lock, LEVELPREFIX, 0);
+    (void) beside_name(allname, sizeof allname, fq_lock, ALLFILES_SUFFIX);
+    if (level_held[0]) {
+        (void) beside_name(newname, sizeof newname, fq_lock, NEWFILE_SUFFIX);
+        if (!replace_file(newname, allname))
+            return FALSE;
+        level_held[0] = FALSE;
+        levels_marked = TRUE;
+        /* there is one to recover now, even if the rest should fail */
+        gh.havestate = program_state.have_checkpoint = flags.ins_chkpt;
+    }
+    for (lev = maxledgerno(); lev > 0; --lev) {
         if (!level_held[lev] || obsolete_level(lev))
             continue;
         set_levelfile_name(gl.lock, lev);
         fq_lock = fqname(gl.lock, LEVELPREFIX, 0);
-        Snprintf(newname, sizeof newname, "%s%s", fq_lock, NEWFILE_SUFFIX);
-        if (rename(newname, fq_lock) != 0)
+        (void) beside_name(newname, sizeof newname, fq_lock, NEWFILE_SUFFIX);
+        if (!replace_file(newname, fq_lock))
             return FALSE;
         level_held[lev] = FALSE;
+    }
+    if (levels_marked) {
+        set_levelfile_name(gl.lock, 0);
+        if (!replace_file(allname, fqname(gl.lock, LEVELPREFIX, 0)))
+            return FALSE;
+        levels_marked = FALSE;
     }
     for (lev = maxledgerno(); lev > 0; --lev)
         if (obsolete_level(lev))
@@ -879,6 +997,127 @@ commit_levelfiles(void)
 }
 
 #undef obsolete_level
+
+enum filestates { nofile, emptyfile, somefile, unreadable };
+
+/* is there such a level or save file, and is there anything in it? */
+staticfn int
+file_state(const char *fq_name)
+{
+    off_t size;
+    int fd;
+
+    errno = 0; /* not every open() sets it */
+#ifdef MAC68K
+    fd = macopen(fq_name, O_RDONLY | O_BINARY, LEVL_TYPE);
+#else
+    fd = open(fq_name, O_RDONLY | O_BINARY, 0);
+#endif
+    if (fd < 0)
+        return (!errno || errno == ENOENT) ? nofile : unreadable;
+    size = lseek(fd, (off_t) 0, SEEK_END);
+    (void) close(fd);
+    return (size == 0) ? emptyfile : somefile;
+}
+
+/* gl.lock belongs to a game that was cut off. If that was while
+   commit_levelfiles() put a checkpoint in place, do what it had left to do.
+   False if that isn't possible; it can be tried again then */
+boolean
+finish_levelfiles(void)
+{
+    char newname[NEWNAMESIZE], allname[NEWNAMESIZE];
+    const char *fq_lock;
+    int lev, pass, state;
+#ifdef CROSS_TO_3DS
+    boolean there[256];
+#endif
+
+    set_levelfile_name(gl.lock, 0);
+    fq_lock = fqname(gl.lock, LEVELPREFIX, 0);
+    (void) beside_name(allname, sizeof allname, fq_lock, ALLFILES_SUFFIX);
+    state = file_state(allname);
+    if (state == nofile)
+        return TRUE;
+    if (state == unreadable)
+        return FALSE;
+
+    /* a power cut can leave files whose new names have reached the disk and
+       whose contents haven't: look at all of them before any old file goes.
+       As many levels as recover_savefile() looks for */
+#ifdef CROSS_TO_3DS
+    nh3ds_level_files(there, SIZE(there), NEWFILE_SUFFIX);
+#endif
+    for (pass = 0; pass < 2 && state != emptyfile; ++pass)
+        for (lev = 1; lev < 256 && state != emptyfile; ++lev) {
+#ifdef CROSS_TO_3DS
+            if (!there[lev])
+                continue;
+#endif
+            set_levelfile_name(gl.lock, lev);
+            fq_lock = fqname(gl.lock, LEVELPREFIX, 0);
+            (void) beside_name(newname, sizeof newname, fq_lock,
+                               NEWFILE_SUFFIX);
+            state = file_state(newname);
+            if (state == unreadable
+                || (pass == 1 && state != nofile
+                    && !replace_file(newname, fq_lock))) {
+                set_levelfile_name(gl.lock, 0);
+                return FALSE;
+            }
+        }
+
+    set_levelfile_name(gl.lock, 0);
+    if (state == emptyfile) {
+        (void) unlink(allname); /* so the old ones have to do */
+        return TRUE;
+    }
+    fq_lock = fqname(gl.lock, LEVELPREFIX, 0);
+    return replace_file(allname, fq_lock);
+}
+
+/* before the start looks for a game that was cut off: where a file is replaced
+   in two steps, its #0 may be there under the other name only. All other files
+   are in place then */
+void
+find_levelfile0(void)
+{
+#ifdef ONE_SUFFIX_ONLY
+    char allname[NEWNAMESIZE];
+    const char *fq_lock;
+
+    set_levelfile_name(gl.lock, 0);
+    fq_lock = fqname(gl.lock, LEVELPREFIX, 0);
+    if (file_state(fq_lock) == nofile)
+        (void) rename(beside_name(allname, sizeof allname, fq_lock,
+                                  ALLFILES_SUFFIX), fq_lock);
+#endif
+}
+
+/* gl.lock is ours now: remove what a game that was cut off may have left
+   beside its level files */
+void
+tidy_levelfiles(void)
+{
+    char newname[NEWNAMESIZE];
+    const char *fq_lock;
+    int lev;
+
+    for (lev = 0; lev <= MAXDUNGEON * MAXLEVEL + 1; ++lev) {
+#ifdef ONE_SUFFIX_ONLY
+        if (lev > 0xff)
+            break; /* beside_name() would start again from 0 */
+#endif
+        set_levelfile_name(gl.lock, lev);
+        fq_lock = fqname(gl.lock, LEVELPREFIX, 0);
+        (void) unlink(beside_name(newname, sizeof newname, fq_lock,
+                                  NEWFILE_SUFFIX));
+        if (!lev)
+            (void) unlink(beside_name(newname, sizeof newname, fq_lock,
+                                      ALLFILES_SUFFIX));
+    }
+    set_levelfile_name(gl.lock, 0);
+}
 
 NHFILE *
 open_levelfile(int lev, char errbuf[])
@@ -892,8 +1131,11 @@ open_levelfile(int lev, char errbuf[])
     set_levelfile_name(gl.lock, lev);
     fq_lock = fqname(gl.lock, LEVELPREFIX, 0);
     if (level_held[lev]) {
-        Snprintf(newname, sizeof newname, "%s%s", fq_lock, NEWFILE_SUFFIX);
-        fq_lock = newname;
+        fq_lock = beside_name(newname, sizeof newname, fq_lock,
+                              NEWFILE_SUFFIX);
+    } else if (!lev && levels_marked) {
+        fq_lock = beside_name(newname, sizeof newname, fq_lock,
+                              ALLFILES_SUFFIX);
     }
     nhfp = new_nhfile();
     if (nhfp) {
@@ -947,10 +1189,14 @@ delete_levelfile(int lev)
         fq_lock = fqname(gl.lock, LEVELPREFIX, 0);
         (void) unlink(fq_lock);
         if (level_held[lev]) {
-            Snprintf(newname, sizeof newname, "%s%s", fq_lock,
-                     NEWFILE_SUFFIX);
-            (void) unlink(newname);
+            (void) unlink(beside_name(newname, sizeof newname, fq_lock,
+                                      NEWFILE_SUFFIX));
             level_held[lev] = FALSE;
+        }
+        if (!lev && levels_marked) {
+            (void) unlink(beside_name(newname, sizeof newname, fq_lock,
+                                      ALLFILES_SUFFIX));
+            levels_marked = FALSE;
         }
         svl.level_info[lev].flags &= ~(LFILE_EXISTS | LFILE_OBSOLETE);
     }
@@ -1576,21 +1822,7 @@ create_savefile(void)
 #ifdef SAVEFILE_DEBUGGING
             nhfp->fplog = fopen_userfile("create-savefile.log", "w");
 #endif
-#if defined(MICRO) || defined(WIN32)
-            nhfp->fd = open(fq_save, O_WRONLY | O_BINARY | O_CREAT | O_TRUNC,
-                            FCMASK);
-#else /* !MICRO && !WIN32 */
-/* UNIX || MAC68K implied (MAC68K is OS9 or earlier only) */
-#ifdef MAC68K
-            nhfp->fd = maccreat(fq_save, SAVE_TYPE);
-#else
-#ifdef UNIX
             nhfp->fd = creat_beside(nhfp, fq_save);
-#else
-            nhfp->fd = creat(fq_save, FCMASK);
-#endif
-#endif
-#endif /* MICRO || WIN32 */
 #if defined(MSDOS) || defined(WIN32)
             if (nhfp->fd >= 0)
                 (void) setmode(nhfp->fd, O_BINARY);
@@ -1665,6 +1897,21 @@ delete_savefile(void)
     (void) unlink(sfname);
     (void) delete_convertedfile(sfname);
     return 0; /* for restore_saved_game() (ex-xxxmain.c) test */
+}
+
+/* give the save file another name, under which nobody is going to look for it,
+   and tell what that is; it has to be closed */
+boolean
+set_savefile_aside(char *bakname, size_t bufsz)
+{
+    const char *fq_save = fqname(gs.SAVEF, SAVEPREFIX, 0);
+
+#ifdef UNIX
+    /* main() has made it unreadable for the time of the restore */
+    (void) chmod(fq_save, FCMASK);
+#endif
+    (void) beside_name(bakname, bufsz, fq_save, BAKFILE_SUFFIX);
+    return replace_file(fq_save, bakname);
 }
 
 static char kept_savef[SAVESIZE]; /* gs.SAVEF at the time of the restore */
@@ -1858,6 +2105,26 @@ only_compressed(const char *fq_save)
 #endif
 }
 
+/* if a save was being replaced when the game was cut off, the old one may have
+   lost its name before the new one got it; if the new one did get it, the old
+   one mustn't come back some day */
+staticfn void
+find_savefile(const char *fq_save)
+{
+#ifdef ONE_SUFFIX_ONLY
+    char prevname[NEWNAMESIZE];
+    int state = file_state(fq_save);
+
+    (void) beside_name(prevname, sizeof prevname, fq_save, PREVFILE_SUFFIX);
+    if (state != nofile && state != emptyfile)
+        (void) unlink(prevname);
+    else if (file_state(prevname) == somefile)
+        (void) replace_file(prevname, fq_save);
+#else
+    nhUse(fq_save);
+#endif
+}
+
 /* try to open up a save file and prepare to restore it */
 NHFILE *
 restore_saved_game(void)
@@ -1869,6 +2136,7 @@ restore_saved_game(void)
     set_savefile_name(TRUE);
     fq_save = fqname(gs.SAVEF, SAVEPREFIX, 0);
 
+    find_savefile(fq_save);
     nh_uncompress(fq_save);
     nhfp = open_savefile();
 #ifdef CHECK_PANIC_SAVE
@@ -3590,6 +3858,11 @@ recover_savefile(void)
      *  and game state
      */
 
+    if (!finish_levelfiles()) {
+        raw_printf("\nCannot put the files of the last checkpoint in place:"
+                   " %s.\n", strerror(errno));
+        return FALSE;
+    }
     gnhfp = open_levelfile(0, errbuf);
     if (!gnhfp) {
         raw_printf("%s\n", errbuf);
@@ -3611,8 +3884,12 @@ recover_savefile(void)
          * if there is. */
         set_savefile_name(TRUE);
         fq_save = fqname(gs.SAVEF, SAVEPREFIX, 0);
+        find_savefile(fq_save);
         if (access(fq_save, F_OK) == 0 || only_compressed(fq_save)) {
             close_nhfile(gnhfp);
+#ifdef ONE_SUFFIX_ONLY
+            tidy_levelfiles(); /* see below */
+#endif
             delete_levelfile(0);
             /* tells the caller that there is a save file to load, the
                same as at the end below */
@@ -3743,7 +4020,7 @@ recover_savefile(void)
     processed[0] = 1;
 
 #ifdef CROSS_TO_3DS
-    nh3ds_level_files(there, SIZE(there));
+    nh3ds_level_files(there, SIZE(there), "");
 #endif
     for (lev = 1; lev < 256; lev++) {
         /* level numbers are kept in xint8's in save.c, so the
@@ -3790,7 +4067,7 @@ recover_savefile(void)
     if (!commit_nhfile(snhfp)) {
         raw_printf("\nCannot recover savefile %s: %s.\n", gs.SAVEF,
                    why_not_written());
-#ifndef UNIX /* written in place */
+#ifndef WRITE_BESIDE
         (void) delete_savefile();
 #endif
         return FALSE;
@@ -3799,6 +4076,11 @@ recover_savefile(void)
      * We have a successful savefile!
      * Only now do we erase the level files.
      */
+#ifdef ONE_SUFFIX_ONLY
+    /* while #0 is still there: getlock() doesn't look for these files, which
+       takes its time on a floppy disk, when there is no old game */
+    tidy_levelfiles();
+#endif
     for (lev = 0; lev < 256; lev++) {
         if (processed[lev]) {
             const char *fq_lock;

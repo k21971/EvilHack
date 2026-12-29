@@ -434,7 +434,8 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
     } else {
         svh.hackpid = GetCurrentProcessId();
         (void) write(nhfp->fd, (genericptr_t) &svh.hackpid, sizeof(svh.hackpid));
-        close_nhfile(nhfp);
+        if (!commit_nhfile(nhfp))
+            raw_print("Cannot write lock file");
     }
     /*
      *  Initialize the vision system.  This must be before mklev() on a
@@ -899,6 +900,10 @@ getlock(void)
             chdirx(orgdir, 0);
 #endif
             raw_print("Couldn't recover the old game.");
+            /* recover_savefile() has said why; going on would write over #0
+               and take away the next chance */
+            wait_synch();
+            return 0;
         }
     } else if (prompt_result < 0) {    /* destroy old game */
         if (eraseoldlocks()) {
@@ -951,6 +956,7 @@ gotlock:
             error("cannot close lock (%s)", fq_lock);
         }
     }
+    tidy_levelfiles();
     return prompt_result;
 }
 #endif /* PC_LOCKING */

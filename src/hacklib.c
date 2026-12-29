@@ -1001,6 +1001,34 @@ copy_bytes(int ifd, int ofd)
 }
 #undef RETTYPE
 
+/* make the name of a file that is kept beside fq_name, which is a save or a
+   level file, for one of the suffixes in fnamesiz.h */
+char *
+beside_name(
+    char *buf,
+    size_t bufsz,
+    const char *fq_name,
+    const char *suffix)
+{
+    int len = (int) strlen(fq_name);
+#ifdef ONE_SUFFIX_ONLY
+    char levsuffix[sizeof ".n00"];
+    const char *p = strrchr(fq_name, '.');
+
+    if (p && !strpbrk(p, "/\\:")) {
+        len = (int) (p - fq_name);
+        /* the suffix of a level file is its number, and each level needs a
+           new file of its own; in hexadecimal it fits into 8.3 characters */
+        if (digit(p[1]) && !strcmp(suffix, NEWFILE_SUFFIX)) {
+            Sprintf(levsuffix, ".n%02x", (unsigned) atoi(p + 1) & 0xffU);
+            suffix = levsuffix;
+        }
+    }
+#endif
+    Snprintf(buf, bufsz, "%.*s%s", len, fq_name, suffix);
+    return buf;
+}
+
 #define MAX_D 5
 struct datamodel_information {
     int sz[MAX_D];

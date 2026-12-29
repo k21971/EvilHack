@@ -130,7 +130,7 @@ extern struct sf_structlevel_procs zerosfoprocs, zerosfiprocs;
 extern struct sf_fieldlevel_procs sfoflprocs[NUM_SAVEFORMATS], sfiflprocs[NUM_SAVEFORMATS];
 extern struct sf_structlevel_procs zerosfodlprocs, zerosfidlprocs;
 extern boolean close_check(int);
-extern void bclose(int);
+extern int bclose(int);
 extern void config_error_init(boolean, const char *, boolean); /* files.c */
 extern boolean get_user_home_folder(char *, size_t);
 extern void make_version(void);

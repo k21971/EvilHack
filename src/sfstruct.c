@@ -505,20 +505,21 @@ bufoff(int fd)
     }
 }
 
-void
+/* returns 0 if the file could be closed, like close() */
+int
 bclose(int fd)
 {
-    int idx = getidx(fd, NOSLOT);
+    int idx = getidx(fd, NOSLOT), retval = 0;
 
     bufoff(fd);     /* sets bw_buffered[idx] = 0 */
     if (idx >= 0) {
 #ifdef USE_BUFFERING
         if (bw_FILE[idx]) {
-            (void) fclose(bw_FILE[idx]);
+            retval = fclose(bw_FILE[idx]);
             bw_FILE[idx] = 0;
         } else
 #endif
-            close(fd);
+            retval = close(fd);
         /* return the idx to the pool */
         bw_sticky[idx] = -1;
         bw_reports[idx] = FALSE;
@@ -535,7 +536,7 @@ bclose(int fd)
         }
     }
 #endif
-    return;
+    return retval;
 }
 
 void

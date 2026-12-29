@@ -415,7 +415,13 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
  * overwritten without confirmation when a user starts up
  * another game with the same player name.
  */
+#ifdef AMIGA
+    /* its file system cuts names to 30 characters, which would leave one
+       name for several levels; the longest suffix is .nXX */
+    Sprintf(gl.lock, "%.26s", svp.plname);
+#else
     Strcpy(gl.lock, svp.plname);
+#endif
     regularize(gl.lock);
     getlock();
 #else        /* What follows is !PC_LOCKING */
@@ -442,7 +448,8 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
     } else {
         svh.hackpid = 1;
         Sfo_int(nhfp, &svh.hackpid, "svh.hackpid");
-        close_nhfile(nhfp);
+        if (!commit_nhfile(nhfp))
+            raw_print("Cannot write lock file");
     }
 
     /*

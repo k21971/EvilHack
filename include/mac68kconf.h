@@ -99,6 +99,7 @@ extern int macread(int, void *, unsigned);
 extern int macwrite(int, void *, unsigned);
 extern long macseek(int, long, short);
 extern int macunlink(const char *);
+extern int macrename(const char *, const char *);
 #define creat maccreat
 #define open macopen
 #define close macclose
@@ -126,8 +127,9 @@ extern int macunlink(const char *);
 #define SAVE_EXTENSION ".sav"
 #define MAC_ERRSAVE_EXT ".err"
 /* Longest player name used in file names: "<name>.sav" and the level
-   files "1<name>.NN" must fit the 31-character HFS limit. */
-#define MAC_FNAME_PLMAX 27
+   files "1<name>.NN", which are called "1<name>.nXX" until they are put
+   in place, must fit the 31-character HFS limit */
+#define MAC_FNAME_PLMAX 26
 
 /*
  * Define PORT_HELP to be the name of the port-specfic help file.

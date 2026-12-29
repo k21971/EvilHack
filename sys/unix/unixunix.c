@@ -126,18 +126,12 @@ tidy_cut_off(boolean destroyed) /* the player didn't want the old game */
 {
     char newname[BUFSZ];
     const char *fq_save;
-#ifndef CROSS_TO_3DS
-    int i;
-#endif
 
     nhUse(destroyed); /* without SELF_RECOVER 'y' is the only way on */
-#ifndef CROSS_TO_3DS /* that one does it when it starts */
-    for (i = 0; i <= MAXDUNGEON * MAXLEVEL + 1; i++) {
-        set_levelfile_name(gl.lock, i);
-        Snprintf(newname, sizeof newname, "%s%s", gl.lock, NEWFILE_SUFFIX);
-        (void) unlink(fqname(newname, LEVELPREFIX, 1));
-    }
-    set_levelfile_name(gl.lock, 0);
+#ifdef CROSS_TO_3DS
+    nh3ds_tidy_levels();
+#else
+    tidy_levelfiles();
 #endif
     set_savefile_name(TRUE);
     fq_save = fqname(gs.SAVEF, SAVEPREFIX, 1);

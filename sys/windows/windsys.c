@@ -285,6 +285,27 @@ Delay(int ms)
     (void) Sleep(ms);
 }
 
+/* give newname the name of a file that may exist, in one step; rename() here
+   refuses if it does. For files.c. A virus scanner or an indexer can have
+   either file open for a moment */
+boolean
+win32_replace_file(const char *newname, const char *finalname)
+{
+    DWORD err;
+    int tries = 10;
+
+    while (!MoveFileExA(newname, finalname, MOVEFILE_REPLACE_EXISTING)) {
+        err = GetLastError();
+        if ((err != ERROR_SHARING_VIOLATION && err != ERROR_ACCESS_DENIED)
+            || --tries <= 0) {
+            errno = (err == ERROR_FILE_NOT_FOUND) ? ENOENT : EACCES;
+            return FALSE;
+        }
+        Sleep(50);
+    }
+    return TRUE;
+}
+
 void
 win32_abort(void)
 {
