@@ -21,8 +21,17 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 438: Phase 4 four, 5 one, 6 one,
-  7 five
+- Open rows by phase after session 439: Phase 4 four, 5 two, 6 one,
+  7 four
+- Session 439 (2026-12-29), EVERY SPECIAL LEVEL: Phase 7's walk is done.
+  All 192 level files hold what they ask for, their stairs and portals lead
+  where they should, and a save changes nothing; no level file had to be
+  changed. The Lua tests in test/ run again. Found beside them: wishes for
+  a tin of floating eye meat, a hand crossbow with a property, studded
+  leather armor, "drow armour" and "20 drow arrows" (BUG-3991, 3993, 3995),
+  and a declaration that stopped UBSan on ordinary levels (3992). One LOW
+  row minted, on wishes too. Three rounds of questions, two plans, two
+  reviewers, one of them in two passes, scripted games
 - Session 438 (2026-12-28), PROMPTS, COLORS AND FARLOOK: accented letters
   show right at a curses prompt, an answered >> goes away at 80x24, and a
   terminal under 50 columns drops the inventory panel so that prompts can
@@ -51805,6 +51814,17 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       restored it whole); a dropped timer and a dropped light each
       give one impossible() and a game that plays on.
       sfctool builds with the guards (its util/sfdata.c regenerated).
+- [ ] LOW: a wish reads an item's own name as a property (minted
+      2026-12-29, session 439, by comparing 4,980 wishes; not new).
+      "shield of shock resistance" and "shield of drain resistance",
+      5.0's shields, give a random shield (the right one 3 of 8 times);
+      "2 rings of warning", "rings of searching" and "2 amulets of ESP"
+      a random ring or amulet, where the singular works. The property
+      scan of readobjnam_postparse1() cuts the wish at " of " when a
+      property's name follows ("shock", "drain", "warning", "ESP"), and
+      only "ring", "amulet" and "potion" before it stop that, not their
+      plurals. 0.9.3 has the same scan, but not these shields. A fix
+      looks the whole name up in objects[] first.
 - [ ] LOW: restore readers, what is left (minted 2026-11-14, session
       333, stress test, reviewers and batteries; none of it has a
       master counterpart). (a) Short reads on a BONES file are silent
@@ -53422,12 +53442,13 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
 ## Phase 7 - Validation and release
 
 - [ ] Build matrix; Lua test harness (test/) wired in
-      NOTE 2026-12-28 (session 438): test/test_lev.lua can't finish here.
-      It stops at "castle", because it names 8 vanilla files that we don't
-      have (asmodeus, baalz, castle, fakewiz1, fakewiz2, juiblex, knox,
-      oracle), and never loads 79 of our 192 level files, those of the four
-      roles vanilla lacks, Goblin Town, the Ice Queen's Realm, Vecna's
-      Domain and Purgatory among them.
+      HARNESS DONE 2026-12-29 (session 439, BUG-3994, 0cded2988): all
+      nine scripts of test/ run to their end, on ASan + UBSan too, and
+      test_lev.lua loads our 192 level files. It had failed on its first
+      level, "air", since the Lua sandbox came in (no require()); the note
+      of session 438, that it stops at "castle", was a reading. A new level
+      file goes into its list. test/README.md has what to expect in the
+      paniclog. LEFT: the build matrix.
 - [ ] Long ASan/UBSan fuzzer campaign
       READY 2026-12-27 (session 434): `/root/fuzz-evilhack.sh --asan`, tty
       as `~/.evilhackrc` stands, curses with OPTIONS=windowtype:curses in
@@ -53435,7 +53456,22 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       minutes of ordinary play in curses and tty, some fifteen levels, no
       report.
 - [ ] sfctool/sfexpasc save-format inspection pass
-- [ ] Scripted wizmode walkthrough of every special level
+- [x] Scripted wizmode walkthrough of every special level
+      CLOSED 2026-12-29 (session 439). All 192 level files by the real way
+      (^V, each variant), 3,792 visits on the normal build and 2,430 on
+      ASan + UBSan: each dumped from memory and compared with what its file
+      always places, 11,438 stairs and portals checked, every
+      branch portal used for real, up to 200 turns on each level (about 70
+      as a rule), then left, entered again, saved and restored. Paniclog and
+      sanitizers empty; no level file had to be changed. Found beside them:
+      BUG-3991 to 3993 and 3995 (c16e21f71).
+      RULED: levels whose way down is cut off by water or trees stay as in
+      0.9.3, whose code is the same: Mines filler 13.8% of 232, nymph 3.3%
+      of 239, forest 1.8% of 281 (not taken: no tree where it cuts a room in
+      two; a ford in the rivers of the Mines).
+      Repeat it before the cutover: doc/claude/killkit/README.md, s439/, some
+      80 seconds a round. A drawbridge, a lava ring, the grove of
+      icequeen-1 and the shut portal to Purgatory are the levels' own.
 - [x] EvilHack-only docs carried over (checked 2026-12-25, session 420:
       all six are byte for byte 0.9.3's): colors256.md,
       color-swatches.html, monster-colors.html,
@@ -54141,6 +54177,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-28 | Farlook with a Unicode symset lists what the default character stands for (BUG-3981); S_rock does nothing for boulders though the Guidebook says so (BUG-3984); the dumplog of the Rogue level has the ordinary symbols (BUG-3983) (session 438; SEEN on the branch; the same at 63e670b40, by reading) | fixed on the branch (cbfd8417d); not sent; triage pending; no patch cut |
 | 2026-12-28 | tty: a menu's title is gone after a `:` search (BUG-3985); a background color for highlighted positions goes to terminals without color (BUG-3986). Shop bill: used-up goods are "(in quiver)" when the rest of the stack is (BUG-3989) (session 438; SEEN on the branch; the same at 63e670b40, by reading) | fixed on the branch (57263ef4b); not sent; triage pending; no patch cut |
 | 2026-12-28 | Wizard mode: a wished grave's text outlives the grave ("engraving sanity: illegal surface", BUG-3987); the ^V list gives [ \ ] ^ _ as letters after Z, and on tty the hidden letter of a level that can't be reached reads lev[-1] (BUG-3988) (session 438; SEEN on the branch, the read by reading; the same at 63e670b40) | fixed on the branch (57263ef4b); not sent; triage pending; no patch cut |
+| 2026-12-29 | nhl_push_obj() is declared NONNULLARG12, but lspo_object() gives it the null that create_object() returns when an item merges with one that the monster carries (session 439, BUG-3992; SEEN on the branch with UBSan; gcc -O3 drops the null test in l_obj_push() and would write to 0x88, disassembled; the same at 6bd73569b, by reading). Fix: NONNULLARG1, one word | fixed on the branch (c16e21f71); not sent; triage pending; no patch cut |
+| 2026-12-29 | test/test_lev.lua fails on its first level: the Lua sandbox has no require(), and the README's "compile without DLB" doesn't help (session 439, BUG-3994; SEEN on the branch; the same at 6bd73569b, by reading). Fix: a require() for #wizloadlua only, through nhl_loadlua(), so nhdat works too; go on after a failure | fixed on the branch (0cded2988); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -54973,6 +55011,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-28 | Symbols, curses menus and a resize, long worms in gas (Phase 4 session 436, "resume phase 4"; AskUserQuestion x1 with two questions; one plan, approved with the test games). (0) START: tree clean and pushed at 10aaf6cbf, CI green on all ten, upstream 54f43b1d4 (held; the two new ones name the sysconf file in an error message), GitHub #186 only. (1) THE PICK, all three as offered: the symbol notes (recommended), the narrow curses popups, long worms in gas clouds; not taken: the walkthrough of the special levels (Phase 7). (2) RULED: linux-chroot, linux-debug.gha and clang-linux-debug are dropped (not taken: port the clang one; port all three). (3) IN THE PLAN: ROGUESYMBOLS with a U+ value is an error at the start; a statue takes a class symbol but not a class color; a worm is hurt until its last segment is out of the cloud, which is longer than on 0.9.3; a popup is 40 columns wide or as wide as the terminal. (4) SESSION CALLS, reported: S_invisible, the blank boulder, the accessibility overrides and the dumps, windmain.c's IBM sets, and ncurses' read past its lines are fixed with it, as siblings; the message window's own prompt keeps its ruling. BUG-3947 to 3960; eeae3b972, 2e6e84c38, 750f9f8f2. | maintainer (1, 2, the plan); session, reported (4) |
 | 2026-12-28 | Lost saves (Phase 4 session 437, "resume phase 4"; AskUserQuestion x3 with seven questions, six as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at da83a99fe, CI green on all ten, upstream 6bd73569b (held; two commits to its fixes file), GitHub #186 only. (1) THE PICK: the row of games that are cut off (recommended; not taken: curses prompts, symbols and colors, the walkthrough of the special levels). (2) RULED: with a full disk play goes on (not taken: end cleanly). (3) RULED: MAXPLAYERS=0 in the desktop's sysconf, 0.9.3's value (not taken: vanilla's 10). (4) RULED: an interrupted game is asked about whatever its age, on the server too (not taken: the three days). (5) RULED: fsync() for saves and new levels (not taken: saves only; leave it). (6) RULED after the first review: a save that can't be unpacked is asked about before a new hero starts (not taken: leave it). (7) RULED, AGAINST the recommendation: a recovery with an empty or missing level file is refused and all files stay (not taken: make the level anew; leave it). (8) SESSION CALLS, reported: a .gz that can be unpacked still goes before a plain save, not the other way round as the plan said, so an admin's backup counts; note (h) stays as it is; three code commits, not four, because the disk and the power-cut parts share files.c; Ctrl-C after a good save, the paniclog before the panic save and recover's exit code are fixed as siblings. BUG-3961 to 3974; eda0f1b5c, 4318e4d74, a84eaad14. | maintainer (1 to 7, the plan); session, reported (8) |
 | 2026-12-28 | Curses prompts, window colors, farlook (Phase 4 session 438, "resume phase 4"; AskUserQuestion x3 with four questions, three as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at d6648522d, CI green on all ten, upstream 6bd73569b (held, unchanged), GitHub #186 only. (1) THE PICK, against the recommendation: both rows of leftover curses and symbol notes (not taken: Phase 7's walkthrough of every special level). (2) RULED: the curses inventory panel is left out when messages and map would get fewer than 25 columns (not taken: only below 35; leave it as in 0.9.3). (3) SESSION CALLS, reported: prompts (i) and colors (j) and (w) closed without a change; the forge's crash fixed though only a wish leads there; the farlook hang, found by the reviewer in no note, fixed with it. (4) RULED after the commits, both kept: each page of the ^V list has letters of its own (not taken: fixed letters up to Z, as in 0.9.3); at a y/n question on PDCurses an arrow or function key counts as ESC, as under ncurses (not taken: ignored there, as before). BUG-3975 to 3990; 75f988780, cbfd8417d, 57263ef4b. | maintainer (1, 2, 4, the plan); session, reported (3) |
+| 2026-12-29 | The walk of every special level, the Lua tests (Phase 7 session 439, "resume phase 4"; AskUserQuestion x3 with four questions, all as recommended; two plans, the first approved with the test games). (0) START 2026-12-28: tree clean and pushed at 678c726e8, CI nine of ten (no runner for macOS; green after a rerun), upstream 6bd73569b (held, unchanged), GitHub #186 only, nothing from the fuzzer. (1) THE PICK: Phase 7's special levels (not taken: a 5.0 fixes session, the restore readers, games that are cut off). (2) RULED: rivers and trees that cut a level in two stay as in 0.9.3 (not taken: trees only; trees and rivers; numbers in the Phase 7 row). (3) RULED: a wish for "studded leather armor", vanilla's name, gives studded armor (not taken: random armor, as in 0.9.3). (4) RULED after the review: "armour" before the first look at the spellings, plural drow items, the Hand of Vecna's guard in full (not taken: only armour; none now). (5) SESSION CALLS, reported: no level file changed; the scripts of the walk stay out of the repo (doc/claude/killkit/s439); items whose own name is read as a property became a LOW row. BUG-3991 to 3995; c16e21f71, 0cded2988. | maintainer (1 to 4, the plans); session, reported (5) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
