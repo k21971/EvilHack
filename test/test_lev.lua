@@ -4,90 +4,88 @@
 
 -- Test all of the special levels
 
-function saferequire(file)
-   if (not pcall(require, file)) then
-       nh.pline("Cannot load level file '" .. file .. "'.");
-       if (nhc.DLB == 1) then
-           nh.pline("Maybe due to compile-time option DLB.")
-       end
-       return false;
-   end
-   return true;
-end;
-
-local special_levels = {
-"air",
-"asmodeus",
-"astral",
-"baalz",
-"bigrm-1",
-"bigrm-2",
-"bigrm-3",
-"bigrm-4",
-"bigrm-5",
-"bigrm-6",
-"bigrm-7",
-"bigrm-8",
-"bigrm-9",
-"bigrm-10",
-"bigrm-11",
-"castle",
-"earth",
-"fakewiz1",
-"fakewiz2",
-"fire",
-"juiblex",
-"knox",
-"medusa-1",
-"medusa-2",
-"medusa-3",
-"medusa-4",
-"minefill",
-"minend-1",
-"minend-2",
-"minend-3",
-"minetn-1",
-"minetn-2",
-"minetn-3",
-"minetn-4",
-"minetn-5",
-"minetn-6",
-"minetn-7",
-"oracle",
-"orcus",
-"sanctum",
-"soko1-1",
-"soko1-2",
-"soko2-1",
-"soko2-2",
-"soko3-1",
-"soko3-2",
-"soko4-1",
-"soko4-2",
-"tower1",
-"tower2",
-"tower3",
-"valley",
-"water",
-"wizard1",
-"wizard2",
-"wizard3"
+-- a level file's name, or a name and its number of variants
+local levels = {
+   "air",
+   "astral",
+   { "bigrm", 13 },
+   { "castle", 3 },
+   "earth",
+   "fire",
+   "forest",
+   { "goblintown-1", 2 },
+   "goblintown-2",
+   "hdgn",
+   { "hella", 4 },
+   { "hellb", 3 },
+   { "hellc", 3 },
+   "hellfill",
+   { "icequeen", 3 },
+   { "knox", 3 },
+   { "medusa", 4 },
+   "minefill",
+   { "minend", 5 },
+   { "minetn", 8 },
+   "nymph",
+   { "oracle", 3 },
+   "orcus",
+   { "purgatory", 2 },
+   "sanctum",
+   { "soko1", 6 },
+   { "soko2", 6 },
+   { "soko3", 6 },
+   { "soko4", 6 },
+   "tower1",
+   "tower2",
+   "tower3",
+   "tower4",
+   { "tut", 2 },
+   "valley",
+   { "vecna", 3 },
+   "water",
+   "wizard1",
+   "wizard2",
+   "wizard3",
+   "wizportal"
 }
 
-local roles = { "Arc", "Bar", "Cav", "Hea", "Kni", "Mon", "Pri", "Ran", "Rog", "Sam", "Tou", "Val", "Wiz" }
+local roles = { "Arc", "Bar", "Cav", "Con", "Dkn", "Dru", "Hea", "Inf", "Kni",
+                "Mon", "Pri", "Ran", "Rog", "Sam", "Tou", "Val", "Wiz" }
 local questlevs = { "fila", "filb", "goal", "loca", "strt" }
+
+local special_levels = {}
+
+for _,lev in ipairs(levels) do
+   if (type(lev) == "table") then
+      for i = 1, lev[2] do
+         table.insert(special_levels, lev[1] .. "-" .. i);
+      end
+   else
+      table.insert(special_levels, lev);
+   end
+end
 
 for _,role in ipairs(roles) do
    for _,qlev in ipairs(questlevs) do
-      local lev = role .. "-" .. qlev
-      table.insert(special_levels, lev)
+      table.insert(special_levels, role .. "-" .. qlev);
    end
 end
 
+local failed = {}
+
+-- the levels' own messages would each want an answer
+nh.debug_flags({ prevent_pline = true });
 for _,lev in ipairs(special_levels) do
    des.reset_level();
-   if (not saferequire(lev)) then
-      error("Cannot load a required file.");
+   if (not pcall(require, lev)) then
+      table.insert(failed, lev);
    end
    des.finalize_level();
 end
+nh.debug_flags({ prevent_pline = false });
+
+if (#failed > 0) then
+   error("Cannot load " .. #failed .. " of " .. #special_levels
+         .. " level files: " .. table.concat(failed, ", "));
+end
+nh.pline("test_lev: OK, " .. #special_levels .. " level files");

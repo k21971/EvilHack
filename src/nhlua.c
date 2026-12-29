@@ -75,6 +75,7 @@ staticfn int nhl_set_package_path(lua_State *, const char *);
 #endif
 staticfn int traceback_handler(lua_State *);
 staticfn uint32_t nhl_getmeminuse(lua_State *);
+staticfn int nhl_require(lua_State *);
 #ifdef NHL_SANDBOX
 staticfn void nhlL_openlibs(lua_State *, uint32_t);
 #endif
@@ -2338,6 +2339,34 @@ nhl_loadlua(lua_State *L, const char *fname)
 #undef LOADCHUNKSIZE
 }
 
+/* require("air") runs air.lua, from the dlb container or the playground, in
+   the state of the script that asks for it; the library which has the usual
+   require() isn't in the sandbox */
+staticfn int
+nhl_require(lua_State *L)
+{
+    const char *name, *fname, *savename;
+    nhl_user_data *nud = 0;
+    boolean loaded;
+
+    name = luaL_checkstring(L, 1);
+    if (strlen(name) + sizeof ".lua" > BUFSZ)
+        nhl_error(L, "File name is too long");
+    /* on Lua's stack, not in a local buffer: a script that runs out of
+       steps leaves here by longjmp(), and panic() prints the name */
+    fname = lua_pushfstring(L, "%s.lua", name);
+    /* nhl_pcall() keeps the pointer to the name, which can be freed after
+       this */
+    (void) lua_getallocf(L, (void **) &nud);
+    savename = nud ? nud->name : (const char *) 0;
+    loaded = nhl_loadlua(L, fname);
+    if (nud)
+        nud->name = savename;
+    if (!loaded)
+        nhl_error(L, "Cannot load required file");
+    return 0;
+}
+
 DISABLE_WARNING_CONDEXPR_IS_CONSTANT
 
 lua_State *
@@ -2395,6 +2424,10 @@ if (LUA_VERSION_NUM < NHL_MIN_VERSION_NUM_EXPECTED
     l_register_des(L);
 
     l_obj_register(L);
+
+    /* #wizloadlua only; the test scripts load other files */
+    if (sbi->flags & NHL_SB_DEBUGGING)
+        lua_register(L, "require", nhl_require);
 
     /* nhlib.lua assumes the math table exists. */
     if (LUA_TTABLE != lua_getglobal(L, "math")) {
