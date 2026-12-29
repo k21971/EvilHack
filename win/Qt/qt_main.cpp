@@ -1454,13 +1454,20 @@ NetHackQtMainWindow::closeEvent(QCloseEvent *e UNUSED)
         /* this used to offer "Save" and "Cancel"
            but cancel (ignoring the close attempt) won't work
            if user has clicked on the window's Close button */
+        /* the empty string is a third button that isn't there; the numbers
+           are the buttons for <return> and for <escape> */
         int act = QMessageBox::information(
             this, "EvilHack", "This will end your EvilHack session.",
-            "&Save and exit", "&Quit without saving", 0, 1);
+            "&Save and exit", "&Quit without saving", QString(), 0, 0);
         switch (act) {
         case 0:
             // save portion of save-and-exit
             ok = dosave0();
+            /* the program ends all the same: leave what the next start can
+               recover, as panic() does */
+            if (!ok && (program_state.have_checkpoint
+                        || program_state.save_kept))
+                program_state.preserve_locks = 1;
             break;
         case 1:
             // quit -- bypass the prompting preformed by done2()
@@ -1476,6 +1483,9 @@ NetHackQtMainWindow::closeEvent(QCloseEvent *e UNUSED)
     }
     /* if !ok, we should try to continue, but we don't... */
     nhUse(ok);
+    /* without this the next start would find an interrupted game that it
+       can't recover: one without checkpoints, or one that hasn't begun */
+    clearlocks();
     u.uhp = -1;
     NetHackQtBind::qt_exit_nhwindows(0);
     nh_terminate(EXIT_SUCCESS);

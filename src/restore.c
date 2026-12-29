@@ -32,6 +32,7 @@ staticfn boolean restgamestate(NHFILE *);
 staticfn void restlevelstate(void);
 staticfn void restmonsteeds(struct monst *, boolean);
 staticfn void cannot_restore(const char *);
+staticfn void lost_level(NHFILE *, int);
 staticfn int restlevelfile(xint8);
 staticfn int rest_doorindex(void);
 staticfn void rest_bubbles(NHFILE *);
@@ -953,6 +954,40 @@ cannot_restore(const char *why)
     error("Cannot restore your game: %s\nThe save file is still there.", why);
 }
 
+/* a game was recovered without the file of one of its levels: the next save,
+   or going back there, would be the end of the hero. Somebody may still find
+   that file, but nobody has to wait for it. There is no way on to a new hero
+   from here, half of the old game is in memory. Returns in wizard mode only */
+staticfn void
+lost_level(NHFILE *nhfp, int lev)
+{
+    char buf[BUFSZ],
+         bakname[FQN_MAX_FILENAME + (int) sizeof BAKFILE_SUFFIX];
+    boolean can_ask = iflags.window_inited;
+
+#if defined(HANGUPHANDLING)
+    if (program_state.done_hup)
+        can_ask = FALSE;
+#endif
+    if (wizard) {
+        pline("Level %d is missing from it.", lev);
+        return;
+    }
+    Sprintf(buf, "Level %d is missing from your saved game.  Give it up?",
+            lev);
+    if (can_ask && y_n(buf) == 'y') {
+        close_nhfile(nhfp);
+        if (set_savefile_aside(bakname, sizeof bakname)) {
+            program_state.something_worth_saving = 0;
+            clearlocks();
+            error("Your old game is kept as %s\nStart again for a new hero.",
+                  nh_basename(bakname, TRUE));
+        }
+    }
+    Sprintf(buf, "Level %d is missing from it.", lev);
+    cannot_restore(buf);
+}
+
 /* after getlev(), put current level into a level/lock file;
    essential when splitting a save file into individual level files */
 /*ARGSUSED*/
@@ -999,7 +1034,7 @@ dorecover(NHFILE *nhfp)
 {
     xint8 ltmp = 0;
     int rtmp, lev, plnres = 0;
-    char plname[PL_NSIZ_PLUS], whynot[BUFSZ];
+    char plname[PL_NSIZ_PLUS];
     boolean read_in[256];
 
     /* suppress map display if some part of the code tries to update that */
@@ -1110,16 +1145,9 @@ dorecover(NHFILE *nhfp)
     }
     restoreinfo.mread_flags = 0;
 
-    /* a game that was recovered without the file of one of its levels: the
-       next save, or going back there, would be the end of the hero. Leave it
-       to somebody who may still find that file */
     for (lev = 1; lev <= maxledgerno() && lev < SIZE(read_in); lev++)
-        if ((svl.level_info[lev].flags & LFILE_EXISTS) && !read_in[lev]) {
-            Sprintf(whynot, "Level %d is missing from it.", lev);
-            if (!wizard)
-                cannot_restore(whynot);
-            pline("%s", whynot);
-        }
+        if ((svl.level_info[lev].flags & LFILE_EXISTS) && !read_in[lev])
+            lost_level(nhfp, lev);
 
     rewind_nhfile(nhfp);        /* return to beginning of file */
     (void) validate(nhfp, (char *) 0, FALSE, 0);
