@@ -4082,6 +4082,7 @@ static const struct alt_spellings {
     { "gauntlets", GAUNTLETS }, /* not o_ranges[]'s random pick */
     { "bracers", BRACERS },
     { "runed bracers", RUNED_BRACERS },
+    { "studded leather armor", STUDDED_ARMOR }, /* vanilla's name */
     { (const char *) 0, 0 },
 };
 
@@ -5479,8 +5480,10 @@ readobjnam_postparse1(struct _readobjnam_data *d)
             && !strstri(sng, "ogre power") && !strstri(sng, "giant strength")
             && !strstri(sng, "finger ") && !strstri(sng, "potion ")
             /* protect artifact names whose tail could parse as a
-               monster name or an object property */
-            && !strstri(sng, "eye ") && !strstri(sng, "hand ")
+               monster name or an object property; in full, or "floating
+               eye meat" and "hand crossbow" would match too */
+            && !strstri(sng, "eye of vecna")
+            && !strstri(sng, "hand of vecna")
             && !strstri(sng, "sword of kas")
             && !strstri(sng, "mirror of merlin")) {
             if ((d->p = strstri(d->bp, "tin of ")) != 0) {
@@ -5596,6 +5599,13 @@ readobjnam_postparse1(struct _readobjnam_data *d)
             }
         }
     }
+    /* ahead of the first look at the alternate spellings */
+    if ((d->p = strstri(d->bp, "armour")) != 0) {
+        /* skip past "armo", then copy remainder beyond "u" */
+        d->p += 4;
+        while ((*d->p = *(d->p + 1)) != '\0')
+            ++d->p; /* self terminating */
+    }
     /* Find corpse type w/o "of" (red dragon scale mail, yeti corpse) */
     if (strncmpi(d->bp, "samurai sword", 13)  /* not the "samurai" monster! */
         && strncmpi(d->bp, "wizard lock", 11) /* not the "wizard" monster! */
@@ -5605,8 +5615,10 @@ readobjnam_postparse1(struct _readobjnam_data *d)
         && strncmpi(d->bp, "vampire blood", 13) /* not the "vampire" */
         && strncmpi(d->bp, "magenta", 7)      /* not the "mage" rank */
         /* nor the leading word of an object alias that happens to name a
-           monster, such as "drow dagger" */
-        && alt_spelling_otyp(d->bp) == STRANGE_OBJECT) {
+           monster, such as "drow dagger" or "drow daggers" */
+        && alt_spelling_otyp(d->bp) == STRANGE_OBJECT
+        && (!*d->bp
+            || alt_spelling_otyp(makesingular(d->bp)) == STRANGE_OBJECT)) {
         const char *rest = 0;
 
         if (d->mntmp < LOW_PM && strlen(d->bp) > 2
@@ -5673,13 +5685,6 @@ readobjnam_postparse1(struct _readobjnam_data *d)
         /* can't use spellings list for this one due to shuffling */
         if (!strncmpi(d->bp, "grey spell", 10))
             *(d->bp + 2) = 'a';
-
-        if ((d->p = strstri(d->bp, "armour")) != 0) {
-            /* skip past "armo", then copy remainder beyond "u" */
-            d->p += 4;
-            while ((*d->p = *(d->p + 1)) != '\0')
-                ++d->p; /* self terminating */
-        }
     }
 
     /* dragon scales - assumes order of dragons */
