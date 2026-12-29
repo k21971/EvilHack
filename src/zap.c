@@ -956,6 +956,9 @@ bhitm(struct monst *mtmp, struct obj *otmp)
             mtmp->mhpmax -= dmg;
             /* die if already level 0, regardless of hit points */
             if (DEADMONSTER(mtmp) || mtmp->mhpmax <= 0 || mtmp->m_lev < 1) {
+                /* a dead monster's max HP must stay sane too */
+                if (mtmp->mhpmax < 1)
+                    mtmp->mhpmax = 1;
                 killed(mtmp);
             } else {
                 mtmp->m_lev--;
@@ -6162,6 +6165,10 @@ zhitm(
     /* a drain breath's max HP cut is not halved by a saving throw */
     if (mon->mhp > mon->mhpmax)
         mon->mhp = mon->mhpmax;
+    /* a dead monster's max HP must stay sane too; this has to follow the
+       clamp above, which can be what kills a monster drained of it all */
+    if (mon->mhpmax < 1)
+        mon->mhpmax = 1;
     /* interrupt spellbook reading - being zapped breaks concentration */
     if (has_emsp(mon) && EMSP(mon)->msp_reading != 0) {
         EMSP(mon)->msp_reading = 0;

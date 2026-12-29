@@ -4776,13 +4776,15 @@ invoke_death_magic(struct obj *obj)
                     else if (cansee(mtmp->mx, mtmp->my))
                         pline("%s trembles in %s!", Monnam(mtmp),
                               rn2(2) ? "agony" : "pain");
-                    /* mhp will then still be less than this value */
                     mtmp->mhpmax -= rn1(9, 4);
                     if (mtmp->mhpmax < 1) /* protect against invalid value */
                         mtmp->mhpmax = 1;
                     mtmp->mhp /= 2;
                     if (mtmp->mhp < 1)
                         mtmp->mhp = 1;
+                    /* a weak monster can lose more max HP than HP */
+                    if (mtmp->mhp > mtmp->mhpmax)
+                        mtmp->mhp = mtmp->mhpmax;
                     death_magic_anger(mtmp);
                 } else { /* MR or resists */
                     shieldeff(mtmp->mx, mtmp->my);

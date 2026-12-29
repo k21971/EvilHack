@@ -2885,6 +2885,9 @@ mbhitm(struct monst *mtmp, struct obj *otmp)
                 mtmp->mhpmax -= dmg;
                 if (DEADMONSTER(mtmp) || mtmp->mhpmax <= 0
                     || mtmp->m_lev < 1) {
+                    /* a dead monster's max HP must stay sane too */
+                    if (mtmp->mhpmax < 1)
+                        mtmp->mhpmax = 1;
                     if (mcarried(otmp) && otmp->ocarry->mtame)
                         set_pet_killer(otmp->ocarry);
                     monkilled(mtmp, "", AD_DRLI);

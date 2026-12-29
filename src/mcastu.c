@@ -1262,6 +1262,9 @@ mcast_weaken_you(struct monst *mtmp, struct monst *mdef, int dmg)
             /* monsters don't have strength, so drain max hp instead */
             mdef->mhpmax -= dmg;
             if (damage_mon(mdef, dmg, AD_SPEL, yours)) {
+                /* a dead monster's max HP must stay sane too */
+                if (mdef->mhpmax < 1)
+                    mdef->mhpmax = 1;
                 if (yours) {
                     killed(mdef);
                 } else {

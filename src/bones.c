@@ -1052,6 +1052,9 @@ getbones(void)
                         debugpline1("Removing defunct monster %s from bones.",
                                     mtmp->data->pmnames[NEUTRAL]);
                     }
+                    /* the cookie has served its purpose; a dead monster's
+                       max HP must stay sane too */
+                    mtmp->mhpmax = 1;
                     mongone(mtmp);
                 } else
                     /* to correctly reset named artifacts on the level */
