@@ -316,9 +316,14 @@ update_label(Widget w, WidgetData *data)
     /* If a percent bar is specified, make two passes over the text and render
        the percent bar in the second pass */
     for (unsigned pass = 0; pass < 2; ++pass) {
+        /* the highlight is for the text only; reversing the colors of
+           the percent bar as well would make the bar disappear, unless
+           the label is inverse: there it needs both to stand out */
+        boolean hilit = (data->highlight
+                         && (pass == 0 || (attrs & HL_INVERSE) != 0));
         XGCValues values;
 
-        if (!!(attrs & HL_INVERSE) ^ !!data->highlight) {
+        if (!!(attrs & HL_INVERSE) ^ !!hilit) {
             values.foreground = bgpixel;
             values.background = fgpixel;
         } else {
@@ -365,13 +370,13 @@ update_label(Widget w, WidgetData *data)
         /* Draw a border for inverse and highlight together */
         /* Otherwise, fill with the background color */
 #ifdef USE_XFT
-        if (!((attrs & HL_INVERSE) && data->highlight)) {
+        if (!((attrs & HL_INVERSE) && hilit)) {
             XftDrawRect(draw, &bgcolor, 0, 0, width, height);
         } else {
             XftDrawRect(draw, &fgcolor, 0, 0, width, height);
         }
 #else /* !USE_XFT */
-        if (!((attrs & HL_INVERSE) && data->highlight)) {
+        if (!((attrs & HL_INVERSE) && hilit)) {
             XSetForeground(display, ggc, values.background);
         }
         XFillRectangle(display, new_pixmap, ggc, 0, 0, width, height);
@@ -465,7 +470,7 @@ update_label(Widget w, WidgetData *data)
         }
 
         /* Ensure a one-pixel border if both inverse and highlight */
-        if ((attrs & HL_INVERSE) && data->highlight) {
+        if ((attrs & HL_INVERSE) && hilit) {
 #ifdef USE_XFT
             XftDrawRect(draw, &fgcolor, 0, 0,        width, 1);
             XftDrawRect(draw, &fgcolor, 0, height-1, width, 1);
