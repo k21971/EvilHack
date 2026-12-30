@@ -6026,11 +6026,13 @@ lspo_region(lua_State *L)
     troom->needfill = needfill;
 
     troom->needjoining = joined;
+    /* not joined to any other room yet; without this a rectangular room
+       would keep what join() left here for the previous level */
+    gs.smeq[svn.nroom] = svn.nroom;
 
     if (irregular) {
         gm.min_rx = gm.max_rx = dx1;
         gm.min_ry = gm.max_ry = dy1;
-        gs.smeq[svn.nroom] = svn.nroom;
         flood_fill_rm(dx1, dy1, svn.nroom + ROOMOFFSET, rlit, TRUE);
         add_room(gm.min_rx, gm.min_ry, gm.max_rx, gm.max_ry, FALSE, rtype,
                  TRUE);

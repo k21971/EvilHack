@@ -506,6 +506,17 @@ join(int a, int b, boolean nxcor)
     dest.x = tx;
     dest.y = ty;
 
+    /* two rooms with one wall between them: a door in that wall joins
+       them, there is nothing to dig. Both rooms have to know about the
+       door, or one of them could become a shop with a second way in */
+    if (isok(org.x, org.y) && !levl[org.x][org.y].edge
+        && (int) levl[org.x][org.y].roomno == b + ROOMOFFSET) {
+        dodoor(xx, yy, croom);
+        add_door(xx, yy, troom);
+        gs.smeq[a] = gs.smeq[b] = min(gs.smeq[a], gs.smeq[b]);
+        return;
+    }
+
     dig_result = dig_corridor(&org, &dest, &npoints, nxcor,
                               svl.level.flags.arboreal ? ROOM : CORR, STONE);
 

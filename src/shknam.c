@@ -962,7 +962,9 @@ stock_room(int shp_indx, struct mkroom *sroom)
             n++;
         Sprintf(buf, "Closed for inventory");
         make_engr_at(m, n, buf, NULL, 0L, DUST);
-        if (levl[m][n].typ != CORR && levl[m][n].typ != ROOM)
+        /* leave stairs and furniture alone: the door can lead straight into
+           another room */
+        if (!SPACE_POS(levl[m][n].typ))
             levl[m][n].typ = (Is_special(&u.uz)
                               || *in_rooms(m, n, 0)) ? ROOM : CORR;
     }

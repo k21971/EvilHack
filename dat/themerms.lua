@@ -891,16 +891,19 @@ xx|.....|xx
       frequency = 5,
       contents = function()
          des.room({ type = "themed", w = 3, h = 3, filled = 1,
-                    contents = function()
+                    contents = function(rm)
             local terr = { "L", "I", "P", "T", "t", "{", "g", "a" };
             local pick = terr[math.random(#terr)];
+            local area = selection.new();
             for y = 0, 2 do
                for x = 0, 2 do
                   if ((x == 1 and y == 1) or percent(10)) then
-                     des.terrain(x, y, pick);
+                     area:set(x, y, 1);
                   end
                end
             end
+            open_sides(area, pick, rm);
+            des.terrain(area, pick);
          end });
       end,
    },
@@ -935,10 +938,12 @@ xx|.....|xx
       frequency = 5,
       contents = function()
          des.room({ type = "themed", filled = 1,
-                    contents = function()
+                    contents = function(rm)
             local terr = { "C", "L", "I", "P", "T", "t", "g", "a" };
-            des.terrain(selection.floodfill(1, 1):percentage(30),
-                        terr[math.random(#terr)]);
+            local pick = terr[math.random(#terr)];
+            local area = selection.floodfill(1, 1):percentage(30);
+            open_sides(area, pick, rm);
+            des.terrain(area, pick);
          end });
       end,
    },
@@ -966,6 +971,8 @@ xx|.....|xx
       end,
    },
    -- Split horizontally
+   -- (one end of the divider always stays a wall, here and in the next
+   -- room: the door between the halves can't go into lava or bars)
    {
       name = "Split, horizontal",
       frequency = 5,
@@ -981,7 +988,7 @@ xx|.....|xx
 |......|
 --------]], contents = function(m)
             if (percent(40)) then
-               des.replace_terrain({ region = { 1, 3, 6, 3 },
+               des.replace_terrain({ region = { 2, 3, 6, 3 },
                                      fromterrain = "-",
                                      toterrain = percent(50) and "L" or "F",
                                      chance = 100 });
@@ -1012,7 +1019,7 @@ xx|.....|xx
 |...|...|
 ---------]], contents = function(m)
             if (percent(40)) then
-               des.replace_terrain({ region = { 4, 1, 4, 6 },
+               des.replace_terrain({ region = { 4, 1, 4, 5 },
                                      fromterrain = "|",
                                      toterrain = percent(50) and "L" or "F",
                                      chance = 100 });
@@ -1280,6 +1287,28 @@ function filler_region(x, y)
       func = themeroom_fill;
    end
    des.region({ region={x,y,x,y}, type=rmtyp, irregular=true, filled=1, contents = func });
+end
+
+-- For a room whose squares in 'area' are about to become 'terrain': no
+-- corridor can join a wall that has nothing but trees along it, so take
+-- one of those trees out again.
+function open_sides(area, terrain, rm)
+   if (terrain ~= "T" and terrain ~= "t") then
+      return;
+   end
+   local function open_side(x, y, dx, dy, len)
+      for i = 0, len - 1 do
+         if (area:get(x + dx * i, y + dy * i) == 0) then
+            return;
+         end
+      end
+      local n = math.random(0, len - 1);
+      area:set(x + dx * n, y + dy * n, 0);
+   end
+   open_side(0, 0, 1, 0, rm.width);
+   open_side(0, rm.height - 1, 1, 0, rm.width);
+   open_side(0, 0, 0, 1, rm.height);
+   open_side(rm.width - 1, 0, 0, 1, rm.height);
 end
 
 function is_eligible(room, mkrm)
