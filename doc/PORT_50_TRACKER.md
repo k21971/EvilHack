@@ -13,7 +13,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 
 ## Dashboard
 
-- Current phase: PHASE 5 (bugfix triage sweep), four open rows. PHASE 4
+- Current phase: PHASE 5 (bugfix triage sweep), three open rows. PHASE 4
   (display and UI) COMPLETE 2026-12-30 (session 443): 40 closed and none
   open; what needs a machine that isn't here is a row of Phase 7. PHASE 2
   COMPLETE 2026-12-25 (started
@@ -22,13 +22,13 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 444: Phase 5 four, 6 one, 7 five
+- Open rows by phase after session 444: Phase 5 three, 6 one, 7 five
 - Session 444, second part (2026-12-30), NO ORDINARY LEVEL IS CUT IN TWO
   ANY MORE: doors don't open onto iron bars, lava or water (BUG-4023), and
   where such terrain, or a garden's trees, still kept a room or a stair
   out of reach, the one or two squares in the way become floor
-  (BUG-4024). The LOW row of the first part is closed, one about melting
-  Ice rooms minted. One round of two questions, one plan, one reviewer in
+  (BUG-4024). The LOW row of the first part is closed; Ice rooms that melt
+  stay, by ruling. One round of two questions, one plan, one reviewer in
   two passes, scripted games
 - Session 444 (2026-12-30), THE FUZZER'S SECOND FIND, ROOMS WITH NO WAY
   IN: it stopped after 174,338 turns with "room 5 not connected?". The
@@ -52004,21 +52004,24 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       rivers it was ruled on 2026-12-29 that they stay; these rooms were
       not part of that question. To be ruled: leave it, or let a door
       only face a square that one can stand on.
-      CLOSED 2026-12-30 (session 444, second part, BUG-4023, 4024; commit
-      pending). RULED: doors avoid such squares, and where a room or a stair
+      CLOSED 2026-12-30 (session 444, second part, BUG-4023, 4024;
+      049378355). RULED: doors avoid such squares, and where a room or a stair
       would still be out of reach the squares in the way become floor,
       "House of horrors" included. The row had missed gardens, whose trees
       are planted after the corridors are dug. In the test games 23 of 2,700
       ordinary levels were cut before, 8 of them with a stair cut off; none
       of 2,700 after, and none of 2,599 with these rooms forced. Special
       levels keep the ruling of 2026-12-29.
-- [ ] LOW: Ice rooms that melt (minted 2026-12-30, session 444, the
+- [x] LOW: Ice rooms that melt (minted 2026-12-30, session 444, the
       reviewer's remark, by reading). A quarter of the "Ice room" fills
       start a melt timer on every square, and 1,000 to 2,000 turns later,
       sooner on deeper levels, the room is water; its doors and stairs
       stay, but can't be reached on foot. Vanilla 5.0's own design, the
       same at 50f3df43b; 0.9.3 has no melting rooms. About 1 level in 500
       has such a room. To be ruled: leave it, or let the ice stay.
+      CLOSED 2026-12-30 WITHOUT A CHANGE. RULED: the ice melts. It adds to
+      the challenge of getting to the doors and stairs of such a room: be
+      quick, before it's water.
 - [ ] LOW: restore readers, what is left (minted 2026-11-14, session
       333, stress test, reviewers and batteries; none of it has a
       master counterpart). (a) Short reads on a BONES file are silent
@@ -53655,8 +53658,8 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       with that fix before the next run.
       SECOND RUN 2026-12-30, on the ASan install (ae801b809): 174,338 turns,
       nothing from the sanitizers, stopped by the check of a new level,
-      "room 5 not connected?" (session 444, BUG-4019). The install needs a
-      rebuild with that fix before the next run.
+      "room 5 not connected?" (session 444, BUG-4019). The install was
+      rebuilt with that fix and the ones after it (678bea137) the same day.
 - [ ] sfctool/sfexpasc save-format inspection pass
 - [x] Scripted wizmode walkthrough of every special level
       CLOSED 2026-12-29 (session 439). All 192 level files by the real way
@@ -55271,7 +55274,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-30 | Three Windows and MS-DOS faults, PLATFORM PARITY closed (Phase 4 session 443, second slice; AskUserQuestion x1 with two questions, both as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at 98b7dedab, CI ten of ten. (1) RULED: the torn question about an old game and the tiled_map message are fixed together with the invisible name. Two corrections to what the question said: the first needs OPTIONS=!windowsterminal, not only a small window (told in the plan); the second is MS-DOS's, not Windows's (told in the hand-off). (2) RULED: the row is closed, and what needs another machine is one row of Phase 7 (not taken: keep it open; close it without a new row). (3) PLAN: a bar without a color takes the text color, as in tty and X11; the pause of msmsg() is a function of its own that a longer text calls first. (4) FROM THE REVIEW: one more line for each question, since changing an answer prints one. PHASE 4 IS COMPLETE. BUG-4015 to 4017. Commits a461054d8, ee6464d85 | (1), (2) and plan maintainer; rest session, plan-approved |
 | 2026-12-30 | The Windows template (session 443, after the push of d39f5fe50; "yes please" to a better color for the full hit points, then AskUserQuestion x1 with two questions, all as recommended; no plan, a follow-up of the approved one). (1) RULED: all GUI windows white on black, 0.9.3's look, which it had from vanilla 3.6 (not taken: only the status line; white windows without the two gray rules, where yellow stays unreadable). (2) RULED: the maintainer's three settings of 2020 come back: suppress_alert, now 1.0.0, number_pad:1 and symset:IBMGraphics. With vanilla's 3.3.1 the console game had stopped at every start with "1 error in .evilhackrc". (3) FOLDED IN under the same reason: the example 3.3.1 in opthelp, the Guidebook, NetHack.cnf and NHDeflts. KEPT from vanilla 5.0: boulder:0 and the escaped parentheses in the menu color; vary_msgcount:4 stays out. BUG-4018; 47ae3c38f | (1), (2) maintainer; (3) session |
 | 2026-12-30 | The fuzzer's second find, rooms with no way in (session 444, "please analyze the newest crash log"; one plan, approved with the test games; AskUserQuestion x2 with three questions, all as recommended). (0) START: tree clean and pushed at ae801b809, CI ten of ten, upstream 50f3df43b, GitHub #186 only. (1) IN THE PLAN: a door in the shared wall of a Split room, listed for both halves, and one end of the lava or bars divider stays a wall, which is where 0.9.3's door stood. (2) RULED: when trees cover a whole wall in "Terrain flood", one of them is taken out (not taken: leave it with a row; always a gap in each wall). (3) RULED after the review: the same for "Terrain spots", and the shop door's square (BUG-4022), in the same commit (not taken: one of the two; neither). (4) RULED: the test games were launched after these additions (not taken: wait; skip). (5) SESSION CALL, reported: doors that face bars, lava or water became a LOW row. BUG-4019 to 4022; 74ef9e50c. | maintainer (1 to 4); session, reported (5) |
-| 2026-12-30 | Ordinary levels cut in two by lava, water, trees or bars (session 444, second part, "lets address the 'still open' bit"; AskUserQuestion x1 with two questions, both as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at 37d2e6d3a, CI nine of ten (no runner for macOS). (1) RULED: doors avoid such squares, then a path is cleared, only where something is out of reach and as few squares as possible (not taken: doors only, which leaves half of the cut levels; leave it as in 0.9.3). (2) RULED: "House of horrors" too, about 1 of 7 such rooms (not taken: the row always stays whole). (3) SESSION CALLS, reported: gardens and forests on ordinary levels are covered by the same pass; special levels aren't, by the ruling of 2026-12-29; the melting Ice rooms became a LOW row. BUG-4023, 4024; commit pending. | maintainer (1, 2, the plan); session, reported (3) |
+| 2026-12-30 | Ordinary levels cut in two by lava, water, trees or bars (session 444, second part, "lets address the 'still open' bit"; AskUserQuestion x1 with two questions, both as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at 37d2e6d3a, CI nine of ten (no runner for macOS). (1) RULED: doors avoid such squares, then a path is cleared, only where something is out of reach and as few squares as possible (not taken: doors only, which leaves half of the cut levels; leave it as in 0.9.3). (2) RULED: "House of horrors" too, about 1 of 7 such rooms (not taken: the row always stays whole). (3) SESSION CALLS, reported: gardens and forests on ordinary levels are covered by the same pass; special levels aren't, by the ruling of 2026-12-29; the melting Ice rooms became a LOW row. (4) RULED after the commit: Ice rooms go on melting, a challenge and not a fault (not taken: ice that stays). BUG-4023, 4024; 049378355. | maintainer (1, 2, 4, the plan); session, reported (3) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
