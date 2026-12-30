@@ -2476,6 +2476,20 @@ friendly_in_blast(coordxy x, coordxy y, struct monst *skip)
     return FALSE;
 }
 
+/* one blow in five with an uncursed Ogresmasher smashes a target smaller
+   than large backwards; how far, or 0 for not at all */
+int
+ogresmasher_range(struct obj *otmp, struct monst *mdef)
+{
+    struct permonst *pd = mdef->data;
+
+    if (is_art(otmp, ART_OGRESMASHER) && !otmp->cursed
+        && pd->msize < MZ_LARGE && !unsolid(pd) && !noncorporeal(pd)
+        && !rn2(5))
+        return MZ_LARGE - pd->msize;
+    return 0;
+}
+
 /* Function used when someone attacks someone else with an artifact
  * weapon.  Only adds the special (artifact) damage, and returns a 1 if it
  * did something special (in which case the caller won't print the normal
@@ -2530,14 +2544,10 @@ artifact_hit(
      * hurtle light-weight monsters, so the spec_dbon_applies check
      * is insufficient for its effects. Hurtle distance is used as an
      * additional check for its knockback behavior for MZ_MEDIUM and
-     * smaller targets. Knockback rate is set here as well in rn2(rate).
-     * Knockback will not trigger if Ogresmasher is cursed.
+     * smaller targets. The hero's own blow isn't complete yet, strength
+     * and skill are still to come; hmon_hitmon() sees to its knockback.
      */
-    hurtle_distance = 0;
-
-    if (is_art(otmp, ART_OGRESMASHER) && !otmp->cursed
-        && mdef->data->msize < MZ_LARGE && !rn2(5))
-        hurtle_distance = MZ_LARGE - mdef->data->msize;
+    hurtle_distance = youattack ? 0 : ogresmasher_range(otmp, mdef);
 
     /* incorporeal monsters are immune to various types of damage */
     if (noncorporeal(mdef->data)
@@ -3570,17 +3580,15 @@ artifact_hit(
                 *dmgptr = (2 * (Upolyd ? u.mh : u.uhp)
                            + FATAL_DAMAGE_MODIFIER);
                 /* player returns to their original form */
-            } else if (hurtle_distance && !unsolid(mdef->data)
+            } else if (hurtle_distance
+                       /* a monster that this blow kills dies where it
+                          stands, not in a hole behind it */
+                       && (youdefend || *dmgptr < mdef->mhp)
                        /* a praying hero's shimmering light holds the
                           hero, and the steed the hero rides, in place */
                        && !(u.uinvulnerable
                             && (youdefend || mdef == u.usteed))) {
-                if (youattack && !u.uswallow) {
-                    You("smash %s backwards%s", mon_nam(mdef),
-                        canseemon(mdef) ? exclam(4 * hurtle_distance)
-                                        : ".");
-                    mhurtle(mdef, u.dx, u.dy, hurtle_distance);
-                } else if (!youattack && !youdefend) {
+                if (!youdefend) {
                     /* not an instakill, but currently behaves like one */
                     int kx, ky;
 

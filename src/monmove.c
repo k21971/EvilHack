@@ -3633,6 +3633,7 @@ m_move_aggress(struct monst *mtmp, coordxy x, coordxy y)
         return MMOVE_DIED;
 
     if ((mstatus & (M_ATTK_HIT | M_ATTK_DEF_DIED)) == M_ATTK_HIT
+        && !mon_lost_in_rloc(mtmp2) /* knocked off the level */
         && rn2(4) && mtmp2->movement > rn2(NORMAL_SPEED)) {
         if (mtmp2->movement > NORMAL_SPEED)
             mtmp2->movement -= NORMAL_SPEED;

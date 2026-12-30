@@ -8586,11 +8586,18 @@ damage_mon_elem(
 staticfn boolean
 damage_mon_core(struct monst *mon, int amount, boolean by_you)
 {
+    /* knocked down a hole or through a level teleporter by this very blow */
+    boolean travels = (!DEADMONSTER(mon)
+                       && (mon->mstate & (MON_MIGRATING | MON_LIMBO)) != 0);
+
     mon->mhp -= amount;
     /* a caller's max HP cut (level drain) is not halved like the
        damage can be; don't leave mhp above it */
     if (mon->mhp > mon->mhpmax)
         mon->mhp = mon->mhpmax;
+    /* it can't die between two levels; nothing would bury it */
+    if (travels && mon->mhp < 1)
+        mon->mhp = 1;
 
     /* interrupt spellbook reading - being attacked breaks
        concentration */

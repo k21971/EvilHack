@@ -55,6 +55,8 @@ staticfn void hmon_hitmon_jousting(struct _hitmon_data *, struct monst *,
                              struct obj *) NONNULLARG123;
 staticfn void hmon_hitmon_stagger(struct _hitmon_data *, struct monst *,
                              struct obj *) NONNULLARG12;
+staticfn void hmon_hitmon_smash(struct _hitmon_data *, struct monst *,
+                             struct obj *) NONNULLARG123;
 staticfn void hmon_hitmon_damage(struct _hitmon_data *,
                                  struct monst *) NONNULLARG12;
 staticfn void hmon_hitmon_pet(struct _hitmon_data *, struct monst *,
@@ -2459,9 +2461,10 @@ hmon_hitmon_jousting(
         hmd->obj_gone = TRUE;
     }
     /* a wielded Harbinger or Giantslayer anchors the defender against
-       the knockback */
-    if (!(mon_wielding_artifact(mon, ART_HARBINGER)
-          || mon_wielding_artifact(mon, ART_GIANTSLAYER))
+       the knockback; one that the lance's poison has killed isn't pushed */
+    if (!hmd->poiskilled
+        && !(mon_wielding_artifact(mon, ART_HARBINGER)
+             || mon_wielding_artifact(mon, ART_GIANTSLAYER))
         && mhurtle_to_doom(mon, hmd->dmg, &hmd->mdat))
         hmd->already_killed = TRUE;
     hmd->hittxt = TRUE;
@@ -2504,6 +2507,37 @@ hmon_hitmon_stagger(
     }
 }
 
+/* Ogresmasher can smash a smaller monster backwards. Asked when the whole
+   damage of the blow is known, because one that kills doesn't push its
+   victim: it dies where it stands, not in a hole behind it */
+staticfn void
+hmon_hitmon_smash(
+    struct _hitmon_data *hmd,
+    struct monst *mon,
+    struct obj *obj)
+{
+    int range;
+
+    if (u.uswallow || hmd->dmg < 1 || hmd->dmg >= mon->mhp
+        || (range = ogresmasher_range(obj, mon)) == 0)
+        return;
+
+    You("smash %s backwards%s", mon_nam(mon),
+        canseemon(mon) ? exclam(4 * range) : ".");
+    mhurtle(mon, u.dx, u.dy, range);
+    /* a land mine there borrows this for its fragments and leaves it
+       cleared (scatter()); a thrown hammer would never come down */
+    if (hmd->thrown == HMON_THROWN && obj->where == OBJ_FREE)
+        gt.thrownobj = obj;
+    /* it may have met a polymorph trap, or a deadly one */
+    hmd->mdat = mon->data;
+    if (DEADMONSTER(mon)) {
+        first_weapon_hit_early(hmd, obj);
+        hmd->already_killed = TRUE;
+    }
+    hmd->hittxt = TRUE;
+}
+
 /* deal the hit's damage: the blow as physical, and the burning hands,
    shocking grasp and Hand of Vecna parts as their own element */
 staticfn void
@@ -2528,7 +2562,8 @@ hmon_hitmon_pet(
     struct monst *mon,
     struct obj *obj UNUSED)
 {
-    if (mon->mtame && hmd->dmg > 0) {
+    /* not after a deadly landing, its corpse is there already */
+    if (mon->mtame && hmd->dmg > 0 && !hmd->already_killed) {
         /* do this even if the pet is being killed or migrating (affects revival) */
         abuse_dog(mon); /* reduces tameness */
         /* flee if still alive and still tame; if already suffering from
@@ -2710,6 +2745,7 @@ lightobj_searmsg(
  *       hmon_hitmon_poison,
  *       hmon_hitmon_taint,
  *       hmon_hitmon_jousting,
+ *       hmon_hitmon_smash,
  *
  * These are equipped to handle a NULL obj pointer:
  *       hmon_hitmon_stagger,       - obj arg is unused
@@ -2898,6 +2934,8 @@ hmon_hitmon(
            this upstream arm never fires */
         maybe_knockback = TRUE;
     }
+    if (obj && !hmd.already_killed)
+        hmon_hitmon_smash(&hmd, mon, obj);
 
     if (!hmd.already_killed) {
         if (obj && (obj == uwep || (obj == uswapwep && u.twoweap))

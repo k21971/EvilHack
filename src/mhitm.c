@@ -255,6 +255,8 @@ fightm(struct monst *mtmp)
                 /* allow attacked monsters a chance to hit back, primarily
                    to allow monsters that resist conflict to respond */
                 if ((result & (M_ATTK_HIT | M_ATTK_DEF_DIED)) == M_ATTK_HIT
+                    /* not from the level it has been knocked to */
+                    && !mon_lost_in_rloc(mon)
                     && rn2(4) && mon->movement > rn2(NORMAL_SPEED)) {
                     if (mon->movement > NORMAL_SPEED)
                         mon->movement -= NORMAL_SPEED;

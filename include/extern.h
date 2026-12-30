@@ -187,6 +187,7 @@ extern void discover_artifact(xint16);
 extern boolean undiscovered_artifact(xint16);
 extern int disp_artifact_discoveries(winid);
 extern void dump_artifact_info(winid);
+extern int ogresmasher_range(struct obj *, struct monst *) NONNULLARG2;
 extern boolean artifact_hit(struct monst *, struct monst *, struct obj *,
                             int *, int) NONNULLARG2;
 extern int doinvoke(void);
