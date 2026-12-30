@@ -13,7 +13,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 
 ## Dashboard
 
-- Current phase: PHASE 5 (bugfix triage sweep), three open rows. PHASE 4
+- Current phase: PHASE 5 (bugfix triage sweep), two open rows. PHASE 4
   (display and UI) COMPLETE 2026-12-30 (session 443): 40 closed and none
   open; what needs a machine that isn't here is a row of Phase 7. PHASE 2
   COMPLETE 2026-12-25 (started
@@ -22,7 +22,18 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 444: Phase 5 three, 6 one, 7 five
+- Open rows by phase after session 445: Phase 5 two, 6 one, 7 five
+- Session 445 (2026-12-30), WISHES, FALLS AND OGRESMASHER: a wish for an
+  item whose own name holds a property word gives that item (BUG-4025),
+  and "blessed burning hands spellbook" isn't lost on a random one (4029,
+  4030). A monster that a giant knocks down a hole takes the blow (4026),
+  a cockatrice corpse's touch pushes nobody (4027), and an extinct
+  chameleon on a bones level is removed (4028). No blow kills a monster
+  between two levels any more, be it Ogresmasher's or a joust's, and a
+  thrown Ogresmasher can't vanish (4031 to 4033). Four Phase 5 rows
+  closed, two of them minted in the session, and one LOW row minted, 0.9.3's
+  edits to text and config files. One round with one question, three
+  plans, three reviewers in two passes each, scripted games
 - Session 444, second part (2026-12-30), NO ORDINARY LEVEL IS CUT IN TWO
   ANY MORE: doors don't open onto iron bars, lava or water (BUG-4023), and
   where such terrain, or a garden's trees, still kept a room or a stair
@@ -37,7 +48,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   nothing, because rectangular regions kept the join record of the level
   before (BUG-4019, 4020). Two tree rooms could shut a wall the same way
   (BUG-4021), and stairs or a fountain outside a locked shop door no
-  longer vanish (BUG-4022). One LOW row minted. Three rounds of questions,
+  longer vanish (BUG-4022). One LOW row minted. Two rounds of questions,
   one plan, one reviewer in two passes, scripted games
 - Session 443, second part (2026-12-30), PLATFORM PARITY IS CLOSED, AND
   PHASE 4 WITH IT: the hero's name can be read in the Windows GUI without
@@ -51970,7 +51981,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       restored it whole); a dropped timer and a dropped light each
       give one impossible() and a game that plays on.
       sfctool builds with the guards (its util/sfdata.c regenerated).
-- [ ] LOW: a wish reads an item's own name as a property (minted
+- [x] LOW: a wish reads an item's own name as a property (minted
       2026-12-29, session 439, by comparing 4,980 wishes; not new).
       "shield of shock resistance" and "shield of drain resistance",
       5.0's shields, give a random shield (the right one 3 of 8 times);
@@ -51981,7 +51992,43 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       only "ring", "amulet" and "potion" before it stop that, not their
       plurals. 0.9.3 has the same scan, but not these shields. A fix
       looks the whole name up in objects[] first.
-- [ ] LOW: max HP, two leftovers (minted 2026-12-29, session 440, found
+      CLOSED 2026-12-30 (session 445, BUG-4025, 96baf0441). The scan's
+      rules, run over all 564 names, gave more than the row had: seven
+      rings in the plural, "cone of cold", "orb of fire" and "orb of
+      frost" without "spellbook of", "splash of venom", and the alias
+      "helm of ESP". readobjnam_of_in_name() looks the name up, plural
+      and aliases included. 106 of 189 test wishes were wrong before, none
+      after; of 4,980 others none got worse.
+- [x] LOW: "blessed burning hands spellbook" uses the wish up on a random
+      spellbook (minted 2026-12-30, session 445, found by the reviewer;
+      SEEN on both builds; 0.9.3 has the same code). "burning " is taken
+      off as the prefix of a lit candle, which leaves "hands spellbook".
+      Without a prefix in front it works, because the parser tries the
+      original text once more, and "spellbook of burning hands" always
+      does. "blank paper spell book", in three words, goes the same way.
+      CLOSED 2026-12-30 (session 445, BUG-4029 and 4030, 4de04449c). The
+      second half is vanilla's (upstream row). "burning hands" alone works
+      as well now.
+- [x] HIGH: Ogresmasher can kill a monster that has already left the level
+      (minted 2026-12-30, session 445, found by the reviewer; SEEN on the
+      branch by the hero's hand and a giant's; 0.9.3 has the same two
+      calls). artifact_hit() hurtles a small target one to four squares
+      without asking whether the blow will kill it. If it falls down a hole
+      or a trap door on the way, or meets a level teleporter, the damage
+      then kills it on migrating_mons: what it carried is destroyed,
+      dmonsfree() counts one too few, and the dead monster "arrives" below
+      ("placing defunct monster onto map"). Each of these lines stops the
+      fuzzer. 1 blow in 5 hurtles. To be planned: a killing blow that
+      doesn't hurtle, or a fall that is survived, or both, because poison
+      and skill are added after the hurtle.
+      CLOSED 2026-12-30 (session 445, BUG-4031 to 4033, e23164522). RULED:
+      a killing blow doesn't smash the monster back. For the hero that is
+      asked in hmon_hitmon(), when strength and skill are in; a monster on
+      its way to another level keeps at least 1 HP whatever hits it.
+      Closed with it: the same by a joust with a deadly poisoned lance
+      (vanilla's), and a thrown Ogresmasher that vanished when its victim
+      landed on a land mine, 23 of 23 times.
+- [x] LOW: max HP, two leftovers (minted 2026-12-29, session 440, found
       by the reviewer; both by reading, neither seen in a game). (a) A
       monster hits with a life-draining artifact and the same blow knocks
       the victim down a hole: artifact_hit() has cut mhpmax, mdamagem()
@@ -51993,6 +52040,12 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       calls restore_cham() after restmonchn() has set the -100 marker,
       newcham() rolls new max HP over it, and getbones() doesn't find it.
       Vanilla 5.0 has the same order at 6bd73569b.
+      CLOSED 2026-12-30 (session 445, BUG-4026 to 4028, ed5106c91). Both
+      SEEN on the old build, 200/194 HP and "chameleon 33/33". (a) had
+      lost more than the row said: a victim that fell took no damage at
+      all, where 0.9.3 deals it. It does now, and at least 1 HP stays. (b)
+      only happened to extinct species, not to genocided ones. Found on
+      the way: a cockatrice corpse's touch no longer knocks anyone back.
 - [x] LOW: a door can open onto iron bars, lava or water (minted
       2026-12-30, session 444, seen in its test games). The test for a
       door's place (good_rm_wall_doorpos(), and okdoor() in 0.9.3) only
@@ -52022,6 +52075,18 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       CLOSED 2026-12-30 WITHOUT A CHANGE. RULED: the ice melts. It adds to
       the challenge of getting to the doors and stairs of such a room: be
       quick, before it's water.
+- [ ] LOW: text and config files that 0.9.3 had edited and vanilla 5.0's
+      file replaced (minted 2026-12-30, session 445, from BUG-4018: the
+      Windows template had lost four active lines that way, and every new
+      player on Windows got an error at the start). `git diff --name-only
+      6ccc74e4a master -- dat sys doc` names 120 such files, .des and .dat
+      left out: 65 are still at the same path, 55 are gone or have moved.
+      TO DO: for the ones a player reads or a game loads, compare 0.9.3's
+      own lines with the branch's file. First sys/winnt/sysconf.template,
+      sys/share/NetHack.cnf, sys/msdos/msdoshlp.txt and the texts in dat
+      (help, hh, opthelp, cmdhelp, wizhelp, history); then the hints and
+      the install texts. Source files are covered by the censuses of
+      Phase 2.
 - [ ] LOW: restore readers, what is left (minted 2026-11-14, session
       333, stress test, reviewers and batteries; none of it has a
       master counterpart). (a) Short reads on a BONES file are silent
@@ -53953,7 +54018,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-08-28 | options.c menucontrols help window typo: the Search command row reads "Exter a target string and invert all matching entries" - "Exter" should be "Enter". Byte-identical in NetHack50 and Official_nh50 (battery-caught by the 2026-08-28 Guidebook slice, fixed with the overview-altar slice); artifact ~/nh50-options-exter-typo.patch verified `git apply --check` on both trees | fixed on branch; not yet sent; triage 2026-10-26 @60a39eb52: M, live, patch nh50-options-exter-typo.patch ready |
 | 2026-08-28 | util/stripbs.c tests `errno != EOF` at end of input - errno is never -1 and is never cleared, so the filter exits EXIT_FAILURE on every normal EOF; any make rule checking the pipeline status (e.g. stripbs as COLCMD for Guidebook generation) sees failure with complete output. Fix: `ferror(stdin)` (EvilHack master e73dc81ed). Byte-identical in NetHack50 and Official_nh50; artifact ~/nh50-stripbs-ferror.patch verified `git apply --check` on both trees | fixed on branch (docs slice); not yet sent; triage 2026-10-26 @60a39eb52: M, live, patch nh50-stripbs-ferror.patch ready |
 | 2026-08-23 | uhitm.c mhitm_ad_phys() m-v-m arm re-reads MON_WEP(magr) instead of the weapon mdamagem() received, and its `!= AT_WEAP && != AT_CLAW -> 0` filter keeps the wielded weapon for AT_CLAW, so a weapon-wielder's claw (Yeenoghu, troll) adds the weapon's dmgval to its claw damage in monster-vs-monster combat; mattackm() passes Null for claws and 3.6's mdamagem() used the parameter. Fix: carry the chosen weapon in struct mhitm_data (artifact ~/nh50-claw-weapon-damage.patch) | found on branch (combat-residue reviewer); not yet sent; triage 2026-10-26 @60a39eb52: G, live, patch nh50-claw-weapon-damage.patch ready |
-| 2026-08-23 | mhitm.c mdamagem(): a knockback that moves the defender returns before `mdef->mhp -= mhm.damage`, so the 1-in-6 mhurtle swallows the whole hit's damage - every AD_PHYS handler's damage, upstream-identical in Official_nh50. Carried as an upstream quirk until 2026-09-10, when the knockback-machinery slice gave AD_CLOB giants master's rules: FIXED on the branch (BUG-1824; the early return now fires only on M_ATTK_DEF_DIED, M_ATTK_AGR_DIED or mon_offmap) | found on branch (combat-residue reviewer); patch ~/nh50-mdamagem-knockback-damage.patch written 2026-09-10; not yet sent; triage 2026-10-26 @60a39eb52: G, live, patch nh50-mdamagem-knockback-damage.patch ready |
+| 2026-08-23 | mhitm.c mdamagem(): a knockback that moves the defender returns before `mdef->mhp -= mhm.damage`, so the 1-in-6 mhurtle swallows the whole hit's damage - every AD_PHYS handler's damage, upstream-identical in Official_nh50. Carried as an upstream quirk until 2026-09-10, when the knockback-machinery slice gave AD_CLOB giants master's rules: FIXED on the branch (BUG-1824; the early return now fires only on M_ATTK_DEF_DIED, M_ATTK_AGR_DIED or mon_offmap; since BUG-4026, session 445, one that left the level takes the blow too and keeps at least 1 HP, or a life drain leaves it above its max) | found on branch (combat-residue reviewer); patch ~/nh50-mdamagem-knockback-damage.patch written 2026-09-10; not yet sent; triage 2026-10-26 @60a39eb52: G, live, patch nh50-mdamagem-knockback-damage.patch ready |
 | 2026-08-22 | uhitm.c hmon_hitmon_weapon_melee() Healer anatomy bonus (min(3, kills/6) for a wielded knife) is added AFTER dmgval() already returned 0 for a shade, so a Healer with six shade kills damages the next one for up to 3 with an iron knife that "passes harmlessly through". Upstream-only feature (EvilHack master never had it). Fixed on the branch with a !noncorporeal() gate (BUG-1679); artifact ~/nh50-healer-anatomy-shade.patch in upstream idiom (P_KNIFE, PM_SHADE) | fixed on branch; not yet sent; triage 2026-10-26 @60a39eb52: G, live, patch nh50-healer-anatomy-shade.patch ready |
 | 2026-08-16 | sp_lev.c des.door wall-form with state="secret" stores the raw D_SECRET bit (0x20) in levl[].doormask: the coord-less lspo_door path passes tmpd.mask = D_SECRET into create_door(), whose `dd->mask == -1` test then skips the random locked/trapped rolls and writes the mask verbatim - despite rm.h documenting D_SECRET as "only used by sp_lev.c, NOT in rm-struct". Consequences: scripted secret doors are never locked or trapped, and after discovery the doormask reads 0x24 (0x20\|D_CLOSED) until the first open/close clears it. Benign today (every doormask consumer bit-tests) but a latent contract violation. Byte-identical in NetHack50 and Official_nh50; upstream's own Mausoleum themed room and several shipped levels use the form. Surfaced by the vaults->themerms battery's secret-door leg; no branch fix (upstream-shared door API, behavior accepted) | observation only; not sent; triage 2026-10-26 @60a39eb52: G, live |
 | 2026-08-16 | mklev.c mklev_sanity_check()'s "room N not connected?" test validates smeq/joined bookkeeping, not reachability: a level whose corridors dead-end into two flood-fill components (5-room + 4-room, 5 tiles of solid stone between them) raised NO impossible in the vaults->themerms battery, while an independent flood fill split it cleanly. "paniclog clean" therefore does not imply "level connected". Same checker shape upstream. Natural rate measured at ~0.4% of rooms isolated (1/265) | observation only; not sent; triage 2026-10-26 @60a39eb52: X, observation. Session 444: the silence most likely came from stale smeq[] values (row of 2026-12-30, BUG-4020); with those set, no level of 1,200 with forced Split rooms was cut |
@@ -54416,7 +54481,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-28 | Wizard mode: a wished grave's text outlives the grave ("engraving sanity: illegal surface", BUG-3987); the ^V list gives [ \ ] ^ _ as letters after Z, and on tty the hidden letter of a level that can't be reached reads lev[-1] (BUG-3988) (session 438; SEEN on the branch, the read by reading; the same at 63e670b40) | fixed on the branch (57263ef4b); not sent; triage pending; no patch cut |
 | 2026-12-29 | nhl_push_obj() is declared NONNULLARG12, but lspo_object() gives it the null that create_object() returns when an item merges with one that the monster carries (session 439, BUG-3992; SEEN on the branch with UBSan; gcc -O3 drops the null test in l_obj_push() and would write to 0x88, disassembled; the same at 6bd73569b, by reading). Fix: NONNULLARG1, one word | fixed on the branch (c16e21f71); not sent; triage pending; no patch cut |
 | 2026-12-29 | test/test_lev.lua fails on its first level: the Lua sandbox has no require(), and the README's "compile without DLB" doesn't help (session 439, BUG-3994; SEEN on the branch; the same at 6bd73569b, by reading). Fix: a require() for #wizloadlua only, through nhl_loadlua(), so nhdat works too; go on after a failure | fixed on the branch (0cded2988); not sent; triage pending; no patch cut |
-| 2026-12-29 | getbones() removes a genocided or extinct monster with DEFUNCT_MONSTER (-100) still in mhpmax, and sanity_check() reports "0 cur HP, -100 max HP" until the next purge (session 440, BUG-4000; SEEN on the branch, only with !checkpoint: the checkpoint's savelev() purges it first; the same at 6bd73569b, by reading). Fix: mhpmax = 1 before mongone(). Beside it, unfixed: restore_cham() can wipe the marker first (Phase 5 LOW row, session 440) | fixed on the branch (233f54edb); not sent; triage pending; no patch cut |
+| 2026-12-29 | getbones() removes a genocided or extinct monster with DEFUNCT_MONSTER (-100) still in mhpmax, and sanity_check() reports "0 cur HP, -100 max HP" until the next purge (session 440, BUG-4000; SEEN on the branch, only with !checkpoint: the checkpoint's savelev() purges it first; the same at 6bd73569b, by reading). Fix: mhpmax = 1 before mongone(). Beside it: restore_cham() can wipe the marker first, a row of its own (2026-12-30, session 445) | fixed on the branch (233f54edb); not sent; triage pending; no patch cut |
 | 2026-12-29 | Drain life can leave a dead monster below 1 max HP, which sanity_check() reports: life saving goes off inside resist(), then the same spell cuts max HP again (session 440, BUG-3997; SEEN on the branch; the same at 6bd73569b, by reading, there only with a damage of 10 or 11, so very rare). Fix: a floor of 1 before killed() | fixed on the branch (233f54edb); not sent; triage pending; no patch cut |
 | 2026-12-29 | DATA LOSS, Windows: when recovering an interrupted game fails, getlock() in windmain.c goes on to creat() and a new hero is started over it (session 441, BUG-4004; SEEN in Wine on the CI build of f940b3b2c; the same at 81dba7e0e, by reading). Fix: return 0 after the message, three lines | fixed on the branch (d4666ab44); not sent; triage pending; no patch cut |
 | 2026-12-29 | DATA LOSS, Amiga and Atari: PC_LOCKING isn't defined there, so a new game overwrites an interrupted one without a question, and the packages have no recover program (session 441, BUG-4003; SEEN on the Atari in Hatari; the same at 81dba7e0e, by reading). Fix: PC_LOCKING and SELF_RECOVER in pcconf.h; the Amiga needs pcunix.c in its recipe and a requester, amii_yn_function() reads amii_wins[-1] that early | fixed on the branch (d4666ab44, 41859ff98); not sent; triage pending; no patch cut |
@@ -54434,6 +54499,9 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-30 | Windows template: the hilite rules and menu colors are made for a dark background, but 556f1c983 (their #1345) removed the windowcolors line, which only had a wrong window name (menutext), and the GUI's windows are white since: at full hit points the name is white on gray (contrast 1.8), under 66% white on yellow (1.1) (session 443, BUG-4018; SEEN in Wine; the same at 50f3df43b, by reading). Fix: the line without menutext, and trueblack, since #000000 is drawn as #555555 | done on the branch (47ae3c38f); not sent; triage pending; no patch cut |
 | 2026-12-30 | stock_room() turns the square outside a locked shop door into ROOM or CORR unless it is one of the two, so stairs, a fountain or an altar there are drawn over when the door leads into another room; the stairway still works but looks like floor (session 444, BUG-4022; SEEN on the branch beside vanilla's own "Twin businesses"; the same at 50f3df43b, by reading). Fix: only when !SPACE_POS(), one condition | fixed on the branch (74ef9e50c); not sent; triage pending; no patch cut |
 | 2026-12-30 | lspo_region() sets gs.smeq[] for irregular regions only; a rectangular one in a level with random corridors keeps the value of the level before, may look joined already and get no corridor, and mklev_sanity_check() doesn't notice (session 444, BUG-4020; SEEN on the branch with our own "Split" rooms; the same at 50f3df43b, by reading, but none of vanilla's level files or themed rooms gets there). Fix: set it for every region, one line moved | fixed on the branch (74ef9e50c); not sent; triage pending; no patch cut |
+| 2026-12-30 | An extinct shapeshifter on a bones level stays in the game when the hero has protection from shape changers: getlev() calls restore_cham() after restmonchn() has set mhpmax to DEFUNCT_MONSTER, newcham() rolls new max HP over it, and getbones() doesn't find it (session 445, BUG-4028; SEEN on the branch; the same at feb94ba16, by reading; a genocided one can't, newcham() refuses). Fix: skip a marked monster there, two lines | fixed on the branch (ed5106c91); not sent; triage pending; no patch cut |
+| 2026-12-30 | Wishing for a "blank spell book" or "unlabeled spell book", in two words, gives a random spellbook: the class names have both spellings, the test after "blank" only "spellbook" (session 445, BUG-4030; SEEN on the branch; the same at feb94ba16, by reading). Fix: one more condition | fixed on the branch (4de04449c); not sent; triage pending; no patch cut |
+| 2026-12-30 | A joust with a poisoned lance kills a monster that has already left the level: hmon_hitmon_poison() sets poiskilled, the joust still pushes the victim, and when it falls down a hole xkilled() runs on migrating_mons; its inventory is destroyed, dmonsfree() counts one too few, and "placing defunct monster onto map" follows on the level below (session 445, BUG-4032; SEEN on the branch; the same at feb94ba16, by reading). Fix: no mhurtle_to_doom() once poiskilled is set, one condition | fixed on the branch (e23164522); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -55275,6 +55343,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-30 | The Windows template (session 443, after the push of d39f5fe50; "yes please" to a better color for the full hit points, then AskUserQuestion x1 with two questions, all as recommended; no plan, a follow-up of the approved one). (1) RULED: all GUI windows white on black, 0.9.3's look, which it had from vanilla 3.6 (not taken: only the status line; white windows without the two gray rules, where yellow stays unreadable). (2) RULED: the maintainer's three settings of 2020 come back: suppress_alert, now 1.0.0, number_pad:1 and symset:IBMGraphics. With vanilla's 3.3.1 the console game had stopped at every start with "1 error in .evilhackrc". (3) FOLDED IN under the same reason: the example 3.3.1 in opthelp, the Guidebook, NetHack.cnf and NHDeflts. KEPT from vanilla 5.0: boulder:0 and the escaped parentheses in the menu color; vary_msgcount:4 stays out. BUG-4018; 47ae3c38f | (1), (2) maintainer; (3) session |
 | 2026-12-30 | The fuzzer's second find, rooms with no way in (session 444, "please analyze the newest crash log"; one plan, approved with the test games; AskUserQuestion x2 with three questions, all as recommended). (0) START: tree clean and pushed at ae801b809, CI ten of ten, upstream 50f3df43b, GitHub #186 only. (1) IN THE PLAN: a door in the shared wall of a Split room, listed for both halves, and one end of the lava or bars divider stays a wall, which is where 0.9.3's door stood. (2) RULED: when trees cover a whole wall in "Terrain flood", one of them is taken out (not taken: leave it with a row; always a gap in each wall). (3) RULED after the review: the same for "Terrain spots", and the shop door's square (BUG-4022), in the same commit (not taken: one of the two; neither). (4) RULED: the test games were launched after these additions (not taken: wait; skip). (5) SESSION CALL, reported: doors that face bars, lava or water became a LOW row. BUG-4019 to 4022; 74ef9e50c. | maintainer (1 to 4); session, reported (5) |
 | 2026-12-30 | Ordinary levels cut in two by lava, water, trees or bars (session 444, second part, "lets address the 'still open' bit"; AskUserQuestion x1 with two questions, both as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at 37d2e6d3a, CI nine of ten (no runner for macOS). (1) RULED: doors avoid such squares, then a path is cleared, only where something is out of reach and as few squares as possible (not taken: doors only, which leaves half of the cut levels; leave it as in 0.9.3). (2) RULED: "House of horrors" too, about 1 of 7 such rooms (not taken: the row always stays whole). (3) SESSION CALLS, reported: gardens and forests on ordinary levels are covered by the same pass; special levels aren't, by the ruling of 2026-12-29; the melting Ice rooms became a LOW row. (4) RULED after the commit: Ice rooms go on melting, a challenge and not a fault (not taken: ice that stays). BUG-4023, 4024; 049378355. | maintainer (1, 2, 4, the plan); session, reported (3) |
+| 2026-12-30 | Wishes, falls and Ogresmasher (Phase 5 session 445, "resume phase 5"; three plans, all approved with their test games; AskUserQuestion x1 with one question, as recommended). (0) START: tree clean and pushed at 1dbe32a1d, CI nine of ten (no runner for macOS, nor on a rerun), upstream feb94ba16, GitHub #186 only. (1) PLAN 1: an item's own name is looked up before a property is read; "gloves of fumbling" stay gloves with the property. (2) PLAN 2: a victim that falls takes the blow, as in 0.9.3, and keeps at least 1 HP; the "burning hands" wish, minted the same day, went along. (3) RULED: a killing Ogresmasher blow doesn't smash the monster back, as with force bolt, striking, giants and jousting (not taken: smash it back and let it survive a fall with 1 HP, 0.9.3's look). (4) SESSION CALLS, reported: "cone of cold spellbook" and the like, the cockatrice corpse's push, the thrown hammer, the late yelp and the return attack from another level, all found by the reviewers, went into the commits of their plans. BUG-4025 to 4033; 96baf0441, ed5106c91, 4de04449c, e23164522. | maintainer (1 to 3); session, reported (4) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
