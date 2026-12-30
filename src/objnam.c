@@ -4997,7 +4997,9 @@ readobjnam_preparse(struct _readobjnam_data *d)
                    || !strncmpi(d->bp, "preserved ", l = 10)) {
             d->erodeproof = 1;
         } else if (!strncmpi(d->bp, "lit ", l = 4)
-                   || !strncmpi(d->bp, "burning ", l = 8)) {
+                   || (!strncmpi(d->bp, "burning ", l = 8)
+                       /* the spell */
+                       && strncmpi(d->bp, "burning hands", 13))) {
             d->islit = 1;
         } else if (!strncmpi(d->bp, "unlit ", l = 6)
                    || !strncmpi(d->bp, "extinguished ", l = 13)) {
@@ -5702,6 +5704,8 @@ readobjnam_postparse1(struct _readobjnam_data *d)
            because singularize operates on "bag" and wishymatch()'s
            'of inversion' finds a match] */
         && strcmpi(d->bp, "tricks")
+        /* the spell, whose name isn't a plural either */
+        && strcmpi(d->bp, "burning hands")
         /* an odd potential wish; fail rather than get a false match with
            "cloth" because it might yield a "cloth spellbook" rather than
            a "piece of cloth" cloak [maybe we should give random armor?] */
@@ -5770,7 +5774,8 @@ readobjnam_postparse1(struct _readobjnam_data *d)
         d->typ = SCR_BLANK_PAPER;
         return 2; /*goto typfnd;*/
     }
-    if (d->unlabeled && !BSTRCMPI(d->bp, d->p - 9, "spellbook")) {
+    if (d->unlabeled && (!BSTRCMPI(d->bp, d->p - 9, "spellbook")
+                         || !BSTRCMPI(d->bp, d->p - 10, "spell book"))) {
         d->typ = SPE_BLANK_PAPER;
         return 2; /*goto typfnd;*/
     }

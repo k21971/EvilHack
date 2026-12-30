@@ -99,6 +99,8 @@ local wishtest_objects = {
    ["helm of ESP"] = { otyp_name = "helm of telepathy", oclass = "[" },
    ["cone of cold"] = { otyp_name = "cone of cold", oclass = "+" },
    ["orb of fire spellbook"] = { otyp_name = "orb of fire", oclass = "+" },
+   ["blessed burning hands spellbook"] = { otyp_name = "burning hands", oclass = "+", blessed = 1 },
+   ["blank spell book"] = { otyp_name = "blank paper", oclass = "+" },
    -- a property, not the gauntlets of that name
    ["gloves of fumbling"] = { otyp_name = "gloves", oclass = "[" },
 };
