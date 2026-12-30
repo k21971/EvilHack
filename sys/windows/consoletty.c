@@ -2535,6 +2535,8 @@ raw_clear_screen(void)
                                     &unused, NULL);
                         }
                         if (console.ConsoleAPI) {
+                            /* or the old text would be written again */
+                            *back = clear_cell;
                             WriteConsoleOutputAttribute(
                                 console.hConOut, &back->attribute_consoleAPI,
                                 1, pos, &unused);
@@ -2556,6 +2558,10 @@ raw_clear_screen(void)
                         front++;
                     }
                 }
+                /* what comes next starts at the top, as in the other mode */
+                set_console_cursor(0, 0);
+                if (ttyDisplay)
+                    ttyDisplay->curx = ttyDisplay->cury = 0;
             }
         }
     }
@@ -3147,6 +3153,32 @@ get_approx_display_rows(void)
 
 RESTORE_WARNING_CONDEXPR_IS_CONSTANT
 
+/* if fewer than this many more lines fit on the screen, ask the user to
+ * confirm and then clear; msmsg() does so when it has generated too many
+ * messages, and a text of several messages that belong together asks for
+ * all of its lines first, so that no pause gets into the middle of it;
+ * only the ConsoleAPI mode keeps track of the cursor
+ */
+void
+msmsg_newpage(int rows)
+{
+    if (redirect_stdout || program_state.early_options
+        || console.WindowsTerminal)
+        return;
+
+    if (console.cursor.Y + rows > console.height - 4) {
+        xputs("Hit <Enter> to continue.");
+        while (pgetchar() != '\n')
+            ;
+        raw_clear_screen();
+        /* the column that a newline goes to; xputs() starts at ttyDisplay's
+           position when there is one */
+        set_console_cursor(1, 0);
+        if (ttyDisplay)
+            ttyDisplay->curx = 1;
+    }
+}
+
 #endif /* TTY_GRAPHICS */
 
 /* this is used as a printf() replacement when the window
@@ -3165,16 +3197,7 @@ VA_DECL(const char *, fmt)
 #ifdef TTY_GRAPHICS
         if(!init_ttycolor_completed)
             init_ttycolor();
-        /* if we have generated too many messages ... ask the user to
-         * confirm and then clear.
-         */
-        if (console.cursor.Y > console.height - 4) {
-            xputs("Hit <Enter> to continue.");
-            while (pgetchar() != '\n')
-               ;
-            raw_clear_screen();
-            set_console_cursor(1, 0);
-        }
+        msmsg_newpage(0);
         xputs(buf);
         if (ttyDisplay)
             curs(BASE_WINDOW, console.cursor.X + 1, console.cursor.Y);

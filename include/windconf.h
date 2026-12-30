@@ -250,6 +250,7 @@ extern void toggle_mouse_support(void);
 extern void map_subkeyvalue(char *);
 extern void set_altkeyhandling(const char *);
 extern void raw_clear_screen(void);
+extern void msmsg_newpage(int);
 
 #include <fcntl.h>
 #ifndef __BORLANDC__

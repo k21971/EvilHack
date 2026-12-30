@@ -1008,6 +1008,9 @@ tty_self_recover_prompt(void)
 #ifdef WIN32CON
     set_wincon_rawprint_behavior(1);
 #endif
+    /* raw_print() adds a newline, so the question takes twelve lines; the
+       last one is where "\b \b" is printed when an answer is changed */
+    msmsg_newpage(12);
     raw_print("\n");
     raw_print("\n");
     raw_print("\n");
@@ -1036,6 +1039,7 @@ tty_self_recover_prompt(void)
 
     if (pl == 1 && (c == 'n' || c == 'N')) {
         /* no to recover */
+        msmsg_newpage(5);
         raw_print("\n\nAre you sure you wish to destroy the old game rather than try to\n");
         raw_print("recover it? [yn] ");
         c = 'n';

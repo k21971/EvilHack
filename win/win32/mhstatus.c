@@ -386,8 +386,12 @@ onWMPaint(HWND hWnd, WPARAM wParam UNUSED, LPARAM lParam UNUSED)
                     /* NOTE: we current don't support bar attributes */
 
                     /* when we are drawing bar we need to look at the hp status
-                     * field to get the correct percentage and color */
-                    COLORREF bar_color = nhcolor_to_RGB(status_string->bar_color);
+                     * field to get the correct percentage and color; without
+                     * a color the bar is the title in inverse video */
+                    int bar_clr = status_string->bar_color;
+                    COLORREF bar_color = (bar_clr == NO_COLOR)
+                                             ? status_fg_color
+                                             : nhcolor_to_RGB(bar_clr);
                     HBRUSH back_brush = CreateSolidBrush(bar_color);
                     RECT barrect;
 
