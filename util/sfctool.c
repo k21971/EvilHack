@@ -465,16 +465,20 @@ process_savefile(const char *srcfnam, enum saveformats srcstyle,
          ********************/
         xint8 ltmp;
 
-        restoreinfo.mread_flags = 1; /* return despite error */
         while (1) {
             ltmp = -1;
+            /* the file may end here, but not in the middle of a level */
+            restoreinfo.mread_flags = 1; /* return despite error */
             Sfi_xint8(nhfp[srcidx], &ltmp, "gamestate-level_number");
-            if (nhfp[srcidx]->eof || ltmp == -1)
+            restoreinfo.mread_flags = 0;
+            if (nhfp[srcidx]->eof)
                 break;
+            if (ltmp < 1)
+                error("Bad level number %d; conversion stopped.\n",
+                      (int) ltmp);
 
             getlev(nhfp[srcidx], 0, ltmp);
         }
-        restoreinfo.mread_flags = 0;
     }
     nhfp[srcidx]->mode &= ~(CONVERTING | UNCONVERTING);
     nhfp[srcidx]->nhfpconvert = (NHFILE *) 0;

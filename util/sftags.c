@@ -1489,9 +1489,12 @@ static void generate_c_files(void)
                             (t->tag[0] != 0 && strlen(t->tag)) ? t->tag : "?",
                             altbuf);
                     }
-                    /* kludge for attribs */
-                    if (!strcmp(readtagstypes[k].dtype, "attribs")
-                        && !strcmp(arrbuf, "A_MAX")) {
+                    /* only the functions for char take a length; without
+                       a loop just the first element of any other array
+                       would be converted, whether it is in nah[] or not */
+                    if (t->arraysize1[0] && !t->arraysize2[0]
+                        && strcmp(altbuf, "char") != 0
+                        && strcmp(altbuf, "genericptr") != 0) {
                         insert_loop = TRUE;
                     }
                     if (insert_loop) {
