@@ -816,7 +816,7 @@ static int optfn_##a(int, int, boolean, char *, char *);
                 Yes, Yes, No, No, NoAlias, "height of tiles")
     NHOPTC(tile_width, Advanced, 20, opt_in, set_gameview,
                 Yes, Yes, No, No, NoAlias, "width of tiles")
-    NHOPTB(tiled_map, Advanced, 0, opt_in, set_in_game,
+    NHOPTB(tiled_map, Advanced, 0, tiled_map_Def, set_in_game,
                 tiled_map_Def, Yes, No, No, NoAlias, &iflags.wc_tiled_map,
            Term_False, (char *)0)
     NHOPTB(time, Status, 0, opt_in, set_in_game,
