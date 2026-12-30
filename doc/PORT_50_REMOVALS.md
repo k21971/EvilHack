@@ -1310,6 +1310,10 @@ tracker; sNNN = port session.
   half, new odds for each armor piece, never landed: the armor table
   is master's. Found by the reviewer of s380 (ruled s380, BUG-3564,
   975f5939c).
+- [x] `stock_room()`: the square outside a locked shop door turned into
+  floor or corridor whatever was there -> stairs and furniture stay, as
+  in 0.9.3, which never touches it; 5.0's rewrite is left for squares
+  nobody could stand on (ruled s444, BUG-4022).
 
 ## 3. Reversed (5.0 kept after a removal was ruled or proposed)
 
