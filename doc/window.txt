@@ -462,7 +462,7 @@ status_enablefield(int fldindex, char fldname, char fieldfmt, boolean enable)
 		   BL_CONDITION, BL_WEAPON, BL_ARMOR, BL_TERRAIN, BL_VERS
 		-- There are MAXBLSTATS status fields (from botl.h)
 status_update(int fldindex, genericptr_t ptr, int chg, int percentage, \
-              int color, long *colormasks)
+              int color, cond_mask *colormasks)
 		-- update the value of a status field.
 		-- the fldindex identifies which field is changing and
 		   is an integer index value from botl.h
@@ -481,38 +481,9 @@ status_update(int fldindex, genericptr_t ptr, int chg, int percentage, \
 		   windowport that it should redisplay all its status fields,
 		   even if no changes have been presented to it.
 		-- ptr is usually a "char *", unless fldindex is BL_CONDITION.
-		   If fldindex is BL_CONDITION, then ptr is a long value with
-		   any or none of the following bits set (from botl.h):
-                        BL_MASK_BAREH        0x00000001L
-                        BL_MASK_BLIND        0x00000002L
-                        BL_MASK_BUSY         0x00000004L
-                        BL_MASK_CONF         0x00000008L
-                        BL_MASK_DEAF         0x00000010L
-                        BL_MASK_PHASING      0x00000020L
-                        BL_MASK_FLY          0x00000040L
-                        BL_MASK_FOODPOIS     0x00000080L
-                        BL_MASK_GLOWHANDS    0x00000100L
-                        BL_MASK_GRAB         0x00000200L
-                        BL_MASK_HALLU        0x00000400L
-                        BL_MASK_HELD         0x00000800L
-                        BL_MASK_ICY          0x00001000L
-                        BL_MASK_INLAVA       0x00002000L
-                        BL_MASK_LEV          0x00004000L
-                        BL_MASK_PARLYZ       0x00008000L
-                        BL_MASK_RIDE         0x00010000L
-                        BL_MASK_SLEEPING     0x00020000L
-                        BL_MASK_SLIME        0x00040000L
-                        BL_MASK_SLIPPERY     0x00080000L
-                        BL_MASK_STONE        0x00100000L
-                        BL_MASK_STRNGL       0x00200000L
-                        BL_MASK_STUN         0x00400000L
-                        BL_MASK_SUBMERGED    0x00800000L
-                        BL_MASK_TERMILL      0x01000000L
-                        BL_MASK_TETHERED     0x02000000L
-                        BL_MASK_TRAPPED      0x04000000L
-                        BL_MASK_UNCONSC      0x08000000L
-                        BL_MASK_WOUNDEDL     0x10000000L
-                        BL_MASK_HOLDING      0x20000000L
+		   If fldindex is BL_CONDITION, then ptr points to a cond_mask
+		   (64 bits, wintype.h) with any or none of the BL_MASK_*
+		   bits of botl.h set, one for each condition.
 		-- The value passed for BL_GOLD includes a leading
 		   symbol for GOLD "$:nnn". If the window port needs to use
 		   the textual gold amount without the leading "$:" the port
@@ -542,16 +513,15 @@ status_update(int fldindex, genericptr_t ptr, int chg, int percentage, \
                    at the array offset aligned to the color those condition
                    bits should display in.
 
-                   For example, if the user has chosen to display strngl
-                   and stone and termill in red and inverse,
+                   For example, if the user has chosen to display slime
+                   and strngl and termill in red and inverse,
 
-                        BL_MASK_SLIME           0x00000002
-                        BL_MASK_STRNGL          0x00000004
-                        BL_MASK_TERMILL         0x00000010
+                        BL_MASK_SLIME           0x00040000
+                        BL_MASK_STRNGL          0x00200000
+                        BL_MASK_TERMILL         0x01000000
 
                    The bitmask corresponding to those conditions is
-                   0x00000016 (or 00010110 in binary) and the color
-                   is at offset 1 (CLR_RED).
+                   0x01240000 and the color is at offset 1 (CLR_RED).
 
                    Here is how that is stored in the cond_hilites[] array:
 
@@ -561,7 +531,7 @@ status_update(int fldindex, genericptr_t ptr, int chg, int percentage, \
                    |------+----------------------+--------------------+
                    |   0  |   CLR_BLACK          |                    |
                    +------+----------------------+--------------------+
-                   |   1  |   CLR_RED            |   00010110         |
+                   |   1  |   CLR_RED            |   0x01240000       |
                    +------+----------------------+--------------------+
                    |   2  |   CLR_GREEN          |                    |
                    +------+----------------------+--------------------+

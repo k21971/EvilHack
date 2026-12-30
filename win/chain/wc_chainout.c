@@ -68,7 +68,7 @@ void chainout_status_finish(void *);
 void chainout_status_enablefield(void *,int, const char *, const char *,
                                 boolean);
 void chainout_status_update(void *,int, genericptr_t, int, int, int,
-                           unsigned long *);
+                           cond_mask *);
 
 boolean chainout_can_suspend(void *);
 void chainout_update_inventory(void *, int);
@@ -662,7 +662,7 @@ chainout_status_update(
     int chg,
     int percent,
     int color,
-    unsigned long *colormasks)
+    cond_mask *colormasks)
 {
     struct chainout_data *tdp = vp;
 

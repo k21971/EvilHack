@@ -503,7 +503,7 @@ extern void X11_status_init(void);
 extern void X11_status_finish(void);
 extern void X11_status_enablefield(int, const char *, const char *, boolean);
 extern void X11_status_update(int, genericptr_t, int, int, int,
-                              unsigned long *);
+                              cond_mask *);
 
 #ifndef GRAPHIC_TOMBSTONE
 extern void genl_outrip(winid, int, time_t);

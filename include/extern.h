@@ -4453,7 +4453,7 @@ extern void genl_status_finish(void);
 extern void genl_status_enablefield(int, const char *, const char *,
                                     boolean) NONNULLPTRS;
 extern void genl_status_update(int, genericptr_t, int, int, int,
-                               unsigned long *) NONNULLARG2;
+                               cond_mask *) NONNULLARG2;
 #ifdef DUMPHTML
 extern void dump_start_screendump(void);
 extern void dump_end_screendump(void);
@@ -4473,7 +4473,7 @@ extern void dump_redirect(boolean);
 extern void dump_forward_putstr(winid, int, const char*, int) NONNULLARG3;
 extern int has_color(int);
 extern int port_color(int);
-extern unsigned long *port_cond_hilites(void) NONNULL;
+extern cond_mask *port_cond_hilites(void) NONNULL;
 extern int glyph2ttychar(int);
 extern int glyph2symidx(int);
 extern char *encglyph(int);

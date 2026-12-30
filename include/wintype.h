@@ -7,6 +7,10 @@
 
 typedef int winid; /* a window identifier */
 
+/* status conditions, one bit each: the BL_MASK_* bits of botl.h. An unsigned
+   long isn't enough, it has 32 bits on some systems */
+typedef uint64 cond_mask;
+
 /* generic parameter - must not be any larger than a pointer */
 typedef union any {
     genericptr_t a_void;
@@ -31,7 +35,8 @@ typedef union any {
     unsigned *a_uptr;
     const char *a_string;
     int (*a_nfunc)(void);
-    unsigned long a_mask32; /* used by status highlighting */
+    cond_mask a_mask64; /* used by status highlighting; no menu identifier,
+                         * it can be larger than a pointer */
     int64 a_int64;
     uint64 a_uint64;
     /* add types as needed */
@@ -57,7 +62,7 @@ enum any_types {
     ANY_ULPTR,       /* pointer to unsigned long */
     ANY_STR,         /* pointer to null-terminated char string */
     ANY_NFUNC,       /* pointer to function taking no args, returning int */
-    ANY_MASK32,      /* 32-bit mask (stored as unsigned long) */
+    ANY_MASK64,      /* 64-bit mask (stored as cond_mask) */
     ANY_INT16,      /* xint16 / coordxy (16-bit signed) */
 
     ANY_INVALID      /* leave this last */

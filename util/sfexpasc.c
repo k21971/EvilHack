@@ -261,7 +261,7 @@ exportascii_sfo_any(NHFILE *nhfp, union any *d_any, const char *myname UNUSED)
     Sfo_genericptr(nhfp, d_any->a_ulptr, parent, "a_ulptr", 1);    /* (unsigned long *) */
     Sfo_genericptr(nhfp, d_any->a_uptr, parent, "a_uptr", 1);      /* (unsigned *)      */my
     Sfo_genericptr(nhfp, d_any->a_string, parent, "a_string", 1);  /* (const char *)    */
-    Sfo_ulong(nhfp, &d_any->a_mask32, parent, "a_mask32", 1);      /* (unsigned long)   */
+    Sfo_uint64(nhfp, &d_any->a_mask64, parent, "a_mask64", 1);     /* (cond_mask)       */
 #endif
 }
 
@@ -591,7 +591,7 @@ exportascii_sfi_any(NHFILE *nhfp, union any *d_any, const char *myname UNUSED)
     Sfi_genericptr(nhfp, d_any->a_ulptr, parent, "a_ulptr", 1);
     Sfi_genericptr(nhfp, d_any->a_uptr, parent, "a_uptr", 1);
     Sfi_genericptr(nhfp, d_any->a_string, parent, "a_string", 1);
-    Sfi_ulong(nhfp, &d_any->a_mask32, parent, "a_mask32", 1);
+    Sfi_uint64(nhfp, &d_any->a_mask64, parent, "a_mask64", 1);
 #endif
 }
 

@@ -26,8 +26,8 @@ extern boolean status_activefields[MAXBLSTATS];
 /* Long format fields for vertical window */
 static char *status_vals_long[MAXBLSTATS];
 
-static unsigned long *curses_colormasks;
-static long curses_condition_bits;
+static cond_mask *curses_colormasks;
+static cond_mask curses_condition_bits;
 static int curses_status_colors[MAXBLSTATS];
 static int hpbar_percent, hpbar_color;
 static int vert_status_dirty;
@@ -39,8 +39,8 @@ static void curs_HPbar(char *, int);
 static void curs_stat_conds(int, int, int *, int *, char *, boolean *);
 static void curs_vert_status_vals(int);
 #ifdef STATUS_HILITES
-static int condcolor(long, unsigned long *);
-static int condattr(long, unsigned long *);
+static int condcolor(cond_mask, cond_mask *);
+static int condattr(cond_mask, cond_mask *);
 static int nhattr2curses(int);
 #endif /* STATUS_HILITES */
 
@@ -58,7 +58,7 @@ curses_status_init(void)
         status_vals_long[i] = (char *) alloc(STATVAL_WIDTH);
         *status_vals_long[i] = '\0';
     }
-    curses_condition_bits = 0L;
+    curses_condition_bits = 0;
     hpbar_percent = 0, hpbar_color = NO_COLOR;
     vert_status_dirty = 1;
 
@@ -97,21 +97,8 @@ curses_status_finish(void)
  *         windowport that it should redisplay all its status fields,
  *         even if no changes have been presented to it.
  *      -- ptr is usually a "char *", unless fldindex is BL_CONDITION.
- *         If fldindex is BL_CONDITION, then ptr is a long value with
- *         any or none of the following bits set (from botl.h):
- *              BL_MASK_STONE           0x00000001L
- *              BL_MASK_SLIME           0x00000002L
- *              BL_MASK_STRNGL          0x00000004L
- *              BL_MASK_FOODPOIS        0x00000008L
- *              BL_MASK_TERMILL         0x00000010L
- *              BL_MASK_BLIND           0x00000020L
- *              BL_MASK_DEAF            0x00000040L
- *              BL_MASK_STUN            0x00000080L
- *              BL_MASK_CONF            0x00000100L
- *              BL_MASK_HALLU           0x00000200L
- *              BL_MASK_LEV             0x00000400L
- *              BL_MASK_FLY             0x00000800L
- *              BL_MASK_RIDE            0x00001000L
+ *         If fldindex is BL_CONDITION, then ptr points to a cond_mask with
+ *         any or none of the BL_MASK_* bits of botl.h set.
  *      -- The value passed for BL_GOLD includes an encoded leading
  *         symbol for GOLD "\GXXXXNNNN:nnn". If the window port needs to use
  *         the textual gold amount without the leading "$:" the port will
@@ -146,9 +133,9 @@ curses_status_update(
     int chg UNUSED,
     int percent,
     int color_and_attr,
-    unsigned long *colormasks)
+    cond_mask *colormasks)
 {
-    long *condptr = (long *) ptr;
+    cond_mask *condptr = (cond_mask *) ptr;
     char *text = (char *) ptr;
 
     if (fldidx != BL_FLUSH) {
@@ -789,7 +776,7 @@ draw_vertical(boolean border)
     cond_count = 0;
     if (curses_condition_bits) {
         for (i = 0; i < CONDITION_COUNT; ++i)
-            if (curses_condition_bits & (1UL << i))
+            if (curses_condition_bits & BL_MASK_BIT(i))
                 ++cond_count;
     }
     per_line = 2; /* will be changed to 3 if status becomes too tall */
@@ -1123,7 +1110,7 @@ curs_stat_conds(
 {                      /*+ condbuf[] could be used as-is      */
     char condnam[20];
     int i, ci;
-    long bitmsk;
+    cond_mask bitmsk;
 
     if (condbuf) {
         /* construct string " cond1 cond2 cond3" of all active conditions;
@@ -1149,7 +1136,7 @@ curs_stat_conds(
             }
         }
     } else if (curses_condition_bits) {
-        unsigned long cond_bits;
+        cond_mask cond_bits;
         const char *vert_fmt = 0;
         int height = 0, width, cx, cy, cy0, cndlen;
 #ifdef STATUS_HILITES
@@ -1224,7 +1211,7 @@ curs_stat_conds(
         /* if we stopped before showing all the conditions, put a '+'
            in the rightmost column to indicate that there would be more
            shown if there were more room available */
-        if (cond_bits != 0L) {
+        if (cond_bits != 0) {
             wmove(win, cy0, width - (border ? 2 : 1));
             waddch(win, '+');
         }
@@ -1402,7 +1389,7 @@ curs_vert_status_vals(int win_width)
  * be displayed in based on user settings.
  */
 static int
-condcolor(long bm, unsigned long *bmarray)
+condcolor(cond_mask bm, cond_mask *bmarray)
 {
     int i;
 
@@ -1415,7 +1402,7 @@ condcolor(long bm, unsigned long *bmarray)
 }
 
 static int
-condattr(long bm, unsigned long *bmarray)
+condattr(cond_mask bm, cond_mask *bmarray)
 {
     int i, attr = 0;
 

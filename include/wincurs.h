@@ -205,7 +205,7 @@ extern void curses_del_menu(winid, boolean);
 extern void curses_status_init(void);
 extern void curses_status_finish(void);
 extern void curses_status_update(int, genericptr_t, int, int, int,
-                                 unsigned long *);
+                                 cond_mask *);
 
 /* cursinvt.c */
 

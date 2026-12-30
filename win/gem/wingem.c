@@ -875,8 +875,8 @@ extern void mar_add_status_line(const char *, const char *, const char *,
 extern short mar_status_width(void);
 
 static short gem_field_colors[MAXBLSTATS];
-static unsigned long gem_cond_bits = 0L;
-static unsigned long *gem_cond_colormasks = (unsigned long *) 0;
+static cond_mask gem_cond_bits = 0;
+static cond_mask *gem_cond_colormasks = (cond_mask *) 0;
 static int gem_hpbar_percent = 0, gem_hpbar_color = NO_COLOR;
 
 /* line one, then line two in the orders genl_status_update() tries:
@@ -900,7 +900,7 @@ static const enum statusfields gem_fieldorder[5][18] = {
 };
 
 static const struct {
-    unsigned long mask;
+    cond_mask mask;
     const char *text;
 } gem_conds[] = {
     { BL_MASK_STONE, "Stone" },     { BL_MASK_SLIME, "Slime" },
@@ -920,15 +920,15 @@ Gem_status_init(void)
 
     for (i = 0; i < MAXBLSTATS; i++)
         gem_field_colors[i] = NO_COLOR;
-    gem_cond_bits = 0L;
-    gem_cond_colormasks = (unsigned long *) 0;
+    gem_cond_bits = 0;
+    gem_cond_colormasks = (cond_mask *) 0;
     gem_hpbar_percent = 0;
     gem_hpbar_color = NO_COLOR;
     genl_status_init();
 }
 
 static int
-gem_condcolor(unsigned long bm, unsigned long *bmarray)
+gem_condcolor(cond_mask bm, cond_mask *bmarray)
 {
     int i;
 
@@ -940,7 +940,7 @@ gem_condcolor(unsigned long bm, unsigned long *bmarray)
 }
 
 static int
-gem_condattr(unsigned long bm, unsigned long *bmarray)
+gem_condattr(cond_mask bm, cond_mask *bmarray)
 {
     static const int attrmap[] = { 0,       HL_BOLD,  HL_DIM,    HL_ITALIC,
                                    HL_ULINE, HL_BLINK, HL_INVERSE };
@@ -1077,7 +1077,7 @@ gem_status_lineout(int lineno)
 
 void
 Gem_status_update(int fldidx, genericptr_t ptr, int chg UNUSED, int percent,
-                  int color, unsigned long *colormasks)
+                  int color, cond_mask *colormasks)
 {
     char goldbuf[BUFSZ], *text = (char *) ptr;
 
@@ -1085,7 +1085,7 @@ Gem_status_update(int fldidx, genericptr_t ptr, int chg UNUSED, int percent,
         if (!status_activefields[fldidx])
             return;
         if (fldidx == BL_CONDITION) {
-            gem_cond_bits = ptr ? (unsigned long) *(long *) ptr : 0L;
+            gem_cond_bits = ptr ? *(cond_mask *) ptr : 0;
             gem_cond_colormasks = colormasks;
             return;
         }

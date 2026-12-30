@@ -99,7 +99,7 @@ extern int gem_ext_complete_next(const char *prefix, int which, char *out,
 extern void Gem_number_pad(int);
 extern void Gem_delay_output(void);
 extern void Gem_status_init(void);
-extern void Gem_status_update(int, void *, int, int, int, unsigned long *);
+extern void Gem_status_update(int, void *, int, int, int, cond_mask *);
 
 
 #endif /* WINGEM_H */

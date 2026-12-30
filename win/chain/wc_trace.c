@@ -100,7 +100,7 @@ void trace_status_finish(void *);
 void trace_status_enablefield(void *,int, const char *, const char *,
                               boolean);
 void trace_status_update(void *,int, genericptr_t, int, int, int,
-                         unsigned long *);
+                         cond_mask *);
 
 boolean trace_can_suspend(void *);
 void trace_update_inventory(void *,int);
@@ -1150,7 +1150,7 @@ trace_status_update(
     int chg, 
     int percent,
     int color,
-    unsigned long *colormasks)
+    cond_mask *colormasks)
 {
     struct trace_data *tdp = vp;
 

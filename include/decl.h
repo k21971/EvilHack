@@ -237,7 +237,7 @@ struct instance_globals_c {
     struct _cmd_queue *command_queue[NUM_CQS];
 
     /* botl.c */
-    unsigned long cond_hilites[BL_ATTCLR_MAX];
+    cond_mask cond_hilites[BL_ATTCLR_MAX];
     int condmenu_sortorder;
 
     /* cmd.c */

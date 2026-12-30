@@ -68,7 +68,7 @@ void chainin_status_finish(void);
 void chainin_status_enablefield(int, const char *, const char *,
                                 boolean);
 void chainin_status_update(int, genericptr_t, int, int, int,
-                           unsigned long *);
+                           cond_mask *);
 
 boolean chainin_can_suspend(void);
 void chainin_update_inventory(int);
@@ -546,7 +546,7 @@ void chainin_status_update(
     int idx,
     genericptr_t ptr,
     int chg, int percent, int color,
-    unsigned long *colormasks)
+    cond_mask *colormasks)
 {
     (*cibase->nprocs->win_status_update)(cibase->ndata, idx, ptr, chg,
                                          percent, color, colormasks);

@@ -524,8 +524,8 @@ extern int foreg[AMII_MAXCOLORS], backg[AMII_MAXCOLORS];
 
 static int stat_inited = 0;
 static int stat_colors[MAXBLSTATS];
-static unsigned long stat_cond_bits = 0UL;
-static unsigned long *stat_colormasks = (unsigned long *) 0;
+static cond_mask stat_cond_bits = 0;
+static cond_mask *stat_colormasks = (cond_mask *) 0;
 static int stat_hpbar_percent = 0;
 static int stat_hpbar_color = NO_COLOR; /* packed like stat_colors[] */
 
@@ -533,8 +533,8 @@ static void amii_status_redraw(void);
 static void stat_draw_str(struct RastPort *, const char *, int);
 static void stat_draw_hpbar(struct RastPort *);
 static void stat_draw_conds(struct RastPort *);
-static int stat_condcolor(unsigned long, unsigned long *);
-static int stat_condattr(unsigned long, unsigned long *);
+static int stat_condcolor(cond_mask, cond_mask *);
+static int stat_condattr(cond_mask, cond_mask *);
 static int stat_line2_need(const enum statusfields *);
 static const enum statusfields *stat_line2_order(int);
 
@@ -603,8 +603,8 @@ amii_status_init(void)
     for (i = 0; i < MAXBLSTATS; ++i)
         stat_colors[i] = NO_COLOR;
     stat_hpbar_color = NO_COLOR;
-    stat_cond_bits = 0UL;
-    stat_colormasks = (unsigned long *) 0;
+    stat_cond_bits = 0;
+    stat_colormasks = (cond_mask *) 0;
     genl_status_init();
     stat_inited = 1;
 }
@@ -626,7 +626,7 @@ amii_status_enablefield(
 void
 amii_status_update(
     int idx, genericptr_t ptr, int chg UNUSED, int percent,
-    int color, unsigned long *colormasks)
+    int color, cond_mask *colormasks)
 {
     char *text = (char *) ptr;
 
@@ -643,7 +643,7 @@ amii_status_update(
         stat_hpbar_color = (color & 0x00ff) | (HL_INVERSE << 8);
     }
     if (idx == BL_CONDITION) {
-        stat_cond_bits = ptr ? *(unsigned long *) ptr : 0UL;
+        stat_cond_bits = ptr ? *(cond_mask *) ptr : 0;
         stat_colormasks = colormasks;
     } else if (idx == BL_GOLD) {
         /* gold arrives glyph-encoded; decode to the symset's symbol */
@@ -719,7 +719,7 @@ stat_line2_need(const enum statusfields *order)
     for (i = 0; (f = order[i]) != BL_FLUSH; i++) {
         if (f == BL_CONDITION) {
             for (k = 0; status_activefields[f] && k < CONDITION_COUNT; k++)
-                if (stat_cond_bits & (unsigned long) conditions[k].mask)
+                if (stat_cond_bits & conditions[k].mask)
                     n += 1 + (int) strlen(conditions[k].text[0]);
             break;
         }
@@ -818,12 +818,10 @@ stat_draw_conds(struct RastPort *rp)
 
     for (k = 0; k < CONDITION_COUNT; k++) {
         i = cond_idx[k];
-        if (!(stat_cond_bits & (unsigned long) conditions[i].mask))
+        if (!(stat_cond_bits & conditions[i].mask))
             continue;
-        color = stat_condcolor((unsigned long) conditions[i].mask,
-                               stat_colormasks);
-        attr = stat_condattr((unsigned long) conditions[i].mask,
-                             stat_colormasks);
+        color = stat_condcolor(conditions[i].mask, stat_colormasks);
+        attr = stat_condattr(conditions[i].mask, stat_colormasks);
         packed = (color & 0x00ff) | (attr << 8);
         Sprintf(buf, " %s", conditions[i].text[0]);
         stat_draw_str(rp, buf, packed);
@@ -831,7 +829,7 @@ stat_draw_conds(struct RastPort *rp)
 }
 
 static int
-stat_condcolor(unsigned long bm, unsigned long *bmarray)
+stat_condcolor(cond_mask bm, cond_mask *bmarray)
 {
     int i;
 
@@ -843,7 +841,7 @@ stat_condcolor(unsigned long bm, unsigned long *bmarray)
 }
 
 static int
-stat_condattr(unsigned long bm, unsigned long *bmarray)
+stat_condattr(cond_mask bm, cond_mask *bmarray)
 {
     int i, attr = 0;
 

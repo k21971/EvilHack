@@ -4614,10 +4614,10 @@ extern boolean status_activefields[MAXBLSTATS];
 extern winid WIN_STATUS;
 
 #ifdef STATUS_HILITES
-static int condcolor(long, unsigned long *);
-static int condattr(long, unsigned long *);
-static unsigned long *tty_colormasks;
-static long tty_condition_bits;
+static int condcolor(cond_mask, cond_mask *);
+static int condattr(cond_mask, cond_mask *);
+static cond_mask *tty_colormasks;
+static cond_mask tty_condition_bits;
 static struct tty_status_fields tty_status[2][MAXBLSTATS]; /* 2: NOW,BEFORE */
 static int hpbar_percent, hpbar_color;
 extern const struct conditions_t conditions[CONDITION_COUNT];
@@ -4713,7 +4713,7 @@ tty_status_init(void)
         tty_status[NOW][i].sanitycheck = FALSE;
         tty_status[BEFORE][i] = tty_status[NOW][i];
     }
-    tty_condition_bits = 0L;
+    tty_condition_bits = 0;
     hpbar_percent = 0, hpbar_color = NO_COLOR;
 #endif /* STATUS_HILITES */
 
@@ -4754,38 +4754,8 @@ tty_status_enablefield(
  *         windowport that it should redisplay all its status fields,
  *         even if no changes have been presented to it.
  *      -- ptr is usually a "char *", unless fldindex is BL_CONDITION.
- *         If fldindex is BL_CONDITION, then ptr is a long value with
- *         any or none of the following bits set (from botl.h):
- *               BL_MASK_BAREH        0x00000001L
- *               BL_MASK_BLIND        0x00000002L
- *               BL_MASK_BUSY         0x00000004L
- *               BL_MASK_CONF         0x00000008L
- *               BL_MASK_DEAF         0x00000010L
- *               BL_MASK_PHASING      0x00000020L
- *               BL_MASK_FLY          0x00000040L
- *               BL_MASK_FOODPOIS     0x00000080L
- *               BL_MASK_GLOWHANDS    0x00000100L
- *               BL_MASK_GRAB         0x00000200L
- *               BL_MASK_HALLU        0x00000400L
- *               BL_MASK_HELD         0x00000800L
- *               BL_MASK_ICY          0x00001000L
- *               BL_MASK_INLAVA       0x00002000L
- *               BL_MASK_LEV          0x00004000L
- *               BL_MASK_PARLYZ       0x00008000L
- *               BL_MASK_RIDE         0x00010000L
- *               BL_MASK_SLEEPING     0x00020000L
- *               BL_MASK_SLIME        0x00040000L
- *               BL_MASK_SLIPPERY     0x00080000L
- *               BL_MASK_STONE        0x00100000L
- *               BL_MASK_STRNGL       0x00200000L
- *               BL_MASK_STUN         0x00400000L
- *               BL_MASK_SUBMERGED    0x00800000L
- *               BL_MASK_TERMILL      0x01000000L
- *               BL_MASK_TETHERED     0x02000000L
- *               BL_MASK_TRAPPED      0x04000000L
- *               BL_MASK_UNCONSC      0x08000000L
- *               BL_MASK_WOUNDEDL     0x10000000L
- *               BL_MASK_HOLDING      0x20000000L
+ *         If fldindex is BL_CONDITION, then ptr points to a cond_mask with
+ *         any or none of the BL_MASK_* bits of botl.h set.
  *
  *      -- The value passed for BL_GOLD usually includes an encoded leading
  *         symbol for GOLD "\GXXXXNNNN:nnn". If the window port needs to use
@@ -4819,10 +4789,10 @@ tty_status_update(
     int chg UNUSED,
     int percent,
     int color,
-    unsigned long *colormasks)
+    cond_mask *colormasks)
 {
     int attrmask;
-    long *condptr = (long *) ptr;
+    cond_mask *condptr = (cond_mask *) ptr;
     char *text = (char *) ptr;
     char goldbuf[40], *lastchar, *p;
     const char *fmt;
@@ -5206,7 +5176,7 @@ tty_putstatusfield(const char *text, int x, int y)
 static void
 set_condition_length(void)
 {
-    long mask;
+    cond_mask mask;
     int c, lth = 0;
 
     if (tty_condition_bits) {
@@ -5268,7 +5238,7 @@ check_windowdata(void)
  * be displayed in based on user settings.
  */
 static int
-condcolor(long bm, unsigned long *bmarray)
+condcolor(cond_mask bm, cond_mask *bmarray)
 {
     int i;
 
@@ -5281,7 +5251,7 @@ condcolor(long bm, unsigned long *bmarray)
 }
 
 static int
-condattr(long bm, unsigned long *bmarray)
+condattr(cond_mask bm, cond_mask *bmarray)
 {
     int attr = 0;
     int i;
@@ -5380,7 +5350,7 @@ prev_active_field(int row, int i)
 static void
 render_status(void)
 {
-    long mask, bits;
+    cond_mask mask, bits;
     int i, x, y, idx, c, ci, row, tlth, num_rows,
         coloridx = 0, attrmask = 0;
     char *text;
@@ -5423,7 +5393,7 @@ render_status(void)
                      * First, when conditions are on 3rd row, they might
                      * be indented to line up with a position on 2nd row.
                      */
-                    if (row == MAX_STATUS_ROWS - 1 && bits != 0L) {
+                    if (row == MAX_STATUS_ROWS - 1 && bits != 0) {
                         int cstart, last_col = cw->cols,
                             nextfld = next_active_field(row, i);
                         char *dat = &cw->data[y][0];
@@ -5464,7 +5434,7 @@ render_status(void)
                         }
                     }
                     /* actually draw condition words */
-                    for (c = 0; c < SIZE(conditions) && bits != 0L; ++c) {
+                    for (c = 0; c < SIZE(conditions) && bits != 0; ++c) {
                         ci = cond_idx[c];
                         mask = conditions[ci].mask;
                         if (bits & mask) {
@@ -5484,7 +5454,7 @@ render_status(void)
                          "Unexpected condition placement overflow for \"%s\"",
                                            condtext);
                                 condtext = "";
-                                bits = 0L; /* skip any remaining conditions */
+                                bits = 0; /* skip any remaining conditions */
                             }
                             tty_putstatusfield(condtext, x, y);
                             x += (int) strlen(condtext);

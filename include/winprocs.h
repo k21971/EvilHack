@@ -98,7 +98,7 @@ struct window_procs {
     void (*win_status_enablefield)(int, const char *, const char *,
                                    boolean);
     void (*win_status_update)(int, genericptr_t, int, int, int,
-                              unsigned long *);
+                              cond_mask *);
     boolean (*win_can_suspend)(void);
     void (*win_update_inventory)(int);
     win_request_info *(*win_ctrl_nhwindow)(winid, int, win_request_info *);
@@ -416,7 +416,7 @@ struct chain_procs {
     void (*win_status_enablefield)
                (CARGS, int, const char *, const char *, boolean);
     void (*win_status_update)(CARGS, int, genericptr_t, int, int, int,
-                              unsigned long *);
+                              cond_mask *);
     boolean (*win_can_suspend)(CARGS);
     void (*win_update_inventory)(CARGS, int);
     win_request_info *(*win_ctrl_nhwindow)(CARGS, winid, int,

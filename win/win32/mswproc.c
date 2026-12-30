@@ -3007,7 +3007,7 @@ mswin_status_init(void)
     for (int i = 0; i < SIZE(_condition_fields); i++) {
         ci = cond_idx[i];
         mswin_condition_field * condition_field = &_condition_fields[ci];
-        nhassert(condition_field->mask == (1UL << ci));
+        nhassert(condition_field->mask == BL_MASK_BIT(ci));
         condition_field->bit_position = ci;
     }
 
@@ -3123,7 +3123,7 @@ mswin_status_enablefield(int fieldidx, const char *nm, const char *fmt,
 
 /* TODO: turn this into a common helper; multiple identical implementations */
 static int
-mswin_condcolor(long bm, unsigned long *bmarray)
+mswin_condcolor(cond_mask bm, cond_mask *bmarray)
 {
     int i;
 
@@ -3136,7 +3136,7 @@ mswin_condcolor(long bm, unsigned long *bmarray)
 }
 
 static int
-mswin_condattr(long bm, unsigned long *bmarray)
+mswin_condattr(cond_mask bm, cond_mask *bmarray)
 {
     if (bm && bmarray) {
         if (bm & bmarray[HL_ATTCLR_BOLD])    return HL_BOLD;
@@ -3152,7 +3152,7 @@ mswin_condattr(long bm, unsigned long *bmarray)
 
 /*
 
-status_update(int fldindex, genericptr_t ptr, int chg, int percent, int color, unsigned long *colormasks)
+status_update(int fldindex, genericptr_t ptr, int chg, int percent, int color, cond_mask *colormasks)
                 -- update the value of a status field.
                 -- the fldindex identifies which field is changing and
                    is an integer index value from botl.h
@@ -3171,29 +3171,16 @@ status_update(int fldindex, genericptr_t ptr, int chg, int percent, int color, u
                    windowport that it should redisplay all its status fields,
                    even if no changes have been presented to it.
                 -- ptr is usually a "char *", unless fldindex is BL_CONDITION.
-                   If fldindex is BL_CONDITION, then ptr is a long value with
-                   any or none of the following bits set (from botl.h):
-                        BL_MASK_STONE           0x00000001L
-                        BL_MASK_SLIME           0x00000002L
-                        BL_MASK_STRNGL          0x00000004L
-                        BL_MASK_FOODPOIS        0x00000008L
-                        BL_MASK_TERMILL         0x00000010L
-                        BL_MASK_BLIND           0x00000020L
-                        BL_MASK_DEAF            0x00000040L
-                        BL_MASK_STUN            0x00000080L
-                        BL_MASK_CONF            0x00000100L
-                        BL_MASK_HALLU           0x00000200L
-                        BL_MASK_LEV             0x00000400L
-                        BL_MASK_FLY             0x00000800L
-                        BL_MASK_RIDE            0x00001000L
+                   If fldindex is BL_CONDITION, then ptr points to a cond_mask
+                   with any or none of the BL_MASK_* bits of botl.h set.
                 -- The value passed for BL_GOLD includes an encoded leading
                    symbol for GOLD "\GXXXXNNNN:nnn". If window port needs
                    textual gold amount without the leading "$:" the port will
                    have to skip past ':' in passed "ptr" for the BL_GOLD case.
                 -- color is the color that the NetHack core is telling you to
                    use to display the text.
-                -- condmasks is a pointer to a set of BL_ATTCLR_MAX unsigned
-                   longs telling which conditions should be displayed in each
+                -- condmasks is a pointer to a set of BL_ATTCLR_MAX
+                   cond_masks telling which conditions should be displayed in each
                    color and attribute.
 */
 
@@ -3201,9 +3188,9 @@ DISABLE_WARNING_FORMAT_NONLITERAL
 
 void
 mswin_status_update(int idx, genericptr_t ptr, int chg, int percent,
-                    int color, unsigned long *condmasks)
+                    int color, cond_mask *condmasks)
 {
-    long cond, *condptr = (long *) ptr;
+    cond_mask cond, *condptr = (cond_mask *) ptr;
     char *text = (char *) ptr;
     MSNHMsgUpdateStatus update_cmd_data;
     int ochar, ci;

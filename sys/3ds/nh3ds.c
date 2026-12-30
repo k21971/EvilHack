@@ -409,7 +409,7 @@ extern const char *status_fieldfmt[MAXBLSTATS];
 extern boolean status_activefields[MAXBLSTATS];
 static char nh3ds_st_val[MAXBLSTATS][MAXVALWIDTH];
 static int nh3ds_st_color[MAXBLSTATS];
-static unsigned long nh3ds_st_cond;
+static cond_mask nh3ds_st_cond;
 static boolean nh3ds_st_dirty;
 
 /* ----------------------------------------------------------------------*/
@@ -993,14 +993,14 @@ nh3ds_st_conditions(int row, int *col, int reserve)
     for (lvl = 0; lvl < 2; ++lvl) {
         width = *col - 1 + reserve; /* the first one has no gap */
         for (i = 0; i < CONDITION_COUNT; ++i)
-            if (nh3ds_st_cond & (unsigned long) conditions[i].mask)
+            if (nh3ds_st_cond & conditions[i].mask)
                 width += 1 + (int) strlen(conditions[i].text[lvl]);
         if (width <= TOP_COLS)
             break;
     }
     for (i = 0; i < CONDITION_COUNT; ++i) {
         cnd = &conditions[cond_idx[i]];
-        if (!(nh3ds_st_cond & (unsigned long) cnd->mask))
+        if (!(nh3ds_st_cond & cnd->mask))
             continue;
         (void) snprintf(seg, sizeof seg, " %s", cnd->text[lvl]);
         (void) nh3ds_st_put(row, col, seg, CLR_YELLOW);
@@ -3926,7 +3926,7 @@ shim_cb(const char *name, void *ret_ptr, const char *fmt, ...)
         } else if (fldidx >= 0 && fldidx < MAXBLSTATS) {
             if (fldidx == BL_CONDITION) {
                 if (ptr)
-                    nh3ds_st_cond = *(unsigned long *) ptr;
+                    nh3ds_st_cond = *(cond_mask *) ptr;
             } else {
                 const char *text = (const char *) ptr;
 

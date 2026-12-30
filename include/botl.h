@@ -40,7 +40,7 @@ Astral Plane \GXXXXNNNN:123456 HP:1234(1234) Pw:1234(1234) AC:-127
 
 struct condmap {
     const char *id;
-    unsigned long bitmask;
+    cond_mask bitmask;
 };
 
 enum statusfields {
@@ -76,9 +76,7 @@ enum blconditions {
     bl_busy,
     bl_conf,
     bl_deaf,
-    /* in the slot of 5.0's elf_iron, which nothing ever set: all 32 bits
-       of the condition mask are taken and a bit is 1 << its enum value */
-    bl_phasing,
+    bl_phasing, /* in the slot of 5.0's elf_iron, which nothing ever set */
     bl_fly,
     bl_foodpois,
     bl_glowhands,
@@ -108,48 +106,73 @@ enum blconditions {
 
     CONDITION_COUNT
 };
+/*
+ * To add a condition, put it at the end and give it a BL_MASK_* below. In
+ * botl.c it needs a line in conditions[] and condtests[], a place in the
+ * masks of condition_aliases[] ("all" and its group) and, to be lit, its
+ * test in bot_via_windowport().
+ * tty, curses, Amiga, classic Mac and 3DS go by conditions[]; these have
+ * lists of their own:
+ *      do_statusline2() (text dumplog)             botl.c
+ *      genl_status_update(), dump_render_status()  windows.c
+ *      tt_condorder[]; for the fancy status also   win/X11/winstat.c
+ *       mask_to_fancyfield[], an F_* and its row
+ *       and case, status_indices[]
+ *      _condition_fields[] (in the enum's order)   win/win32/mswproc.c
+ *      gem_conds[]                                 win/gem/wingem.c
+ *      the condition icons                         win/Qt/qt_stat.cpp
+ *      SET_CONSTANT(), three lists                 sys/libnh/libnhmain.c
+ * The mask has room for BL_MASK_BITS of them. The names of all of them have
+ * to fit into BUFSZ, which is enough for about ten more, and do_statusline2()
+ * panics when its whole line is longer than MAXCO: that leaves about five.
+ */
 
 /* Boolean condition bits for the condition mask */
 
+#define BL_MASK_BITS 64 /* number of bits of a cond_mask (wintype.h) */
+#define BL_MASK_BIT(c) ((cond_mask) 1 << (c))
+/* the build fails here if there are more conditions than bits */
+typedef char check_CONDITION_COUNT[(CONDITION_COUNT <= BL_MASK_BITS)
+                                   ? 1 : -1];
+
 /* clang-format off */
-#define BL_MASK_BAREH        0x00000001L
-#define BL_MASK_BLIND        0x00000002L
-#define BL_MASK_BUSY         0x00000004L
-#define BL_MASK_CONF         0x00000008L
-#define BL_MASK_DEAF         0x00000010L
-#define BL_MASK_PHASING      0x00000020L
-#define BL_MASK_FLY          0x00000040L
-#define BL_MASK_FOODPOIS     0x00000080L
-#define BL_MASK_GLOWHANDS    0x00000100L
-#define BL_MASK_GRAB         0x00000200L
-#define BL_MASK_HALLU        0x00000400L
-#define BL_MASK_HELD         0x00000800L
-#define BL_MASK_ICY          0x00001000L
-#define BL_MASK_INLAVA       0x00002000L
-#define BL_MASK_LEV          0x00004000L
-#define BL_MASK_PARLYZ       0x00008000L
-#define BL_MASK_RIDE         0x00010000L
-#define BL_MASK_SLEEPING     0x00020000L
-#define BL_MASK_SLIME        0x00040000L
-#define BL_MASK_SLIPPERY     0x00080000L
-#define BL_MASK_STONE        0x00100000L
-#define BL_MASK_STRNGL       0x00200000L
-#define BL_MASK_STUN         0x00400000L
-#define BL_MASK_SUBMERGED    0x00800000L
-#define BL_MASK_TERMILL      0x01000000L
-#define BL_MASK_TETHERED     0x02000000L
-#define BL_MASK_TRAPPED      0x04000000L
-#define BL_MASK_UNCONSC      0x08000000L
-#define BL_MASK_WOUNDEDL     0x10000000L
-#define BL_MASK_HOLDING      0x20000000L
-#define BL_MASK_SLOW         0x40000000L
-#define BL_MASK_WITHER       0x80000000L /* last bit of a 32-bit long */
-#define BL_MASK_BITS            32 /* number of mask bits that can be set */
+#define BL_MASK_BAREH        BL_MASK_BIT(bl_bareh)
+#define BL_MASK_BLIND        BL_MASK_BIT(bl_blind)
+#define BL_MASK_BUSY         BL_MASK_BIT(bl_busy)
+#define BL_MASK_CONF         BL_MASK_BIT(bl_conf)
+#define BL_MASK_DEAF         BL_MASK_BIT(bl_deaf)
+#define BL_MASK_PHASING      BL_MASK_BIT(bl_phasing)
+#define BL_MASK_FLY          BL_MASK_BIT(bl_fly)
+#define BL_MASK_FOODPOIS     BL_MASK_BIT(bl_foodpois)
+#define BL_MASK_GLOWHANDS    BL_MASK_BIT(bl_glowhands)
+#define BL_MASK_GRAB         BL_MASK_BIT(bl_grab)
+#define BL_MASK_HALLU        BL_MASK_BIT(bl_hallu)
+#define BL_MASK_HELD         BL_MASK_BIT(bl_held)
+#define BL_MASK_ICY          BL_MASK_BIT(bl_icy)
+#define BL_MASK_INLAVA       BL_MASK_BIT(bl_inlava)
+#define BL_MASK_LEV          BL_MASK_BIT(bl_lev)
+#define BL_MASK_PARLYZ       BL_MASK_BIT(bl_parlyz)
+#define BL_MASK_RIDE         BL_MASK_BIT(bl_ride)
+#define BL_MASK_SLEEPING     BL_MASK_BIT(bl_sleeping)
+#define BL_MASK_SLIME        BL_MASK_BIT(bl_slime)
+#define BL_MASK_SLIPPERY     BL_MASK_BIT(bl_slippery)
+#define BL_MASK_STONE        BL_MASK_BIT(bl_stone)
+#define BL_MASK_STRNGL       BL_MASK_BIT(bl_strngl)
+#define BL_MASK_STUN         BL_MASK_BIT(bl_stun)
+#define BL_MASK_SUBMERGED    BL_MASK_BIT(bl_submerged)
+#define BL_MASK_TERMILL      BL_MASK_BIT(bl_termill)
+#define BL_MASK_TETHERED     BL_MASK_BIT(bl_tethered)
+#define BL_MASK_TRAPPED      BL_MASK_BIT(bl_trapped)
+#define BL_MASK_UNCONSC      BL_MASK_BIT(bl_unconsc)
+#define BL_MASK_WOUNDEDL     BL_MASK_BIT(bl_woundedl)
+#define BL_MASK_HOLDING      BL_MASK_BIT(bl_holding)
+#define BL_MASK_SLOW         BL_MASK_BIT(bl_slow)
+#define BL_MASK_WITHER       BL_MASK_BIT(bl_wither)
 /* clang-format on */
 
 struct conditions_t {
     int ranking;
-    long mask;
+    cond_mask mask;
     enum blconditions c;
     const char *text[3];
 };

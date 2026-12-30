@@ -96,11 +96,11 @@ staticfn void html_start_color(int, boolean);
 staticfn void dump_set_color_attr(int, int, boolean);
 staticfn void html_init_sym(void);
 staticfn unsigned mg_hl_attr(unsigned);
-staticfn int condcolor(long, unsigned long *);
-staticfn int condattr(long, unsigned long *);
+staticfn int condcolor(cond_mask, cond_mask *);
+staticfn int condattr(cond_mask, cond_mask *);
 staticfn void dump_render_status(void);
 staticfn void dump_status_update(int, genericptr_t, int, int,
-                               int, unsigned long *);
+                               int, cond_mask *);
 staticfn void dump_headers(void);
 staticfn void dump_footers(void);
 staticfn void dump_css(void);
@@ -579,7 +579,7 @@ staticfn short hup_set_font_name(winid, char *);
 staticfn char *hup_get_color_string(void);
 #endif /* CHANGE_COLOR */
 staticfn void hup_status_update(int, genericptr_t, int, int, int,
-                              unsigned long *);
+                              cond_mask *);
 
 staticfn int hup_int_ndecl(void);
 staticfn void hup_void_ndecl(void);
@@ -846,7 +846,7 @@ staticfn void
 hup_status_update(
     int idx UNUSED, genericptr_t ptr UNUSED,
     int chg UNUSED, int pc UNUSED,
-    int color UNUSED, unsigned long *colormasks UNUSED)
+    int color UNUSED, cond_mask *colormasks UNUSED)
 {
     return;
 }
@@ -971,10 +971,10 @@ genl_status_update(
     int idx,
     genericptr_t ptr,
     int chg UNUSED, int percent UNUSED,
-    int color UNUSED, unsigned long *colormasks UNUSED)
+    int color UNUSED, cond_mask *colormasks UNUSED)
 {
     char newbot1[MAXCO], newbot2[MAXCO];
-    long cond, *condptr = (long *) ptr;
+    cond_mask cond, *condptr = (cond_mask *) ptr;
     int i;
     unsigned pass, lndelta;
     enum statusfields idx1, idx2, *fieldlist;
@@ -1020,7 +1020,7 @@ genl_status_update(
             return;
         switch (idx) {
         case BL_CONDITION:
-            cond = condptr ? *condptr : 0L;
+            cond = condptr ? *condptr : 0;
             nb = status_vals[idx];
             *nb = '\0';
             if (cond & BL_MASK_STONE)
@@ -1747,8 +1747,8 @@ struct dump_status_fields {
     int attr;
 };
 
-static unsigned long *dump_colormasks;
-static long dump_condition_bits;
+static cond_mask *dump_colormasks;
+static cond_mask dump_condition_bits;
 static struct dump_status_fields dump_status[MAXBLSTATS];
 static int hpbar_percent, hpbar_color;
 
@@ -1761,8 +1761,8 @@ static int hpbar_percent, hpbar_color;
 
 int
 condcolor(
-    long bm,
-    unsigned long *bmarray)
+    cond_mask bm,
+    cond_mask *bmarray)
 {
 #if defined(STATUS_HILITES)
     int i;
@@ -1778,15 +1778,15 @@ condcolor(
 
 int
 condattr(
-    long bm,
-    unsigned long *bmarray)
+    cond_mask bm,
+    cond_mask *bmarray)
 {
     int attr = 0;
 #ifdef STATUS_HILITES
     int i;
 
     if (bm && bmarray) {
-        for (i = HL_ATTCLR_DIM; i < BL_ATTCLR_MAX; ++i) {
+        for (i = HL_ATTCLR_BOLD; i < BL_ATTCLR_MAX; ++i) {
             if ((bmarray[i] & bm) != 0) {
                 switch (i) {
                 case HL_ATTCLR_DIM:
@@ -1821,11 +1821,11 @@ condattr(
 void
 dump_render_status(void)
 {
-    long mask, bits;
+    cond_mask mask, bits;
     int i, idx, c, row, num_rows, coloridx = 0, attrmask = 0;
     char *text;
     struct condition_t { /* auto, since this only gets called once */
-        long mask;
+        cond_mask mask;
         const char *text;
     } cond[] = {
         /* The sequence order of these matters */
@@ -1863,7 +1863,7 @@ dump_render_status(void)
             if (idx == BL_CONDITION) {
                 /* | Condition Codes | */
                 bits = dump_condition_bits;
-                for (c = 0; c < SIZE(cond) && bits != 0L; ++c) {
+                for (c = 0; c < SIZE(cond) && bits != 0; ++c) {
                     mask = cond[c].mask;
                     if (bits & mask) {
                         putstr(NHW_STATUS, 0, " ");
@@ -1969,10 +1969,10 @@ dump_status_update(
     int chg UNUSED,
     int percent,
     int color,
-    unsigned long *colormasks)
+    cond_mask *colormasks)
 {
     int attrmask;
-    long *condptr = (long *) ptr;
+    cond_mask *condptr = (cond_mask *) ptr;
     char *text = (char *) ptr;
     char goldbuf[40], *lastchar, *p;
     const char *fmt;
@@ -1992,7 +1992,7 @@ dump_status_update(
             dump_status[i].color = NO_COLOR;
             dump_status[i].attr = ATR_NONE;
         }
-        dump_condition_bits = 0L;
+        dump_condition_bits = 0;
         hpbar_percent = 0, hpbar_color = NO_COLOR;
         inited_for_lines = num_rows;
     }
@@ -2458,17 +2458,17 @@ port_color(int clr)
 }
 
 /* the same for the colors of the status conditions */
-unsigned long *
+cond_mask *
 port_cond_hilites(void)
 {
-    static unsigned long hilites16[BL_ATTCLR_MAX];
+    static cond_mask hilites16[BL_ATTCLR_MAX];
     int i;
 
     if (port_has_palette())
         return gc.cond_hilites;
 
     for (i = 0; i < BL_ATTCLR_MAX; i++)
-        hilites16[i] = IS_EXT_COLOR(i) ? 0UL : gc.cond_hilites[i];
+        hilites16[i] = IS_EXT_COLOR(i) ? 0 : gc.cond_hilites[i];
     for (i = CLR_MAX; i < CLR_EXT_MAX; i++)
         if (gc.cond_hilites[i])
             hilites16[map_color_256to16(i)] |= gc.cond_hilites[i];

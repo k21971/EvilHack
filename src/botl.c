@@ -115,7 +115,7 @@ do_statusline2(void)
             experience (HD if poly'd, else Exp level and maybe Exp points),
             time (in moves), varying number of status conditions */
          dloc[QBUFSZ], hlth[QBUFSZ], expr[QBUFSZ],
-         tmmv[QBUFSZ], cond[QBUFSZ], vers[QBUFSZ];
+         tmmv[QBUFSZ], cond[BUFSZ], vers[QBUFSZ];
     char *nb;
     size_t dln, dx, hln, xln, tln, cln, vrn;
     int hp, hpmax, cap;
@@ -880,13 +880,14 @@ staticfn boolean is_fld_arrayvalues(const char *, const char *const *,
 staticfn int query_arrayvalue(const char *, const char *const *, int, int);
 staticfn void status_hilite_add_threshold(int, struct hilite_s *);
 staticfn boolean parse_status_hl2(char (*)[QBUFSZ], boolean);
-staticfn unsigned long query_conditions(void);
-staticfn char *conditionbitmask2str(unsigned long);
-staticfn unsigned long match_str2conditionbitmask(const char *);
-staticfn unsigned long str2conditionbitmask(char *);
+staticfn cond_mask query_conditions(void);
+staticfn char *conditionbitmask2str(cond_mask);
+staticfn cond_mask match_str2conditionbitmask(const char *);
+staticfn cond_mask str2conditionbitmask(char *);
+staticfn void set_condition_color(cond_mask, int);
 staticfn boolean parse_condition(char (*)[QBUFSZ], int);
 staticfn char *hlattr2attrname(int, char *, size_t);
-staticfn void status_hilite_linestr_add(int, struct hilite_s *, unsigned long,
+staticfn void status_hilite_linestr_add(int, struct hilite_s *, cond_mask,
                                         const char *);
 staticfn void status_hilite_linestr_done(void);
 staticfn int status_hilite_linestr_countfield(int);
@@ -963,7 +964,7 @@ static struct istat_s initblstats[MAXBLSTATS] = {
     INIT_BLSTAT("hitpoints-max", "(%s)", ANY_INT, 10, BL_HPMAX),
     INIT_BLSTAT("dungeon-level", "%s", ANY_STR, MAXVALWIDTH, BL_LEVELDESC),
     INIT_BLSTATP("experience", "/%s", ANY_LONG, 30, BL_EXP, BL_EXP),
-    INIT_BLSTAT("condition", "%s", ANY_MASK32, 0, BL_CONDITION),
+    INIT_BLSTAT("condition", "%s", ANY_MASK64, 0, BL_CONDITION),
     /* weapon and armor are constructed strings with no particular numeric
        equivalent */
     INIT_BLSTAT("weapon", " %s", ANY_STR, 20, BL_WEAPON),
@@ -1391,7 +1392,7 @@ bot_via_windowport(void)
 
     /* Conditions */
 
-    gb.blstats[idx][BL_CONDITION].a.a_ulong = 0L;
+    gb.blstats[idx][BL_CONDITION].a.a_mask64 = 0;
 
     /*
      * Avoid anything that does string comparisons in here because this
@@ -1511,7 +1512,7 @@ bot_via_windowport(void)
     }
 
 #define cond_setbit(c) \
-        gb.blstats[idx][BL_CONDITION].a.a_ulong |= conditions[(c)].mask
+        gb.blstats[idx][BL_CONDITION].a.a_mask64 |= conditions[(c)].mask
 
     for (i = 0; i < CONDITION_COUNT; ++i) {
         if (condtests[i].enabled
@@ -1588,7 +1589,7 @@ stat_update_time(void)
     /* nothing to flush when neither field is shown or neither changed */
     if (updated && (windowprocs.wincap2 & WC2_FLUSH_STATUS) != 0L)
         status_update(BL_FLUSH, (genericptr_t) 0, 0, 0,
-                      NO_COLOR, (unsigned long *) 0);
+                      NO_COLOR, (cond_mask *) 0);
     return;
 }
 
@@ -1879,7 +1880,7 @@ eval_notify_windowport_field(
         if (!valsetlist[fld])
             (void) anything_to_s(curr->val, &curr->a, anytype);
 
-        if (anytype != ANY_MASK32) {
+        if (anytype != ANY_MASK64) {
 #ifdef STATUS_HILITES
             if (chg || *curr->val) {
                 /* if Xp percentage changed, we set 'chg' to 1 above;
@@ -1901,10 +1902,10 @@ eval_notify_windowport_field(
             /* the attributes are in the bits above the color */
             color = (color & ~0x00FF) | port_color(color & 0x00FF);
             status_update(fld, (genericptr_t) curr->val,
-                          chg, pc, color, (unsigned long *) 0);
+                          chg, pc, color, (cond_mask *) 0);
         } else {
             /* Color for conditions is done through gc.cond_hilites[] */
-            status_update(fld, (genericptr_t) &curr->a.a_ulong,
+            status_update(fld, (genericptr_t) &curr->a.a_mask64,
                           chg, pc, color, port_cond_hilites());
         }
         curr->chg = prev->chg = TRUE;
@@ -1966,11 +1967,11 @@ evaluate_and_notify_windowport(
      */
     if (disp.botlx && (windowprocs.wincap2 & WC2_RESET_STATUS) != 0L)
         status_update(BL_RESET, (genericptr_t) 0, 0, 0,
-                      NO_COLOR, (unsigned long *) 0);
+                      NO_COLOR, (cond_mask *) 0);
     else if ((updated || disp.botlx)
              && (windowprocs.wincap2 & WC2_FLUSH_STATUS) != 0L)
         status_update(BL_FLUSH, (genericptr_t) 0, 0, 0,
-                      NO_COLOR, (unsigned long *) 0);
+                      NO_COLOR, (cond_mask *) 0);
 
     disp.botl = disp.botlx = disp.time_botl = FALSE;
     gu.update_all = FALSE;
@@ -2191,8 +2192,8 @@ compare_blstats(struct istat_s *bl1, struct istat_s *bl2)
     case ANY_STR:
         result = sgn(strcmp(bl1->val, bl2->val));
         break;
-    case ANY_MASK32:
-        result = (a1->a_ulong != a2->a_ulong);
+    case ANY_MASK64:
+        result = (a1->a_mask64 != a2->a_mask64);
         break;
     default:
         result = 1;
@@ -2210,8 +2211,8 @@ anything_to_s(char *buf, anything *a, int anytype)
     case ANY_ULONG:
         Sprintf(buf, "%lu", a->a_ulong);
         break;
-    case ANY_MASK32:
-        Sprintf(buf, "%lx", a->a_ulong);
+    case ANY_MASK64:
+        Sprintf(buf, "%" PRIx64, a->a_mask64);
         break;
     case ANY_LONG:
         Sprintf(buf, "%ld", a->a_long);
@@ -2279,8 +2280,8 @@ s_to_anything(anything *a, char *buf, int anytype)
         if (a->a_ulptr)
             *a->a_ulptr = (unsigned long) atol(buf);
         break;
-    case ANY_MASK32:
-        a->a_ulong = (unsigned long) atol(buf);
+    case ANY_MASK64:
+        a->a_mask64 = (cond_mask) strtoull(buf, (char **) 0, 16);
         break;
     default:
         a->a_void = 0;
@@ -3436,11 +3437,11 @@ parse_status_hl2(char (*s)[QBUFSZ], boolean from_configfile)
     return (successes > 0);
 }
 
-staticfn unsigned long
+staticfn cond_mask
 query_conditions(void)
 {
     int i,res;
-    unsigned long ret = 0UL;
+    cond_mask ret = 0;
     winid tmpwin;
     anything any;
     menu_item *picks = (menu_item *) 0;
@@ -3451,7 +3452,9 @@ query_conditions(void)
 
     for (i = 0; i < SIZE(conditions); i++) {
         any = cg.zeroany;
-        any.a_ulong = conditions[i].mask;
+        /* not the mask: window ports take an identifier for a pointer when
+           they look whether it is 0, and a pointer can be smaller */
+        any.a_int = i + 1;
         add_menu(tmpwin, &nul_glyphinfo, &any, 0, 0, ATR_NONE,
                  clr, conditions[i].text[0], MENU_ITEMFLAGS_NONE);
     }
@@ -3462,14 +3465,14 @@ query_conditions(void)
     destroy_nhwindow(tmpwin);
     if (res > 0) {
         for (i = 0; i < res; i++)
-            ret |= picks[i].item.a_ulong;
+            ret |= conditions[picks[i].item.a_int - 1].mask;
         free((genericptr_t) picks);
     }
     return ret;
 }
 
 staticfn char *
-conditionbitmask2str(unsigned long ul)
+conditionbitmask2str(cond_mask ul)
 {
     static char buf[BUFSZ];
     int i;
@@ -3487,7 +3490,7 @@ conditionbitmask2str(unsigned long ul)
             alias = condition_aliases[i].id;
 
     for (i = 0; i < SIZE(conditions); i++)
-        if ((conditions[i].mask & ul) != 0UL) {
+        if ((conditions[i].mask & ul) != 0) {
             Sprintf(eos(buf), "%s%s", (first) ? "" : "+",
                     conditions[i].text[0]);
             first = FALSE;
@@ -3499,11 +3502,11 @@ conditionbitmask2str(unsigned long ul)
     return buf;
 }
 
-staticfn unsigned long
+staticfn cond_mask
 match_str2conditionbitmask(const char *str)
 {
     int i, nmatches = 0;
-    unsigned long mask = 0UL;
+    cond_mask mask = 0;
 
     if (str && *str) {
         /* check matches to canonical names */
@@ -3537,37 +3540,50 @@ match_str2conditionbitmask(const char *str)
     return mask;
 }
 
-staticfn unsigned long
+staticfn cond_mask
 str2conditionbitmask(char *str)
 {
-    unsigned long conditions_bitmask = 0UL;
+    cond_mask conditions_bitmask = 0;
     char **subfields;
     int i, sf;
 
     sf = splitsubfields(str, &subfields, SIZE(conditions));
 
     if (sf < 1)
-        return 0UL;
+        return 0;
 
     for (i = 0; i < sf; ++i) {
-        unsigned long bm = match_str2conditionbitmask(subfields[i]);
+        cond_mask bm = match_str2conditionbitmask(subfields[i]);
 
         if (!bm) {
             config_error_add("Unknown condition '%s'", subfields[i]);
-            return 0UL;
+            return 0;
         }
         conditions_bitmask |= bm;
     }
     return conditions_bitmask;
 }
 
+/* give conditions a color, or NO_COLOR; a condition can only have one, and
+   the last that it is given counts */
+staticfn void
+set_condition_color(cond_mask conds, int clr)
+{
+    int i;
+
+    for (i = 0; i < CLR_EXT_MAX; i++)
+        gc.cond_hilites[i] &= ~conds;
+    if (clr != NO_COLOR)
+        gc.cond_hilites[clr] |= conds;
+}
+
 staticfn boolean
 parse_condition(char (*s)[QBUFSZ], int sidx)
 {
     int i;
-    int coloridx = NO_COLOR;
+    int coloridx;
     char *tmp, *how;
-    unsigned long conditions_bitmask = 0UL;
+    cond_mask conditions_bitmask = 0;
     boolean result = FALSE;
 
     if (!s)
@@ -3622,6 +3638,7 @@ parse_condition(char (*s)[QBUFSZ], int sidx)
 
         Strcpy(buf, how);
         sf = splitsubfields(buf, &subfields, 0);
+        coloridx = -1; /* none given; attributes alone leave the color */
 
         /*
          * conditions_bitmask now has bits set representing
@@ -3672,7 +3689,8 @@ parse_condition(char (*s)[QBUFSZ], int sidx)
         /* set the bits in the appropriate member of the
            condition array according to color chosen as index */
 
-        gc.cond_hilites[coloridx] |= conditions_bitmask;
+        if (coloridx != -1)
+            set_condition_color(conditions_bitmask, coloridx);
         result = TRUE;
         sidx++;
     }
@@ -3736,7 +3754,7 @@ struct _status_hilite_line_str {
     int id;
     int fld;
     struct hilite_s *hl;
-    unsigned long mask;
+    cond_mask mask;
     char str[BUFSZ];
     struct _status_hilite_line_str *next;
 };
@@ -3749,7 +3767,7 @@ staticfn void
 status_hilite_linestr_add(
     int fld,
     struct hilite_s *hl,
-    unsigned long mask,
+    cond_mask mask,
     const char *str)
 {
     struct _status_hilite_line_str *tmp, *nxt;
@@ -3821,7 +3839,7 @@ status_hilite_linestr_gather_conditions(void)
 {
     int i;
     struct _cond_map {
-        unsigned long bm;
+        cond_mask bm;
         unsigned int clratr;
     } cond_maps[SIZE(conditions)];
 
@@ -3909,7 +3927,7 @@ status_hilite_linestr_gather(void)
     for (i = 0; i < MAXBLSTATS; i++) {
         hl = gb.blstats[0][i].thresholds;
         while (hl) {
-            status_hilite_linestr_add(i, hl, 0UL, status_hilite2str(hl));
+            status_hilite_linestr_add(i, hl, 0, status_hilite2str(hl));
             hl = hl->next;
         }
     }
@@ -3971,7 +3989,7 @@ status_hilite2str(struct hilite_s *hl)
         break;
     case BL_TH_CONDITION:
         if (hl->rel == EQ_VALUE)
-            Sprintf(behavebuf, "%s", conditionbitmask2str(hl->value.a_ulong));
+            Sprintf(behavebuf, "%s", conditionbitmask2str(hl->value.a_mask64));
         else
             impossible("hl->behavior=condition, rel error");
         break;
@@ -4230,7 +4248,7 @@ status_hilite_menu_add(int origfld)
     int lt_gt_eq;
     int clr = NO_COLOR, atr = HL_UNDEF;
     struct hilite_s hilite;
-    unsigned long cond = 0UL;
+    cond_mask cond = 0;
     char colorqry[BUFSZ];
     char attrqry[BUFSZ];
     int retry = 0;
@@ -4572,7 +4590,19 @@ status_hilite_menu_add(int origfld)
     }
 
  choose_color:
-    clr = query_color(colorqry, NO_COLOR);
+    clr = NO_COLOR;
+    if (behavior == BL_TH_CONDITION) {
+        int i;
+
+        /* offer the color that all of them have already: "no color" would
+           take it away from a player who only wants to add an attribute */
+        for (i = 0; i < CLR_EXT_MAX; i++)
+            if ((gc.cond_hilites[i] & cond) == cond) {
+                clr = i;
+                break;
+            }
+    }
+    clr = query_color(colorqry, clr);
     if (clr == -1) {
         if (behavior == BL_TH_VAL_PERCENTAGE
             || behavior == BL_TH_VAL_ABSOLUTE
@@ -4610,7 +4640,7 @@ status_hilite_menu_add(int origfld)
             gc.cond_hilites[HL_ATTCLR_BLINK] &= ~cond;
             gc.cond_hilites[HL_ATTCLR_INVERSE] &= ~cond;
         }
-        gc.cond_hilites[clr] |= cond;
+        set_condition_color(cond, clr);
         (void) strNsubst(strcpy(clrbuf, clr2colorname(clr)), " ", "-", 0);
         tmpattr = hlattr2attrname(atr, attrbuf, BUFSZ);
         if (tmpattr)

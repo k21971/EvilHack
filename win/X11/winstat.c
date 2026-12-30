@@ -117,8 +117,8 @@
 #define F_REALTIME 60 /* optionally displayed, a string rather than a number */
 #define NUM_STATS  61
 
-static int condcolor(long, unsigned long *);
-static int condattr(long, unsigned long *);
+static int condcolor(cond_mask, cond_mask *);
+static int condattr(cond_mask, cond_mask *);
 static Widget create_tty_status(Widget, Widget);
 static void stat_resized(Widget, XtPointer, XtPointer);
 static void update_fancy_status_field(int, const char *, int, int);
@@ -142,10 +142,10 @@ static void tty_status_colors(Widget, int, int, Pixel *, Pixel *);
 static int tty_render_text(Widget, const XRectangle *, int, int, const char *,
                            int, int, enum statusfields);
 
-static unsigned long X11_condition_bits, old_condition_bits;
+static cond_mask X11_condition_bits, old_condition_bits;
 static int X11_status_colors[MAXBLSTATS],
            old_field_colors[MAXBLSTATS],
-           old_cond_colors[32];
+           old_cond_colors[CONDITION_COUNT];
 static int hpbar_percent, hpbar_color;
 
 static enum statusfields X11_fieldorder_2[][21] = {
@@ -170,7 +170,7 @@ static enum statusfields X11_fieldorder_3[][15] = {
 
 /* condition list for tty-style display, roughly in order of importance */
 static struct tt_condinfo {
-    unsigned long mask;
+    cond_mask mask;
     const char *text;
 } tt_condorder[] = {
     { BL_MASK_GRAB, "Grabbed!" },
@@ -232,12 +232,12 @@ struct tty_cond_field {
 
 static Widget X11_status_widget;
 static struct tty_status_field X11_status_labels[MAXBLSTATS];
-static struct tty_cond_field X11_cond_labels[32]; /* Ugh */
+static struct tty_cond_field X11_cond_labels[SIZE(tt_condorder)];
 
 static struct xwindow *xw_status_win;
 
 static int
-condcolor(long bm, unsigned long *bmarray)
+condcolor(cond_mask bm, cond_mask *bmarray)
 {
     int i;
 
@@ -250,7 +250,7 @@ condcolor(long bm, unsigned long *bmarray)
 }
 
 static int
-condattr(long bm, unsigned long *bmarray)
+condattr(cond_mask bm, cond_mask *bmarray)
 {
     int attr = 0;
     int i;
@@ -295,7 +295,7 @@ X11_status_init(void)
     for (i = 0; i < SIZE(old_cond_colors); ++i)
         old_cond_colors[i] = NO_COLOR;
     hpbar_percent = 0, hpbar_color = NO_COLOR;
-    X11_condition_bits = old_condition_bits = 0L;
+    X11_condition_bits = old_condition_bits = 0;
     /* let genl_status_init do most of the initialization */
     genl_status_init();
 }
@@ -321,12 +321,12 @@ X11_status_enablefield(int fieldidx, const char *nm,
 
 #if 0
 int
-cond_bm2idx(unsigned long bm)
+cond_bm2idx(cond_mask bm)
 {
     int i;
 
-    for (i = 0; i < 32; i++)
-        if ((1 << i) == bm)
+    for (i = 0; i < CONDITION_COUNT; i++)
+        if (BL_MASK_BIT(i) == bm)
             return i;
     return -1;
 }
@@ -343,7 +343,7 @@ X11_status_update_tty(
     int chg,
     int percent,
     int color,
-    unsigned long *colormasks) /* bitmask of highlights for conditions */
+    cond_mask *colormasks) /* bitmask of highlights for conditions */
 {
 #ifndef STATUS_HILITES
     nhUse(colormasks);
@@ -357,7 +357,7 @@ X11_status_update_tty(
 
     case BL_CONDITION:
         {
-            unsigned long cond = *(unsigned long const *)ptr;
+            cond_mask cond = *(cond_mask const *)ptr;
             for (unsigned j = 0; j < SIZE(tt_condorder); ++j) {
                 struct tty_cond_field *fldp = &X11_cond_labels[j];
                 fldp->color = NO_COLOR;
@@ -370,7 +370,7 @@ X11_status_update_tty(
             }
 #ifdef STATUS_HILITES
             for (unsigned i = 0; i < CLR_MAX; ++i) {
-                unsigned long mask = colormasks[i];
+                cond_mask mask = colormasks[i];
                 for (unsigned j = 0; j < SIZE(tt_condorder); ++j) {
                     if ((mask & tt_condorder[j].mask) != 0) {
                         struct tty_cond_field *fldp = &X11_cond_labels[j];
@@ -379,7 +379,7 @@ X11_status_update_tty(
                 }
             }
             for (unsigned i = HL_ATTCLR_BOLD; i < BL_ATTCLR_MAX; ++i) {
-                unsigned long mask = colormasks[i];
+                cond_mask mask = colormasks[i];
                 for (unsigned j = 0; j < SIZE(tt_condorder); ++j) {
                     if ((mask & tt_condorder[j].mask) != 0) {
                         struct tty_cond_field *fldp = &X11_cond_labels[j];
@@ -415,7 +415,7 @@ X11_status_update_fancy(
     genericptr_t ptr,
     int chg UNUSED, int percent,
     int colrattr,
-    unsigned long *colormasks UNUSED)
+    cond_mask *colormasks UNUSED)
 {
     static const struct bl_to_ff {
         int bl, ff;
@@ -450,7 +450,7 @@ X11_status_update_fancy(
         { BL_EXP, F_EXP_PTS }
     };
     static const struct mask_to_ff {
-        unsigned long mask;
+        cond_mask mask;
         int ff;
     } mask_to_fancyfield[] = {
         { BL_MASK_GRAB, F_GRABBED },
@@ -496,14 +496,14 @@ X11_status_update_fancy(
     }
 
     if (fld == BL_CONDITION) {
-        unsigned long changed_bits, *condptr = (unsigned long *) ptr;
+        cond_mask changed_bits, *condptr = (cond_mask *) ptr;
 
         X11_condition_bits = *condptr;
         /* process the bits that are different from last time */
         changed_bits = (X11_condition_bits ^ old_condition_bits);
         if (changed_bits) {
             for (i = 0; i < SIZE(mask_to_fancyfield); i++)
-                if ((changed_bits & mask_to_fancyfield[i].mask) != 0L)
+                if ((changed_bits & mask_to_fancyfield[i].mask) != 0)
                     update_fancy_status_field(mask_to_fancyfield[i].ff,
                             NULL,
                             condcolor(mask_to_fancyfield[i].mask, colormasks),
@@ -538,7 +538,7 @@ X11_status_update(
     genericptr_t ptr,
     int chg, int percent,
     int color,
-    unsigned long *colormasks)
+    cond_mask *colormasks)
 {
     if (fld < BL_RESET || fld >= MAXBLSTATS)
         panic("X11_status_update(%d) -- invalid field", fld);
@@ -1358,16 +1358,16 @@ struct X_status_value {
 
 /* for overloaded conditions */
 struct ovld_item {
-    unsigned long ovl_mask;
+    cond_mask ovl_mask;
     int ff;
 };
 #define NUM_OVLD 4 /* peak number of overloads for a single field */
 struct f_overload {
-    unsigned long all_mask;
+    cond_mask all_mask;
     struct ovld_item conds[NUM_OVLD];
 };
 
-static const struct f_overload *ff_ovld_from_mask(unsigned long);
+static const struct f_overload *ff_ovld_from_mask(cond_mask);
 static const struct f_overload *ff_ovld_from_indx(int);
 static void update_val(struct X_status_value *, long, const char *);
 static void skip_cond_val(struct X_status_value *);
@@ -1519,12 +1519,12 @@ static const struct f_overload cond_ovl[] = {
 };
 
 static const struct f_overload *
-ff_ovld_from_mask(unsigned long mask)
+ff_ovld_from_mask(cond_mask mask)
 {
     const struct f_overload *fo;
 
     for (fo = cond_ovl; fo < cond_ovl + SIZE(cond_ovl); ++fo) {
-        if ((fo->all_mask & mask) != 0L)
+        if ((fo->all_mask & mask) != 0)
             return fo;
     }
     return (struct f_overload *) 0;
@@ -1930,7 +1930,7 @@ static void
 update_fancy_status_field(int i, const char *valstr, int color, int attributes)
 {
     struct X_status_value *sv = &shown_stats[i];
-    unsigned long condmask = 0L;
+    cond_mask condmask = 0;
     long val = 0L;
 
     switch (i) {
@@ -2162,11 +2162,11 @@ update_fancy_status_field(int i, const char *valstr, int color, int attributes)
     if (condmask) {
         const struct f_overload *fo = ff_ovld_from_mask(condmask);
 
-        val = ((X11_condition_bits & condmask) != 0L);
+        val = ((X11_condition_bits & condmask) != 0);
         /* if we're turning an overloaded field Off, don't do it if any
            of the other alternatives are being set On because we would
            clobber that if the other one happens to be drawn first */
-        if (!val && fo && (X11_condition_bits & fo->all_mask) != 0L) {
+        if (!val && fo && (X11_condition_bits & fo->all_mask) != 0) {
             skip_cond_val(sv);
             return;
         }

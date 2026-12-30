@@ -292,7 +292,7 @@ extern char *tty_get_color_string(void);
 extern void tty_status_enablefield(int, const char *, const char *, boolean);
 extern void tty_status_init(void);
 extern void tty_status_update(int, genericptr_t, int, int,
-                              int, unsigned long *);
+                              int, cond_mask *);
 
 extern void genl_outrip(winid, int, time_t);
 

@@ -168,7 +168,7 @@ VDECLCB(shim_status_enablefield,
     A2P fieldidx, P2V nm, P2V fmt, A2P enable)
 /* XXX: the second argument to shim_status_update is sometimes an integer and sometimes a pointer */
 VDECLCB(shim_status_update,
-    (int fldidx, genericptr_t ptr, int chg, int percent, int color, unsigned long *colormasks),
+    (int fldidx, genericptr_t ptr, int chg, int percent, int color, cond_mask *colormasks),
     "vipiiip",
     A2P fldidx, P2V ptr, A2P chg, A2P percent, A2P color, P2V colormasks)
 #ifdef __EMSCRIPTEN__

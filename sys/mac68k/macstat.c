@@ -20,16 +20,16 @@ extern WindowPtr _mt_window; /* mttymain.c */
 
 static Boolean stat_inited = false;
 static int stat_colors[MAXBLSTATS];     /* CLR_* | (HL_* << 8) per field */
-static unsigned long stat_cond_bits = 0UL;
-static unsigned long *stat_colormasks = (unsigned long *) 0;
+static cond_mask stat_cond_bits = 0;
+static cond_mask *stat_colormasks = (cond_mask *) 0;
 static int stat_hpbar_percent = 0;      /* captured from BL_HP updates */
 static int stat_hpbar_color = NO_COLOR; /* packed like stat_colors[] */
 
 static void stat_draw_str(const char *, int, short, short);
 static void stat_draw_hpbar(short, short);
 static void stat_draw_conds(short, short);
-static int stat_condcolor(unsigned long, unsigned long *);
-static int stat_condattr(unsigned long, unsigned long *);
+static int stat_condcolor(cond_mask, cond_mask *);
+static int stat_condattr(cond_mask, cond_mask *);
 static int stat_line2_need(const enum statusfields *);
 static const enum statusfields *stat_line2_order(int);
 
@@ -100,8 +100,8 @@ mac_status_init(void)
 
     for (i = 0; i < MAXBLSTATS; ++i)
         stat_colors[i] = NO_COLOR;
-    stat_cond_bits = 0UL;
-    stat_colormasks = (unsigned long *) 0;
+    stat_cond_bits = 0;
+    stat_colormasks = (cond_mask *) 0;
     stat_hpbar_percent = 0;
     stat_hpbar_color = NO_COLOR;
     /* genl_status_init allocates the field tables and creates+displays
@@ -130,7 +130,7 @@ mac_status_enablefield(
 void
 mac_status_update(
     int idx, genericptr_t ptr, int chg UNUSED, int percent,
-    int color, unsigned long *colormasks)
+    int color, cond_mask *colormasks)
 {
     char *text = (char *) ptr;
 
@@ -146,7 +146,7 @@ mac_status_update(
         return;
     stat_colors[idx] = color;
     if (idx == BL_CONDITION) {
-        stat_cond_bits = ptr ? *(unsigned long *) ptr : 0UL;
+        stat_cond_bits = ptr ? *(cond_mask *) ptr : 0;
         stat_colormasks = colormasks;
     } else if (idx == BL_GOLD) {
         /* gold arrives glyph-encoded ("\GXXXXNNNN:nnn"); decode to the
@@ -286,7 +286,7 @@ stat_line2_need(const enum statusfields *order)
     for (i = 0; (f = order[i]) != BL_FLUSH; i++) {
         if (f == BL_CONDITION) {
             for (k = 0; status_activefields[f] && k < CONDITION_COUNT; k++)
-                if (stat_cond_bits & (unsigned long) conditions[k].mask)
+                if (stat_cond_bits & conditions[k].mask)
                     n += 1 + (int) strlen(conditions[k].text[0]);
             break;
         }
@@ -417,12 +417,10 @@ stat_draw_conds(short top, short ascent)
 
     for (k = 0; k < CONDITION_COUNT; k++) {
         i = cond_idx[k];
-        if (!(stat_cond_bits & (unsigned long) conditions[i].mask))
+        if (!(stat_cond_bits & conditions[i].mask))
             continue;
-        color = stat_condcolor((unsigned long) conditions[i].mask,
-                               stat_colormasks);
-        attr = stat_condattr((unsigned long) conditions[i].mask,
-                             stat_colormasks);
+        color = stat_condcolor(conditions[i].mask, stat_colormasks);
+        attr = stat_condattr(conditions[i].mask, stat_colormasks);
         packed = (color & 0x00FF) | (attr << 8);
         Sprintf(buf, " %s", conditions[i].text[0]);
         stat_draw_str(buf, packed, top, ascent);
@@ -432,13 +430,13 @@ stat_draw_conds(short top, short ascent)
 /* cond_hilites[0..CLR_MAX-1] hold per-color condition masks
    (pattern from win/curses/cursstat.c condcolor) */
 static int
-stat_condcolor(unsigned long bm, unsigned long *bmarray)
+stat_condcolor(cond_mask bm, cond_mask *bmarray)
 {
     int i;
 
     if (bm && bmarray)
         for (i = 0; i < CLR_MAX; ++i)
-            if ((bmarray[i] & (unsigned long) bm) != 0)
+            if ((bmarray[i] & bm) != 0)
                 return i;
     return NO_COLOR;
 }
@@ -446,13 +444,13 @@ stat_condcolor(unsigned long bm, unsigned long *bmarray)
 /* cond_hilites[HL_ATTCLR_*] hold per-attribute condition masks
    (pattern from win/curses/cursstat.c condattr) */
 static int
-stat_condattr(unsigned long bm, unsigned long *bmarray)
+stat_condattr(cond_mask bm, cond_mask *bmarray)
 {
     int i, attr = 0;
 
     if (bm && bmarray)
         for (i = HL_ATTCLR_BOLD; i < BL_ATTCLR_MAX; ++i)
-            if ((bmarray[i] & (unsigned long) bm) != 0)
+            if ((bmarray[i] & bm) != 0)
                 switch (i) {
                 case HL_ATTCLR_BOLD:
                     attr |= HL_BOLD;

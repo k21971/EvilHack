@@ -974,7 +974,9 @@ EM_JS(void, js_helpers_init, (), {
  * Constants
  ***/
 #define SET_CONSTANT(scope, name) set_const(scope, #name, name);
-EM_JS(void, set_const, (char *scope_str, char *name_str, int num), {
+/* a double, which is what a number is in JavaScript: an int would lose the
+   BL_MASK_* bits from the 32nd up */
+EM_JS(void, set_const, (char *scope_str, char *name_str, double num), {
     let scope = UTF8ToString(scope_str);
     let name = UTF8ToString(name_str);
 
@@ -1228,6 +1230,8 @@ void js_constants_init() {
     SET_CONSTANT("blconditions", bl_unconsc);
     SET_CONSTANT("blconditions", bl_woundedl);
     SET_CONSTANT("blconditions", bl_holding);
+    SET_CONSTANT("blconditions", bl_slow);
+    SET_CONSTANT("blconditions", bl_wither);
     SET_CONSTANT("blconditions", CONDITION_COUNT);
 
     SET_CONSTANT("HL", HL_UNDEF);
