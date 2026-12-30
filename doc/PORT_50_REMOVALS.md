@@ -1159,6 +1159,16 @@ tracker; sNNN = port session.
   an impossible() and the load goes on, master's shape (a bones
   timer with no id mapping too, beyond master)
   (s333, BUG-3138, 09af54b4f; master cf9d35493 / 7ddc880c3).
+- [x] "Somebody is trying some trickery here...  This game is void."
+  for a hero who comes upon a bones file that was given another name
+  (vanilla's and 0.9.3's) -> the file is discarded; trickery() stays
+  for the game's own level files (ruled s446, BUG-4036,
+  c35040867).
+- [x] A saved game that is cut off being deleted ("Error restoring old
+  game.", vanilla's and 0.9.3's), and a panic at every start over a
+  damaged one -> "Your saved game is damaged.  Give it up?" (ruled
+  s446, BUG-4038, c35040867). A catch-up hunk in mread() or in
+  dorecover()'s loop over the levels meets this.
 - [x] "<The priest> casts a spell!" for a peaceful priest casting
   in his own temple -> no cast line, master's "cut down on the
   temple spam" (ruled s340, BUG-3177, aed92c0fe).

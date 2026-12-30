@@ -22,7 +22,18 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 445: Phase 5 two, 6 one, 7 five
+- Open rows by phase after session 446: Phase 5 two, 6 one, 7 five
+- Session 446 (2026-12-30), DAMAGED SAVES, BONES AND LEVEL FILES: a saved
+  game that is cut off or damaged is no longer deleted, nor does it end
+  every start with a panic; you're asked whether to give it up (BUG-4038).
+  Bones with a part missing used to hang the game; they, and renamed ones,
+  are discarded (4035 to 4037), and a panic over a bones level leaves the
+  last checkpoint (4039). A death on a full disk has its log entries again
+  (4034). Some forty values from a file are checked before use (4040).
+  sfctool's text format keeps all of your intrinsics, achievements and
+  gains (4041). The row "restore readers" is closed, one LOW row minted.
+  Two rounds of questions, the second to correct the first, one plan, one
+  reviewer in two passes, scripted games and some 700 damaged files
 - Session 445 (2026-12-30), WISHES, FALLS AND OGRESMASHER: a wish for an
   item whose own name holds a property word gives that item (BUG-4025),
   and "blessed burning hands spellbook" isn't lost on a random one (4029,
@@ -52087,7 +52098,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (help, hh, opthelp, cmdhelp, wizhelp, history); then the hints and
       the install texts. Source files are covered by the censuses of
       Phase 2.
-- [ ] LOW: restore readers, what is left (minted 2026-11-14, session
+- [x] LOW: restore readers, what is left (minted 2026-11-14, session
       333, stress test, reviewers and batteries; none of it has a
       master counterpart). (a) Short reads on a BONES file are silent
       in 5.0 (program_state.reading_bonesfile) and leave
@@ -52118,6 +52129,26 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (h) restore_waterlevel()'s "no bubbles" arm sets
       something_worth_saving to 1 instead of putting it back. FIXED
       2026-12-25 (session 421, BUG-3853, 3923588d8).
+      CLOSED 2026-12-30 (session 446, BUG-4034 to 4041, c35040867,
+      ca6822bac). RULED: a cut-off or damaged save is asked about, "Give
+      it up?"; a panic over a bones level goes back to the last checkpoint,
+      one over the game's own level file keeps the emergency save (a
+      checkpoint has the damaged file, too: 3 of 3 recoveries failed);
+      renamed bones are discarded. (a) was worse than it said, and for
+      another reason: a full disk never left a cut-off bones file, it
+      cost the dead hero the log entries. (d) is done, with some twenty
+      values more that the reviewer and random damage added. (f) was not
+      one byte but the first element of nearly every array. (g) had gone
+      by itself.
+- [ ] LOW: the ammunition of a trap that you have set is still a tool
+      (minted 2026-12-30, session 446, found by the reviewer, by reading;
+      0.9.3 has the same code). set_trap() (src/apply.c) gives the trap
+      kit the type of an arrow, bolt, dart or spear but leaves its class
+      at TOOL_CLASS, and src/trap.c puts that right only when you take the
+      ammunition back or sell it. One that misses a monster lies on the
+      floor as a tool: it should show in the wrong part of the menus and
+      not stack with your other arrows. To be seen in play first. Fix:
+      set oclass in set_trap(), one line.
 - [x] LOW: getting your sight back doesn't interrupt what you're doing
       (BUG-3923, minted 2026-12-27, session 430, tester T1; vanilla 5.0's
       since 1c94bdac8 of 2023-04-27, the same at 63e670b40; 0.9.3 does
@@ -53726,6 +53757,11 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       "room 5 not connected?" (session 444, BUG-4019). The install was
       rebuilt with that fix and the ones after it (678bea137) the same day.
 - [ ] sfctool/sfexpasc save-format inspection pass
+      BEGUN 2026-12-30 (session 446, BUG-4041): all arrays are converted
+      now. There and back, four saves agree in the hero, the context,
+      spells, vitals, quest, the overview and the bubbles, 4,800 lines
+      each (doc/claude/killkit/s446/fields.py). Not compared yet: objects,
+      monsters, the shops, and what the four saves don't have.
 - [x] Scripted wizmode walkthrough of every special level
       CLOSED 2026-12-29 (session 439). All 192 level files by the real way
       (^V, each variant), 3,792 visits on the normal build and 2,430 on
@@ -54502,6 +54538,13 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-30 | An extinct shapeshifter on a bones level stays in the game when the hero has protection from shape changers: getlev() calls restore_cham() after restmonchn() has set mhpmax to DEFUNCT_MONSTER, newcham() rolls new max HP over it, and getbones() doesn't find it (session 445, BUG-4028; SEEN on the branch; the same at feb94ba16, by reading; a genocided one can't, newcham() refuses). Fix: skip a marked monster there, two lines | fixed on the branch (ed5106c91); not sent; triage pending; no patch cut |
 | 2026-12-30 | Wishing for a "blank spell book" or "unlabeled spell book", in two words, gives a random spellbook: the class names have both spellings, the test after "blank" only "spellbook" (session 445, BUG-4030; SEEN on the branch; the same at feb94ba16, by reading). Fix: one more condition | fixed on the branch (4de04449c); not sent; triage pending; no patch cut |
 | 2026-12-30 | A joust with a poisoned lance kills a monster that has already left the level: hmon_hitmon_poison() sets poiskilled, the joust still pushes the victim, and when it falls down a hole xkilled() runs on migrating_mons; its inventory is destroyed, dmonsfree() counts one too few, and "placing defunct monster onto map" follows on the level below (session 445, BUG-4032; SEEN on the branch; the same at feb94ba16, by reading). Fix: no mhurtle_to_doom() once poiskilled is set, one condition | fixed on the branch (e23164522); not sent; triage pending; no patch cut |
+| 2026-12-30 | savebones() on a full disk: bwrite() or the flush in bclose() panics ("Postgame wrapup disrupted"), and because it runs before topten() the dead hero gets no logfile and no xlogfile entry; `<lock>.bn` is left behind (session 446, BUG-4034; SEEN on the branch with prlimit --fsize; the same at 0b912cedd, by reading). Beside it: no fsync(), so a power cut can leave new bones empty or blank. Fix: remember the error, drop the bones, go on | fixed on the branch (c35040867); not sent; triage pending; no patch cut |
+| 2026-12-30 | A bones file with a part missing or blank hangs the game: while reading_bonesfile is set mread() returns without a word, and the chain readers go on with the last length they had, 755 MB after 12 seconds; the file stays for the next player (session 446, BUG-4035; SEEN on the branch; the same at 0b912cedd, by reading). Fix here: the file ends with its own length, looked at first. Smaller for them: panic on a short read, and remove the file | fixed on the branch (c35040867); not sent; triage pending; no patch cut |
+| 2026-12-30 | getbones() counts a bones file that it has just discarded in u.uroleplay.numbones, so it costs "bonesless" (session 446, BUG-4037; SEEN on the branch; the same at 0b912cedd, by reading). Fix: count it only when the level was loaded | fixed on the branch (c35040867); not sent; triage pending; no patch cut |
+| 2026-12-30 | A cut-off save is deleted: mread() calls delete_savefile() before "Error restoring old game.", so nobody can look at it or repair it; one that ends inside its header panics at every start, and stops the menu of saved games as well; in dorecover()'s loop over the other levels a short read is silent, so a cut inside a level isn't seen (session 446, BUG-4038; SEEN on the branch; the same at 0b912cedd, by reading). Fix here: a question. Smaller for them: don't delete it, and "return despite error" only around the level number | fixed on the branch (c35040867); not sent; triage pending; no patch cut |
+| 2026-12-30 | A panic in getlev() over a bones level writes an emergency save with half of that level and without the pets, and leaves the bones for the next player (session 446, BUG-4039; SEEN on the branch; the same at 0b912cedd, by reading). Fix: put the bones aside, keep the checkpoint | fixed on the branch (c35040867); not sent; triage pending; no patch cut |
+| 2026-12-30 | sfctool's text format loses nearly every array: sftags.c loops only over those in nah[] and converts the first element of all others, among them u.uprops, u.uachieved, u.uhpinc, u.ueninc, soko_prize_oid and the bubble masks (session 446, BUG-4041; SEEN on the branch, there and back; the same table at 0b912cedd, by reading). Fix: one condition, a loop for every array but char and pointers | fixed on the branch (ca6822bac); not sent; triage pending; no patch cut |
+| 2026-12-30 | Values from a save, bones or level file are used without a check: object and monster types, terrain, traps, stairs, timers, lights, bubbles, dungeons, spells, names without an end (session 446, BUG-4040, the full list; found by random damage under ASan; the same at 0b912cedd, by reading). Only a damaged file gets there; LOW for them | fixed on the branch (c35040867); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -55344,6 +55387,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-30 | The fuzzer's second find, rooms with no way in (session 444, "please analyze the newest crash log"; one plan, approved with the test games; AskUserQuestion x2 with three questions, all as recommended). (0) START: tree clean and pushed at ae801b809, CI ten of ten, upstream 50f3df43b, GitHub #186 only. (1) IN THE PLAN: a door in the shared wall of a Split room, listed for both halves, and one end of the lava or bars divider stays a wall, which is where 0.9.3's door stood. (2) RULED: when trees cover a whole wall in "Terrain flood", one of them is taken out (not taken: leave it with a row; always a gap in each wall). (3) RULED after the review: the same for "Terrain spots", and the shop door's square (BUG-4022), in the same commit (not taken: one of the two; neither). (4) RULED: the test games were launched after these additions (not taken: wait; skip). (5) SESSION CALL, reported: doors that face bars, lava or water became a LOW row. BUG-4019 to 4022; 74ef9e50c. | maintainer (1 to 4); session, reported (5) |
 | 2026-12-30 | Ordinary levels cut in two by lava, water, trees or bars (session 444, second part, "lets address the 'still open' bit"; AskUserQuestion x1 with two questions, both as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at 37d2e6d3a, CI nine of ten (no runner for macOS). (1) RULED: doors avoid such squares, then a path is cleared, only where something is out of reach and as few squares as possible (not taken: doors only, which leaves half of the cut levels; leave it as in 0.9.3). (2) RULED: "House of horrors" too, about 1 of 7 such rooms (not taken: the row always stays whole). (3) SESSION CALLS, reported: gardens and forests on ordinary levels are covered by the same pass; special levels aren't, by the ruling of 2026-12-29; the melting Ice rooms became a LOW row. (4) RULED after the commit: Ice rooms go on melting, a challenge and not a fault (not taken: ice that stays). BUG-4023, 4024; 049378355. | maintainer (1, 2, 4, the plan); session, reported (3) |
 | 2026-12-30 | Wishes, falls and Ogresmasher (Phase 5 session 445, "resume phase 5"; three plans, all approved with their test games; AskUserQuestion x1 with one question, as recommended). (0) START: tree clean and pushed at 1dbe32a1d, CI nine of ten (no runner for macOS, nor on a rerun), upstream feb94ba16, GitHub #186 only. (1) PLAN 1: an item's own name is looked up before a property is read; "gloves of fumbling" stay gloves with the property. (2) PLAN 2: a victim that falls takes the blow, as in 0.9.3, and keeps at least 1 HP; the "burning hands" wish, minted the same day, went along. (3) RULED: a killing Ogresmasher blow doesn't smash the monster back, as with force bolt, striking, giants and jousting (not taken: smash it back and let it survive a fall with 1 HP, 0.9.3's look). (4) SESSION CALLS, reported: "cone of cold spellbook" and the like, the cockatrice corpse's push, the thrown hammer, the late yelp and the return attack from another level, all found by the reviewers, went into the commits of their plans. BUG-4025 to 4033; 96baf0441, ed5106c91, 4de04449c, e23164522. | maintainer (1 to 3); session, reported (4) |
+| 2026-12-30 | Damaged saves, bones and level files (Phase 5 session 446, "resume phase 5"; the row "restore readers, what is left"; one plan, approved with its test games; AskUserQuestion x2, four questions, all as recommended). (0) START: tree clean and pushed at f53545851, CI ten of ten, upstream 0b912cedd (four small commits, held), GitHub #186 only. (1) RULED: a save that is cut off or damaged asks "Give it up?", y keeps it as .bak, n leaves it (not taken: ask for cut-off ones only; never ask). (2) RULED: bones under another name are discarded, not the end of the hero. (3) RULED TWICE: a panic while a level is read goes back to the last checkpoint. The question had put bones and the game's own level files into one, and a test showed that a checkpoint contains the damaged level file; asked again with that fact, a level file keeps the emergency save, bones the checkpoint. (4) SESSION CALLS, reported: a save shorter than its header, the menu of saved games, "bonesless", a level number seen twice, and the reviewer's list of further values, all in the same commit; bones made before this commit are discarded when met. (5) MINTED: trap ammunition that stays a tool. BUG-4034 to 4041; c35040867, ca6822bac. | maintainer (1 to 3); session, reported (4, 5) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
