@@ -2946,8 +2946,13 @@ timer_is_local(timer_element *timer)
     case TIMER_GLOBAL:
         return FALSE;
     case TIMER_OBJECT:
+        /* still an id: a level is being read, see relink_timers() */
+        if (timer->needs_fixup)
+            return TRUE;
         return obj_is_local(timer->arg.a_obj);
     case TIMER_MONSTER:
+        if (timer->needs_fixup)
+            return TRUE;
         return mon_is_local(timer->arg.a_monst);
     }
     panic("timer_is_local");
@@ -3060,6 +3065,21 @@ restore_timers(NHFILE *nhfp, int range, long adjust)
     while (count-- > 0) {
         curr = (timer_element *) alloc(sizeof(timer_element));
         Sfi_fe(nhfp, curr, "timer");
+        /* these pick the function that is called and tell what its argument
+           is; timers of monsters or of the whole game aren't used */
+        if ((curr->kind != TIMER_LEVEL || curr->func_index != MELT_ICE_AWAY)
+            && (curr->kind != TIMER_OBJECT || curr->func_index < 0
+                || curr->func_index >= MELT_ICE_AWAY))
+            panic("restore_timers: bad timer (kind %d, function %d)",
+                  (int) curr->kind, (int) curr->func_index);
+        if (curr->kind == TIMER_LEVEL) {
+            long x = curr->arg.a_long >> 16, y = curr->arg.a_long & 0xFFFFL;
+
+            if (x < 0L || x >= (long) COLNO || y >= (long) ROWNO)
+                panic("restore_timers: bad timer position <%ld,%ld>", x, y);
+        }
+        /* written as an id, whatever the file says */
+        curr->needs_fixup = (curr->kind == TIMER_OBJECT) ? 1 : 0;
         if (ghostly)
             curr->timeout += adjust;
 #ifndef SFCTOOL

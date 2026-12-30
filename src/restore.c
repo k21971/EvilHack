@@ -27,12 +27,14 @@ staticfn void restmontemplate(NHFILE *, int);
 staticfn void rest_levl(NHFILE *);
 staticfn void rest_stairs(NHFILE *);
 #ifndef SFCTOOL
+staticfn void check_montype(struct monst *);
 staticfn void ghostfruit(struct obj *);
 staticfn boolean restgamestate(NHFILE *);
 staticfn void restlevelstate(void);
 staticfn void restmonsteeds(struct monst *, boolean);
 staticfn void cannot_restore(const char *);
-staticfn void lost_level(NHFILE *, int);
+staticfn void give_up_save(const char *);
+staticfn void lost_level(int);
 staticfn int restlevelfile(xint8);
 staticfn int rest_doorindex(void);
 staticfn void rest_bubbles(NHFILE *);
@@ -63,6 +65,8 @@ struct bucket {
 #ifndef SFCTOOL
 staticfn void clear_id_mapping(void);
 staticfn void add_id_mapping(unsigned, unsigned);
+
+static NHFILE *save_nhfp = (NHFILE *) 0; /* while dorecover() is reading */
 #endif /* SFCTOOL */
 
 #ifdef AMII_GRAPHICS
@@ -192,6 +196,10 @@ restdamage(NHFILE *nhfp)
         tmp_dam = (struct damage *) alloc(sizeof *tmp_dam);
 
         Sfi_damage(nhfp, tmp_dam, "damage");
+        if (tmp_dam->place.x < 0 || tmp_dam->place.x >= COLNO
+            || tmp_dam->place.y < 0 || tmp_dam->place.y >= ROWNO)
+            panic("restdamage: bad position <%d,%d>",
+                  (int) tmp_dam->place.x, (int) tmp_dam->place.y);
 #ifndef SFCTOOL
         if (ghostly)
             tmp_dam->when += (svm.moves - svo.omoves);
@@ -214,6 +222,27 @@ restobj(NHFILE *nhfp, struct obj *otmp)
     /* next object pointers are invalid; otmp->cobj needs to be left
        as is--being non-null is key to restoring container contents */
     otmp->nobj = otmp->nexthere = (struct obj *) 0;
+    /* the type indexes objects[] nearly everywhere */
+    if (otmp->otyp < 0 || otmp->otyp >= NUM_OBJECTS)
+        panic("restobj: bad object type (%d)", (int) otmp->otyp);
+#ifndef SFCTOOL
+    /* it needn't be the one of the type: what somebody has loaded a trap
+       with is still a tool, see set_trap() */
+    if (otmp->oclass <= RANDOM_CLASS || otmp->oclass >= MAXOCLASSES) {
+        impossible("restobj: bad class %d of object type %d",
+                   (int) otmp->oclass, (int) otmp->otyp);
+        otmp->oclass = objects[otmp->otyp].oc_class;
+    }
+    /* for other types corpsenm is something else, or not used */
+    if ((otmp->otyp == CORPSE || otmp->otyp == STATUE
+         || otmp->otyp == FIGURINE || otmp->otyp == EGG
+         || otmp->otyp == TIN)
+        && otmp->corpsenm != NON_PM && !ismnum(otmp->corpsenm)) {
+        impossible("restobj: bad corpsenm %d", otmp->corpsenm);
+        otmp->corpsenm = (otmp->otyp == EGG || otmp->otyp == TIN)
+                         ? NON_PM : PM_GRID_BUG;
+    }
+#endif
     /* non-null oextra needs to be reconstructed */
     if (otmp->oextra) {
         otmp->oextra = newoextra();
@@ -225,6 +254,8 @@ restobj(NHFILE *nhfp, struct obj *otmp)
         if (buflen > 0) { /* includes terminating '\0' */
             new_oname(otmp, buflen);
             Sfi_char(nhfp, ONAME(otmp), "obj-oname", buflen);
+            if (ONAME(otmp)[buflen - 1] != '\0')
+                panic("restobj: object name without an end");
         }
 
         /* omonst - corpse or statue might retain full monster details */
@@ -234,6 +265,9 @@ restobj(NHFILE *nhfp, struct obj *otmp)
             /* this is actually a monst struct, so we
                can just defer to restmon() here */
             restmon(nhfp, OMONST(otmp));
+#ifndef SFCTOOL
+            check_montype(OMONST(otmp));
+#endif
         }
 
         /* omailcmd - feedback mechanism for scroll of mail */
@@ -244,6 +278,8 @@ restobj(NHFILE *nhfp, struct obj *otmp)
             char *omailcmd = (char *) alloc(buflen);
 
             Sfi_char(nhfp, omailcmd, "obj-omailcmd", buflen);
+            if (omailcmd[buflen - 1] != '\0')
+                panic("restobj: mail command without an end");
             new_omailcmd(otmp, omailcmd);
             free((genericptr_t) omailcmd);
         }
@@ -346,9 +382,13 @@ restmon(NHFILE *nhfp, struct monst *mtmp)
 
         /* mgivenname - monster's name */
         Sfi_int(nhfp, &buflen, "monst-mgivenname_length");
+        if (buflen > BUFSZ)
+            panic("restmon: bad name length (%d)", buflen);
         if (buflen > 0) { /* includes terminating '\0' */
             new_mgivenname(mtmp, buflen);
             Sfi_char(nhfp, MGIVENNAME(mtmp), "monst-mgivenname", (int) buflen);
+            if (MGIVENNAME(mtmp)[buflen - 1] != '\0')
+                panic("restmon: monster name without an end");
         }
         /* egd - vault guard */
         Sfi_int(nhfp, &buflen, "monst-egd_length");
@@ -367,6 +407,8 @@ restmon(NHFILE *nhfp, struct monst *mtmp)
         if (buflen > 0) {
             neweshk(mtmp);
             Sfi_eshk(nhfp, ESHK(mtmp), "monst-eshk");
+            ESHK(mtmp)->shknam[PL_NSIZ - 1] = '\0';
+            ESHK(mtmp)->customer[PL_NSIZ - 1] = '\0';
         }
         /* emin - minion */
         Sfi_int(nhfp, &buflen, "monst-emin_length");
@@ -418,6 +460,28 @@ restmon(NHFILE *nhfp, struct monst *mtmp)
     } /* mextra */
 }
 
+#ifndef SFCTOOL
+/* a monster's type, a shapeshifter's base form and the race of a player
+   monster came from the file; check them before they index mons[] */
+staticfn void
+check_montype(struct monst *mtmp)
+{
+    if (!ismnum(mtmp->mnum)) {
+        impossible("restore: bad mnum=%d", (int) mtmp->mnum);
+        mtmp->mnum = PM_GRID_BUG;
+    }
+    if (mtmp->cham != NON_PM && !ismnum(mtmp->cham)) {
+        impossible("restore: bad cham=%d", (int) mtmp->cham);
+        mtmp->cham = NON_PM;
+    }
+    if (has_erac(mtmp) && ERAC(mtmp)->rmnum != NON_PM
+        && !ismnum(ERAC(mtmp)->rmnum)) {
+        impossible("restore: bad rmnum=%d", (int) ERAC(mtmp)->rmnum);
+        ERAC(mtmp)->rmnum = mtmp->mnum;
+    }
+}
+#endif /* !SFCTOOL */
+
 staticfn struct monst *
 restmonchn(NHFILE *nhfp)
 {
@@ -425,7 +489,6 @@ restmonchn(NHFILE *nhfp)
     struct monst *first = (struct monst *) 0;
     int buflen = 0;
 #ifndef SFCTOOL
-    int offset;
     boolean ghostly = (nhfp->ftype == NHF_BONESFILE);
 #endif
 
@@ -449,25 +512,11 @@ restmonchn(NHFILE *nhfp)
             add_id_mapping(mtmp->m_id, nid);
             mtmp->m_id = nid;
         }
-        offset = mtmp->mnum;
-        /* the type came from the file; check it before it indexes
-           mons[] */
-        if (!ismnum(offset)) {
-            impossible("restmonchn: bad mnum=%d", offset);
-            offset = PM_GRID_BUG;
-            mtmp->mnum = (short) offset;
-        }
-        mtmp->data = &mons[offset];
+        check_montype(mtmp);
+        mtmp->data = &mons[mtmp->mnum];
         if (ghostly) {
-            int mndx;
-
-            /* the same for a shapeshifter's base form */
-            if (mtmp->cham != NON_PM && !ismnum(mtmp->cham)) {
-                impossible("restmonchn: bad cham=%d", mtmp->cham);
-                mtmp->cham = NON_PM;
-            }
-            mndx = (mtmp->cham == NON_PM) ? monsndx(mtmp->data)
-                                          : mtmp->cham;
+            int mndx = (mtmp->cham == NON_PM) ? monsndx(mtmp->data)
+                                              : mtmp->cham;
             if (propagate(mndx, TRUE, ghostly) == 0) {
                 /* cookie to trigger purge in getbones() */
                 mtmp->mhpmax = DEFUNCT_MONSTER;
@@ -597,6 +646,7 @@ loadfruitchn(NHFILE *nhfp)
     for (;;) {
         fnext = newfruit();
         Sfi_fruit(nhfp, fnext, "fruit");
+        fnext->fname[sizeof fnext->fname - 1] = '\0';
         if (fnext->fid != 0) {
             fnext->nextf = flist;
             flist = fnext;
@@ -735,6 +785,14 @@ restgamestate(NHFILE *nhfp)
     Sfi_long(nhfp, &svw.wreserve, "wreserve");
     Sfi_int32(nhfp, &svw.wtreserved, "wtreserved");
     Sfi_you(nhfp, &u, "gamestate-you");
+#ifndef SFCTOOL
+    if (u.ux < 0 || u.ux >= COLNO || u.uy < 0 || u.uy >= ROWNO
+        || !ismnum(u.umonnum) || !ismnum(u.umonster)
+        || (u.mcham != NON_PM && !ismnum(u.mcham)))
+        panic("restgamestate: bad hero at <%d,%d>, form %d, %d, %d",
+              (int) u.ux, (int) u.uy, (int) u.umonnum, (int) u.umonster,
+              (int) u.mcham);
+#endif
     gy.youmonst.cham = u.mcham;
 
 #ifndef SFCTOOL
@@ -873,6 +931,12 @@ restgamestate(NHFILE *nhfp)
 #endif /* !SFCTOOL */
 
     restore_dungeon(nhfp);
+#ifndef SFCTOOL
+    if (u.uz.dnum < 0 || u.uz.dnum >= svn.n_dgns || u.uz.dlevel < 1
+        || u.uz.dlevel > dunlevs_in_dungeon(&u.uz))
+        panic("restgamestate: hero on level %d of dungeon %d",
+              (int) u.uz.dlevel, (int) u.uz.dnum);
+#endif
     restlevchn(nhfp);
     /* hero_seq isn't saved and restored because it can be recalculated */
     gh.hero_seq = svm.moves << 3; /* normally handled in moveloop() */
@@ -880,11 +944,15 @@ restgamestate(NHFILE *nhfp)
 
     for (i = 0; i < (MAXSPELL + 1); ++i) {
         Sfi_spell(nhfp, &svs.spl_book[i], "gamestate-spl_book");
+        if (svs.spl_book[i].sp_id < 0 || svs.spl_book[i].sp_id >= NUM_OBJECTS)
+            panic("restgamestate: bad spell (%d)",
+                  (int) svs.spl_book[i].sp_id);
     }
     restore_artifacts(nhfp);
     restore_oracles(nhfp);
     Sfi_char(nhfp, svp.pl_character,
              "gamestate-pl_character", sizeof svp.pl_character);
+    svp.pl_character[sizeof svp.pl_character - 1] = '\0';
     /* Previous versions had a bug that clobbered pl_character on restore.
        Fill it in if it was clobbered. */
     if (svp.pl_character[0] == '\0') {
@@ -894,6 +962,7 @@ restgamestate(NHFILE *nhfp)
             Strcpy(svp.pl_character, gu.urole.name.m);
     }
     Sfi_char(nhfp, svp.pl_fruit, "gamestate-pl_fruit", sizeof svp.pl_fruit);
+    svp.pl_fruit[sizeof svp.pl_fruit - 1] = '\0';
     freefruitchn(gf.ffruit); /* clean up fruit(s) made by initoptions() */
     gf.ffruit = loadfruitchn(nhfp);
     /* same slots, same order as savegamestate() */
@@ -939,9 +1008,10 @@ restlevelstate(void)
     return;
 }
 
-/* there is no room for the level files, or one is missing: stop, and leave
-   the save file as it is; it hasn't been touched yet. Doesn't return, but
-   not every port has told the compiler that error() doesn't */
+/* there is no room for the level files, or one is missing, or the save file
+   is damaged: stop, and leave the file as it is; it hasn't been touched yet.
+   Doesn't return, but not every port has told the compiler that error()
+   doesn't */
 staticfn void
 cannot_restore(const char *why)
 {
@@ -954,29 +1024,28 @@ cannot_restore(const char *why)
     error("Cannot restore your game: %s\nThe save file is still there.", why);
 }
 
-/* a game was recovered without the file of one of its levels: the next save,
-   or going back there, would be the end of the hero. Somebody may still find
-   that file, but nobody has to wait for it. There is no way on to a new hero
-   from here, half of the old game is in memory. Returns in wizard mode only */
+/* the game in the save file can't be played any more. Somebody may still be
+   able to mend that, but nobody has to wait for it: if the player says so,
+   put the file aside and stop. There is no way on to a new hero from here,
+   half of the old game is in memory. Returns if the file is to stay */
 staticfn void
-lost_level(NHFILE *nhfp, int lev)
+give_up_save(const char *query)
 {
-    char buf[BUFSZ],
-         bakname[FQN_MAX_FILENAME + (int) sizeof BAKFILE_SUFFIX];
+    char bakname[FQN_MAX_FILENAME + (int) sizeof BAKFILE_SUFFIX];
     boolean can_ask = iflags.window_inited;
 
 #if defined(HANGUPHANDLING)
     if (program_state.done_hup)
         can_ask = FALSE;
 #endif
-    if (wizard) {
-        pline("Level %d is missing from it.", lev);
-        return;
-    }
-    Sprintf(buf, "Level %d is missing from your saved game.  Give it up?",
-            lev);
-    if (can_ask && y_n(buf) == 'y') {
-        close_nhfile(nhfp);
+#ifndef NO_SIGNAL
+    /* no "Really quit?", there is no game to quit yet */
+    (void) signal(SIGINT, SIG_IGN);
+#endif
+    if (can_ask && y_n(query) == 'y') {
+        if (save_nhfp)
+            close_nhfile(save_nhfp);
+        save_nhfp = (NHFILE *) 0;
         if (set_savefile_aside(bakname, sizeof bakname)) {
             program_state.something_worth_saving = 0;
             clearlocks();
@@ -984,8 +1053,41 @@ lost_level(NHFILE *nhfp, int lev)
                   nh_basename(bakname, TRUE));
         }
     }
+}
+
+/* a game was recovered without the file of one of its levels: the next save,
+   or going back there, would be the end of the hero. Returns in wizard mode
+   only */
+staticfn void
+lost_level(int lev)
+{
+    char buf[BUFSZ];
+
+    if (wizard) {
+        pline("Level %d is missing from it.", lev);
+        return;
+    }
+    Sprintf(buf, "Level %d is missing from your saved game.  Give it up?",
+            lev);
+    give_up_save(buf);
     Sprintf(buf, "Level %d is missing from it.", lev);
     cannot_restore(buf);
+}
+
+/* a save file that is cut off at the very start, or called by panic() without
+   one: if it is what dorecover() has read that the game can't cope with, it
+   will be the same at every start. Don't leave it at that, and don't return,
+   except to a panic for other reasons or in wizard mode, where a core file is
+   worth more */
+void
+damaged_save(NHFILE *nhfp)
+{
+    if (nhfp)
+        save_nhfp = nhfp;
+    else if (!save_nhfp || wizard)
+        return;
+    give_up_save("Your saved game is damaged.  Give it up?");
+    cannot_restore("it is damaged.");
 }
 
 /* after getlev(), put current level into a level/lock file;
@@ -1039,6 +1141,7 @@ dorecover(NHFILE *nhfp)
 
     /* suppress map display if some part of the code tries to update that */
     program_state.restoring = REST_GSTATE;
+    save_nhfp = nhfp;
 
     plnres = get_plname_from_file(nhfp, plname, sizeof plname, TRUE);
     if (plnres < 0)
@@ -1065,6 +1168,7 @@ dorecover(NHFILE *nhfp)
         savelev(tnhfp, 0); /* discard current level */
         close_nhfile(tnhfp);
         close_nhfile(nhfp);
+        save_nhfp = (NHFILE *) 0;
         (void) delete_savefile();
         u.usteed_mid = u.ustuck_mid = 0;
         program_state.restoring = 0;
@@ -1121,11 +1225,15 @@ dorecover(NHFILE *nhfp)
 #endif
     (void) memset((genericptr_t) read_in, 0, sizeof read_in);
     read_in[(uchar) ledger_no(&u.uz)] = TRUE;
-    restoreinfo.mread_flags = 1; /* return despite error */
     while (1) {
+        /* the file may end here, but not in the middle of a level */
+        restoreinfo.mread_flags = 1; /* return despite error */
         Sfi_xint8(nhfp, &ltmp, "gamestate-level_number");
+        restoreinfo.mread_flags = 0;
         if (nhfp->eof)
             break;
+        if (ltmp < 1 || ltmp > maxledgerno() || read_in[(uchar) ltmp])
+            panic("dorecover: bad level number (%d)", (int) ltmp);
         getlev(nhfp, 0, ltmp);
         read_in[(uchar) ltmp] = TRUE;
 #ifdef MICRO
@@ -1143,11 +1251,10 @@ dorecover(NHFILE *nhfp)
         if (rtmp < 2)
             return rtmp; /* dorecover called recursively */
     }
-    restoreinfo.mread_flags = 0;
 
     for (lev = 1; lev <= maxledgerno() && lev < SIZE(read_in); lev++)
         if ((svl.level_info[lev].flags & LFILE_EXISTS) && !read_in[lev])
-            lost_level(nhfp, lev);
+            lost_level(lev);
 
     rewind_nhfile(nhfp);        /* return to beginning of file */
     (void) validate(nhfp, (char *) 0, FALSE, 0);
@@ -1161,6 +1268,7 @@ dorecover(NHFILE *nhfp)
 
     getlev(nhfp, 0, (xint8) 0);
     close_nhfile(nhfp);
+    save_nhfp = (NHFILE *) 0;
     restlevelstate();
     /* check crowned infidels (demonic form) and high-level aasimar
        for their wings, ensure they stay tucked away under their body
@@ -1278,6 +1386,10 @@ rest_stairs(NHFILE *nhfp)
             break;
 
         Sfi_stairway(nhfp, &stway, "stairs-stairway");
+        if (stway.sx < 0 || stway.sx >= COLNO
+            || stway.sy < 0 || stway.sy >= ROWNO)
+            panic("rest_stairs: bad position <%d,%d>",
+                  (int) stway.sx, (int) stway.sy);
         if (program_state.restoring != REST_GSTATE
             && stway.tolev.dnum == u.uz.dnum) {
             /* stairway dlevel is relative, make it absolute */
@@ -1298,22 +1410,28 @@ restcemetery(NHFILE *nhfp, struct cemetery **cemeteryaddr)
 {
     struct cemetery *bonesinfo, **bonesaddr;
     int cflag = 0, entries = 0;
+    boolean more;
 
+    *cemeteryaddr = 0; /* also if reading ends in a panic */
     Sfi_int(nhfp, &cflag, "cemetery-cemetery_flag");
     if (cflag == 0) {
         bonesaddr = cemeteryaddr;
         do {
             /* each record's 'next' is whatever the file holds; a
                damaged one would have this loop allocate forever */
-            if (++entries > 256) {
-                *bonesaddr = (struct cemetery *) 0; /* end the list */
+            if (++entries > 256)
                 panic("restcemetery: too many bones entries");
-            }
             bonesinfo = (struct cemetery *) alloc(sizeof *bonesinfo);
             Sfi_cemetery(nhfp, bonesinfo, "cemetery-bonesinfo");
+            /* the pointer from the file only says that there is another */
+            more = (bonesinfo->next != (struct cemetery *) 0);
+            bonesinfo->next = (struct cemetery *) 0;
+            bonesinfo->who[sizeof bonesinfo->who - 1] = '\0';
+            bonesinfo->how[sizeof bonesinfo->how - 1] = '\0';
+            bonesinfo->when[sizeof bonesinfo->when - 1] = '\0';
             *bonesaddr = bonesinfo;
-            bonesaddr = &(*bonesaddr)->next;
-        } while (*bonesaddr);
+            bonesaddr = &bonesinfo->next;
+        } while (more);
     } else {
         *cemeteryaddr = 0;
     }
@@ -1336,10 +1454,30 @@ staticfn void
 rest_levl(NHFILE *nhfp)
 {
     int c, r;
+#ifndef SFCTOOL
+    int bad = 0;
+#endif
 
     for (c = 0; c < COLNO; ++c) {
         for (r = 0; r < ROWNO; ++r) {
             Sfi_rm(nhfp, &levl[c][r], "location-rm");
+#ifndef SFCTOOL
+            if (levl[c][r].typ < 0 || levl[c][r].typ >= MAX_TYPE) {
+                int typ = levl[c][r].typ;
+
+                /* not left like that even for a panic: the save that it
+                   writes has this map and couldn't be read either */
+                levl[c][r].typ = STONE;
+                if (!bad++)
+                    impossible("rest_levl: bad terrain %d at <%d,%d>", typ,
+                               c, r);
+                else if (bad > COLNO)
+                    panic("rest_levl: this is not a map");
+            }
+            /* that is only what the hero remembers */
+            if (levl[c][r].glyph < 0 || levl[c][r].glyph >= MAX_GLYPH)
+                levl[c][r].glyph = GLYPH_UNEXPLORED;
+#endif
         }
     }
 }
@@ -1442,6 +1580,8 @@ getlev(NHFILE *nhfp, int pid, xint8 lev)
                     pid);
         else
             Sprintf(trickbuf, "This is level %d, not %d!", dlvl, lev);
+        if (program_state.restoring) /* a damaged save, see damaged_save() */
+            panic("getlev: %s", trickbuf);
         if (wizard)
             pline1(trickbuf);
         trickery(trickbuf);
@@ -1485,6 +1625,11 @@ getlev(NHFILE *nhfp, int pid, xint8 lev)
         tmpc = svd.doors;
         for (i = 0; i < svd.doors_alloc; ++i) {
             Sfi_nhcoord(nhfp, tmpc, "lev-doors");
+            /* what looks for doors indexes the map with these; <0,0>,
+               which a slot without a door has, is harmless */
+            if (tmpc->x < 0 || tmpc->x >= COLNO
+                || tmpc->y < 0 || tmpc->y >= ROWNO)
+                tmpc->x = tmpc->y = 0;
             tmpc++;
         }
     }
@@ -1505,6 +1650,11 @@ getlev(NHFILE *nhfp, int pid, xint8 lev)
         trap = newtrap();
         Sfi_trap(nhfp, trap, "trap");
         if (trap->tx != 0) {
+            if (trap->tx < 0 || trap->tx >= COLNO
+                || trap->ty < 0 || trap->ty >= ROWNO
+                || trap->ttyp <= NO_TRAP || trap->ttyp >= TRAPNUM)
+                panic("getlev: bad trap %d at <%d,%d>", (int) trap->ttyp,
+                      (int) trap->tx, (int) trap->ty);
             if (program_state.restoring != REST_GSTATE
                 && trap->dst.dnum == u.uz.dnum) {
                 /* convert relative destination to absolute */

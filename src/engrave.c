@@ -1776,6 +1776,11 @@ rest_engravings(NHFILE *nhfp)
         if (ep->engr_alloc != lth || lth % 3 != 0 || szeach != lth / 3)
             panic("rest_engravings: engraving sizes disagree (%u,%u,%u)",
                   lth, ep->engr_alloc, szeach);
+        /* its spot gets redrawn when it is wiped out or shown */
+        if (ep->engr_x < 1 || ep->engr_x >= COLNO
+            || ep->engr_y < 0 || ep->engr_y >= ROWNO)
+            panic("rest_engravings: bad position <%d,%d>",
+                  (int) ep->engr_x, (int) ep->engr_y);
         ep->nxt_engr = head_engr;
         head_engr = ep;
         ep->engr_txt[actual_text] = engr_text_space(ep); /* Andreas Bormann */

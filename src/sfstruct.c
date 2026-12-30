@@ -641,20 +641,18 @@ mread(int fd, genericptr_t buf, unsigned len)
         /* Not perfect, but we don't have ssize_t available. */
     rlen = (readLenType) read(fd, buf, (readLenType) len);
     if ((readLenType) rlen != (readLenType) len) {
-        if ((restoreinfo.mread_flags == 1) /* means "return anyway" */
-            || (program_state.reading_bonesfile == 1)) {
+        if (restoreinfo.mread_flags == 1) { /* means "return anyway" */
             restoreinfo.mread_flags = -1;
             return;
         } else {
 #ifndef SFCTOOL
-            pline("Read %d instead of %u bytes.", (int) rlen, len);
-            display_nhwindow(WIN_MESSAGE, TRUE); /* flush before error() */
-            if (program_state.restoring) {
-                (void) nhclose(fd);
-                (void) delete_savefile();
-                error("Error restoring old game.");
-            }
-            panic("Error reading level file.");
+            /* panic() lets the player decide about the save file; a bones
+               file has passed bones_complete(), so it is damaged as well */
+            panic("Error %s: read %d instead of %u bytes.",
+                  program_state.restoring ? "restoring old game"
+                  : program_state.reading_bonesfile ? "reading bones file"
+                    : "reading level file",
+                  (int) rlen, len);
 #else
             /* going on would convert whatever the buffer holds, and a loop
                that waits for an end marker might never see one */

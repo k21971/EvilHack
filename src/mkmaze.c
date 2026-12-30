@@ -1911,11 +1911,21 @@ restore_waterlevel(NHFILE *nhfp)
            must not leave the rest to chance */
         (void) memset((genericptr_t) b, 0, sizeof *b);
         Sfi_bubble(nhfp, b, "waterlevel-bubble");
-        b->next = (struct bubble *) 0; /* not the file's pointer */
+        b->next = (struct bubble *) 0; /* not the file's pointers */
+        b->cons = (struct container *) 0;
         /* the mask's width and height drive mv_bubble()'s loops */
         if (b->bm[0] > 8 || b->bm[1] > MAX_BMASK)
             panic("restore_waterlevel: bad bubble mask (%u,%u)",
                   (unsigned) b->bm[0], (unsigned) b->bm[1]);
+        /* mv_bubble() doesn't look at the borders each time a cloud is
+           drawn */
+        if (b->x < svx.xmin + 1 || b->x + (int) b->bm[0] > svx.xmax
+            || b->y < svy.ymin + 1 || b->y + (int) b->bm[1] > svy.ymax) {
+            impossible("restore_waterlevel: bad bubble position <%d,%d>",
+                       (int) b->x, (int) b->y);
+            b->x = svx.xmin + 1;
+            b->y = svy.ymin + 1;
+        }
         if (btmp) {
             btmp->next = b;
             b->prev = btmp;

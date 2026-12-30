@@ -222,7 +222,7 @@ void
 restore_dungeon(NHFILE *nhfp)
 {
     branch *curr, *last;
-    int count = 0;
+    int count = 0, first = 0;
     int i;
     mapseen *curr_ms, *last_ms;
 
@@ -236,6 +236,23 @@ restore_dungeon(NHFILE *nhfp)
     }
     for (i = 0; i < svn.n_dgns; ++i) {
         Sfi_dungeon(nhfp, &svd.dungeons[i], "dungeon");
+        /* ledger numbers index level_info[], when a restore is given up as
+           well, see clearlocks(); there is no gap between two dungeons, and
+           the numbers have to fit into an xint8 */
+        if (svd.dungeons[i].num_dunlevs < 1
+            || svd.dungeons[i].num_dunlevs > MAXLEVEL
+            || svd.dungeons[i].ledger_start != first
+            || first + svd.dungeons[i].num_dunlevs > 127) {
+            svn.n_dgns = 0;
+            panic("restore_dungeon: dungeon %d has %d levels from %d on", i,
+                  (int) svd.dungeons[i].num_dunlevs,
+                  (int) svd.dungeons[i].ledger_start);
+        }
+        first += svd.dungeons[i].num_dunlevs;
+        svd.dungeons[i].dname[sizeof svd.dungeons[i].dname - 1] = '\0';
+        svd.dungeons[i].proto[sizeof svd.dungeons[i].proto - 1] = '\0';
+        svd.dungeons[i].fill_lvl[sizeof svd.dungeons[i].fill_lvl - 1] = '\0';
+        svd.dungeons[i].themerms[sizeof svd.dungeons[i].themerms - 1] = '\0';
     }
     Sfi_dgn_topology(nhfp, &svd.dungeon_topology, "svd.dungeon_topology");
     Sfi_char(nhfp, svt.tune, "tune", (int) sizeof tune);
@@ -250,6 +267,12 @@ restore_dungeon(NHFILE *nhfp)
     for (i = 0; i < count; i++) {
         curr = (branch *) alloc(sizeof *curr);
         Sfi_branch(nhfp, curr, "branch");
+        /* the first end may be one past the last dungeon: Fort Ludios while
+           its portal hasn't been placed, see init_dungeons() */
+        if (curr->end1.dnum < 0 || curr->end1.dnum > svn.n_dgns
+            || curr->end2.dnum < 0 || curr->end2.dnum >= svn.n_dgns)
+            panic("restore_dungeon: branch from dungeon %d to %d",
+                  (int) curr->end1.dnum, (int) curr->end2.dnum);
         curr->next = (branch *) 0;
         if (last)
             last->next = curr;
@@ -2780,6 +2803,10 @@ load_exclusions(NHFILE *nhfp)
     int nez = 0;
 
     Sfi_int(nhfp, &nez, "exclusion_count");
+    /* not a game limit; it keeps a damaged count from allocating
+       without end */
+    if (nez < 0 || nez > 100000)
+        panic("load_exclusions: bad zone count (%d)", nez);
 
     while (nez-- > 0) {
         ez = (struct exclusion_zone *) alloc(sizeof *ez);
@@ -2893,6 +2920,10 @@ load_mapseen(NHFILE *nhfp)
     load->br = curr;
 
     Sfi_d_level(nhfp, &load->lev, "mapseen-d_level");
+    if (load->lev.dnum < 0 || load->lev.dnum >= svn.n_dgns
+        || load->lev.dlevel < 1 || load->lev.dlevel > MAXLEVEL)
+        panic("load_mapseen: level %d of dungeon %d",
+              (int) load->lev.dlevel, (int) load->lev.dnum);
     Sfi_mapseen_feat(nhfp, &load->feat, "mapseen-feat");
     Sfi_mapseen_flags(nhfp, &load->flags, "mapseen-flags");
     Sfi_unsigned(nhfp, &load->custom_lth, "mapseen-custom_lth");

@@ -213,6 +213,7 @@ staticfn boolean replace_savefile(const char *, const char *);
 staticfn int creat_beside(NHFILE *, const char *);
 staticfn int file_state(const char *);
 staticfn void find_savefile(const char *);
+staticfn boolean has_save_header(NHFILE *);
 staticfn NHFILE *viable_nhfile(NHFILE *);
 staticfn boolean only_compressed(const char *);
 #ifdef SELECTSAVED
@@ -653,8 +654,8 @@ why_not_written(void)
     return why ? why : "unknown reason";
 }
 
-/* has all of a level or save file been written? To be asked before it is
-   closed; if not, close_nhfile() is all that is left to do */
+/* has all of a level, save or bones file been written? To be asked before it
+   is closed; if not, close_nhfile() is all that is left to do */
 boolean
 nhfile_complete(
     NHFILE *nhfp,
@@ -662,17 +663,19 @@ nhfile_complete(
 {
     write_errno = nhfp->structlevel ? bw_failure(nhfp->fd) : 0;
 #ifdef FORCE_TO_DISK
-    if (!write_errno && for_good && nhfp->finalname) {
+    if (!write_errno && for_good
+        && (nhfp->finalname || nhfp->ftype == NHF_BONESFILE)) {
         boolean in_time = FALSE;
 #ifdef UNIX
         struct stat old;
 
         /* a file that replaces another one is written out in time by the
-           file system; a save has nothing to replace, nor has the first
-           file of a level. After a restore the save file goes as soon as
-           there is a checkpoint, so that one has to be there for certain,
-           and what the restore has written before that as well */
-        if (nhfp->ftype != NHF_SAVEFILE
+           file system; a save has nothing to replace, nor have bones or the
+           first file of a level. After a restore the save file goes as soon
+           as there is a checkpoint, so that one has to be there for
+           certain, and what the restore has written before that as well */
+        if (nhfp->finalname
+            && nhfp->ftype != NHF_SAVEFILE
             && !program_state.save_kept && !program_state.restoring
             && stat(nhfp->finalname, &old) == 0)
             in_time = TRUE;
@@ -1518,6 +1521,8 @@ create_bonesfile(d_level *lev, char **bonesid, char errbuf[])
 #endif  /* ?MICRO || WIN32 */
             if (nhfp->fd < 0)
                 failed = errno;
+            else
+                bw_report(nhfp->fd);
 #if defined(MSDOS) || defined(WIN32)
             if (nhfp->fd >= 0)
                 (void) setmode(nhfp->fd, O_BINARY);
@@ -1543,30 +1548,80 @@ create_bonesfile(d_level *lev, char **bonesid, char errbuf[])
     return nhfp;
 }
 
-/* move completed bones file to proper name */
-void
-commit_bonesfile(d_level *lev)
+/* close a bones file that has been written to its end and move it to its
+   proper name; if not all of it could be written or it can't be put there,
+   there are no bones, see why_not_written() */
+boolean
+commit_bonesfile(NHFILE *nhfp, d_level *lev)
 {
     const char *fq_bones, *tempname;
-    int ret;
+    unsigned long lth;
+    boolean ok;
+
+    /* the last thing in the file is the length of all that comes before it,
+       see bones_complete(); bw_failure() empties the buffer */
+    (void) bw_failure(nhfp->fd);
+    lth = (unsigned long) lseek(nhfp->fd, (off_t) 0, SEEK_CUR);
+    Sfo_ulong(nhfp, &lth, "bones-length");
+
+    ok = nhfile_complete(nhfp, TRUE);
+    if (!shut_nhfile(nhfp))
+        ok = FALSE;
 
     (void) set_bonesfile_name(gb.bones, lev);
     fq_bones = fqname(gb.bones, BONESPREFIX, 0);
     tempname = set_bonestemp_name();
     tempname = fqname(tempname, BONESPREFIX, 1);
 
+    if (ok) {
 #if (defined(SYSV) && !defined(SVR4)) || defined(GENIX)
-    /* old SYSVs don't have rename.  Some SVR3's may, but since they
-     * also have link/unlink, it doesn't matter. :-)
-     */
-    (void) unlink(fq_bones);
-    ret = link(tempname, fq_bones);
-    ret += unlink(tempname);
+        /* old SYSVs don't have rename.  Some SVR3's may, but since they
+         * also have link/unlink, it doesn't matter. :-)
+         */
+        (void) unlink(fq_bones);
+        ok = (link(tempname, fq_bones) == 0);
 #else
-    ret = rename(tempname, fq_bones);
+        ok = (rename(tempname, fq_bones) == 0);
 #endif
-    if (wizard && ret != 0)
-        pline("couldn't rename %s to %s.", tempname, fq_bones);
+        if (!ok)
+            write_errno = errno;
+    }
+    (void) unlink(tempname); /* no effect if it has been renamed */
+    return ok;
+}
+
+/* is a bones file as long as commit_bonesfile() says it was? If the power
+   failed or a copy of it was cut short, part of it is missing or blank, and
+   getlev() has no way back once it has started */
+boolean
+bones_complete(NHFILE *nhfp)
+{
+    unsigned long lth = 0L;
+    long size = (long) lseek(nhfp->fd, (off_t) 0, SEEK_END),
+         rest = size - (long) sizeof lth;
+    boolean ok = FALSE;
+
+    if (rest > 0L && lseek(nhfp->fd, (off_t) rest, SEEK_SET) != (off_t) -1
+        && read(nhfp->fd, (genericptr_t) &lth, sizeof lth)
+           == (int) sizeof lth)
+        ok = (lth == (unsigned long) rest);
+    rewind_nhfile(nhfp);
+    return ok;
+}
+
+/* the bones file that has just been read ends this game: keep it for
+   somebody to look at, but under a name that no other game looks for; it has
+   to be closed */
+void
+set_bonesfile_aside(void)
+{
+    char bakname[FQN_MAX_FILENAME + (int) sizeof BAKFILE_SUFFIX];
+    const char *fq_bones = fqname(gb.bones, BONESPREFIX, 0);
+
+    if (!replace_file(fq_bones,
+                      beside_name(bakname, sizeof bakname, fq_bones,
+                                  BAKFILE_SUFFIX)))
+        (void) unlink(fq_bones);
 }
 
 NHFILE *
@@ -2125,6 +2180,20 @@ find_savefile(const char *fq_save)
 #endif
 }
 
+/* is a save file longer than what validate() and get_plname_from_file() read
+   from it? A power cut can leave an empty one */
+staticfn boolean
+has_save_header(NHFILE *nhfp)
+{
+    long size = (long) lseek(nhfp->fd, (off_t) 0, SEEK_END);
+
+    rewind_nhfile(nhfp);
+    /* the format, the count of the critical sizes and those */
+    return (boolean) (size > (long) (2 + get_critical_size_count()
+                                     + (int) sizeof (struct version_info)
+                                     + (int) sizeof (int) + PL_NSIZ_PLUS));
+}
+
 /* try to open up a save file and prepare to restore it */
 NHFILE *
 restore_saved_game(void)
@@ -2159,6 +2228,8 @@ restore_saved_game(void)
         error("%s", "Your saved game is still there.");
     }
     if (nhfp) {
+        if (!has_save_header(nhfp))
+            damaged_save(nhfp); /* doesn't return */
         if ((sfstatus = validate(nhfp, fq_save, FALSE, 0)) != SF_UPTODATE) {
             close_nhfile(nhfp);
             nhfp = problematic_savefile(sfstatus, fq_save);
@@ -2267,9 +2338,10 @@ plname_from_file(
 
     nh_uncompress(targetfile);
     if ((nhfp = open_savefile()) != 0) {
-        if ((sfstatus = validate(nhfp, filename,
-                                without_wait_synch_per_file,
-                                additional_utd_flags)) == SF_UPTODATE) {
+        if (has_save_header(nhfp)
+            && (sfstatus = validate(nhfp, filename,
+                                    without_wait_synch_per_file,
+                                    additional_utd_flags)) == SF_UPTODATE) {
             int plnres = 0;
 
             /* room for "name+role+race+gend+algn X" where the space before

@@ -667,20 +667,31 @@ place_wsegs(struct monst *worm, struct monst *oldworm)
 {
     struct wseg *curr = wtails[worm->wormno], *prev = (struct wseg *) 0;
 
+    if (!curr) {
+        /* from a damaged file, or from one that was written after a level
+           could be read in part only; every worm has a head segment */
+        impossible("placing worm %d without segments", (int) worm->wormno);
+        curr = newseg();
+        curr->nseg = (struct wseg *) 0;
+        wtails[worm->wormno] = wheads[worm->wormno] = curr;
+    }
     while (curr != wheads[worm->wormno]) {
         coordxy x = curr->wx, y = curr->wy;
         struct monst *mtmp = m_at(x, y);
 
         if (oldworm && mtmp == oldworm) {
             remove_monster(x, y);
-        } else if (mtmp) {
-            /* some other monster is where this segment belongs; the
-               worm loses the segment instead of being placed over it
-               (a segment kept with no position would be put at <0,0>
-               by the next placement) */
+        } else if (mtmp || !x) {
+            /* some other monster is where this segment belongs, or it
+               comes from a file and has no position; the worm loses the
+               segment instead of being placed over that monster or at
+               <0,y> */
             struct wseg *nxt = curr->nseg;
 
-            impossible("placing worm seg <%d,%d> over another mon", x, y);
+            if (mtmp)
+                impossible("placing worm seg <%d,%d> over another mon", x, y);
+            else
+                impossible("placing worm seg without a position");
             if (prev)
                 prev->nseg = nxt;
             else

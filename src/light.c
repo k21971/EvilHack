@@ -463,6 +463,8 @@ ls_orphaned(light_source *ls)
 {
     if (!ls->id.a_monst)
         return FALSE; /* no id at all; the callers report that themselves */
+    if (ls->flags & LSF_NEEDS_FIXUP)
+        return FALSE; /* an id and not a pointer yet */
 
     if (ls->type == LS_OBJECT) {
         struct obj *otmp = ls->id.a_obj;
@@ -521,10 +523,12 @@ save_light_sources(NHFILE *nhfp, int range)
             } else
                 switch (curr->type) {
                 case LS_OBJECT:
-                    is_global = !obj_is_local(curr->id.a_obj);
+                    is_global = !(curr->flags & LSF_NEEDS_FIXUP)
+                                && !obj_is_local(curr->id.a_obj);
                     break;
                 case LS_MONSTER:
-                    is_global = !mon_is_local(curr->id.a_monst);
+                    is_global = !(curr->flags & LSF_NEEDS_FIXUP)
+                                && !mon_is_local(curr->id.a_monst);
                     break;
                 default:
                     is_global = 0;
@@ -566,6 +570,11 @@ restore_light_sources(NHFILE *nhfp)
     while (count-- > 0) {
         ls = (light_source *) alloc(sizeof(light_source));
         Sfi_ls_t(nhfp, ls, "lightsource");
+        /* indexes the table of circles */
+        if (ls->range < 0 || ls->range > MAX_RADIUS)
+            panic("restore_light_sources: bad range (%d)", (int) ls->range);
+        /* written as an id, whatever the file says */
+        ls->flags |= LSF_NEEDS_FIXUP;
         ls->next = gl.light_base;
         gl.light_base = ls;
     }
@@ -688,10 +697,14 @@ maybe_write_ls(NHFILE *nhfp, int range, boolean write_it)
         }
         switch (ls->type) {
         case LS_OBJECT:
-            is_global = !obj_is_local(ls->id.a_obj);
+            /* still an id: a level is being read, see
+               relink_light_sources() */
+            is_global = !(ls->flags & LSF_NEEDS_FIXUP)
+                        && !obj_is_local(ls->id.a_obj);
             break;
         case LS_MONSTER:
-            is_global = !mon_is_local(ls->id.a_monst);
+            is_global = !(ls->flags & LSF_NEEDS_FIXUP)
+                        && !mon_is_local(ls->id.a_monst);
             break;
         default:
             is_global = 0;

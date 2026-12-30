@@ -1355,8 +1355,13 @@ restore_luadata(NHFILE *nhfp)
 #endif /* !SFCTOOL */
 
     Sfi_unsigned(nhfp, &lua_data_len, "luadata-lua_data_len");
+    /* the terminator is always there; the upper bound is not a game limit,
+       it keeps a damaged length from asking for a huge buffer */
+    if (lua_data_len == 0 || lua_data_len > 1000000U)
+        panic("restore_luadata: bad length (%u)", lua_data_len);
     lua_data = (char *) alloc(lua_data_len);
     Sfi_char(nhfp, lua_data, "luadata", lua_data_len);
+    lua_data[lua_data_len - 1] = '\0';
 
 #ifndef SFCTOOL
     if (!gl.luacore)

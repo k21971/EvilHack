@@ -296,6 +296,7 @@ extern void sanitize_name(char *) NONNULLARG1;
 extern void drop_upon_death(struct monst *, struct obj *, coordxy, coordxy);
 extern boolean can_make_bones(void);
 extern void savebones(int, time_t, struct obj *);
+extern void give_up_bones(void);
 extern int getbones(void);
 extern boolean bones_include_name(const char *) NONNULLARG1;
 extern void fix_ghostly_obj(struct obj *) NONNULLARG1;
@@ -1240,7 +1241,9 @@ extern NHFILE *open_levelfile(int, char *);
 extern void delete_levelfile(int);
 extern void clearlocks(void);
 extern NHFILE *create_bonesfile(d_level *, char **, char *) NONNULLARG12;
-extern void commit_bonesfile(d_level *) NONNULLARG1;
+extern boolean commit_bonesfile(NHFILE *, d_level *) NONNULLARG12;
+extern boolean bones_complete(NHFILE *) NONNULLARG1;
+extern void set_bonesfile_aside(void);
 extern NHFILE *open_bonesfile(d_level *, char **) NONNULLPTRS;
 extern int delete_bonesfile(d_level *) NONNULLARG1;
 extern void compress_bonesfile(void);
@@ -3186,6 +3189,7 @@ extern void panictrace_setsignals(boolean);
 /* ### restore.c ### */
 
 extern void inven_inuse(boolean);
+extern void damaged_save(NHFILE *);
 extern int dorecover(NHFILE *) NONNULLARG1;
 extern void restcemetery(NHFILE *, struct cemetery **) NONNULLARG12;
 extern void trickery(char *) NO_NNARGS;

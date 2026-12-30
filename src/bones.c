@@ -17,6 +17,8 @@ staticfn struct monst *find_owner_on_level(struct obj *);
 staticfn void remove_mon_from_bones(struct monst *) NONNULLARG1;
 staticfn void set_ghostly_objlist(struct obj *objchain);
 
+static NHFILE *bones_nhfp = (NHFILE *) 0; /* while getbones() is reading */
+
 staticfn boolean
 no_bones_level(d_level *lev)
 {
@@ -950,9 +952,29 @@ savebones(int how, time_t when, struct obj *corpse)
     savefruitchn(nhfp);
     update_mlstmv(); /* update monsters for eventual restoration */
     savelev(nhfp, ledger_no(&u.uz));
-    close_nhfile(nhfp);
-    commit_bonesfile(&u.uz);
+    if (!commit_bonesfile(nhfp, &u.uz)) {
+        /* as silent as above; the rest of the end of the game, the score
+           and the log entries included, is still to come */
+        Sprintf(whynot, "Cannot write bones: %.80s.", why_not_written());
+        if (wizard)
+            pline1(whynot);
+        paniclog("savebones", whynot);
+        return;
+    }
     compress_bonesfile();
+}
+
+/* the game is about to end because of what getbones() has read: neither the
+   next one nor this one, when it is recovered, must come upon that file
+   again */
+void
+give_up_bones(void)
+{
+    if (bones_nhfp) {
+        close_nhfile(bones_nhfp);
+        bones_nhfp = (NHFILE *) 0;
+        set_bonesfile_aside();
+    }
 }
 
 #endif /* !SFCTOOL */
@@ -990,17 +1012,22 @@ getbones(void)
         return 0;
     }
 
+    /* until getlev() has started, a file that is no good can still be
+       discarded; the player had nothing to do with what is wrong with it */
     program_state.reading_bonesfile = 1;
-    if (validate(nhfp, gb.bones, FALSE, 0) != SF_UPTODATE) {
-        if (!wizard)
-            pline("Discarding unusable bones; no need to panic...");
+    bones_nhfp = nhfp;
+    if (!bones_complete(nhfp)) {
+        if (wizard)
+            pline("Bones file \"%s\" is incomplete.", gb.bones);
         ok = FALSE;
-        program_state.reading_bonesfile = 0;
+    } else if (validate(nhfp, gb.bones, FALSE, 0) != SF_UPTODATE) {
+        ok = FALSE;
     } else {
         ok = TRUE;
         if (wizard) {
             if (y_n("Get bones?") == 'n') {
                 close_nhfile(nhfp);
+                bones_nhfp = (NHFILE *) 0;
                 compress_bonesfile();
                 program_state.reading_bonesfile = 0;
                 return 0;
@@ -1009,29 +1036,22 @@ getbones(void)
         Sfi_char(nhfp, &ancestor_nhuuid[0], "ancestor-nhuuid",
                  sizeof ancestor_nhuuid);
         Sfi_char(nhfp, &c, "bones_count", 1); /* length incl. '\0' */
-            if ((unsigned) c <= sizeof oldbonesid) {
-                Sfi_char(nhfp, oldbonesid, "bonesid", (int) c);
-            } else {
-                if (wizard)
-                    debugpline2("Abandoning bones , %u > %u.",
-                                (unsigned) c, (unsigned) sizeof oldbonesid);
-                close_nhfile(nhfp);
-                compress_bonesfile();
-                /* ToDo: maybe unlink these problematic bones? */
-                program_state.reading_bonesfile = 0;
-                return 0;
-            }
+        if ((unsigned) c <= sizeof oldbonesid) {
+            Sfi_char(nhfp, oldbonesid, "bonesid", (int) c);
+            oldbonesid[sizeof oldbonesid - 1] = '\0';
+        } else {
+            /* oldbonesid[] stays empty, which is no level's id */
+            if (wizard)
+                debugpline2("Abandoning bones , %u > %u.",
+                            (unsigned) c, (unsigned) sizeof oldbonesid);
+        }
         if (strcmp(bonesid, oldbonesid) != 0) {
-            char errbuf[BUFSZ];
-
-            Sprintf(errbuf, "This is bones level '%s', not '%s'!",
-                    oldbonesid, bonesid);
-            if (wizard) {
-                pline1(errbuf);
-                ok = FALSE; /* won't die of trickery */
-            }
-            program_state.reading_bonesfile = 0;
-            trickery(errbuf);
+            /* somebody has renamed it; that is no reason to end the game of
+               a hero who comes by, as vanilla's trickery() does */
+            if (wizard)
+                pline("This is bones level '%s', not '%s'!",
+                      oldbonesid, bonesid);
+            ok = FALSE;
         } else {
             struct monst *mtmp;
 
@@ -1065,14 +1085,18 @@ getbones(void)
             fix_shop_damage();
         }
     }
+    if (!ok && !wizard)
+        pline("Discarding unusable bones; no need to panic...");
     close_nhfile(nhfp);
+    bones_nhfp = (NHFILE *) 0;
     program_state.reading_bonesfile = 0;
     sanitize_engravings();
-    u.uroleplay.numbones++;
 
     if (wizard) {
         if (y_n("Unlink bones?") == 'n') {
             compress_bonesfile();
+            if (ok)
+                u.uroleplay.numbones++;
             return ok;
         }
     }
@@ -1086,6 +1110,8 @@ getbones(void)
         /* pline("Cannot unlink bones."); */
         return 0;
     }
+    if (ok)
+        u.uroleplay.numbones++;
     return ok;
 }
 

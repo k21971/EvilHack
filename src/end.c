@@ -631,6 +631,14 @@ panic VA_DECL(const char *, str)
         NH_abort(NULL); /* avoid loops - this should never happen*/
 
     gb.bot_disabled = TRUE;
+    /* log the reason first: what is done about it below may crash or run
+       into another panic, and then it would never be known */
+    (void) vsnprintf(buf, sizeof buf, str, VA_ARGS);
+    paniclog("panic", buf);
+    /* while a save file is being read this asks what to do with it, and
+       doesn't come back */
+    damaged_save((NHFILE *) 0);
+
     if (iflags.window_inited) {
         raw_print("\r\nOops...");
         wait_synch(); /* make sure all pending output gets flushed */
@@ -672,16 +680,33 @@ panic VA_DECL(const char *, str)
 #endif /* ?NOTIFY_NETHACK_BUGS */
 #endif /* !MICRO */
 
-    /* log the reason first: the save below may crash or run into another
-       panic, and then it would never be known */
-    (void) vsnprintf(buf, sizeof buf, str, VA_ARGS);
-    paniclog("panic", buf);
+    if (program_state.reading_bonesfile)
+        give_up_bones();
 
 #ifndef MICRO
     /* XXX can we move this above the prints?  Then we'd be able to
      * suppress "it may be possible to rebuild" based on dosave0()
      * or say it's NOT possible to rebuild. */
-    if (program_state.something_worth_saving && !iflags.debug_fuzzer) {
+    if (program_state.something_worth_saving && !iflags.debug_fuzzer
+        && program_state.reading_bonesfile
+        && (program_state.have_checkpoint || program_state.save_kept)) {
+        /* the hero is between two levels: only part of the new one is
+           there, and the pets on their way to it would be lost; what has
+           been written before that is whole. Not so when it is one of this
+           game's own level files that can't be read: a checkpoint has that
+           file as well, and the save below does without it */
+        program_state.preserve_locks = 1;
+#ifdef WHEREIS_FILE
+        delete_whereis();
+#endif
+        raw_print(program_state.have_checkpoint
+                  ? "Your game can be recovered as it was at the last"
+                    " checkpoint."
+                  : "Your saved game is still there.");
+        if (program_state.have_checkpoint && sysopt.recover)
+            raw_printf("%s", sysopt.recover);
+    } else if (program_state.something_worth_saving
+               && !iflags.debug_fuzzer) {
         set_error_savefile();
         if (dosave0()) {
             /* os/win port specific recover instructions */
@@ -2390,6 +2415,7 @@ restore_killers(NHFILE *nhfp)
 
     for (kptr = &svk.killer; kptr != (struct kinfo *) 0; kptr = kptr->next) {
         Sfi_kinfo(nhfp, kptr, "kinfo");
+        kptr->name[sizeof kptr->name - 1] = '\0';
         if (kptr->next) {
             /* 'next' from the file only means that another record
                follows; a damaged chain would allocate without end */

@@ -849,7 +849,7 @@ void
 rest_regions(NHFILE *nhfp)
 {
     NhRegion *r;
-    int i, j;
+    int i, j, count = 0;
     unsigned n = 0;
     long tmstamp = 0L;
     char *msg_buf;
@@ -861,28 +861,28 @@ rest_regions(NHFILE *nhfp)
         tmstamp = 0;
     else
         tmstamp = (svm.moves - tmstamp);
-    Sfi_int(nhfp, &svn.n_regions, "region-region_count");
-    if (svn.n_regions < 0 || svn.n_regions > MAX_REGIONS) {
-        i = svn.n_regions;
-        svn.n_regions = 0; /* there is no list to walk */
-        panic("rest_regions: bad region count (%d)", i);
-    }
-    gm.max_regions = svn.n_regions;
-    if (svn.n_regions > 0)
-        gr.regions = (NhRegion **) alloc(svn.n_regions * sizeof (NhRegion *));
-    for (i = 0; i < svn.n_regions; i++) {
+    Sfi_int(nhfp, &count, "region-region_count");
+    if (count < 0 || count > MAX_REGIONS)
+        panic("rest_regions: bad region count (%d)", count);
+    gm.max_regions = count;
+    if (count > 0)
+        gr.regions = (NhRegion **) alloc(count * sizeof (NhRegion *));
+    /* a region counts when it has been read in full: if there is a panic
+       before that, nothing walks the unfinished part of the list */
+    for (i = 0; i < count; i++) {
         r = gr.regions[i] = (NhRegion *) alloc(sizeof (NhRegion));
         (void) memset((genericptr_t) r, 0, sizeof (NhRegion));
         Sfi_nhrect(nhfp, &r->bounding_box, "region-bounding box");
         Sfi_short(nhfp, &r->nrects, "region-nrects");
-        /* before each panic below, the list is cut back to the
-           regions already read in full, so that nothing walks the
-           unfinished part */
-        if (r->nrects < 0 || r->nrects > MAX_REGION_RECTS) {
-            j = r->nrects;
-            svn.n_regions = i;
-            panic("rest_regions: bad rectangle count (%d)", j);
-        }
+        /* a region may cross the level's borders, and what walks its
+           bounding box tests each spot; this keeps that walk short */
+        if (r->bounding_box.lx < -COLNO || r->bounding_box.hx > 2 * COLNO
+            || r->bounding_box.ly < -COLNO || r->bounding_box.hy > 2 * COLNO)
+            panic("rest_regions: bad position (%d,%d)-(%d,%d)",
+                  r->bounding_box.lx, r->bounding_box.ly,
+                  r->bounding_box.hx, r->bounding_box.hy);
+        if (r->nrects < 0 || r->nrects > MAX_REGION_RECTS)
+            panic("rest_regions: bad rectangle count (%d)", (int) r->nrects);
         if (r->nrects > 0)
             r->rects = (NhRect *) alloc(r->nrects * sizeof (NhRect));
         else
@@ -894,10 +894,8 @@ rest_regions(NHFILE *nhfp)
         Sfi_boolean(nhfp, &r->attach_2_u, "region-attach_2_u");
         Sfi_unsigned(nhfp, &r->attach_2_m, "region-attach_2_m");
         Sfi_unsigned(nhfp, &n, "region-enter_msg_length");
-        if (n > MAX_REGION_MSGLEN) {
-            svn.n_regions = i;
+        if (n > MAX_REGION_MSGLEN)
             panic("rest_regions: bad enter_msg length (%u)", n);
-        }
         if (n > 0) {
             msg_buf = (char *) alloc(n + 1);
             Sfi_char(nhfp, msg_buf, "region-enter_msg", n);
@@ -908,10 +906,8 @@ rest_regions(NHFILE *nhfp)
         r->enter_msg = (const char *) msg_buf;
 
         Sfi_unsigned(nhfp, &n, "region-leave_msg_length");
-        if (n > MAX_REGION_MSGLEN) {
-            svn.n_regions = i;
+        if (n > MAX_REGION_MSGLEN)
             panic("rest_regions: bad leave_msg length (%u)", n);
-        }
         if (n > 0) {
             msg_buf = (char *) alloc(n + 1);
             Sfi_char(nhfp, msg_buf, "region-leave_msg", n);
@@ -949,12 +945,8 @@ rest_regions(NHFILE *nhfp)
            is dropped across reload */
         r->creator_mid = 0;
         Sfi_short(nhfp, &r->n_monst, "region-monster_count");
-        if (r->n_monst < 0 || r->n_monst > MAX_REGION_MONST) {
-            j = r->n_monst;
-            r->n_monst = 0;
-            svn.n_regions = i;
-            panic("rest_regions: bad monster count (%d)", j);
-        }
+        if (r->n_monst < 0 || r->n_monst > MAX_REGION_MONST)
+            panic("rest_regions: bad monster count (%d)", (int) r->n_monst);
         if (r->n_monst > 0)
             r->monsters = (unsigned *) alloc(r->n_monst * sizeof (unsigned));
         else
@@ -966,6 +958,7 @@ rest_regions(NHFILE *nhfp)
         Sfi_boolean(nhfp, &r->visible, "region-visible");
         Sfi_int(nhfp, &r->glyph, "region-glyph");
         Sfi_any(nhfp, &r->arg, "region-arg");
+        svn.n_regions = i + 1;
     }
 #ifndef SFCTOOL
     /* remove expired regions, do not trigger the expire_f callback (yet!);
@@ -1156,7 +1149,7 @@ expire_gas_cloud(genericptr_t p1, genericptr_t p2 UNUSED)
     for (pass = 1; pass <= (Blind ? 1 : 2); ++pass) {
         for (x = reg->bounding_box.lx; x <= reg->bounding_box.hx; x++) {
             for (y = reg->bounding_box.ly; y <= reg->bounding_box.hy; y++) {
-                if (inside_region(reg, x, y)) {
+                if (isok(x, y) && inside_region(reg, x, y)) {
                     if (pass == 1) {
                         if (!does_block(x, y, &levl[x][y]))
                             unblock_point(x, y);

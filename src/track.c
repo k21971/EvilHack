@@ -97,8 +97,10 @@ rest_track(NHFILE *nhfp)
     Sfi_int(nhfp, &utcnt, "track-utcnt");
     Sfi_int(nhfp, &utpnt, "track-utpnt");
 
-    if (utcnt > UTSZ || utpnt > UTSZ)
+    if (utcnt < 0 || utcnt > UTSZ || utpnt < 0 || utpnt > UTSZ) {
+        utcnt = utpnt = 0;
         panic("rest_track: impossible pt counts");
+    }
     for (i = 0; i < utcnt; i++) {
         Sfi_nhcoord(nhfp, &utrack[i], "utrack");
     }

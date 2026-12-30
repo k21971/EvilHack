@@ -417,12 +417,26 @@ restnames(NHFILE *nhfp)
 
     for (i = 0; i < (MAXOCLASSES + 2); ++i) {
         Sfi_int(nhfp, &svb.bases[i], "names-bases");
+        /* these and the ones below are used as indices without another
+           look; see init_objects() about the order */
+        if (svb.bases[i] < (i ? svb.bases[i - 1] : 0)
+            || svb.bases[i] > NUM_OBJECTS)
+            panic("restnames: bad base %d of class %d", svb.bases[i], i);
     }
     for (i = 0; i < NUM_OBJECTS; ++i) {
         Sfi_short(nhfp, &svd.disco[i], "names-disco");
+        if (svd.disco[i] < 0 || svd.disco[i] >= NUM_OBJECTS)
+            panic("restnames: bad discovery %d", (int) svd.disco[i]);
     }
     for (i = 0; i < NUM_OBJECTS; ++i) {
         Sfi_objclass(nhfp, &objects[i], "names-objclass");
+        if (objects[i].oc_name_idx < 0
+            || objects[i].oc_name_idx >= NUM_OBJECTS
+            || objects[i].oc_descr_idx < 0
+            || objects[i].oc_descr_idx >= NUM_OBJECTS)
+            panic("restnames: bad name %d or description %d",
+                  (int) objects[i].oc_name_idx,
+                  (int) objects[i].oc_descr_idx);
     }
     for (i = 0; i < NUM_OBJECTS; i++) {
         if (objects[i].oc_uname) {
@@ -433,6 +447,8 @@ restnames(NHFILE *nhfp)
                 panic("restnames: bad oc_uname length (%u)", len);
             objects[i].oc_uname = (char *) alloc(len);
             Sfi_char(nhfp, objects[i].oc_uname, "names-oc_uname", (int) len);
+            if (objects[i].oc_uname[len - 1] != '\0')
+                panic("restnames: called name without an end");
         }
     }
 #ifndef SFCTOOL
