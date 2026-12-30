@@ -72,6 +72,7 @@ staticfn void dbterrainmesg(const char *, coordxy, coordxy) NONNULLARG1;
 staticfn void readobjnam_init(char *, struct _readobjnam_data *);
 staticfn int readobjnam_oilskin(struct _readobjnam_data *);
 staticfn int readobjnam_material(struct _readobjnam_data *);
+staticfn boolean readobjnam_of_in_name(const char *, const char *);
 staticfn int readobjnam_preparse(struct _readobjnam_data *);
 staticfn void readobjnam_parse_charges(struct _readobjnam_data *);
 staticfn size_t readobjnam_room(struct _readobjnam_data *);
@@ -5240,6 +5241,53 @@ readobjnam_material(struct _readobjnam_data *d)
     return 0;
 }
 
+/* does the " of " at 'of' belong to an object's own name ("rings of
+   warning", "shield of shock resistance", "cone of cold") rather than
+   introduce an object property?  'bp' is the start of the wish; the name
+   ends at the next " of " or " and ", where a property may still follow */
+staticfn boolean
+readobjnam_of_in_name(const char *bp, const char *of)
+{
+    char buf[BUFSZ], *p, *sng;
+    const char *zn, *wordend = of;
+    boolean res;
+    int i;
+
+    /* what follows "ring of", "amulet of" or "potion of", or the plural
+       of one, names a specific item type, known or not */
+    if (wordend > bp && lowc(wordend[-1]) == 's')
+        --wordend;
+    if ((wordend - bp >= 6 && (!strncmpi(wordend - 6, "amulet", 6)
+                               || !strncmpi(wordend - 6, "potion", 6)))
+        || (wordend - bp >= 4 && !strncmpi(wordend - 4, "ring", 4)))
+        return TRUE;
+
+    copynchars(buf, bp, (int) sizeof buf - 1);
+    /* a property found earlier has ended the wish ahead of 'of' */
+    if ((int) strlen(buf) <= (int) (of - bp))
+        return FALSE;
+    if ((p = strstri(buf + (of - bp) + 4, " of ")) != 0)
+        *p = '\0';
+    if ((p = strstri(buf + (of - bp) + 4, " and ")) != 0)
+        *p = '\0';
+
+    /* exact names only; wishymatch() would take "gloves of fumbling",
+       which are gloves with a property, for the gauntlets */
+    sng = makesingular(buf);
+    /* "cone of cold spellbook", for "spellbook of cone of cold" */
+    if ((p = strstri(sng, " spell")) != 0
+        && fuzzymatch(p, "spellbook", " -", TRUE))
+        *p = '\0';
+    res = (alt_spelling_otyp(sng) != STRANGE_OBJECT);
+    for (i = MAXOCLASSES; i < NUM_OBJECTS && !res; i++)
+        res = (((zn = OBJ_NAME(objects[i])) != 0
+                && fuzzymatch(sng, zn, " -", TRUE))
+               || ((zn = OBJ_DESCR(objects[i])) != 0
+                   && fuzzymatch(sng, zn, " -", TRUE)));
+    releaseobuf(sng);
+    return res;
+}
+
 staticfn void
 readobjnam_parse_charges(struct _readobjnam_data *d)
 {
@@ -5508,14 +5556,8 @@ readobjnam_postparse1(struct _readobjnam_data *d)
                 while (pp != 0) {
                     tmpp = strstri(pp, " of ");
                     if (tmpp) {
-                        /* "amulet of", "potion of", and "ring of" name
-                           specific item types, not properties */
-                        if ((tmpp - 6 >= d->bp
-                             && !strncmpi(tmpp - 6, "amulet", 6))
-                            || (tmpp - 6 >= d->bp
-                                && !strncmpi(tmpp - 6, "potion", 6))
-                            || (tmpp - 4 >= d->bp
-                                && !strncmpi(tmpp - 4, "ring", 4))) {
+                        /* part of the item's own name, not a property */
+                        if (readobjnam_of_in_name(d->bp, tmpp)) {
                             pp = tmpp + 4;
                             continue;
                         }
@@ -5614,6 +5656,9 @@ readobjnam_postparse1(struct _readobjnam_data *d)
         && strncmpi(d->bp, "ninja-to", 8)     /* not the "ninja" rank */
         && strncmpi(d->bp, "vampire blood", 13) /* not the "vampire" */
         && strncmpi(d->bp, "magenta", 7)      /* not the "mage" rank */
+        /* "orb of fire spellbook", not the monster of that name */
+        && strncmpi(d->bp, "orb of fire spell", 17)
+        && strncmpi(d->bp, "orb of frost spell", 18)
         /* nor the leading word of an object alias that happens to name a
            monster, such as "drow dagger" or "drow daggers" */
         && alt_spelling_otyp(d->bp) == STRANGE_OBJECT

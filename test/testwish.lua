@@ -90,6 +90,17 @@ local wishtest_objects = {
    ["20 drow arrows"] = { otyp_name = "dark elven arrow", oclass = ")", quan = 20 },
    ["dark elven hand crossbow of searching"] = { otyp_name = "dark elven hand crossbow", oclass = ")" },
    ["mummified hand of fumbling"] = { otyp_name = "mummified hand", oclass = "[" },
+   -- an item's own name, not a property
+   ["shield of shock resistance"] = { otyp_name = "shield of shock resistance", oclass = "[" },
+   ["shield of drain resistance and fire"] = { otyp_name = "shield of drain resistance", oclass = "[" },
+   ["2 rings of warning"] = { otyp_name = "warning", oclass = "=" },
+   ["rings of fire resistance"] = { otyp_name = "fire resistance", oclass = "=" },
+   ["2 amulets of ESP"] = { otyp_name = "amulet of ESP", oclass = "\"" },
+   ["helm of ESP"] = { otyp_name = "helm of telepathy", oclass = "[" },
+   ["cone of cold"] = { otyp_name = "cone of cold", oclass = "+" },
+   ["orb of fire spellbook"] = { otyp_name = "orb of fire", oclass = "+" },
+   -- a property, not the gauntlets of that name
+   ["gloves of fumbling"] = { otyp_name = "gloves", oclass = "[" },
 };
 
 for str, tbl in pairs(wishtest_objects) do
