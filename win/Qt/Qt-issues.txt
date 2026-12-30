@@ -43,10 +43,11 @@ ESC and maybe also initiate quitting.
 Map column #0, which the core reserves for its own purposes and isn't
 intended to be displayed, is displayed (as blank terrain).
 
-5.0 status conditions haven't been implemented.
+Of the 5.0 status conditions only Grab and InLava are implemented.
 
-3.6 status conditions (Stone, Slime, Strngl, Deaf, Lev, Fly, Ride)
-have been implemented but need icon artwork (one 40x40 tile for each).
+Some status conditions (Stone, Slime, Strngl, Deaf, Lev, Fly, Ride,
+Grab, InLava, and EvilHack's Wither, Slow, Phasing) have been implemented
+but need icon artwork (one 40x40 tile for each).
 
 Clicking on window close button pops up a confirmation dialog with
   [  Save and exit  ]  [__Quit_without_saving__]

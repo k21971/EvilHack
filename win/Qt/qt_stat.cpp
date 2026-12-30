@@ -21,7 +21,8 @@
 //        clock, Score:89), maybe blank
 //      varying number of icons (one or more, each paired with...)
 //      corresponding text (Alignment plus zero or more status conditions
-//        including Hunger if not "normal" and encumbrance if not "normal")
+//        including Hunger if not "normal" and encumbrance if not "normal";
+//        a condition whose cond_ option is off is left out)
 //      and version description (text only) right justified (when enabled)
 //
 // The hitpoint bar spans the width of the status window when enabled.
@@ -107,6 +108,16 @@ extern const char *const hu_stat[];  /* from eat.c */
 extern int qt_compact_mode;
 
 namespace nethack_qt_ {
+
+// has the player left this condition's cond_ option on?  the core only
+// tests the options for interfaces that it sends the conditions to;
+// updateStats() looks at the hero instead
+static bool
+cond_shown(enum blconditions c)
+{
+    return condtests[c].enabled ? true : false;
+}
+
 /* clang-format off */
 NetHackQtStatusWindow::NetHackQtStatusWindow() :
     /* first three rows:  hitpoint bar, title (plname the Rank), location */
@@ -143,12 +154,14 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     blank2(this, " "),   // used to prevent Conditions row from being empty
     hunger(this,""),
     encumber(this,""),
-    stoned(this,"Stone"),     // major conditions
+    grabbed(this,"Grab"),     // major conditions
+    stoned(this,"Stone"),
     slimed(this,"Slime"),
     strngld(this,"Strngl"),
     sick_fp(this,"FoodPois"),
     sick_il(this,"TermIll"),
     wither(this,"Wither"),
+    inlava(this,"InLava"),
     stunned(this,"Stun"),     // minor conditions
     confused(this,"Conf"),
     hallu(this,"Hallu"),
@@ -205,12 +218,14 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     p_encumber[3] = QPixmap(ext_enc_xpm);
     p_encumber[4] = QPixmap(ovr_enc_xpm);
 
+    p_grabbed = QPixmap(grab_xpm);
     p_stoned = QPixmap(stone_xpm);
     p_slimed = QPixmap(slime_xpm);
     p_strngld = QPixmap(strngl_xpm);
     p_sick_fp = QPixmap(sick_fp_xpm);
     p_sick_il = QPixmap(sick_il_xpm);
     p_wither = QPixmap(wither_xpm);
+    p_inlava = QPixmap(inlava_xpm);
     p_stunned = QPixmap(stunned_xpm);
     p_confused = QPixmap(confused_xpm);
     p_hallu = QPixmap(hallu_xpm);
@@ -236,12 +251,14 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     hunger.setIcon(p_hungry);
     encumber.setIcon(p_encumber[0]);
 
+    grabbed.setIcon(p_grabbed, "held by a sea monster");
     stoned.setIcon(p_stoned, "turning to stone");
     slimed.setIcon(p_slimed, "turning into slime");
     strngld.setIcon(p_strngld, "being strangled");
     sick_fp.setIcon(p_sick_fp, "severe food poisoning");
     sick_il.setIcon(p_sick_il, "terminal illness");
     wither.setIcon(p_wither, "withering away");
+    inlava.setIcon(p_inlava, "sinking into lava");
     stunned.setIcon(p_stunned, "stunned");
     confused.setIcon(p_confused, "confused");
     hallu.setIcon(p_hallu, "hallucinating");
@@ -378,6 +395,7 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
         vbox->addLayout(timebox);
     }
     QHBoxLayout *condbox = new QHBoxLayout(); // Conditions
+    condbox->setSpacing(4); // or labels would touch: "StoneWither"
     if (spreadout) {
         // when not condensed, include Alignment with Conditions to
         // spread things out and also so that their row is never empty
@@ -391,12 +409,14 @@ NetHackQtStatusWindow::NetHackQtStatusWindow() :
     }
     condbox->addWidget(&hunger);
     condbox->addWidget(&encumber);
+    condbox->addWidget(&grabbed);
     condbox->addWidget(&stoned);
     condbox->addWidget(&slimed);
     condbox->addWidget(&strngld);
     condbox->addWidget(&sick_fp);
     condbox->addWidget(&sick_il);
     condbox->addWidget(&wither);
+    condbox->addWidget(&inlava);
     condbox->addWidget(&stunned);
     condbox->addWidget(&confused);
     condbox->addWidget(&hallu);
@@ -466,12 +486,14 @@ NetHackQtStatusWindow::doUpdate()
     blank2.setFont(normal);
     hunger.setFont(normal);
     encumber.setFont(normal);
+    grabbed.setFont(normal);
     stoned.setFont(normal);
     slimed.setFont(normal);
     strngld.setFont(normal);
     sick_fp.setFont(normal);
     sick_il.setFont(normal);
     wither.setFont(normal);
+    inlava.setFont(normal);
     stunned.setFont(normal);
     confused.setFont(normal);
     hallu.setFont(normal);
@@ -648,12 +670,14 @@ NetHackQtStatusWindow::fadeHighlighting()
 
     hunger.dissipateHighlight();
     encumber.dissipateHighlight();
+    grabbed.dissipateHighlight();
     stoned.dissipateHighlight();
     slimed.dissipateHighlight();
     strngld.dissipateHighlight();
     sick_fp.dissipateHighlight();
     sick_il.dissipateHighlight();
     wither.dissipateHighlight();
+    inlava.dissipateHighlight();
     stunned.dissipateHighlight();
     confused.dissipateHighlight();
     hallu.dissipateHighlight();
@@ -905,26 +929,36 @@ NetHackQtStatusWindow::updateStats()
         ++k, encumber.show();
     }
 
-    if (Stoned)
+    // as in bot_via_windowport(): the hero is held by a sea monster and
+    // about to be drowned; a hero in sticky form does the holding
+    if (u.ustuck && !u.uswallow
+        && !(Upolyd && sticks(gy.youmonst.data))
+        && u.ustuck->data->mlet == S_EEL && cond_shown(bl_grab))
+        ++k, grabbed.show();
+    else
+        grabbed.hide();
+    if (Stoned && cond_shown(bl_stone))
         ++k, stoned.show();
     else
         stoned.hide();
-    if (Slimed)
+    if (Slimed && cond_shown(bl_slime))
         ++k, slimed.show();
     else
         slimed.hide();
-    if (Strangled)
+    if (Strangled && cond_shown(bl_strngl))
         ++k, strngld.show();
     else
         strngld.hide();
     if (Sick) {
         /* FoodPois or TermIll or both */
-        if (u.usick_type & SICK_VOMITABLE) { /* food poisoning */
+        if ((u.usick_type & SICK_VOMITABLE) /* food poisoning */
+            && cond_shown(bl_foodpois)) {
             ++k, sick_fp.show();
         } else {
             sick_fp.hide();
         }
-        if (u.usick_type & (SICK_NONVOMITABLE | SICK_ZOMBIE)) { /* TermIll */
+        if ((u.usick_type & (SICK_NONVOMITABLE | SICK_ZOMBIE)) /* TermIll */
+            && cond_shown(bl_termill)) {
             ++k, sick_il.show();
         } else {
             sick_il.hide();
@@ -933,49 +967,53 @@ NetHackQtStatusWindow::updateStats()
         sick_fp.hide();
         sick_il.hide();
     }
-    if (Withering)
+    if (Withering && cond_shown(bl_wither))
         ++k, wither.show();
     else
         wither.hide();
-    if (Stunned)
+    if (u.utrap && u.utraptype == TT_LAVA && cond_shown(bl_inlava))
+        ++k, inlava.show();
+    else
+        inlava.hide();
+    if (Stunned && cond_shown(bl_stun))
         ++k, stunned.show();
     else
         stunned.hide();
-    if (Confusion)
+    if (Confusion && cond_shown(bl_conf))
         ++k, confused.show();
     else
         confused.hide();
-    if (Hallucination)
+    if (Hallucination && cond_shown(bl_hallu))
         ++k, hallu.show();
     else
         hallu.hide();
-    if (Blind)
+    if (Blind && cond_shown(bl_blind))
         ++k, blind.show();
     else
         blind.hide();
-    if (Deaf)
+    if (Deaf && cond_shown(bl_deaf))
         ++k, deaf.show();
     else
         deaf.hide();
 
     // flying is blocked when levitating, so Lev and Fly are mutually exclusive
-    if (Levitation)
+    if (Levitation && cond_shown(bl_lev))
         ++k, lev.show();
     else
         lev.hide();
-    if (Flying)
+    if (Flying && cond_shown(bl_fly))
         ++k, fly.show();
     else
         fly.hide();
-    if (u.usteed)
+    if (u.usteed && cond_shown(bl_ride))
         ++k, ride.show();
     else
         ride.hide();
-    if (Slow)
+    if (Slow && cond_shown(bl_slow))
         ++k, slow.show();
     else
         slow.hide();
-    if (Passes_walls)
+    if (Passes_walls && cond_shown(bl_phasing))
         ++k, phasing.show();
     else
         phasing.hide();
@@ -1203,12 +1241,14 @@ NetHackQtStatusWindow::updateStats()
         hunger.setCompareMode(SmallerIsBetter);
         encumber.highlightWhenChanging();
         encumber.setCompareMode(SmallerIsBetter);
+        grabbed.highlightWhenChanging();
         stoned.highlightWhenChanging();
         slimed.highlightWhenChanging();
         strngld.highlightWhenChanging();
         sick_fp.highlightWhenChanging();
         sick_il.highlightWhenChanging();
         wither.highlightWhenChanging();
+        inlava.highlightWhenChanging();
         stunned.highlightWhenChanging();
         confused.highlightWhenChanging();
         hallu.highlightWhenChanging();

@@ -53,12 +53,14 @@ private:
     QPixmap p_hungry;
     QPixmap p_encumber[5];
 
+    QPixmap p_grabbed;
     QPixmap p_stoned;
     QPixmap p_slimed;
     QPixmap p_strngld;
     QPixmap p_sick_fp;
     QPixmap p_sick_il;
     QPixmap p_wither;
+    QPixmap p_inlava;
     QPixmap p_stunned;
     QPixmap p_confused;
     QPixmap p_hallu;
@@ -134,12 +136,14 @@ private:
     NetHackQtLabelledIcon hunger;   // blank if 'normal'
     NetHackQtLabelledIcon encumber; // blank if 'unencumbered' ('normal')
     /* zero or more status conditions; in major, minor, 'other' order */
+    NetHackQtLabelledIcon grabbed;
     NetHackQtLabelledIcon stoned;
     NetHackQtLabelledIcon slimed;
     NetHackQtLabelledIcon strngld;
     NetHackQtLabelledIcon sick_fp;
     NetHackQtLabelledIcon sick_il;
     NetHackQtLabelledIcon wither;
+    NetHackQtLabelledIcon inlava;
     NetHackQtLabelledIcon stunned;
     NetHackQtLabelledIcon confused;
     NetHackQtLabelledIcon hallu;

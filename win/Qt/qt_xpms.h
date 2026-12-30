@@ -675,6 +675,55 @@ static const char *lev_xpm[] = { // placeholder for Levitating condition
 "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
 };
 /* XPM */
+static const char *grab_xpm[] = { // placeholder for Grab condition
+/* width height ncolors chars_per_pixel */
+"40 40 2 1",
+/* colors */
+"X c None",
+"o c #4080c0",
+/* pixels */
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XoooooooXXXooooooooooooooooooooooooooooX",
+"XooooooXoooXoooooooooooooooooooooooooooX",
+"XooooooXoooooooooooooooooooooooooooooooX",
+"XooooooXooXXoooooooooooooooooooooooooooX",
+"XooooooXoooXoooooooooooooooooooooooooooX",
+"XooooooXoooXoooooooooooooooooooooooooooX",
+"XoooooooXXXoooXXXXoooooooooooooooooooooX",
+"XoooooooooooooXoooXooooooooooooooooooooX",
+"XoooooooooooooXoooXooooooooooooooooooooX",
+"XoooooooooooooXXXXoooooooooooooooooooooX",
+"XoooooooooooooXoXooooooooooooooooooooooX",
+"XoooooooooooooXooXoooooooooooooooooooooX",
+"XoooooooooooooXoooXoooXXXooooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXXXXXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXooXXXXoooooooX",
+"XoooooooooooooooooooooooooooXoooXooooooX",
+"XoooooooooooooooooooooooooooXoooXooooooX",
+"XoooooooooooooooooooooooooooXXXXoooooooX",
+"XoooooooooooooooooooooooooooXoooXooooooX",
+"XoooooooooooooooooooooooooooXoooXooooooX",
+"XoooooooooooooooooooooooooooXXXXoooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+};
+/* XPM */
 static const char *hallu_xpm[] = {
 /* width height ncolors chars_per_pixel */
 "40 40 30 1",
@@ -872,6 +921,55 @@ static const char *hvy_enc_xpm[] = {
 "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
 "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
 "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+};
+/* XPM */
+static const char *inlava_xpm[] = { // placeholder for InLava condition
+/* width height ncolors chars_per_pixel */
+"40 40 2 1",
+/* colors */
+"X c None",
+"o c #e07040",
+/* pixels */
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooXoooooooooooooooooooooooooooooooX",
+"XooooooXoooooooooooooooooooooooooooooooX",
+"XooooooXoooooooooooooooooooooooooooooooX",
+"XooooooXoooooooooooooooooooooooooooooooX",
+"XooooooXoooooooooooooooooooooooooooooooX",
+"XooooooXoooooooooooooooooooooooooooooooX",
+"XooooooXXXXXoooXXXoooooooooooooooooooooX",
+"XoooooooooooooXoooXooooooooooooooooooooX",
+"XoooooooooooooXoooXooooooooooooooooooooX",
+"XoooooooooooooXXXXXooooooooooooooooooooX",
+"XoooooooooooooXoooXooooooooooooooooooooX",
+"XoooooooooooooXoooXooooooooooooooooooooX",
+"XoooooooooooooXoooXooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XooooooooooooooooooooXoooXoooooooooooooX",
+"XoooooooooooooooooooooXoXooooooooooooooX",
+"XooooooooooooooooooooooXoooooXXXoooooooX",
+"XoooooooooooooooooooooooooooXoooXooooooX",
+"XoooooooooooooooooooooooooooXoooXooooooX",
+"XoooooooooooooooooooooooooooXXXXXooooooX",
+"XoooooooooooooooooooooooooooXoooXooooooX",
+"XoooooooooooooooooooooooooooXoooXooooooX",
+"XoooooooooooooooooooooooooooXoooXooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XooooooooooooooooooooooooooooooooooooooX",
+"XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
 };
 /* XPM */
 static const char *int_xpm[] = {
