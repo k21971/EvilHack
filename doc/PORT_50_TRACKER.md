@@ -13,24 +13,31 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 
 ## Dashboard
 
-- Current phase: PHASE 4 (display and UI) since session 424; the 256
-  colors, Unicode and the tty and curses ports are done. PHASE 2
+- Current phase: PHASE 5 (bugfix triage sweep), three open rows. PHASE 4
+  (display and UI) COMPLETE 2026-12-30 (session 443): 40 closed and none
+  open; what needs a machine that isn't here is a row of Phase 7. PHASE 2
   COMPLETE 2026-12-25 (started
   2026-07-13): 974 closed and none open; session 422 went over all of
   0.9.3 once more. PHASE 3 COMPLETE 2026-08-20, and since session 423
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 443: Phase 4 one, 5 three, 6 one,
-  7 four
+- Open rows by phase after session 443: Phase 5 three, 6 one, 7 five
+- Session 443, second part (2026-12-30), PLATFORM PARITY IS CLOSED, AND
+  PHASE 4 WITH IT: the hero's name can be read in the Windows GUI without
+  a rule for hit points (BUG-4015), the older Windows console no longer
+  tears the question about an old game apart (BUG-4016), and a wizard mode
+  start on MS-DOS logs no complaint about tiled_map (BUG-4017). One round
+  of two questions, one plan, one reviewer, scripted games in Wine and
+  DOSBox
 - Session 443 (2026-12-30), WHAT X11 AND QT STILL GOT WRONG IN THE
   STATUS: with hitpointbar on, X11's title no longer turns black for a
   turn when the rank changes, the bar stays (BUG-4012). Qt shows Grab
   and InLava, the two deadly conditions it never had an icon for
   (BUG-4013), obeys the cond_ options (BUG-4014), and its labels no
   longer touch. The Guidebook's sample status lines have MC and TH. The
-  row of platform slice (b)'s residue is closed; the platform row is the
-  last one of Phase 4. One round of four questions, one plan, one
+  row of platform slice (b)'s residue is closed. One round of four
+  questions, one plan, one
   reviewer, scripted games in both ports
 - Session 442 (2026-12-29 to 30), ROOM FOR 64 STATUS CONDITIONS: the
   condition mask was a long, which has 32 bits on Windows, MS-DOS, the
@@ -49474,7 +49481,8 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       console, the HOME menu itself neither; a hero in a normal game who
       dies helpless with a close pending; an accented name is drawn as two
       signs; after Y one page can end early.
-- [ ] PLATFORM PARITY (maintainer directive 2026-09-03: when the
+- [x] PLATFORM PARITY (CLOSED 2026-12-30, session 443, see the end of
+      the row; maintainer directive 2026-09-03: when the
       latest 5.0 is pulled in, EvilHack must reach FULL support on
       every platform 5.0 supports - not just tty/curses on Linux).
       The 5.0.0 catch-up above brought in upstream's X11 Xft rewrite,
@@ -50447,6 +50455,21 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       but on by default). NEVER RUN: the Amiga's requester about an old
       game and its file names, macrename() and the Mac's Recover on a
       Mac.
+      CLOSED 2026-12-30 (session 443, BUG-4015 to 4017; commit
+      pending). The three faults above are fixed, each played on the
+      old code first. (1) THE NAME: without a color the bar takes the
+      text color, so the name is in inverse video, as in tty and X11.
+      evilhackrc.template has rules for hit points, so whoever keeps it
+      never saw the fault. (2) THE QUESTION, with a correction: only in
+      the older console mode (OPTIONS=!windowsterminal), whose
+      raw_clear_screen() wrote the old text back instead of blanks and
+      left the cursor where it was. It clears now, and the pause comes
+      ahead of a question, never inside. (3) TILED_MAP, with a
+      correction: it was the MS-DOS game that logged it, where -D is
+      read before the options are set up; Windows, X11 and Qt do it the
+      other way round. One word in optlist.h, no default changes.
+      RULED: everything that is left needs another machine and is one
+      row of Phase 7, "To look at on other machines"
 - [x] LOW: NetHack's name where the slice (e) rename did not reach
       (minted 2026-12-05, session 374, from the reviewer's census of
       BUG-3542). Each one line, none blocks a package: (1) Recover's
@@ -51052,8 +51075,8 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       the status is redrawn, as tty does. (h) Qt and X11 letter the O
       menu differently (Qt has a statuslines entry), and X11 prints
       "Unknown option: -xrm." for a resource it then honours.
-      CLOSED 2026-12-30 (session 443, BUG-4012 to 4014; commit
-      pending). Both ports were played first, on unmodified code.
+      CLOSED 2026-12-30 (session 443, BUG-4012 to 4014; ce54cc65b,
+      862f271ca, 15858256c). Both ports were played first, on unmodified code.
       (b) FIXED: only with hitpointbar on, and only when the RANK TITLE
       changes, not at a new dungeon level: update_label() in winlabel.c
       swapped the colors of the bar's pass too. The highlight is for the
@@ -53610,6 +53633,38 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       shop-price-matrix.md, to-do-list.txt (+ evilhack-changelog.md
       - hands-off rule, maintainer curates); lev_comp.6/dgn_comp.6
       man pages die with the level compiler
+- [ ] To look at on other machines before v1.0.0 (minted 2026-12-30,
+      session 443, by the ruling that closed PLATFORM PARITY: whoever has
+      the machine works a line off; the details are in that row and in the
+      archive). Everything here compiles in CI or on this host, and what an
+      emulator or Wine can show has been seen there.
+      WINDOWS, a real one:
+      (1) the GUI's look: map, menus, the renamed titles, the status bar
+      without and with rules (BUG-4015);
+      (2) the palette in the GUI and in both console modes (BUG-3880);
+      (3) the console, default mode and OPTIONS=!windowsterminal: symbols,
+      prompts, a window of 25 lines (BUG-4016);
+      (4) curses: typing an answer, accents too, and the symbol in front of
+      a farlook message (BUG-3975, 3980);
+      (5) symset:default and roguesymset:default (BUG-3953);
+      (6) a recovered file that won't load keeps its checkpoint (BUG-3743);
+      (7) a played game's dump file, and the folders with EvilHack's name;
+      (8) the first start of a Visual Studio build with the joined
+      sysconf.template.
+      MACOS: (9) `make build_tty_pkg` past build_package_root (osacompile,
+      the Guidebook's pdf, pkgbuild) and the installed package.
+      NINTENDO 3DS: (10) the .3dsx on a console, and the .cia.
+      AMIGA: (11) the package starts; its question about an old game
+      (BUG-4003), its status lines and prompts.
+      ATARI: (12) the same on real hardware (seen in Hatari).
+      CLASSIC MAC: (13) both packages start; saving, macrename()
+      (BUG-4005), Recover and its help.
+      ANY: (14) a power cut on a real disk (BUG-3964); on MS-DOS, the Amiga
+      and the Atari a panic that keeps the checkpoint (BUG-3969), and the
+      key code 0xFF (session 395).
+      NO COMPILER ANYWHERE, by reading only: VMS, and
+      sys/msdos/Makefile.GCC. libnh is type-checked with a stub. The Xcode
+      project is ruled out.
 - [ ] v1.0.0 hard cutover per plan §9 (archive saves+bones, keep
       0.9.x binary offline, announce)
       RIDER (2026-12-27, session 434): GAME_DIR_NORMAL near the top of
@@ -54320,9 +54375,12 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-29 | On top of BUG-3916 and 3933: Windows, MS-DOS, Amiga, Atari and classic Mac write beside the old file too, and a marker for a complete checkpoint closes the gap between the renames (session 441, BUG-4001, 4002; SEEN on Linux, Windows in Wine, MS-DOS, Atari, 3DS) | fixed on the branch (d4666ab44); not sent; triage pending; no patch cut |
 | 2026-12-30 | Two hilite rules that color one status condition both leave their bit in cond_hilites[], and the lowest color number is drawn (X11's tty style: the highest), not the last rule: condition/all/red, then condition/blind/green, leaves Blind red, in the rc file and in the menu; a rule with an attribute only sets the NO_COLOR slot, which hides colors above 8, and the second pair of one rule inherits the first pair's color (session 442, BUG-4011; SEEN on the branch's old build; the same text at 50f3df43b and in 0.9.3) | fixed on the branch (cdac07f4f); not sent; triage pending; no patch cut |
 | 2026-12-30 | A 33rd status condition can't work where long has 32 bits: the mask, cond_hilites[] and all ports' casts (session 442; two bits are free upstream, so no hurry). Beside it query_conditions() uses the mask as menu identifier. The HTML dump's condattr() skips HL_ATTCLR_BOLD (BUG-4010): not vanilla's but the Hardfought fork's | done on the branch (cdac07f4f); not sent; triage pending; no patch cut |
-| 2026-12-30 | X11's fancy status with hitpointbar: when the rank title changes, the title cell is black for a turn (longer with hilite rules) and the bar is gone, because update_label() in winlabel.c swaps the colors for the highlight in the bar's pass as well (session 443, BUG-4012; SEEN; the file is vanilla's, same at 50f3df43b). Fix: the highlight counts in the first pass only | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
-| 2026-12-30 | Qt's status: no icon for Grab and InLava, both deadly and on by default everywhere else (session 443, BUG-4013); the cond_ options are ignored, since updateStats() looks at the hero and not at condtests[] (BUG-4014); the conditions' labels touch, "StoneSlime" (SEEN; the same at 50f3df43b, by reading) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
-| 2026-12-30 | The Guidebook's two sample status lines say "Exp:1/19", which the game prints as "Xp:1/19" (session 443; the same at 50f3df43b, by reading) | done on the branch (commit pending); not sent; triage pending; no patch cut |
+| 2026-12-30 | X11's fancy status with hitpointbar: when the rank title changes, the title cell is black for a turn (longer with hilite rules) and the bar is gone, because update_label() in winlabel.c swaps the colors for the highlight in the bar's pass as well (session 443, BUG-4012; SEEN; the file is vanilla's, same at 50f3df43b). Fix: the highlight counts in the first pass only | fixed on the branch (ce54cc65b); not sent; triage pending; no patch cut |
+| 2026-12-30 | Qt's status: no icon for Grab and InLava, both deadly and on by default everywhere else (session 443, BUG-4013); the cond_ options are ignored, since updateStats() looks at the hero and not at condtests[] (BUG-4014); the conditions' labels touch, "StoneSlime" (SEEN; the same at 50f3df43b, by reading) | fixed on the branch (862f271ca); not sent; triage pending; no patch cut |
+| 2026-12-30 | The Guidebook's two sample status lines say "Exp:1/19", which the game prints as "Xp:1/19" (session 443; the same at 50f3df43b, by reading) | done on the branch (15858256c); not sent; triage pending; no patch cut |
+| 2026-12-30 | The Windows GUI's status with hitpointbar and no hilite rule for hit points: the bar is drawn in nhcolor_to_RGB(NO_COLOR), the name on it in the background color, so the hero's name can't be read (session 443, BUG-4015; SEEN in Wine; the file is vanilla's, same at 50f3df43b). Fix: the text color when bar_color is NO_COLOR | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
+| 2026-12-30 | Windows console with !windowsterminal: raw_clear_screen() writes its back buffer, the old text, instead of blanks and leaves the cursor where it was, so what follows "Hit <Enter> to continue." is written over the old lines; on 25 lines the two questions about an old game are torn apart (session 443, BUG-4016; SEEN in Wine; the same at 50f3df43b, by reading) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
+| 2026-12-30 | optlist.h: tiled_map is opt_in with a start value of tiled_map_Def, so on MS-DOS a wizard mode start of a build with tiles logs "conflicting option init for tiled_map" (session 443, BUG-4017; SEEN in DOSBox; the same at 50f3df43b, by reading). Fix: tiled_map_Def in both places, as ascii_map has it | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -55159,7 +55217,8 @@ trees, different content - Phase 0 rename).
 | 2026-12-29 | The fuzzer's first find, max HP below 1 (session 440, "I ran the fuzzer, produced a crash after 460k turns"; AskUserQuestion x1 with one question, as recommended; one plan, approved with the test games). (0) START: tree clean at 8f660534e. (1) The floor is 1, not 0: the check rejects 0 and newcham() divides by max HP; the check itself stays as it is. (2) RULED after the review: the Vecna relics and the bones marker in the same commit (not taken: one of the two; neither, tracker rows). The question said that the bones case is reported at once; the games showed it only with !checkpoint, and the maintainer was told. (3) SESSION CALLS, reported: the two leftovers became a LOW row; no upstream patch, neither row is crash class. BUG-3996 to 4000; 233f54edb. | maintainer (1, 2, the plan); session, reported (3) |
 | 2026-12-29 | Games that are cut off, on every system (Phase 4 session 441, "resume phase 4"; AskUserQuestion x2 with five questions, all as recommended; one plan, approved with the test games and the installs of Wine and MinGW). (0) START: tree clean at f940b3b2c, CI ten of ten; upstream 81dba7e0e, one commit since session 440, is our BUG-3285: the hold stands. (1) RULED: all systems but VMS get safe writing; Unix, macOS and the 3DS get the marker as well (not taken: VMS by reading; Windows and MS-DOS only). (2) RULED: the Amiga and Atari ask about an interrupted game and recover it, with a way to give it up, which MS-DOS gets too (not taken: MS-DOS's question as it was; leave them). (3) RULED: a save that lacks a level can be given up and is kept as .bak (not taken: make the level anew; leave it). (4) RULED: Wine is installed on the host. (5) RULED during the tests: Enter and Esc at Qt's close box save (not taken: Esc quits, as the numbers meant; leave it). (6) SESSION CALLS, reported: the question reads "Old game in progress.  Recover [y], destroy [d], or quit [n]?", shorter than in the plan, to fit 80 columns; after y at a lost level the program ends and the next start makes the new hero; a hero can't leave a level while the last checkpoint can't be put in place, as with a full disk; the Mac uses 26 characters of a name, not 27; two leftovers of the reviewer's are named in the closed row. BUG-4001 to 4009; d4666ab44, 41859ff98, be38463dd. | maintainer (1 to 5, the plan); session, reported (6) |
 | 2026-12-30 | Room for 64 status conditions (Phase 4 session 442, "resume phase 4 please"; the order of the rows was ruled on 2026-12-29; one plan, approved with the test games; AskUserQuestion x1 with one question, as recommended). (0) START 2026-12-29: tree clean and pushed at 087d570cb, CI nine of ten (no runner for macOS, green after a rerun), upstream 50f3df43b, two commits since session 441, neither needed (the checkpoint after a self-recovery is written here already; the sound macro has no caller): the hold stands. GitHub #186 only. (1) PLAN: cond_mask is a uint64; BL_MASK_* come from the enum; the ports keep their own condcolor() and condattr() (not taken: one shared pair, which would conflict at every catch-up); no new condition. (2) RULED: the last color that a condition is given counts, in the same commit (not taken: a commit of its own; a row only, as in vanilla and 0.9.3). A player who put the special rule before the general one sees a change. (3) FROM THE REVIEW: the checklist in botl.h completed, cond[] of do_statusline2() is BUFSZ long, libnh's third list has Slow and Wither, the example in window.txt has the real bits. BUG-4010, 4011. Commit cdac07f4f | plan and (2) maintainer; rest session, plan-approved |
-| 2026-12-30 | What X11 and Qt still got wrong in the status (Phase 4 session 443, "resume phase 4"; the order of the rows was ruled on 2026-12-29; AskUserQuestion x1 with four questions, all as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at 5dc801f5c, CI ten of ten, upstream 50f3df43b unchanged: the hold stands. GitHub #186 only. (1) RULED, Qt: a gap between the condition labels, icons for Grab and InLava, and the cond_ options are obeyed. (2) RULED, X11: the hit point bar stays when the title changes and only the rest of the title is highlighted, so at full HP a new title comes without a highlight (not taken: a frame around the cell for that turn; vanilla's black cell). (3) RULED, Guidebook: MC and TH in, T:752 out (not taken: a box wider than the text; vanilla's lines). (4) RULED: the condition columns of X11, the clock that only moves with the status and "Unknown option: -xrm." stay as they are, the row is closed. (5) FROM THE REVIEW: an inverse title keeps its highlight in the bar as before; TH:3 in the Guidebook, not the TH:2 of the question, which was worked out wrong (a Tourist with these stats shows 3 in a game); Qt-issues.txt lists the new icons. BUG-4012 to 4014. Commit pending | (1) to (4) and plan maintainer; rest session, plan-approved |
+| 2026-12-30 | What X11 and Qt still got wrong in the status (Phase 4 session 443, "resume phase 4"; the order of the rows was ruled on 2026-12-29; AskUserQuestion x1 with four questions, all as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at 5dc801f5c, CI ten of ten, upstream 50f3df43b unchanged: the hold stands. GitHub #186 only. (1) RULED, Qt: a gap between the condition labels, icons for Grab and InLava, and the cond_ options are obeyed. (2) RULED, X11: the hit point bar stays when the title changes and only the rest of the title is highlighted, so at full HP a new title comes without a highlight (not taken: a frame around the cell for that turn; vanilla's black cell). (3) RULED, Guidebook: MC and TH in, T:752 out (not taken: a box wider than the text; vanilla's lines). (4) RULED: the condition columns of X11, the clock that only moves with the status and "Unknown option: -xrm." stay as they are, the row is closed. (5) FROM THE REVIEW: an inverse title keeps its highlight in the bar as before; TH:3 in the Guidebook, not the TH:2 of the question, which was worked out wrong (a Tourist with these stats shows 3 in a game); Qt-issues.txt lists the new icons. BUG-4012 to 4014. Commits ce54cc65b, 862f271ca, 15858256c | (1) to (4) and plan maintainer; rest session, plan-approved |
+| 2026-12-30 | Three Windows and MS-DOS faults, PLATFORM PARITY closed (Phase 4 session 443, second slice; AskUserQuestion x1 with two questions, both as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at 98b7dedab, CI ten of ten. (1) RULED: the torn question about an old game and the tiled_map message are fixed together with the invisible name. Two corrections to what the question said: the first needs OPTIONS=!windowsterminal, not only a small window (told in the plan); the second is MS-DOS's, not Windows's (told in the hand-off). (2) RULED: the row is closed, and what needs another machine is one row of Phase 7 (not taken: keep it open; close it without a new row). (3) PLAN: a bar without a color takes the text color, as in tty and X11; the pause of msmsg() is a function of its own that a longer text calls first. (4) FROM THE REVIEW: one more line for each question, since changing an answer prints one. PHASE 4 IS COMPLETE. BUG-4015 to 4017. Commit pending | (1), (2) and plan maintainer; rest session, plan-approved |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
