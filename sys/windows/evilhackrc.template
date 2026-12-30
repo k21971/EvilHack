@@ -15,7 +15,7 @@
 #
 # Use the IBM character set rather than just plain ascii characters
 # for tty window-port.
-OPTIONS=symset:IBMGraphics_2,roguesymset:RogueEpyx
+OPTIONS=symset:IBMGraphics,roguesymset:RogueEpyx
 
 # Optional curses port interface
 #OPTIONS=windowtype:curses
@@ -83,14 +83,14 @@ MENUCOLOR=" cursed .* \(being worn\)" = orange&underline
 #
 # number_pad option can have an optional value of 0 (off), 1 (on), 
 # or 2(on,legacy-mode) which causes 5='g', alt-5='G', alt-0='I'
-OPTIONS=time,noshowexp,number_pad:2,lit_corridor,mouse_support:1
+OPTIONS=time,noshowexp,number_pad:1,lit_corridor,mouse_support:1
 
 # Make commands that ask for an inventory item pop up a menu
 OPTIONS=force_invmenu
 
 #
 # If you want to get rid of "use #quit to quit..." use:
-OPTIONS=suppress_alert:3.3.1
+OPTIONS=suppress_alert:1.0.0
 #
 # Note: the rest_on_space in the next line may not be
 #       appropriate for a beginning NetHack player, since
@@ -134,6 +134,10 @@ OPTIONS=hilite_pet,!toptenwin
 # highlighttext, inactiveborder, inactivecaption, menu, menutext, scrollbar,
 # window, windowframe, windowtext.
 #OPTIONS=windowcolors:status windowtext/window message windowtext/window
+#
+# White on black, like the map; the colors of the status hilites and the
+# menu colors in this file are made for it
+OPTIONS=windowcolors:status white/trueblack message white/trueblack menu white/trueblack text white/trueblack
 
 # *** LOCATIONS ***
 # IMPORTANT: If you change any of these locations, the directories they

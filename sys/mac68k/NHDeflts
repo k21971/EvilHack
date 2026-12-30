@@ -101,7 +101,7 @@ OPTIONS=showexp,showscore,time
 #OPTIONS=!sparkle
 
 # Display a little more information with some commands
-#OPTIONS=suppress_alert:3.3.0
+#OPTIONS=suppress_alert:1.0.0
 OPTIONS=verbose
 
 
