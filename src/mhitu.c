@@ -1953,8 +1953,9 @@ hitmu(struct monst *mtmp, struct attack *mattk)
        below need; a knockback afterwards doesn't */
     parted = (mtmp->mx != ax || mtmp->my != ay || !u_at(hx, hy));
 
-    /* a blow that does no damage pushes nobody */
-    if (mhm.damage > 0)
+    /* a blow that does no damage pushes nobody, nor does one that the
+       damage handler has settled (the touch of a cockatrice corpse) */
+    if (!mhm.done && mhm.damage > 0)
         (void) mhitm_knockback(mtmp, &gy.youmonst, mattk, &mhm.hitflags,
                                (MON_WEP(mtmp) != 0));
 

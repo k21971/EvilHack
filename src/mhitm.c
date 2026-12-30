@@ -1618,18 +1618,26 @@ mdamagem(
        the blow's damage below; an attacker killed by the landing (a
        land mine, a magic beam trap) stops here with its death flagged,
        which the equality tests at the tail would otherwise mask; only
-       a blow that hurts and does not kill pushes its victim */
-    if (mhm.damage > 0 && mhm.damage < mdef->mhp
+       a blow that hurts and does not kill pushes its victim, and one
+       that the damage handler has settled doesn't. A steed too big to
+       budge stays under its monster rider, off the map on purpose */
+    if (!mhm.done && mhm.damage > 0 && mhm.damage < mdef->mhp
         && mhitm_knockback(magr, mdef, mattk, &mhm.hitflags,
                            (MON_WEP(magr) != 0))
         && ((mhm.hitflags & (M_ATTK_DEF_DIED | M_ATTK_AGR_DIED)) != 0
-            || mon_offmap(mdef))) {
+            || mon_lost_in_rloc(mdef))) {
         /* a defender killed by its landing counts toward the attacker's
            growth, as one killed by the blow itself does */
         if ((mhm.hitflags & M_ATTK_DEF_DIED) != 0
             && (mhm.hitflags & M_ATTK_AGR_DIED) == 0
             && !grow_up(magr, mdef))
             mhm.hitflags |= M_ATTK_AGR_DIED;
+        /* one that lives takes the blow here; a life drain has already
+           cut its max HP. It keeps at least 1 HP, because it has left the
+           level or there's no attacker any more to have killed it */
+        if (!DEADMONSTER(mdef))
+            (void) damage_mon_nonlethal(mdef, mhm.damage,
+                                        (int) mattk->adtyp, FALSE);
         return mhm.hitflags;
     }
 

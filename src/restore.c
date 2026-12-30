@@ -1589,6 +1589,11 @@ getlev(NHFILE *nhfp, int pid, xint8 lev)
                 EDOG(mtmp)->hungrytime -= elapsed;
             mon_catchup_elapsed_time(mtmp, elapsed);
         }
+        /* a genocided or extinct monster on a bones level is about to be
+           removed by getbones(); a change of shape would give it new max HP
+           in place of the marker that getbones() looks for */
+        if (mtmp->mhpmax == DEFUNCT_MONSTER)
+            continue;
         /* update shape-changers in case protection against
            them is different now than when the level was saved */
         restore_cham(mtmp);
