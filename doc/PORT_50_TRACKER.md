@@ -21,8 +21,18 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 441: Phase 4 three, 5 three, 6 one,
+- Open rows by phase after session 442: Phase 4 two, 5 three, 6 one,
   7 four
+- Session 442 (2026-12-29 to 30), ROOM FOR 64 STATUS CONDITIONS: the
+  condition mask was a long, which has 32 bits on Windows, MS-DOS, the
+  Amiga, the Atari, the classic Mac and the 3DS, and all 32 were taken.
+  It has 64 bits now, in the core and in every window port. No
+  condition is new and nothing looks different, but for two fixes on
+  the way: the HTML dump shows a condition's bold again (BUG-4010), and
+  the last color that a condition is given counts (BUG-4011, by
+  ruling). The row is closed. One plan, one question, one reviewer in
+  two passes, scripted games on eight systems; the Windows GUI was
+  played for the first time, in Wine
 - Session 441 (2026-12-29), CUT-OFF GAMES ON EVERY SYSTEM: Windows,
   MS-DOS, the Atari, the Amiga and the classic Mac write beside their
   old files too, and a marker says when a checkpoint is complete, so a
@@ -50413,7 +50423,14 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       console game in Wine, from CI or from a MinGW build made here
       (killkit/README.md, s441); Wine isn't Windows, so the list of
       what needs a Windows machine stands, minus the recovery of a
-      cut-off game. Two leftovers seen there, both upstream's: on a
+      cut-off game. (Session 442: the Windows GUI starts in Wine too,
+      on Xvfb, and draws map, messages and status.) SEEN there, on the
+      code of session 441 as well: THE HERO'S NAME IS INVISIBLE in the
+      GUI's status line. evilhackrc.template turns hitpointbar on, and
+      without a rule for hit points the bar is drawn in the background
+      color and the name in the same color on top (mhstatus.c,
+      bar_color is NO_COLOR); to fix, or to look at on a real Windows
+      first. Two leftovers seen there, both upstream's: on a
       console of 25 lines "Hit <Enter> to continue" is written over the
       question about an old game, and the second question can't be
       read; a wizard mode start of a build with tiles logs an
@@ -51025,7 +51042,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       the status is redrawn, as tty does. (h) Qt and X11 letter the O
       menu differently (Qt has a statuslines entry), and X11 prints
       "Unknown option: -xrm." for a resource it then honours.
-- [ ] LOW: the status condition mask is full (minted 2026-11-07,
+- [x] LOW: the status condition mask is full (minted 2026-11-07,
       session 303, by the Phasing slice ruling). All 32 bits of the
       condition mask are in use (bl_bareh .. bl_wither, Phasing in the
       old elf_iron slot), and 5.0 carries it as a 32-bit `unsigned
@@ -51041,6 +51058,24 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       breaks only on Windows / 32-bit ports - do it with the PLATFORM
       PARITY toolchains in place (item (7) above). LOW until a new
       condition is wanted.
+      CLOSED 2026-12-30 (session 442, BUG-4010, 4011; commit pending).
+      The mask is a `cond_mask` (uint64, wintype.h), a BL_MASK_* is
+      1 << its enum value, and the build fails at a 65th condition.
+      What the row did not name: the mask was also the identifier of
+      the menu that picks conditions, and ports look at the pointer in
+      it, so on a big-endian 32-bit system nothing could have been
+      picked; it is the index now. botl.h lists what a new condition
+      needs. The compilers can't see a port that still reads a long, so
+      every touched file was compiled again with -Wconversion by the
+      ports' own ten compilers (a planted miss is found), and a scratch
+      patch filled the mask: the 33rd and the 64th condition show in
+      their colors on Linux (tty, curses, X11, dump), MS-DOS, Windows
+      (console and GUI, in Wine), the Atari and the 3DS, and could be
+      picked in the menu wherever that was tried (not on X11, the GUI
+      and the 3DS). With the 32 of today old and new code gave the same
+      320 screens and 80 X11 pictures. The Amiga and the classic Mac
+      were built, not run; libnh was compiled against a stub, and a
+      JavaScript front end has to read 64-bit entries now.
 
 - [x] Customcolor/truecolor rebuilt on map_glyphinfo(); reconcile
       with upstream coloratt/utf8map (nh50-color-architecture
@@ -54256,6 +54291,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-29 | DATA LOSS, Qt: Enter at "This will end your EvilHack session." quits without saving, because QMessageBox::information() takes three button texts before the numbers (session 441, BUG-4007; SEEN; the same at 81dba7e0e, by reading). And closing the window never calls clearlocks(): with !checkpoint in the tutorial the next start offers a recovery that can't work (BUG-4006; SEEN) | fixed on the branch (be38463dd); not sent; triage pending; no patch cut |
 | 2026-12-29 | Classic Mac: files.c maps unlink() to macunlink() but leaves rename() to Retro68's C library, where it always fails: no bones file is ever put in place and a panic save can't be recovered (session 441, BUG-4005; by reading, the same at 81dba7e0e). Fix: macrename() with FSpRename() | fixed on the branch (d4666ab44); not sent; triage pending; no patch cut |
 | 2026-12-29 | On top of BUG-3916 and 3933: Windows, MS-DOS, Amiga, Atari and classic Mac write beside the old file too, and a marker for a complete checkpoint closes the gap between the renames (session 441, BUG-4001, 4002; SEEN on Linux, Windows in Wine, MS-DOS, Atari, 3DS) | fixed on the branch (d4666ab44); not sent; triage pending; no patch cut |
+| 2026-12-30 | Two hilite rules that color one status condition both leave their bit in cond_hilites[], and the lowest color number is drawn (X11's tty style: the highest), not the last rule: condition/all/red, then condition/blind/green, leaves Blind red, in the rc file and in the menu; a rule with an attribute only sets the NO_COLOR slot, which hides colors above 8, and the second pair of one rule inherits the first pair's color (session 442, BUG-4011; SEEN on the branch's old build; the same text at 50f3df43b and in 0.9.3) | fixed on the branch (commit pending); not sent; triage pending; no patch cut |
+| 2026-12-30 | A 33rd status condition can't work where long has 32 bits: the mask, cond_hilites[] and all ports' casts (session 442; two bits are free upstream, so no hurry). Beside it query_conditions() uses the mask as menu identifier. The HTML dump's condattr() skips HL_ATTCLR_BOLD (BUG-4010): not vanilla's but the Hardfought fork's | done on the branch (commit pending); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -55091,6 +55128,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-29 | The walk of every special level, the Lua tests (Phase 7 session 439, "resume phase 4"; AskUserQuestion x3 with four questions, all as recommended; two plans, the first approved with the test games). (0) START 2026-12-28: tree clean and pushed at 678c726e8, CI nine of ten (no runner for macOS; green after a rerun), upstream 6bd73569b (held, unchanged), GitHub #186 only, nothing from the fuzzer. (1) THE PICK: Phase 7's special levels (not taken: a 5.0 fixes session, the restore readers, games that are cut off). (2) RULED: rivers and trees that cut a level in two stay as in 0.9.3 (not taken: trees only; trees and rivers; numbers in the Phase 7 row). (3) RULED: a wish for "studded leather armor", vanilla's name, gives studded armor (not taken: random armor, as in 0.9.3). (4) RULED after the review: "armour" before the first look at the spellings, plural drow items, the Hand of Vecna's guard in full (not taken: only armour; none now). (5) SESSION CALLS, reported: no level file changed; the scripts of the walk stay out of the repo (doc/claude/killkit/s439); items whose own name is read as a property became a LOW row. BUG-3991 to 3995; c16e21f71, 0cded2988. | maintainer (1 to 4, the plans); session, reported (5) |
 | 2026-12-29 | The fuzzer's first find, max HP below 1 (session 440, "I ran the fuzzer, produced a crash after 460k turns"; AskUserQuestion x1 with one question, as recommended; one plan, approved with the test games). (0) START: tree clean at 8f660534e. (1) The floor is 1, not 0: the check rejects 0 and newcham() divides by max HP; the check itself stays as it is. (2) RULED after the review: the Vecna relics and the bones marker in the same commit (not taken: one of the two; neither, tracker rows). The question said that the bones case is reported at once; the games showed it only with !checkpoint, and the maintainer was told. (3) SESSION CALLS, reported: the two leftovers became a LOW row; no upstream patch, neither row is crash class. BUG-3996 to 4000; 233f54edb. | maintainer (1, 2, the plan); session, reported (3) |
 | 2026-12-29 | Games that are cut off, on every system (Phase 4 session 441, "resume phase 4"; AskUserQuestion x2 with five questions, all as recommended; one plan, approved with the test games and the installs of Wine and MinGW). (0) START: tree clean at f940b3b2c, CI ten of ten; upstream 81dba7e0e, one commit since session 440, is our BUG-3285: the hold stands. (1) RULED: all systems but VMS get safe writing; Unix, macOS and the 3DS get the marker as well (not taken: VMS by reading; Windows and MS-DOS only). (2) RULED: the Amiga and Atari ask about an interrupted game and recover it, with a way to give it up, which MS-DOS gets too (not taken: MS-DOS's question as it was; leave them). (3) RULED: a save that lacks a level can be given up and is kept as .bak (not taken: make the level anew; leave it). (4) RULED: Wine is installed on the host. (5) RULED during the tests: Enter and Esc at Qt's close box save (not taken: Esc quits, as the numbers meant; leave it). (6) SESSION CALLS, reported: the question reads "Old game in progress.  Recover [y], destroy [d], or quit [n]?", shorter than in the plan, to fit 80 columns; after y at a lost level the program ends and the next start makes the new hero; a hero can't leave a level while the last checkpoint can't be put in place, as with a full disk; the Mac uses 26 characters of a name, not 27; two leftovers of the reviewer's are named in the closed row. BUG-4001 to 4009; d4666ab44, 41859ff98, be38463dd. | maintainer (1 to 5, the plan); session, reported (6) |
+| 2026-12-30 | Room for 64 status conditions (Phase 4 session 442, "resume phase 4 please"; the order of the rows was ruled on 2026-12-29; one plan, approved with the test games; AskUserQuestion x1 with one question, as recommended). (0) START 2026-12-29: tree clean and pushed at 087d570cb, CI nine of ten (no runner for macOS, green after a rerun), upstream 50f3df43b, two commits since session 441, neither needed (the checkpoint after a self-recovery is written here already; the sound macro has no caller): the hold stands. GitHub #186 only. (1) PLAN: cond_mask is a uint64; BL_MASK_* come from the enum; the ports keep their own condcolor() and condattr() (not taken: one shared pair, which would conflict at every catch-up); no new condition. (2) RULED: the last color that a condition is given counts, in the same commit (not taken: a commit of its own; a row only, as in vanilla and 0.9.3). A player who put the special rule before the general one sees a change. (3) FROM THE REVIEW: the checklist in botl.h completed, cond[] of do_statusline2() is BUFSZ long, libnh's third list has Slow and Wither, the example in window.txt has the real bits. BUG-4010, 4011. Commit pending | plan and (2) maintainer; rest session, plan-approved |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
