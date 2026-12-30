@@ -9,6 +9,14 @@
 /* croom->lx etc are schar (width <= int), so % arith ensures that */
 /* conversion of result to int is reasonable */
 
+/* work space of join_level_parts() */
+struct level_parts {
+    short part[COLNO][ROWNO];  /* 0: not a way, else which part of the level */
+    short cost[COLNO][ROWNO];  /* squares to clear on the way, -1: no way */
+    coord from[COLNO][ROWNO];  /* the step before */
+    coord todo[COLNO * ROWNO];
+};
+
 staticfn boolean generate_stairs_room_good(struct mkroom *, int);
 staticfn struct mkroom *generate_stairs_find_room(void);
 staticfn void generate_stairs(void);
@@ -26,6 +34,17 @@ staticfn void fill_ordinary_room(struct mkroom *) NONNULLARG1;
 staticfn void themerooms_post_level_generate(void);
 staticfn boolean chk_okdoor(coordxy, coordxy);
 staticfn void mklev_sanity_check(void);
+staticfn boolean is_way(coordxy, coordxy);
+staticfn boolean blocks_way(coordxy, coordxy);
+staticfn boolean is_step(coordxy, coordxy, coordxy, coordxy);
+staticfn boolean inside_croom(struct mkroom *, coordxy, coordxy) NONNULLARG1;
+staticfn void label_level_parts(struct level_parts *) NONNULLARG1;
+staticfn void clear_way(struct mkroom *, coordxy, coordxy) NONNULLARG1;
+staticfn void open_way(struct level_parts *, struct mkroom *,
+                       const coord *, coordxy, coordxy) NONNULLPTRS;
+staticfn void tie_spot(struct level_parts *, struct mkroom *,
+                       coord *, coordxy, coordxy) NONNULLPTRS;
+staticfn void join_level_parts(void);
 staticfn void makelevel(void);
 staticfn boolean water_has_kelp(coordxy, coordxy, int, int);
 staticfn boolean bydoor(coordxy, coordxy);
@@ -92,7 +111,8 @@ good_rm_wall_doorpos(coordxy x, coordxy y, int dir, struct mkroom *room)
     tx = x + xdir[dir];
     ty = y + ydir[dir];
 
-    if (!isok(tx,ty) || IS_OBSTRUCTED(levl[tx][ty].typ))
+    /* solid squares won't do, and neither will water, lava or iron bars */
+    if (!isok(tx,ty) || !ACCESSIBLE(levl[tx][ty].typ))
         return FALSE;
 
     rmno = (room - svr.rooms) + ROOMOFFSET;
@@ -1245,6 +1265,242 @@ mklev_sanity_check(void)
     }
 }
 
+/* can the hero walk on x,y? secret doors and corridors count, since they
+   can be found */
+staticfn boolean
+is_way(coordxy x, coordxy y)
+{
+    schar typ = levl[x][y].typ;
+
+    return (boolean) (ACCESSIBLE(typ) || typ == SDOOR || typ == SCORR);
+}
+
+/* is there terrain on x,y that keeps the hero out and may be cleared? */
+staticfn boolean
+blocks_way(coordxy x, coordxy y)
+{
+    schar typ = levl[x][y].typ;
+
+    return (boolean) ((IS_TREES(typ) || IS_POOL(typ) || IS_LAVA(typ)
+                       || typ == IRONBARS)
+                      && !MON_AT(x, y));
+}
+
+/* does the shape of the map allow a step from x,y to its neighbor nx,ny?
+   not diagonally through a door or between two solid squares */
+staticfn boolean
+is_step(coordxy x, coordxy y, coordxy nx, coordxy ny)
+{
+    schar typ = levl[x][y].typ, ntyp = levl[nx][ny].typ;
+
+    if (x == nx || y == ny)
+        return TRUE;
+    if (IS_DOOR(typ) || typ == SDOOR || IS_DOOR(ntyp) || ntyp == SDOOR)
+        return FALSE;
+    return (boolean) !(IS_OBSTRUCTED(levl[x][ny].typ)
+                       && IS_OBSTRUCTED(levl[nx][y].typ));
+}
+
+/* is x,y a square of croom itself, not of its walls or a subroom? */
+staticfn boolean
+inside_croom(struct mkroom *croom, coordxy x, coordxy y)
+{
+    int rmno = (int) (croom - svr.rooms) + ROOMOFFSET;
+
+    return (boolean) (isok(x, y) && !levl[x][y].edge
+                      && (int) levl[x][y].roomno == rmno);
+}
+
+/* give all squares that can be reached from each other the same number */
+staticfn void
+label_level_parts(struct level_parts *lp)
+{
+    coordxy x, y, nx, ny;
+    coord cc;
+    int dir, n;
+    short nparts = 0;
+
+    (void) memset((genericptr_t) lp->part, 0, sizeof lp->part);
+    for (x = 1; x < COLNO; x++)
+        for (y = 0; y < ROWNO; y++) {
+            if (lp->part[x][y] || !is_way(x, y))
+                continue;
+            lp->part[x][y] = ++nparts;
+            lp->todo[0].x = x;
+            lp->todo[0].y = y;
+            n = 1;
+            while (n > 0) {
+                cc = lp->todo[--n];
+                for (dir = 0; dir < N_DIRS; dir++) {
+                    nx = cc.x + xdir[dir];
+                    ny = cc.y + ydir[dir];
+                    if (!isok(nx, ny) || lp->part[nx][ny]
+                        || !is_way(nx, ny) || !is_step(cc.x, cc.y, nx, ny))
+                        continue;
+                    lp->part[nx][ny] = nparts;
+                    lp->todo[n].x = nx;
+                    lp->todo[n++].y = ny;
+                }
+            }
+        }
+}
+
+/* replace terrain that blocks the way with the floor of its room */
+staticfn void
+clear_way(struct mkroom *croom, coordxy x, coordxy y)
+{
+    boolean grassy = (croom->rtype == GARDEN || croom->rtype == FOREST);
+
+    if (blocks_way(x, y) && set_levltyp(x, y, grassy ? GRASS : ROOM)) {
+        levl[x][y].flags = 0;
+        levl[x][y].lit = croom->rlit; /* lava had its own light */
+    }
+}
+
+/* join x,y to the part of the level that 'from' is in, clearing as few
+   squares of croom as possible; does nothing if walls are in the way */
+staticfn void
+open_way(
+    struct level_parts *lp,
+    struct mkroom *croom,
+    const coord *from,
+    coordxy x, coordxy y)
+{
+    coordxy cx, cy, nx, ny;
+    coord cc;
+    int dir;
+    short cost, home;
+    boolean changed;
+
+    /* any square that is already within reach of 'from' will do as start */
+    home = lp->part[from->x][from->y];
+    for (cx = croom->lx; cx <= croom->hx; cx++)
+        for (cy = croom->ly; cy <= croom->hy; cy++)
+            lp->cost[cx][cy] = (home && lp->part[cx][cy] == home
+                                && inside_croom(croom, cx, cy)) ? 0 : -1;
+    lp->cost[from->x][from->y] = 0;
+    do {
+        changed = FALSE;
+        for (cx = croom->lx; cx <= croom->hx; cx++)
+            for (cy = croom->ly; cy <= croom->hy; cy++) {
+                if (lp->cost[cx][cy] < 0)
+                    continue;
+                for (dir = 0; dir < N_DIRS; dir++) {
+                    nx = cx + xdir[dir];
+                    ny = cy + ydir[dir];
+                    if (nx < croom->lx || nx > croom->hx
+                        || ny < croom->ly || ny > croom->hy
+                        || !inside_croom(croom, nx, ny)
+                        || !is_step(cx, cy, nx, ny))
+                        continue;
+                    cost = lp->cost[cx][cy];
+                    if (blocks_way(nx, ny))
+                        cost++;
+                    else if (!is_way(nx, ny))
+                        continue;
+                    if (lp->cost[nx][ny] < 0 || cost < lp->cost[nx][ny]) {
+                        lp->cost[nx][ny] = cost;
+                        lp->from[nx][ny].x = cx;
+                        lp->from[nx][ny].y = cy;
+                        changed = TRUE;
+                    }
+                }
+            }
+    } while (changed);
+
+    /* back along the steps that led to x,y */
+    while (lp->cost[x][y] > 0) {
+        cc = lp->from[x][y];
+        clear_way(croom, x, y);
+        x = cc.x;
+        y = cc.y;
+    }
+}
+
+/* x,y is a square of croom that has to be within reach of the others;
+   'first' is the first one of them, or 0,0 when x,y is that itself */
+staticfn void
+tie_spot(
+    struct level_parts *lp,
+    struct mkroom *croom,
+    coord *first,
+    coordxy x, coordxy y)
+{
+    if (!first->x) {
+        first->x = x;
+        first->y = y;
+        if (is_way(x, y))
+            return;
+        clear_way(croom, x, y);
+    } else {
+        if (lp->part[x][y]
+            && lp->part[x][y] == lp->part[first->x][first->y])
+            return;
+        open_way(lp, croom, first, x, y);
+    }
+    label_level_parts(lp);
+}
+
+/* Trees, water, lava or iron bars inside a room can lie between its doors
+   and its stairs, and cut the level in two. Where the hero can't walk
+   around them through the rest of the level either, clear as few squares
+   as possible. All other rooms stay as they are */
+staticfn void
+join_level_parts(void)
+{
+    struct level_parts *lp = (struct level_parts *) 0;
+    struct mkroom *croom;
+    struct trap *ttmp;
+    stairway *stway;
+    coord first, spot;
+    coordxy x, y;
+    int i, j, dir;
+    boolean blocked;
+
+    for (i = 0; i < svn.nroom; i++) {
+        croom = &svr.rooms[i];
+        if (croom->hx < 0 || !croom->needjoining)
+            continue;
+        blocked = FALSE;
+        for (x = croom->lx; x <= croom->hx && !blocked; x++)
+            for (y = croom->ly; y <= croom->hy && !blocked; y++)
+                blocked = (inside_croom(croom, x, y) && blocks_way(x, y));
+        if (!blocked)
+            continue;
+
+        if (!lp) {
+            lp = (struct level_parts *) alloc((unsigned) sizeof *lp);
+            label_level_parts(lp);
+        }
+        first.x = first.y = 0;
+        for (j = 0; j < croom->doorct; j++) {
+            /* the square behind the door; one that is free, if a corner
+               of the room gives it two */
+            spot.x = spot.y = 0;
+            for (dir = 0; dir < N_DIRS; dir += 2) {
+                x = svd.doors[croom->fdoor + j].x + xdir[dir];
+                y = svd.doors[croom->fdoor + j].y + ydir[dir];
+                if (inside_croom(croom, x, y)
+                    && (is_way(x, y) || (!spot.x && blocks_way(x, y)))) {
+                    spot.x = x;
+                    spot.y = y;
+                }
+            }
+            if (spot.x)
+                tie_spot(lp, croom, &first, spot.x, spot.y);
+        }
+        for (stway = gs.stairs; stway; stway = stway->next)
+            if (inside_croom(croom, stway->sx, stway->sy))
+                tie_spot(lp, croom, &first, stway->sx, stway->sy);
+        for (ttmp = gf.ftrap; ttmp; ttmp = ttmp->ntrap)
+            if (ttmp->ttyp == MAGIC_PORTAL
+                && inside_croom(croom, ttmp->tx, ttmp->ty))
+                tie_spot(lp, croom, &first, ttmp->tx, ttmp->ty);
+    }
+    if (lp)
+        free((genericptr_t) lp);
+}
+
 staticfn void
 makelevel(void)
 {
@@ -1254,6 +1510,7 @@ makelevel(void)
     int room_threshold;
     s_level *slev;
     int i;
+    boolean random_rooms = FALSE;
 
     if (wiz1_level.dlevel == 0) {
         impossible("makelevel() called when dungeon not yet initialized.");
@@ -1298,6 +1555,7 @@ makelevel(void)
            castle, which are never made as mazes */
         int u_depth = depth(&u.uz);
 
+        random_rooms = TRUE;
         if (Is_rogue_level(&u.uz)) {
             makeroguerooms();
             makerogueghost();
@@ -1421,6 +1679,9 @@ makelevel(void)
     for (i = 0; i < svn.nroom; ++i) {
         fill_special_room(&svr.rooms[i]);
     }
+    /* gardens have their trees now; special levels stay as designed */
+    if (random_rooms)
+        join_level_parts();
     level_status.shkready = 1;
     themerooms_post_level_generate();
 

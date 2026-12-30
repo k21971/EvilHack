@@ -1290,10 +1290,11 @@ function filler_region(x, y)
 end
 
 -- For a room whose squares in 'area' are about to become 'terrain': no
--- corridor can join a wall that has nothing but trees along it, so take
--- one of those trees out again.
+-- corridor can join a wall that has nothing but trees, lava or water
+-- along it, so leave one of those squares as it was.
 function open_sides(area, terrain, rm)
-   if (terrain ~= "T" and terrain ~= "t") then
+   if (terrain ~= "T" and terrain ~= "t"
+       and terrain ~= "L" and terrain ~= "P") then
       return;
    end
    local function open_side(x, y, dx, dy, len)
