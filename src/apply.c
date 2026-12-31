@@ -3770,6 +3770,9 @@ set_trap(void)
             /* use stored ammo type, fallback to base if not set */
             otmp->otyp = otmp->trap_ammo_typ ? otmp->trap_ammo_typ
                                              : dflt_ammo[which];
+            otmp->oclass = WEAPON_CLASS;
+            /* the kit's; the enchantment of a missile isn't known */
+            otmp->known = 0;
             ttmp->launch_otyp = otmp->otyp;
             otmp->quan = (ttmp->ttyp == SPEAR_TRAP_SET) ? 1L : 10L;
             otmp->spe = enchant;
