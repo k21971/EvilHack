@@ -141,7 +141,7 @@ OPTIONS=windowcolors:status white/trueblack message white/trueblack menu white/t
 
 # *** LOCATIONS ***
 # IMPORTANT: If you change any of these locations, the directories they
-# point at must exist.  NetHack will not create them for you.
+# point at must exist.  EvilHack will not create them for you.
 #
 # The location that documentation and helps files are placed
 #HACKDIR=c:\User\USERNAME\EvilHack\1.0

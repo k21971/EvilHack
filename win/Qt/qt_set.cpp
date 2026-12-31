@@ -119,7 +119,7 @@ NetHackQtSettings::NetHackQtSettings() :
     xcmd_by_row = settings.value("xcmdByRow", false).toBool();
     xcmd_set = settings.value("xcmdSet", all_cmds).toInt();
 
-    // Tile/font sizes read from .nethackrc
+    // Tile/font sizes read from .evilhackrc
     if (qt_tilewidth != NULL) {
         tilewidth.setValue(atoi(qt_tilewidth));
         free(qt_tilewidth);

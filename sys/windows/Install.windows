@@ -11,11 +11,11 @@ Last revision: $NHDT-Date: 2026/09/25_13:07:53 $
 See file dat\History for credits and history of NetHack for Windows.
 
 /-----------------------------------------------------------------------\
-| Download a prebuilt package of NetHack for Windows from NetHack.org   |
+| Download a prebuilt package of EvilHack for Windows from GitHub       |
 \----------------------------------------------------------- -----------/
 
   In your web browser, navigate to
-      https://www.nethack.org/v501/ports/download-win.html
+      https://github.com/k21971/EvilHack/releases
   and follow the instructions there.
 
 /-----------------------------------------------------------------------\
@@ -45,12 +45,12 @@ Executing NetHack on your machine
     Windows explorer right-click | Extract all...
     or by using tar:
         Windows command prompt:
-           tar -xf nethack-370-win-x64.zip
+           tar -xf evilhack-100-win-x64.zip
 
         MSYS2 bash shell:
-           /c/Windows/System32/tar -xf nethack-370-win-x64.zip
+           /c/Windows/System32/tar -xf evilhack-100-win-x64.zip
 
-    Run NetHack.exe or NetHackW.exe from the folder where you unzipped.
+    Run EvilHack.exe or EvilHackW.exe from the folder where you unzipped.
 
     Your personal config file, if it doesn't exist, will be created
     from a template file the first time you fire up NetHack.
@@ -59,18 +59,18 @@ Executing NetHack on your machine
     reference the file as follows:
 
         From Windows cmd command prompt:
-        %USERPROFILE%\nethack\.nethackrc
+        %USERPROFILE%\EvilHack\.evilhackrc
 
         From Windows powershell:
-        $env:USERPROFILE\nethack\.nethackrc
+        $env:USERPROFILE\EvilHack\.evilhackrc
 
         From MSYS2 bash shell:
-        $USERPROFILE/nethack/.nethackrc
+        $USERPROFILE/EvilHack/.evilhackrc
 
 
     If you want to see where NetHack expects to find the other files it
     utilizes, you can issue the following command:
-        nethack --showpaths
+        evilhack --showpaths
 
 
 Play NetHack.
@@ -80,15 +80,9 @@ Play NetHack.
 \--------------------------------------------------------------/
 
     If you discover a bug and wish to report it, or if you have comments
-    or suggestions we recommend using our "Contact Us" web page at:
-        https://www.nethack.org/common/contact.html
-
-    If you don't have access to the web, or you want to send us a patch
-    to the NetHack source code feel free to drop us a line c/o:
-        DevTeam (at) nethack.org
-
-    The development team also monitors the NetHack issues page on GitHub:
-        https://github.com/NetHack/NetHack/issues
+    or suggestions, please use EvilHack's issues page on GitHub:
+        https://github.com/k21971/EvilHack/issues
+    Patches are welcome there as pull requests.
 
 
  Happy NetHacking!

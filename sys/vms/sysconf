@@ -8,7 +8,7 @@
 # program.
 #
 # This file can also be used to set local system defaults for run-time
-# options, using the same syntax as an individual user's ./nethackrc file.
+# options, using the same syntax as an individual user's nethack.ini file.
 
 # The options which take a space-separated list of usernames haven't been
 # implemented for VMS.
@@ -134,7 +134,7 @@ HIDEUSAGE=1
 #   %D current time, YYYYMMDDhhmmss format
 #   %n player name
 #   %N first character of player name
-#DUMPLOGFILE=/tmp/nethack.%n.%d.log
+#DUMPLOGFILE=/tmp/evilhack.%n.%d.log
 
 # Number of bones file pools.
 # The pool you belong to is determined at game start. You will
@@ -159,8 +159,8 @@ PANICTRACE_GDB=1
 #--
 
 # 'portable_device_paths' is only supported for Windows.  Starting with
-# 3.6.3, nethack on Windows treats the folder containing nethack.exe and
-# nethackW.exe as read-only and puts data files which are generated or
+# 3.6.3, nethack on Windows treats the folder containing EvilHack.exe and
+# EvilHackW.exe as read-only and puts data files which are generated or
 # modified during play or by the user in assorted folders derived from
 # user name.  3.6.4 added PORTABLE_DEVICE_PATHS to allow reverting to
 # the old behavior of having the run-time configuration file and other
@@ -172,7 +172,7 @@ PANICTRACE_GDB=1
 # Ordinary run-time options can be set here to override the builtin-in
 # default values.  Unlike all the SYSCF values above, individual users
 # can override the overridden options set here by choosing their own
-# option settings via NETHACKOPTIONS in their environment or via
+# option settings via EVILHACKOPTIONS in their environment or via
 # sys$login:nethack.ini run-time configuration file.
 #OPTIONS=!autopickup,fruit:tomato,symset:DECgraphics
 

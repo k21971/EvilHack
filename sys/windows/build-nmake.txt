@@ -13,8 +13,8 @@ Prerequisite Requirements:
 
 
 The build Makefiles and procedures produce two executables:
-    a. A TTY and curses version of NetHack in nethack.exe
-    b. A Windows and curses graphical version in nethackw.exe.
+    a. A TTY and curses version of NetHack in EvilHack.exe
+    b. A Windows and curses graphical version in EvilHackW.exe.
 
 You can use one of the following build environments:
 
@@ -62,15 +62,15 @@ Building
 Two different versions of NetHack will be built for Windows from the
 command line using the Makefile approach:
 
-  NetHack.exe
+  EvilHack.exe
     A tty port utilizing the Win32 Console I/O subsystem Console,
-    and a curses interface in an executable called NetHack.exe.
+    and a curses interface in an executable called EvilHack.exe.
 
-  NetHackW.exe
+  EvilHackW.exe
     A Win32 native port built on the Windows API Graphical NetHack,
-    and graphical curses in an executable called NetHackW.exe.
+    and graphical curses in an executable called EvilHackW.exe.
 
-The Makefile configurations will build both NetHack.exe and NetHackW.exe
+The Makefile configurations will build both EvilHack.exe and EvilHackW.exe
 and will be able to use the same datafiles, save files and bones files.
 
 Since the last official release of NetHack, compilers and computer

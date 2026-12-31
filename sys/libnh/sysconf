@@ -84,7 +84,7 @@ MAXPLAYERS=10
 #PERS_IS_UID=1
 
 # Help menu control; 0 - include "command line usage" entry in help menu;
-# 1 - suppress it from the menu.  Does not affect 'nethack --usage' when
+# 1 - suppress it from the menu.  Does not affect 'evilhack --usage' when
 # player has access to the command line.  The usage feedback describes
 # command line handling for UNIX so enabling it won't be much use here.
 HIDEUSAGE=1
@@ -110,7 +110,7 @@ HIDEUSAGE=1
 #   %D current time, YYYYMMDDhhmmss format
 #   %n player name
 #   %N first character of player name
-#DUMPLOGFILE=/tmp/nethack.%n.%d.log
+#DUMPLOGFILE=/tmp/evilhack.%n.%d.log
 
 # Number of bones file pools.
 # The pool you belong to is determined at game start. You will
@@ -136,8 +136,8 @@ PANICTRACE_GDB=0
 PANICTRACE_LIBC=0
 
 # 'portable_device_paths' is only supported for Windows.  Starting with
-# 3.6.3, nethack on Windows treats the folder containing nethack.exe and
-# nethackW.exe as read-only and puts data files which are generated or
+# 3.6.3, nethack on Windows treats the folder containing EvilHack.exe and
+# EvilHackW.exe as read-only and puts data files which are generated or
 # modified during play or by the user in assorted folders derived from
 # user name.  3.6.4 added PORTABLE_DEVICE_PATHS to allow reverting to
 # the old behavior of having the run-time configuration file and other

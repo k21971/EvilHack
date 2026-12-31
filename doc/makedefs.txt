@@ -1,7 +1,5 @@
 MAKEDEFS(6)                      Games Manual                      MAKEDEFS(6)
 
-
-
 NAME
        makedefs - NetHack miscellaneous build-time functions
 
@@ -11,11 +9,11 @@ SYNOPSIS
        makedefs --input file --output file --command
 
 DESCRIPTION
-       Makedefs  is  a build-time tool used for a variety of nethack(6) source
+       Makedefs  is a build-time tool used for a variety of evilhack(6) source
        file creation and modification tasks.  For historical reasons, makedefs
-       takes  two  types  of command lines.  When invoked with a short option,
-       the files operated on are determined when makedefs is  compiled.   When
-       invoked  with  a long option, the --input and --output options are used
+       takes two types of command lines.  When invoked with  a  short  option,
+       the  files  operated on are determined when makedefs is compiled.  When
+       invoked with a long option, the --input and --output options  are  used
        to specify the files for the --command.  Each command is only available
        in one of the two formats.
 
@@ -31,7 +29,7 @@ SHORT COMMANDS
               the MDGREP FUNCTIONS section below for details.
 
        -m     Generate date.h and options file.  It will read dat/gitinfo.txt,
-              only if it is present, to obtain githash=  and  gitbranch=  info
+              only  if  it  is present, to obtain githash= and gitbranch= info
               and include related preprocessor #defines in date.h file.
 
        -p     Generate pm.h.
@@ -53,11 +51,11 @@ LONG COMMANDS
               Show debugging output.
 
        --make [command]
-              Execute  a  short  command.   Command is given without preceding
+              Execute a short command.  Command  is  given  without  preceding
               dash.
 
        --input file
-              Specify the input file for the command (if needed).  If file  is
+              Specify  the input file for the command (if needed).  If file is
               "-", makedefs reads the standard input stream.
 
        --output file
@@ -74,28 +72,28 @@ LONG COMMANDS
               operation.
 
        --grep-showvars
-              Show the name and value for each  variable  known  to  the  grep
+              Show  the  name  and  value  for each variable known to the grep
               option.
 
        --grep-trace
-              Turn  on  debug  tracing  for the grep function ( --grep must be
+              Turn on debug tracing for the grep function  (  --grep  must  be
               specified as well).
 
        --grep-defined symbol
-              Exit shell true (0) if symbol is known  and  defined,  otherwise
+              Exit  shell  true  (0) if symbol is known and defined, otherwise
               exit shell false (1).
 
        --grep-define symbol
-              Force  the value of symbol to be "defined."  Symbol must already
+              Force the value of symbol to be "defined."  Symbol must  already
               be known to makedefs.
 
        --grep-undef symbol
-              Force the definition of symbol to be "undefined."   Symbol  must
+              Force  the  definition of symbol to be "undefined."  Symbol must
               already be known to makedefs.
 
 MDGREP FUNCTIONS
-       The  --grep command (and certain other commands) filter their input, on
-       a line-by-line basis, according to control lines embedded in the  input
+       The --grep command (and certain other commands) filter their input,  on
+       a  line-by-line basis, according to control lines embedded in the input
        and on information gleaned from the nethack configuration.  This allows
        certain changes such as embedding platform-specific documentation  into
        the master documentation files.
@@ -144,7 +142,5 @@ COPYRIGHT
        This  file  is  Copyright  (C)  Kenneth  Lorber,   2026   for   version
        NetHack-5.0:1.45.   NetHack  may  be freely redistributed.  See license
        for details.
-
-
 
 NETHACK                           6 May 2026                       MAKEDEFS(6)

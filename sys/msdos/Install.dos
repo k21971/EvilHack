@@ -133,7 +133,7 @@ Appendix B - Common Difficulties Encountered
 
      For example:
          make CROSS_TO_MSDOS=1 package
-         ( cd src ; make nethack )
+         ( cd src ; make evilhack )
          make[1]: Entering directory '/home/johndoe/NHsource/src'
          mkdir -p ../targets/msdos ; make ../targets/msdos/exceptn.o ;
          make[2]: Entering directory '/home/johndoe/NHsource/src'
@@ -143,7 +143,7 @@ Appendix B - Common Difficulties Encountered
          make[2]: Leaving directory '/home/johndoe/NHsource/src'
          make[1]: *** [Makefile:2027: pregame] Error 2
          make[1]: Leaving directory '/home/johndoe/NHsource/src'
-         make: *** [Makefile:1531: nethack] Error 2
+         make: *** [Makefile:1531: evilhack] Error 2
 
      That result usually indicates that you haven't successfully run
      the bash script to fetch the cross-compiler. Try again:
@@ -166,14 +166,10 @@ Appendix B - Common Difficulties Encountered
                  libfl2
              0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
 
-Appendix D - Contacting the Development Team
+Appendix D - Reporting problems
 
     If you discover a bug and wish to report it, or if you have comments
-    or suggestions we recommend using
-    our "Contact Us" web page at:
-        https://www.nethack.org/common/contact.html
-
-    If you don't have access to the web, or you want to send us a patch
-    to the NetHack source code feel free to drop us a line c/o:
-        DevTeam (at) nethack.org
+    or suggestions, please use EvilHack's issues page on GitHub:
+        https://github.com/k21971/EvilHack/issues
+    Patches are welcome there as pull requests.
 
