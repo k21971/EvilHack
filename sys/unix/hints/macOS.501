@@ -129,8 +129,8 @@ NHCFLAGS+=-DGREPPATH=\"/usr/bin/grep\"
 NHCFLAGS+=-DNOMAIL
 #NHCFLAGS+=-DEXTRA_SANITY_CHECKS
 #NHCFLAGS+=-DEDIT_GETLIN
-#NHCFLAGS+=-DSCORE_ON_BOTL
-#NHCFLAGS+=-DREALTIME_ON_BOTL
+NHCFLAGS+=-DSCORE_ON_BOTL
+NHCFLAGS+=-DREALTIME_ON_BOTL
 #NHCFLAGS+=-DMSGHANDLER
 #NHCFLAGS+=-DTTY_TILES_ESCCODES
 #NHCFLAGS+=-DTTY_SOUND_ESCCODES
@@ -431,8 +431,8 @@ else	# !WANT_SOURCE_INSTALL
 #$(info WANT_SOURCE_INSTALL = $(WANT_SOURCE_INSTALL), WANT_SHARED_INSTALL = $(WANT_SHARED_INSTALL))
 #endif
 ifdef ($(WANT_DEFAULT),X11)
-# install nethack.rc as ~/.nethackrc if no ~/.nethackrc exists
-PREINSTALL+= cp -n win/X11/nethack.rc ~/.nethackrc || true;
+# install nethack.rc as ~/.evilhackrc if no ~/.evilhackrc exists
+PREINSTALL+= cp -n win/X11/nethack.rc ~/.evilhackrc || true;
 endif	# WANT_DEFAULT X11
 
 PREINSTALL+= (mkdir $(SHELLDIR) || true);
