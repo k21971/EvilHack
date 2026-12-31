@@ -6765,9 +6765,6 @@ readobjnam(char *bp, struct obj *no_wish)
         }
     }
 
-    if (permapoisoned(d.otmp))
-        d.otmp->opoisoned = 1;
-
     /* more wishing abuse: don't allow wishing for the quest artifact
      * and make them pay; charge them for the wish anyway!
      * otherwise an increasing probability that the artifact returns

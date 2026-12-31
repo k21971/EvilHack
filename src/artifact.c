@@ -474,8 +474,6 @@ mk_artifact(
             otmp = 0;
         } /* otherwise, otmp has not changed; just fallthrough to return it */
     }
-    if (otmp && permapoisoned(otmp))
-        otmp->opoisoned = 1;
     return otmp;
 }
 
@@ -5774,13 +5772,6 @@ get_artifact(struct obj *obj)
             return &artilist[artidx];
     }
     return &artilist[ART_NONARTIFACT];
-}
-
-/* is object permanently poisoned? (currently only Grimtooth) */
-boolean
-permapoisoned(struct obj *obj)
-{
-    return (obj && is_art(obj, ART_GRIMTOOTH));
 }
 
 /* is this artifact one that can never be wished for? */

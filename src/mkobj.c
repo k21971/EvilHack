@@ -1344,8 +1344,6 @@ mksobj_init(struct obj **obj, boolean artif)
 
     mkobj_erosions(otmp);
     mkobj_quality(otmp);
-    if (permapoisoned(otmp))
-        otmp->opoisoned = 1;
 }
 
 staticfn struct obj *

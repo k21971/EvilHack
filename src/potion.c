@@ -3387,13 +3387,12 @@ potion_dip(struct obj *obj, struct obj *potion)
             obj->otainted = TRUE;
             poof(potion);
             return ECMD_TIME;
-        } else if (((obj->opoisoned && !permapoisoned(obj))
-                    || obj->otainted)
+        } else if ((obj->opoisoned || obj->otainted)
                    && (potion->otyp == POT_HEALING
                        || potion->otyp == POT_EXTRA_HEALING
                        || potion->otyp == POT_FULL_HEALING)) {
             pline("A coating wears off %s.", the(xname(obj)));
-            if (obj->opoisoned && !permapoisoned(obj))
+            if (obj->opoisoned)
                 obj->opoisoned = 0;
             if (obj->otainted)
                 obj->otainted = 0;

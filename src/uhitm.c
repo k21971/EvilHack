@@ -1721,15 +1721,11 @@ hmon_hitmon_weapon_melee(
         }
     }
     /* a poison or drow-poison coating applies on every hit that reaches
-       this arm, wielded or thrown; a permanently poisoned weapon is
-       limited by the die roll below instead */
-    if (obj->opoisoned && is_poisonable(obj) && !permapoisoned(obj))
+       this arm, wielded or thrown */
+    if (obj->opoisoned && is_poisonable(obj))
         hmd->ispoisoned = TRUE;
     if (obj->otainted && is_poisonable(obj))
         hmd->istainted = TRUE;
-    /* permapoisoned is non-ammo/missile, limit the poison */
-    if (permapoisoned(obj) && hmd->dieroll <= 5)
-        hmd->ispoisoned = TRUE;
 }
 
 staticfn void
@@ -2365,9 +2361,8 @@ hmon_hitmon_poison(
                                obj->otyp + 1, 0);
     }
     /* a coating can wear off any weapon, even one that poisons on its
-       own (the venom property, the Sword of Kas); a permanently
-       poisoned artifact has no coating to lose */
-    if (hmd->ispoisoned && !permapoisoned(obj) && !rn2(nopoison)) {
+       own (the venom property, the Sword of Kas) */
+    if (hmd->ispoisoned && !rn2(nopoison)) {
         /* remove poison now in case obj ends up in a bones file */
         obj->opoisoned = FALSE;
         /* defer "obj is no longer poisoned" until after hit message */
@@ -7149,31 +7144,24 @@ mhitm_ad_phys(
                     }
                 }
                 /* monster attacking with a poisoned weapon; a coating
-                   applies on every hit and wears off with use, while a
-                   permanently poisoned weapon is limited by the die roll
-                   and never loses its venom */
-                if (otmp && (otmp->opoisoned || permapoisoned(otmp))
-                    && is_poisonable(otmp)
-                    && (!permapoisoned(otmp) || gm.mhitu_dieroll <= 5)) {
+                   applies on every hit and wears off with use */
+                if (otmp && otmp->opoisoned && is_poisonable(otmp)) {
                     char buf[BUFSZ];
+                    int nopoison = (10 - (otmp->owt / 10));
 
                     Sprintf(buf, "%s %s", s_suffix(Monnam(magr)),
                             mpoisons_subj(magr, mattk));
                     /* most poison sources in the game are strength-based */
                     poisoned(buf, A_STR, pmname(magr->data, Mgender(magr)),
                              30, FALSE, magr);
-                    if (!permapoisoned(otmp)) {
-                        int nopoison = (10 - (otmp->owt / 10));
-
-                        if (nopoison < 2)
-                            nopoison = 2;
-                        if (!rn2(nopoison)) {
-                            otmp->opoisoned = FALSE;
-                            if (canseemon(magr))
-                                pline("%s %s %s no longer poisoned.",
-                                      s_suffix(Monnam(magr)), xname(otmp),
-                                      otense(otmp, "are"));
-                        }
+                    if (nopoison < 2)
+                        nopoison = 2;
+                    if (!rn2(nopoison)) {
+                        otmp->opoisoned = FALSE;
+                        if (canseemon(magr))
+                            pline("%s %s %s no longer poisoned.",
+                                  s_suffix(Monnam(magr)), xname(otmp),
+                                  otense(otmp, "are"));
                     }
                 }
                 /* monster attacking with a tainted (drow-poisoned)
@@ -7312,13 +7300,12 @@ mhitm_ad_phys(
                 if (!o_on(wep_id, magr->minvent))
                     mwep = mhm->mwep = (struct obj *) 0;
             }
-            if (mwep && (mwep->opoisoned || permapoisoned(mwep))
-                && is_poisonable(mwep)
-                && (!permapoisoned(mwep) || !rn2(4))) {
+            if (mwep && mwep->opoisoned && is_poisonable(mwep)) {
                 /* monster attacking with a poisoned weapon; like the
                    monster-vs-hero arm, a coating applies on every hit
-                   and wears off with use, while a permanently poisoned
-                   weapon keeps the 1/4 limit and never loses its venom */
+                   and wears off with use */
+                int nopoison = (10 - (mwep->owt / 10));
+
                 if (gv.vis && canspotmon(magr))
                     pline("%s %s was poisoned!", s_suffix(Monnam(magr)),
                           mpoisons_subj(magr, mattk));
@@ -7340,18 +7327,14 @@ mhitm_ad_phys(
                     if (mhm->damage < 2 * mdef->mhp)
                         mhm->damage = 2 * mdef->mhp;
                 }
-                if (!permapoisoned(mwep)) {
-                    int nopoison = (10 - (mwep->owt / 10));
-
-                    if (nopoison < 2)
-                        nopoison = 2;
-                    if (!rn2(nopoison)) {
-                        mwep->opoisoned = FALSE;
-                        if (gv.vis && canspotmon(magr))
-                            pline("%s %s %s no longer poisoned.",
-                                  s_suffix(Monnam(magr)), xname(mwep),
-                                  otense(mwep, "are"));
-                    }
+                if (nopoison < 2)
+                    nopoison = 2;
+                if (!rn2(nopoison)) {
+                    mwep->opoisoned = FALSE;
+                    if (gv.vis && canspotmon(magr))
+                        pline("%s %s %s no longer poisoned.",
+                              s_suffix(Monnam(magr)), xname(mwep),
+                              otense(mwep, "are"));
                 }
             }
             if (mwep && mwep->otainted && is_poisonable(mwep)) {
