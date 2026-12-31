@@ -1,3 +1,32 @@
+                     EvilHack -- General information
+
+EvilHack is a NetHack variant that is designed to be a much more challenging
+experience that the original, drawing inspiration from and incorporating some
+of the best features from variants such as GruntHack and SporkHack, as well
+as other interesting bits of code from other variants (Slash'EM, Splicehack,
+UnNetHack, xNetHack).  Wrap all that up along with some custom/unique content
+never seen before in any other variant, and you have EvilHack.
+
+EvilHack was initially built off of the NetHack 3.6.2 codebase.  Since version
+1.0.0 it is built on NetHack 5.0, and will be updated accordingly as NetHack
+5.0 progresses and evolves.
+
+This variant is designed to be difficult, much like how GruntHack and SporkHack
+turned out to be (hence the name 'EvilHack').  It is not impossible to win by
+any means, but several aspects of the game that one might take for granted in
+the 'vanilla' version of NetHack can easily cost you your game in this variant.
+Various monsters are tougher, have more hit points, can fight more intelligently,
+and can use a variety of objects against you that previously only the player
+could use.
+
+More information regarding this variant can be accessed at the NetHackWiki -
+https://nethackwiki.com/wiki/EvilHack - or by visiting channels #evilhack
+or #hardfought on Libera Chat IRC.
+
+NetHack's general information bit is below.
+
+================================================================================
+
          NetHack 5.0.1 -- General information
 
 NetHack 5.0 is an enhancement to the dungeon exploration game NetHack,
@@ -122,16 +151,13 @@ Please read items (1), (2) and (3) BEFORE doing anything with your new code.
                         - - - - - - - - - - -
 
 If you have problems building the game, or you find bugs in it, we recommend
-filing a bug report from our "Contact Us" web page at:
-    https://www.nethack.org/common/contact.html
+filing a bug report on EvilHack's issues page at:
+    https://github.com/k21971/EvilHack/issues
 Please include the version information from #version or the command line
 option --version in the appropriate field.
 
-A public repository of the latest NetHack code that we've made
-available can be obtained via git here:
-    https://github.com/NetHack/NetHack
-      or
-    https://sourceforge.net/p/nethack/NetHack/
+A public repository of the latest EvilHack code can be obtained via git here:
+    https://github.com/k21971/EvilHack
 
 When sending correspondence, please observe the following:
 o Please be sure to include your machine type, OS, and patchlevel.
@@ -149,9 +175,8 @@ o We don't give hints for playing the game.
 o Don't bother to ask when the next version will be out or you can expect
   to receive a stock answer.
 
-If you want to submit a patch for the NetHack source code via email directly,
-you can direct it to this address:
-    nethack-bugs (at) nethack.org
+If you want to submit a patch for the EvilHack source code, please open a
+pull request on GitHub.
 
 If a feature is not accepted you are free, of course, to post the patches
 to the net yourself and let the marketplace decide their worth.

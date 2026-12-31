@@ -7,9 +7,10 @@ from or not transferred to your system if you wish.
 
 .:
 (files in top directory)
-.clang-format        .editorconfig        Contributing.md
-Cross-compiling      Files                Porting
-README               azure-pipelines.yml
+.clang-format         .editorconfig         Contributing.md
+Cross-compiling       Files                 LICENSE
+Porting               README                README.md
+azure-pipelines.yml   install-to-chroot.sh
 
 DEVEL:
 (files for people developing changes to NetHack)
@@ -44,68 +45,76 @@ Hea-filb.lua        Hea-goal.lua        Hea-loca.lua        Hea-strt.lua
 Inf-fila.lua        Inf-filb.lua        Inf-goal.lua        Inf-loca.lua
 Inf-strt.lua        Kni-fila.lua        Kni-filb.lua        Kni-goal.lua
 Kni-loca.lua        Kni-strt.lua        Mon-fila.lua        Mon-filb.lua
-Mon-goal.lua        Mon-loca.lua        Mon-strt.lua        Pri-fila.lua
-Pri-filb.lua        Pri-goal.lua        Pri-loca.lua        Pri-strt.lua
-Ran-fila.lua        Ran-filb.lua        Ran-goal.lua        Ran-loca.lua
-Ran-strt.lua        Rog-fila.lua        Rog-filb.lua        Rog-goal.lua
-Rog-loca.lua        Rog-strt.lua        Sam-fila.lua        Sam-filb.lua
-Sam-goal.lua        Sam-loca.lua        Sam-strt.lua        Tou-fila.lua
-Tou-filb.lua        Tou-goal.lua        Tou-loca.lua        Tou-strt.lua
-Val-fila.lua        Val-filb.lua        Val-goal.lua        Val-loca.lua
-Val-strt.lua        Wiz-fila.lua        Wiz-filb.lua        Wiz-goal.lua
-Wiz-loca.lua        Wiz-strt.lua        air.lua             astral.lua
-bigrm-1.lua         bigrm-2.lua         bigrm-3.lua         bigrm-4.lua
-bigrm-5.lua         bigrm-6.lua         bigrm-7.lua         bigrm-8.lua
-bigrm-9.lua         bigrm-10.lua        bigrm-11.lua        bigrm-12.lua
-bigrm-13.lua        bogusmon.txt        castle-1.lua        castle-2.lua
-castle-3.lua        cmdhelp             data.base           dungeon.lua
-earth.lua           engrave.txt         epitaph.txt         fire.lua
-forest.lua          goblintown-1-1.lua  goblintown-1-2.lua  goblintown-2.lua
-hdgn.lua            hella-1.lua         hella-2.lua         hella-3.lua
-hella-4.lua         hellb-1.lua         hellb-2.lua         hellb-3.lua
-hellc-1.lua         hellc-2.lua         hellc-3.lua         hellfill.lua
-help                hh                  history             icequeen-1.lua
-icequeen-2.lua      icequeen-3.lua      keyhelp             knox-1.lua
-knox-2.lua          knox-3.lua          license             luahelper
-medusa-1.lua        medusa-2.lua        medusa-3.lua        medusa-4.lua
-minefill.lua        minend-1.lua        minend-2.lua        minend-3.lua
-minend-4.lua        minend-5.lua        minetn-1.lua        minetn-2.lua
-minetn-3.lua        minetn-4.lua        minetn-5.lua        minetn-6.lua
-minetn-7.lua        minetn-8.lua        nhcore.lua          nhlib.lua
-nymph.lua           opthelp             optmenu             oracle-1.lua
-oracle-2.lua        oracle-3.lua        oracles.txt         orcus.lua
-purgatory-1.lua     purgatory-2.lua     quest.lua           rumors.fal
-rumors.tru          sanctum.lua         soko1-1.lua         soko1-2.lua
-soko1-3.lua         soko1-4.lua         soko1-5.lua         soko1-6.lua
-soko2-1.lua         soko2-2.lua         soko2-3.lua         soko2-4.lua
-soko2-5.lua         soko2-6.lua         soko3-1.lua         soko3-2.lua
-soko3-3.lua         soko3-4.lua         soko3-5.lua         soko3-6.lua
-soko4-1.lua         soko4-2.lua         soko4-3.lua         soko4-4.lua
-soko4-5.lua         soko4-6.lua         symbols             themerms.lua
-tower1.lua          tower2.lua          tower3.lua          tower4.lua
-tribute             tut-1.lua           tut-2.lua           usagehlp
-valley.lua          vecna-1.lua         vecna-2.lua         vecna-3.lua
-water.lua           wizard1.lua         wizard2.lua         wizard3.lua
-wizhelp             wizportal.lua
+Mon-goal.lua        Mon-loca.lua        Mon-strt.lua        NHdump.css
+Pri-fila.lua        Pri-filb.lua        Pri-goal.lua        Pri-loca.lua
+Pri-strt.lua        Ran-fila.lua        Ran-filb.lua        Ran-goal.lua
+Ran-loca.lua        Ran-strt.lua        Rog-fila.lua        Rog-filb.lua
+Rog-goal.lua        Rog-loca.lua        Rog-strt.lua        Sam-fila.lua
+Sam-filb.lua        Sam-goal.lua        Sam-loca.lua        Sam-strt.lua
+Tou-fila.lua        Tou-filb.lua        Tou-goal.lua        Tou-loca.lua
+Tou-strt.lua        Val-fila.lua        Val-filb.lua        Val-goal.lua
+Val-loca.lua        Val-strt.lua        Wiz-fila.lua        Wiz-filb.lua
+Wiz-goal.lua        Wiz-loca.lua        Wiz-strt.lua        air.lua
+astral.lua          bigrm-1.lua         bigrm-2.lua         bigrm-3.lua
+bigrm-4.lua         bigrm-5.lua         bigrm-6.lua         bigrm-7.lua
+bigrm-8.lua         bigrm-9.lua         bigrm-10.lua        bigrm-11.lua
+bigrm-12.lua        bigrm-13.lua        bogusmon.txt        castle-1.lua
+castle-2.lua        castle-3.lua        cmdhelp             data.base
+dungeon.lua         earth.lua           engrave.txt         epitaph.txt
+fire.lua            forest.lua          goblintown-1-1.lua  goblintown-1-2.lua
+goblintown-2.lua    hdgn.lua            hella-1.lua         hella-2.lua
+hella-3.lua         hella-4.lua         hellb-1.lua         hellb-2.lua
+hellb-3.lua         hellc-1.lua         hellc-2.lua         hellc-3.lua
+hellfill.lua        help                hh                  history
+icequeen-1.lua      icequeen-2.lua      icequeen-3.lua      keyhelp
+knox-1.lua          knox-2.lua          knox-3.lua          license
+luahelper           medusa-1.lua        medusa-2.lua        medusa-3.lua
+medusa-4.lua        minefill.lua        minend-1.lua        minend-2.lua
+minend-3.lua        minend-4.lua        minend-5.lua        minetn-1.lua
+minetn-2.lua        minetn-3.lua        minetn-4.lua        minetn-5.lua
+minetn-6.lua        minetn-7.lua        minetn-8.lua        nhcore.lua
+nhlib.lua           nymph.lua           opthelp             optmenu
+oracle-1.lua        oracle-2.lua        oracle-3.lua        oracles.txt
+orcus.lua           purgatory-1.lua     purgatory-2.lua     quest.lua
+rumors.fal          rumors.tru          sanctum.lua         soko1-1.lua
+soko1-2.lua         soko1-3.lua         soko1-4.lua         soko1-5.lua
+soko1-6.lua         soko2-1.lua         soko2-2.lua         soko2-3.lua
+soko2-4.lua         soko2-5.lua         soko2-6.lua         soko3-1.lua
+soko3-2.lua         soko3-3.lua         soko3-4.lua         soko3-5.lua
+soko3-6.lua         soko4-1.lua         soko4-2.lua         soko4-3.lua
+soko4-4.lua         soko4-5.lua         soko4-6.lua         symbols
+themerms.lua        tower1.lua          tower2.lua          tower3.lua
+tower4.lua          tribute             tut-1.lua           tut-2.lua
+usagehlp            valley.lua          vecna-1.lua         vecna-2.lua
+vecna-3.lua         water.lua           wizard1.lua         wizard2.lua
+wizard3.lua         wizhelp             wizportal.lua
 
 doc:
 (files for all versions)
-Gbk-1pg-pfx.mn     Gbk-1pg-sfx.mn     Guidebook.mn       Guidebook.tex
-Guidebook.txt      config.nh          dlb.6              dlb.txt
-evilhack.6         evilhack.txt       fixes1-0.txt       fixes1-4-f.txt
-fixes2-2.txt       fixes2-3-e.txt     fixes3-0.txt       fixes3-0-pl01.txt
-fixes3-0-pl02.txt  fixes3-0-pl03.txt  fixes3-0-pl04.txt  fixes3-0-pl05.txt
-fixes3-0-pl06.txt  fixes3-0-pl07.txt  fixes3-0-pl08.txt  fixes3-0-pl09.txt
-fixes3-0-pl10.txt  fixes3-1-1.txt     fixes3-1-2.txt     fixes3-1-3.txt
-fixes3-2-0.txt     fixes3-2-1.txt     fixes3-2-2.txt     fixes3-2-3.txt
-fixes3-3-0.txt     fixes3-3-1.txt     fixes3-4-0.txt     fixes3-4-1.txt
-fixes3-4-2.txt     fixes3-4-3.txt     fixes3-5-0.txt     fixes3-6-0.txt
-fixes3-6-1.txt     fixes3-6-2.txt     fixes3-6-3.txt     fixes3-6-4.txt
-fixes3-6-5.txt     fixes3-6-6.txt     fixes3-6-7.txt     fixes5-0-0.txt
-fixes5-0-1.txt     fixesX-X-X.txt     lua.adoc           makedefs.6
-makedefs.txt       mn.7               mn.txt             mnh.7
-mnh.txt            options.txt        recover.6          recover.txt
-sound.txt          tmac.n             tmac.nh            window.txt
+Gbk-1pg-pfx.mn         Gbk-1pg-sfx.mn         Guidebook.mn
+Guidebook.tex          Guidebook.txt          color-swatches.html
+colors256.md           config.nh              dlb.6
+dlb.txt                evilhack-changelog.md  evilhack.6
+evilhack.txt           fixes1-0.txt           fixes1-4-f.txt
+fixes2-2.txt           fixes2-3-e.txt         fixes3-0-pl01.txt
+fixes3-0-pl02.txt      fixes3-0-pl03.txt      fixes3-0-pl04.txt
+fixes3-0-pl05.txt      fixes3-0-pl06.txt      fixes3-0-pl07.txt
+fixes3-0-pl08.txt      fixes3-0-pl09.txt      fixes3-0-pl10.txt
+fixes3-0.txt           fixes3-1-1.txt         fixes3-1-2.txt
+fixes3-1-3.txt         fixes3-2-0.txt         fixes3-2-1.txt
+fixes3-2-2.txt         fixes3-2-3.txt         fixes3-3-0.txt
+fixes3-3-1.txt         fixes3-4-0.txt         fixes3-4-1.txt
+fixes3-4-2.txt         fixes3-4-3.txt         fixes3-5-0.txt
+fixes3-6-0.txt         fixes3-6-1.txt         fixes3-6-2.txt
+fixes3-6-3.txt         fixes3-6-4.txt         fixes3-6-5.txt
+fixes3-6-6.txt         fixes3-6-7.txt         fixes5-0-0.txt
+fixes5-0-1.txt         fixes5-0-2.txt         fixesX-X-X.txt
+lua.adoc               makedefs.6             makedefs.txt
+mn.7                   mn.txt                 mnh.7
+mnh.txt                monster-colors.html    options.txt
+recover.6              recover.txt            shop-price-matrix.md
+sound.txt              tmac.n                 tmac.nh
+to-do-list.txt         window.txt
 
 doc/HYPHEN:
 (files for all versions)
@@ -452,12 +461,12 @@ pmatchregex.c
 
 sys/unix:
 (files for UNIX versions)
-Install.unx     Makefile.check  Makefile.dat    Makefile.doc
-Makefile.src    Makefile.top    Makefile.utl    NewInstall.unx
-README.hints    README.xcode    XCode.xcconfig  depend.awk
-gitinfo.sh      macuuid.m       mkmkfile.sh     nethack.sh
-setup.sh        sysconf         unixmain.c      unixres.c
-unixunix.c
+Install.unx         Makefile.check      Makefile.dat        Makefile.doc
+Makefile.src        Makefile.top        Makefile.utl        NewInstall.unx
+README.hints        README.xcode        XCode.xcconfig      depend.awk
+gitinfo.sh          macuuid.m           mkmkfile.sh         nethack.sh
+setup.sh            sysconf             sysconf.hardfought  unixmain.c
+unixres.c           unixunix.c
 
 sys/unix/NetHack.xcodeproj:
 (file for macOS Xcode)
@@ -477,7 +486,8 @@ NetHack.xcscheme   makedefs.xcscheme  recover.xcscheme
 
 sys/unix/hints:
 (files for configuring UNIX NetHack versions)
-bsd.501        linux-minimal  linux.501      macOS.501      macosx.sh
+bsd.501        hardfought     linux-debug    linux-minimal  linux.501
+macOS.501      macosx.sh
 
 sys/unix/hints/include:
 (files for configuring UNIX NetHack versions)
