@@ -393,7 +393,10 @@ losestr(int num, const char *knam, schar k_format)
 void
 poison_strdmg(int strloss, int dmg, const char *knam, schar k_format)
 {
-    losestr(strloss, knam, k_format);
+    /* partial resistance can reduce the strength loss to nothing;
+       losestr() rejects 0 */
+    if (strloss > 0)
+        losestr(strloss, knam, k_format);
     losehp(dmg, knam, k_format);
 }
 
