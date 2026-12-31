@@ -8742,6 +8742,7 @@ void
 maybe_unhide_at(coordxy x, coordxy y)
 {
     struct monst *mtmp;
+    struct trap *t;
     boolean undetected = FALSE;
 
     if ((mtmp = m_at(x, y)) != (struct monst *) 0) {
@@ -8754,11 +8755,17 @@ maybe_unhide_at(coordxy x, coordxy y)
     }
 
     /* hideunder() re-applies every hiding rule (trapped, the pile, the
-       terrain); it never speaks for a hider that is already hidden */
+       terrain); it never speaks for a hider that is already hidden.
+       A piercer, lurker above or trapper needs no cover and hideunder()
+       always reveals one, so ask only when a trap that isn't a pit holds
+       it, as restrap() has it */
     if (undetected
         && (hides_under(mtmp->data)
             || (mtmp->data->mlet == S_EEL && !is_damp_terrain(x, y))
-            || (mtmp->data == &mons[PM_GIANT_LEECH] && !is_sewage(x, y))))
+            || (mtmp->data == &mons[PM_GIANT_LEECH] && !is_sewage(x, y))
+            || (mtmp != &gy.youmonst && is_hider(mtmp->data)
+                && mtmp->mtrapped && (t = t_at(x, y)) != 0
+                && !is_pit(t->ttyp))))
         (void) hideunder(mtmp);
 }
 

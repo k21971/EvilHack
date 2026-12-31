@@ -226,8 +226,8 @@ restobj(NHFILE *nhfp, struct obj *otmp)
     if (otmp->otyp < 0 || otmp->otyp >= NUM_OBJECTS)
         panic("restobj: bad object type (%d)", (int) otmp->otyp);
 #ifndef SFCTOOL
-    /* it needn't be the one of the type: what somebody has loaded a trap
-       with is still a tool, see set_trap() */
+    /* it needn't be the one of the type: in an older save, what somebody
+       has loaded a trap with is still a tool, see set_trap() */
     if (otmp->oclass <= RANDOM_CLASS || otmp->oclass >= MAXOCLASSES) {
         impossible("restobj: bad class %d of object type %d",
                    (int) otmp->oclass, (int) otmp->otyp);
