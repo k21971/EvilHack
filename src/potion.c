@@ -2582,10 +2582,16 @@ potionbreathe(struct obj *obj)
     case POT_DROW_POISON:
         kn++;
         if (how_resistant(SLEEP_RES) < 100) {
+            int dur = resist_reduce(rnd(3), SLEEP_RES);
+
             You_feel("rather tired.");
-            nomul(-resist_reduce(rnd(3), SLEEP_RES));
-            gm.multi_reason = "sleeping off poisonous fumes";
-            gn.nomovemsg = You_can_move_again;
+            /* partial resistance can cut the nap to nothing; skip it
+               then rather than leave a stale wake-up message behind */
+            if (dur > 0) {
+                nomul(-dur);
+                gm.multi_reason = "sleeping off poisonous fumes";
+                gn.nomovemsg = You_can_move_again;
+            }
             exercise(A_DEX, FALSE);
         } else {
             monstseesu(M_SEEN_SLEEP);
@@ -2638,10 +2644,15 @@ potionbreathe(struct obj *obj)
     case POT_SLEEPING:
         kn++;
         if (!Free_action && how_resistant(SLEEP_RES) < 100) {
+            int dur = resist_reduce(rnd(5), SLEEP_RES);
+
             You_feel("rather tired.");
-            nomul(-resist_reduce(rnd(5), SLEEP_RES));
-            gm.multi_reason = "sleeping off a magical draught";
-            gn.nomovemsg = You_can_move_again;
+            /* as for drow poison above */
+            if (dur > 0) {
+                nomul(-dur);
+                gm.multi_reason = "sleeping off a magical draught";
+                gn.nomovemsg = You_can_move_again;
+            }
             exercise(A_DEX, FALSE);
         } else {
             You("yawn.");
