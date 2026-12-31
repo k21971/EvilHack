@@ -2364,7 +2364,8 @@ poly_obj(struct obj *obj, int id)
     boolean can_merge = (id == STRANGE_OBJECT);
     int obj_location = obj->where;
 
-    if (obj->otyp == BOULDER)
+    /* a monster's zap or spell isn't the hero's doing */
+    if (obj->otyp == BOULDER && !svc.context.mon_moving)
         sokoban_guilt();
     if (id == STRANGE_OBJECT) { /* preserve symbol */
         int try_limit = 3;
