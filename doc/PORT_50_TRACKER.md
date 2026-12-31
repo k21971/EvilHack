@@ -14,9 +14,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 ## Dashboard
 
 - Current phase: PHASE 6 (infra and server), one open row, which waits for
-  an answer from nethackscoreboard.org's developer. PHASE 5
+  the update of nethackscoreboard.org's repository. PHASE 5
   (bugfix triage sweep) has no open row since session 447 (2026-12-31):
-  34 closed; a find of the fuzzer or a player opens a new one. PHASE 4
+  35 closed; a find of the fuzzer or a player opens a new one. PHASE 4
   (display and UI) COMPLETE 2026-12-30 (session 443): 40 closed and none
   open; what needs a machine that isn't here is a row of Phase 7. PHASE 2
   COMPLETE 2026-12-25 (started
@@ -25,7 +25,13 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 449: Phase 5 none, 6 one, 7 five
+- Open rows by phase after session 450: Phase 5 none, 6 one, 7 five
+- Session 450 (2026-12-31), THE FUZZER'S FOURTH FIND, A HIDDEN PIERCER IN A
+  WEB: it stopped after 304,784 turns with "hiding while trapped in a
+  non-pit". A piercer, lurker above or trapper that a web or bear trap
+  caught stayed hidden (BUG-4051); now it appears. The strict check stays,
+  0.9.3 had loosened it. One Phase 5 row, minted and closed. One plan, one
+  round of one question, one reviewer, scripted games
 - Session 449 (2026-12-31), THE FUZZER'S THIRD FIND, A BOULDER UNDER OTHER
   ITEMS: it stopped after 295,613 turns with "boulder sanity ... not on
   top". A monster's polymorph could turn a statue in a pile into a boulder
@@ -53386,6 +53392,22 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       UBSan (doc/claude/killkit/s449/).
       NOT CHANGED: a monster's zap makes no golem out of a pile
       (create_polymon()), as in 0.9.3.
+- [x] A hidden piercer in a web (minted and closed 2026-12-31, session
+      450; the fuzzer's fourth find, BUG-4051; cf5c03c12).
+      sanity_check_single_mon(): "hiding while trapped in a non-pit". A
+      monster can hide in a pit, but in no other trap that holds it.
+      mintrap() reveals what it has caught through maybe_unhide_at(), which
+      knew only monsters that hide under things, eels and giant leeches. It
+      knows piercers, lurkers above and trappers now. Ways in: a ball of
+      webbing, a monster's or yours, and locking zapped at one on a web or
+      bear trap.
+      RULED (Decisions log): the strict check stays. 0.9.3 has the same gap
+      and had loosened its check instead (71ae2cd4b; frozen-unfixed).
+      Tests: six scripted legs, the old build, the new one and ASan +
+      UBSan (doc/claude/killkit/s450/).
+      NOT CHANGED: digactualhole()'s hole arm doesn't free a monster from
+      the trap that the hole replaces. It doesn't come up in play, a broken
+      wand of digging skips squares with a trap.
 
 ## Phase 6 - Infra and server
 
@@ -53588,11 +53610,18 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       build). Decide per platform with the Phase 4 parity row.
 - [ ] Deploy scripts; xlogfile field-set scoreboard check (plan §9.3)
       LEFT (2026-12-31, session 448): only the web scoreboard,
-      nethackscoreboard.org. The maintainer has asked its developer for
-      the code and waits for the answer; the public repository is from
-      April 2023. To find out: does it read conduct=, achieve= and the
-      bones count in flags= as numbers, or go by the names, and does it
-      choose its tables by version=?
+      nethackscoreboard.org. Its developer has answered: the public
+      repository, from April 2023, will be updated early in January 2027.
+      Read the same day from that repository, the live page and the public
+      log: the site goes by the names in conductX=, shows achieve= and
+      achieveX= nowhere for EvilHack, and reads only wizard and explore
+      mode from flags=. Three names are missing from its table and count
+      as a blank: unrerolled, pauper and deaf. TO DO when it is updated:
+      look for those three again (doc/claude/killkit/s448/, cxmap.py and
+      live.py) and tell the developer which are still missing. At the
+      cutover 1.0.0's games have to go to the end of the same log file, or
+      get a source entry of their own there. The maintainer says when the
+      row closes.
       DONE: the announcer bots' new paths and dungeon list are the
       maintainer's own work, named in the cutover row of Phase 7. The
       scripts were read again against the code that day:
@@ -53837,7 +53866,11 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       THIRD RUN 2026-12-31, on the ASan install (35ca2dbfc): 295,613 turns,
       nothing from the sanitizers, stopped by the sanity check over a
       boulder that wasn't on top of its pile (session 449, BUG-4047). The
-      install needs a rebuild with that fix before the next run.
+      install was rebuilt with that fix (044f788d3) the same day.
+      FOURTH RUN 2026-12-31, on the ASan install (044f788d3): 304,784
+      turns, nothing from the sanitizers, stopped by the sanity check over
+      a piercer that was hidden and held by a web (session 450, BUG-4051).
+      The install needs a rebuild with that fix before the next run.
 - [ ] sfctool/sfexpasc save-format inspection pass
       BEGUN 2026-12-30 (session 446, BUG-4041): all arrays are converted
       now. There and back, four saves agree in the hero, the context,
@@ -54638,6 +54671,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-31 | Lesser candidates from the texts (session 447, by reading at 0b912cedd; none sent): (1) sys/unix/hints/macOS.501 tests `ifdef ($(WANT_DEFAULT),X11)`, which is never true (tried in a scratch makefile), so an X11 build never installs its nethack.rc; `ifeq` would do it, and would then write into the player's home directory; (2) doc/config.nh and sys/share/NetHack.cnf say that HACKDIR on Windows defaults to the program's folder, but windsys.c makes it %USERPROFILE%\NetHack\<version>; (3) hints/linux-minimal links with -ltinfo, which fails where ncurses has no tinfo library of its own; pkg-config knows | (2) and (3) done on the branch (35ca2dbfc, b7e9ec157), (1) left; not sent; triage pending; no patch cut |
 | 2026-12-31 | bhitpile() puts boulders back on top of a pile after polymorph or stone to flesh, but bhito() has drawn the square before that: the map goes on showing the item that was on top (session 449, BUG-4049; SEEN on the branch, two turns later as well; the same code at 63e670b40). Fix: newsym() after recreate_pile_at() | fixed on the branch (494a7e1b6); not sent; triage pending; no patch cut |
 | 2026-12-31 | zap_updown(), zapping upward while hidden under a pile: bhito() changes the top item only and nothing puts the pile in order, so the upper of two boulders can become something else and stay above the other one: "boulder sanity ... not on top" from sanity_check (session 449, BUG-4048; SEEN on the branch; the same code at 63e670b40, where a hero in snake shape can cast stone to flesh, by reading). Fix: bhitpile()'s repair there too, and fill_pit() | fixed on the branch (494a7e1b6); not sent; triage pending; no patch cut |
+| 2026-12-31 | A trapper, lurker above or piercer that hides on a web's square, or a trapper on a bear trap's, stays hidden when locking is zapped at it and the trap closes: "hiding while trapped in a non-pit" from sanity_check. mintrap() reveals what it caught through maybe_unhide_at(), which knows only hides_under() monsters and eels (session 450, BUG-4051; SEEN on the branch, trapper on a bear trap and lurker above on a web; the same code at 63e670b40, by reading). Fix: one more condition in maybe_unhide_at() | fixed on the branch (cf5c03c12); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -55484,6 +55518,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-31 | 0.9.3's lost texts, and trap ammunition (Phase 5 session 447, "resume phase 5"; two plans, both approved with their test games; AskUserQuestion x1 with two questions, both as recommended). (0) START: tree clean and pushed at 1743aebc7, CI ten of ten, upstream 0b912cedd (nothing new), GitHub #186 only. (1) RULED: README.md and README come back with only the changed facts edited (not taken: README.md alone; word for word; wait for the cutover). (2) RULED: the Linux and macOS desktop builds have the score and the realtime clock, as in 0.9.3; Windows stays without them, as in 0.9.3 (not taken: the score alone; leave both off). (3) SESSION CALLS, reported: linux.501 installs into `playground`, not ~/nh/install as the plan said, and curses needs WANT_WIN_TTY=1 beside it; the wrong Windows folder in config.nh and NetHack.cnf, NewInstall.unx, the samples in three sysconf files and four source comments went along; a missile's enchantment is unknown after set_trap(). The bug address in the install texts follows the ruling of 2026-12-06 for the READMEs. BUG-4042 to 4046; af060970b, cc8f3d87f, b7e9ec157, cfa4e85d2, 35ca2dbfc. | maintainer (1, 2, the plans); session, reported (3) |
 | 2026-12-31 | The log's numbers, and the announcer bots (session 448, asked and answered in the conversation; no plan, no code). (0) START: tree clean and pushed at 27e56bc4e, CI ten of ten, upstream 0b912cedd (nothing new), GitHub #186 only. (1) RULED: the announcer bots' paths and dungeon list are the maintainer's own work, with a reminder in the cutover row; that part of the row "Deploy scripts; xlogfile field-set scoreboard check" is closed. (2) RULED: conduct=, achieve= and flags= keep their 1.0.0 bits; an achieve2= field with 0.9.3's thirteen events comes up only if the web scoreboard reads the numbers and can't be moved to the names. (3) The row stays open for the web scoreboard, nethackscoreboard.org, until its developer answers the maintainer. | maintainer (1, 2, 3) |
 | 2026-12-31 | The fuzzer's third find, a boulder under other items (session 449, "lets analyze the newest recovered crash log please"; one plan, approved with its test games; AskUserQuestion x1 with one question, as recommended). (0) START: tree clean and pushed at 1b879c1e7, CI ten of ten, upstream 0b912cedd (nothing new), GitHub #186 only. (1) IN THE PLAN: bhitpile()'s repair of a pile becomes a function of its own, for monsters' zaps and the hero's zap upward as well; a boulder that a monster's zap makes over a pit or hole fills it, asked and answered before the plan. (2) RULED: a monster's polymorph of a boulder in Sokoban no longer costs the hero Luck and conduct, fixed now as its own commit (not taken: a row for later; leave it as in 0.9.3). (3) SESSION CALL, reported: a pet gets the credit for whoever such a boulder kills (reviewer). BUG-4047 to 4050; 494a7e1b6, 8456d6cba. | maintainer (1, 2, the plan); session, reported (3) |
+| 2026-12-31 | The fuzzer's fourth find, a hidden piercer in a web (session 450, "please examine the latest crash log"; one plan, approved with its test games; AskUserQuestion x1 with one question, as recommended). (0) START: tree unchanged since 044f788d3; CI and upstream not looked at. (1) IN THE PLAN: the strict sanity check stays and the monster is revealed (not taken: 0.9.3's looser check, 71ae2cd4b). (2) RULED: the plan's second change, digactualhole()'s hole arm, is taken out again: the test games showed that a broken wand of digging skips squares with a trap (not taken: the same with another round of games; keep it). (3) RIDER: restobj()'s comment on a trap's ammunition is true of older saves only. BUG-4051; cf5c03c12. | maintainer (1, 2, the plan); session (3) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
