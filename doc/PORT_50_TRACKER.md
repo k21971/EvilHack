@@ -13,7 +13,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 
 ## Dashboard
 
-- Current phase: PHASE 5 (bugfix triage sweep), two open rows. PHASE 4
+- Current phase: PHASE 6 (infra and server), one open row. PHASE 5
+  (bugfix triage sweep) has no open row since session 447 (2026-12-31):
+  33 closed; a find of the fuzzer or a player opens a new one. PHASE 4
   (display and UI) COMPLETE 2026-12-30 (session 443): 40 closed and none
   open; what needs a machine that isn't here is a row of Phase 7. PHASE 2
   COMPLETE 2026-12-25 (started
@@ -22,7 +24,17 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 446: Phase 5 two, 6 one, 7 five
+- Open rows by phase after session 447: Phase 5 none, 6 one, 7 five
+- Session 447 (2026-12-31), 0.9.3'S LOST TEXTS, AND TRAP AMMUNITION: every
+  file that isn't source and that 0.9.3 had changed was compared with the
+  branch. Missing were the Windows splash picture (BUG-4042), the score
+  and the clock in the Linux and macOS desktop builds (4043), and
+  EvilHack's README files (4045); many install texts named things that the
+  game doesn't use, and VMS's start script read the wrong name (4044). The
+  ammunition of a trap that you set is a weapon again, not a tool that
+  spoiled the good arrows it stacked with (4046). Both Phase 5 rows are
+  closed, none minted. One round of two questions, two plans, one
+  reviewer, scripted games
 - Session 446 (2026-12-30), DAMAGED SAVES, BONES AND LEVEL FILES: a saved
   game that is cut off or damaged is no longer deleted, nor does it end
   every start with a panic; you're asked whether to give it up (BUG-4038).
@@ -52086,7 +52098,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       CLOSED 2026-12-30 WITHOUT A CHANGE. RULED: the ice melts. It adds to
       the challenge of getting to the doors and stairs of such a room: be
       quick, before it's water.
-- [ ] LOW: text and config files that 0.9.3 had edited and vanilla 5.0's
+- [x] LOW: text and config files that 0.9.3 had edited and vanilla 5.0's
       file replaced (minted 2026-12-30, session 445, from BUG-4018: the
       Windows template had lost four active lines that way, and every new
       player on Windows got an error at the start). `git diff --name-only
@@ -52098,6 +52110,16 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (help, hh, opthelp, cmdhelp, wizhelp, history); then the hints and
       the install texts. Source files are covered by the censuses of
       Phase 2.
+      CLOSED 2026-12-31 (session 447, BUG-4042 to 4045; cc8f3d87f,
+      b7e9ec157, cfa4e85d2, 35ca2dbfc). All 120 files, and the 60 or so
+      outside dat, sys and doc that the row had missed; two of the finds
+      were there (README.md, the splash picture). The texts in dat, the
+      Guidebook, the symbol sets and the Windows templates were whole.
+      RULED: both READMEs come back with their facts brought up to date;
+      the desktop builds get the score and the clock, as in 0.9.3. NOT
+      TAKEN: 0.9.3's two renumtiles scripts (gentiles.py does that work),
+      and DUMPHTMLFILE in the Windows template (no Windows build ever had
+      HTML dumps). The next time: doc/claude/killkit/s447/lost.py.
 - [x] LOW: restore readers, what is left (minted 2026-11-14, session
       333, stress test, reviewers and batteries; none of it has a
       master counterpart). (a) Short reads on a BONES file are silent
@@ -52140,7 +52162,7 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       values more that the reviewer and random damage added. (f) was not
       one byte but the first element of nearly every array. (g) had gone
       by itself.
-- [ ] LOW: the ammunition of a trap that you have set is still a tool
+- [x] LOW: the ammunition of a trap that you have set is still a tool
       (minted 2026-12-30, session 446, found by the reviewer, by reading;
       0.9.3 has the same code). set_trap() (src/apply.c) gives the trap
       kit the type of an arrow, bolt, dart or spear but leaves its class
@@ -52149,6 +52171,13 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       floor as a tool: it should show in the wrong part of the menus and
       not stack with your other arrows. To be seen in play first. Fix:
       set oclass in set_trap(), one line.
+      CLOSED 2026-12-31 (session 447, BUG-4046, af060970b). SEEN before
+      and after, and not as the row had it: such an arrow did stack and
+      was listed under Weapons, but a bow didn't take it for ammunition,
+      and good arrows that it stacked with became tools as well (five of
+      them in a pile of eleven). All 13 kinds of ammunition, a missed
+      steed, a save and a restore. The enchantment is unknown as well now,
+      as it was when you took the ammunition back.
 - [x] LOW: getting your sight back doesn't interrupt what you're doing
       (BUG-3923, minted 2026-12-27, session 430, tester T1; vanilla 5.0's
       since 1c94bdac8 of 2023-04-27, the same at 63e670b40; 0.9.3 does
@@ -53791,7 +53820,9 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       emulator or Wine can show has been seen there.
       WINDOWS, a real one:
       (1) the GUI's look: map, menus, the renamed titles, the status bar
-      without and with rules (BUG-4015);
+      without and with rules (BUG-4015), and the splash window: EvilHack's
+      picture with a whole "1.0.0" beside it (BUG-4042; Wine cuts it off,
+      it has no Times New Roman);
       (2) the palette in the GUI and in both console modes (BUG-3880);
       (3) the console, default mode and OPTIONS=!windowsterminal: symbols,
       prompts, a window of 25 lines (BUG-4016);
@@ -54545,6 +54576,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-30 | A panic in getlev() over a bones level writes an emergency save with half of that level and without the pets, and leaves the bones for the next player (session 446, BUG-4039; SEEN on the branch; the same at 0b912cedd, by reading). Fix: put the bones aside, keep the checkpoint | fixed on the branch (c35040867); not sent; triage pending; no patch cut |
 | 2026-12-30 | sfctool's text format loses nearly every array: sftags.c loops only over those in nah[] and converts the first element of all others, among them u.uprops, u.uachieved, u.uhpinc, u.ueninc, soko_prize_oid and the bubble masks (session 446, BUG-4041; SEEN on the branch, there and back; the same table at 0b912cedd, by reading). Fix: one condition, a loop for every array but char and pointers | fixed on the branch (ca6822bac); not sent; triage pending; no patch cut |
 | 2026-12-30 | Values from a save, bones or level file are used without a check: object and monster types, terrain, traps, stairs, timers, lights, bubbles, dungeons, spells, names without an end (session 446, BUG-4040, the full list; found by random damage under ASan; the same at 0b912cedd, by reading). Only a damaged file gets there; LOW for them | fixed on the branch (c35040867); not sent; triage pending; no patch cut |
+| 2026-12-31 | Lesser candidates from the texts (session 447, by reading at 0b912cedd; none sent): (1) sys/unix/hints/macOS.501 tests `ifdef ($(WANT_DEFAULT),X11)`, which is never true (tried in a scratch makefile), so an X11 build never installs its nethack.rc; `ifeq` would do it, and would then write into the player's home directory; (2) doc/config.nh and sys/share/NetHack.cnf say that HACKDIR on Windows defaults to the program's folder, but windsys.c makes it %USERPROFILE%\NetHack\<version>; (3) hints/linux-minimal links with -ltinfo, which fails where ncurses has no tinfo library of its own; pkg-config knows | (2) and (3) done on the branch (35ca2dbfc, b7e9ec157), (1) left; not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -55388,6 +55420,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-30 | Ordinary levels cut in two by lava, water, trees or bars (session 444, second part, "lets address the 'still open' bit"; AskUserQuestion x1 with two questions, both as recommended; one plan, approved with the test games). (0) START: tree clean and pushed at 37d2e6d3a, CI nine of ten (no runner for macOS). (1) RULED: doors avoid such squares, then a path is cleared, only where something is out of reach and as few squares as possible (not taken: doors only, which leaves half of the cut levels; leave it as in 0.9.3). (2) RULED: "House of horrors" too, about 1 of 7 such rooms (not taken: the row always stays whole). (3) SESSION CALLS, reported: gardens and forests on ordinary levels are covered by the same pass; special levels aren't, by the ruling of 2026-12-29; the melting Ice rooms became a LOW row. (4) RULED after the commit: Ice rooms go on melting, a challenge and not a fault (not taken: ice that stays). BUG-4023, 4024; 049378355. | maintainer (1, 2, 4, the plan); session, reported (3) |
 | 2026-12-30 | Wishes, falls and Ogresmasher (Phase 5 session 445, "resume phase 5"; three plans, all approved with their test games; AskUserQuestion x1 with one question, as recommended). (0) START: tree clean and pushed at 1dbe32a1d, CI nine of ten (no runner for macOS, nor on a rerun), upstream feb94ba16, GitHub #186 only. (1) PLAN 1: an item's own name is looked up before a property is read; "gloves of fumbling" stay gloves with the property. (2) PLAN 2: a victim that falls takes the blow, as in 0.9.3, and keeps at least 1 HP; the "burning hands" wish, minted the same day, went along. (3) RULED: a killing Ogresmasher blow doesn't smash the monster back, as with force bolt, striking, giants and jousting (not taken: smash it back and let it survive a fall with 1 HP, 0.9.3's look). (4) SESSION CALLS, reported: "cone of cold spellbook" and the like, the cockatrice corpse's push, the thrown hammer, the late yelp and the return attack from another level, all found by the reviewers, went into the commits of their plans. BUG-4025 to 4033; 96baf0441, ed5106c91, 4de04449c, e23164522. | maintainer (1 to 3); session, reported (4) |
 | 2026-12-30 | Damaged saves, bones and level files (Phase 5 session 446, "resume phase 5"; the row "restore readers, what is left"; one plan, approved with its test games; AskUserQuestion x2, four questions, all as recommended). (0) START: tree clean and pushed at f53545851, CI ten of ten, upstream 0b912cedd (four small commits, held), GitHub #186 only. (1) RULED: a save that is cut off or damaged asks "Give it up?", y keeps it as .bak, n leaves it (not taken: ask for cut-off ones only; never ask). (2) RULED: bones under another name are discarded, not the end of the hero. (3) RULED TWICE: a panic while a level is read goes back to the last checkpoint. The question had put bones and the game's own level files into one, and a test showed that a checkpoint contains the damaged level file; asked again with that fact, a level file keeps the emergency save, bones the checkpoint. (4) SESSION CALLS, reported: a save shorter than its header, the menu of saved games, "bonesless", a level number seen twice, and the reviewer's list of further values, all in the same commit; bones made before this commit are discarded when met. (5) MINTED: trap ammunition that stays a tool. BUG-4034 to 4041; c35040867, ca6822bac. | maintainer (1 to 3); session, reported (4, 5) |
+| 2026-12-31 | 0.9.3's lost texts, and trap ammunition (Phase 5 session 447, "resume phase 5"; two plans, both approved with their test games; AskUserQuestion x1 with two questions, both as recommended). (0) START: tree clean and pushed at 1743aebc7, CI ten of ten, upstream 0b912cedd (nothing new), GitHub #186 only. (1) RULED: README.md and README come back with only the changed facts edited (not taken: README.md alone; word for word; wait for the cutover). (2) RULED: the Linux and macOS desktop builds have the score and the realtime clock, as in 0.9.3; Windows stays without them, as in 0.9.3 (not taken: the score alone; leave both off). (3) SESSION CALLS, reported: linux.501 installs into `playground`, not ~/nh/install as the plan said, and curses needs WANT_WIN_TTY=1 beside it; the wrong Windows folder in config.nh and NetHack.cnf, NewInstall.unx, the samples in three sysconf files and four source comments went along; a missile's enchantment is unknown after set_trap(). The bug address in the install texts follows the ruling of 2026-12-06 for the READMEs. BUG-4042 to 4046; af060970b, cc8f3d87f, b7e9ec157, cfa4e85d2, 35ca2dbfc. | maintainer (1, 2, the plans); session, reported (3) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
