@@ -1969,6 +1969,7 @@ extern boolean is_flammable(struct obj *) NONNULLARG1;
 extern boolean is_rottable(struct obj *) NONNULLARG1;
 extern void place_object(struct obj *, coordxy, coordxy) NONNULLARG1;
 extern void recreate_pile_at(coordxy, coordxy);
+extern void restack_boulders(coordxy, coordxy);
 extern void remove_object(struct obj *) NONNULLARG1;
 extern void remove_object_core(struct obj *) NONNULLARG1;
 extern void discard_minvent(struct monst *, boolean) NONNULLARG1;

@@ -2832,6 +2832,28 @@ recreate_pile_at(coordxy x, coordxy y)
     }
 }
 
+/* when boulders are present they're expected to be on top, but an object
+   that changes type in place (polymorph, stone-to-flesh) keeps its spot in
+   the pile: a statue under other things can become a boulder, or a boulder
+   can become something else while one beneath it resists; so re-stack the
+   pile at <x,y> if there are any non-boulders above boulders */
+void
+restack_boulders(coordxy x, coordxy y)
+{
+    struct obj *otmp;
+    int prevotyp = BOULDER;
+
+    for (otmp = svl.level.objects[x][y]; otmp; otmp = otmp->nexthere) {
+        if (otmp->otyp == BOULDER && prevotyp != BOULDER) {
+            recreate_pile_at(x, y);
+            /* the top of the pile is a different object now */
+            newsym(x, y);
+            break;
+        }
+        prevotyp = otmp->otyp;
+    }
+}
+
 #define ROT_ICE_ADJUSTMENT 2 /* rotting on ice takes 2 times as long */
 
 /* If ice was affecting any objects correct that now

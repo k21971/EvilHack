@@ -3306,7 +3306,7 @@ bhitpile(
 {
     struct obj *otmp, *next_obj;
     boolean hidingunder, first;
-    int prevotyp, hitanything = 0;
+    int hitanything = 0;
 
     if (!svl.level.objects[tx][ty])
         return 0;
@@ -3357,18 +3357,8 @@ bhitpile(
     if (gp.poly_zapped >= 0)
         create_polymon(svl.level.objects[tx][ty], gp.poly_zapped);
 
-    /* when boulders are present they're expected to be on top; with
-       multiple boulders it's possible for some to have been changed into
-       non-boulders (polymorph, stone-to-flesh) while ones beneath resist,
-       so re-stack pile if there are any non-boulders above boulders */
-    prevotyp = BOULDER;
-    for (otmp = svl.level.objects[tx][ty]; otmp; otmp = otmp->nexthere) {
-        if (otmp->otyp == BOULDER && prevotyp != BOULDER) {
-            recreate_pile_at(tx, ty);
-            break;
-        }
-        prevotyp = otmp->otyp;
-    }
+    /* some items may have become boulders, or stopped being boulders */
+    restack_boulders(tx, ty);
 
     if (hidingunder) /* pile might have been destroyed or dispersed */
         maybe_unhide_at(tx, ty);
@@ -4918,6 +4908,10 @@ zap_updown(struct obj *obj) /* wand or spell, nonnull */
             if (otmp)
                 hitit = bhito(otmp, obj);
             if (hitit) {
+                /* only the top item was hit; as in bhitpile(), boulders go
+                   back on top and one over a pit or hole fills it */
+                restack_boulders(u.ux, u.uy);
+                fill_pit(u.ux, u.uy);
                 (void) hideunder(&gy.youmonst);
                 disclose = TRUE;
             }

@@ -2963,6 +2963,7 @@ fhito_loc(struct obj *obj,
           int (*fhito)(OBJ_P, OBJ_P))
 {
     struct obj *otmp, *next_obj;
+    struct monst *pet_zapper;
     int hitanything = 0;
 
     if (!fhito || !OBJ_AT(tx, ty))
@@ -2975,6 +2976,19 @@ fhito_loc(struct obj *obj,
             continue;
         hitanything += (*fhito)(otmp, obj);
     }
+
+    /* as in bhitpile(), boulders go back on top (a monster's polymorph
+       can make some) and one over a pit or hole fills it */
+    restack_boulders(tx, ty);
+    /* a pet gets the credit when that boulder kills whoever is trapped
+       there; as in zap_over_floor(), not on the hero's square, and cleared
+       again since the boulder may kill nothing */
+    pet_zapper = u_at(tx, ty) ? (struct monst *) 0 : floor_zap_pet();
+    if (pet_zapper)
+        set_pet_killer(pet_zapper);
+    fill_pit(tx, ty);
+    if (pet_zapper)
+        set_pet_killer((struct monst *) 0);
 
     return hitanything ? TRUE : FALSE;
 }
