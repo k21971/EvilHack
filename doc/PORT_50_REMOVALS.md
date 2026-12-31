@@ -1040,6 +1040,10 @@ tracker; sNNN = port session.
 - [x] Scuffing that turns a misspelling into Elbereth -> it never
   finishes the word. 0.9.3 had vanilla's wear (ruled s423, BUG-3869,
   ae7ae6c5e).
+- [x] Grimtooth's permanent poison -> none. It has 0.9.3's disease
+  attack, takes a coating like any other dagger, and the coating wears
+  off. 5.0's protection from poison and its invoke never were on the
+  branch's Grimtooth (ruled s451, BUG-4054, 162cdd296).
 
 ### 2.4 Text and logs
 

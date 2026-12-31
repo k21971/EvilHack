@@ -16,7 +16,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 - Current phase: PHASE 6 (infra and server), one open row, which waits for
   the update of nethackscoreboard.org's repository. PHASE 5
   (bugfix triage sweep) has no open row since session 447 (2026-12-31):
-  36 closed; a find of the fuzzer or a player opens a new one. PHASE 4
+  37 closed; a find of the fuzzer or a player opens a new one. PHASE 4
   (display and UI) COMPLETE 2026-12-30 (session 443): 40 closed and none
   open; what needs a machine that isn't here is a row of Phase 7. PHASE 2
   COMPLETE 2026-12-25 (started
@@ -32,7 +32,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   in disorder" (BUG-4052). The review found another one: after a potion's
   vapors that cost no turn, a meal ended with "You can move again."
   (4053). One Phase 5 row, minted and closed. One plan, one round of one
-  question, one reviewer in two passes, scripted games
+  question, one reviewer in two passes, scripted games. SECOND PART,
+  GRIMTOOTH: it had 5.0's permanent poison on top of 0.9.3's disease
+  attack; the poison is gone (4054). Another Phase 5 row, minted and
+  closed, with a plan, a review and scripted games of its own
 - Session 450 (2026-12-31), THE FUZZER'S FOURTH FIND, A HIDDEN PIERCER IN A
   WEB: it stopped after 304,784 turns with "hiding while trapped in a
   non-pit". A piercer, lurker above or trapper that a web or bear trap
@@ -20160,7 +20163,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       rnd(6) or a 1-in-30 lethal dose vs a monster) with wear-off
       1-in-(10 - wt/10). RULED master parity (AskUserQuestion) =
       BUG-1681, own commit; Grimtooth keeps the 5.0 limiters and
-      never wears off; the m-v-m lethal dose raises the hit's damage
+      never wears off (until session 451, which took its poison out,
+      BUG-4054); the m-v-m lethal dose raises the hit's damage
       to the victim's mhp so mdamagem()'s ordinary kill path owns
       the death; the "was poisoned!" announcement is kept (master
       builds that buffer and never prints it). BATTERY: m-v-u 8/8
@@ -53429,6 +53433,19 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       has the same, by reading (frozen-unfixed).
       Tests: nine scripted legs, the old build and the new one
       (doc/claude/killkit/s451/).
+- [x] Grimtooth's permanent poison (minted and closed 2026-12-31, session
+      451, second part; asked by the maintainer; BUG-4054; 162cdd296).
+      Vanilla 5.0 gave its Grimtooth a permanent poison (8f7258dc3). The
+      branch had that and 0.9.3's disease attack: about one hit in four was
+      poisoned as well, one in ten of those deadly, and a monster's could
+      kill you outright below 35% poison resistance.
+      RULED (Decisions log): the poison goes, permapoisoned() with it. It
+      can be coated like any other dagger, and the coating wears off.
+      Tests: thirteen scripted legs, the old build and the new one
+      (doc/claude/killkit/s451/grimtooth/). Not played: a victim without
+      poison resistance, throwing it, a prayer gift.
+      NOT CHANGED: FLING_POISON and invoke_fling_poison(), vanilla's code
+      that no artifact uses here.
 
 ## Phase 6 - Infra and server
 
@@ -53895,8 +53912,8 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       FIFTH RUN 2026-12-31, on the ASan install (a50955330): 770,076 turns,
       the longest so far, nothing from the sanitizers, stopped by
       losestr()'s own check over a strength loss of 0 (session 451,
-      BUG-4052). The install was rebuilt with that fix (030441d60) the same
-      day and is ready for the next run.
+      BUG-4052). The install was rebuilt with that fix and Grimtooth's
+      change (162cdd296) the same day and is ready for the next run.
 - [ ] sfctool/sfexpasc save-format inspection pass
       BEGUN 2026-12-30 (session 446, BUG-4041): all arrays are converted
       now. There and back, four saves agree in the hero, the context,
@@ -55546,6 +55563,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-31 | The fuzzer's third find, a boulder under other items (session 449, "lets analyze the newest recovered crash log please"; one plan, approved with its test games; AskUserQuestion x1 with one question, as recommended). (0) START: tree clean and pushed at 1b879c1e7, CI ten of ten, upstream 0b912cedd (nothing new), GitHub #186 only. (1) IN THE PLAN: bhitpile()'s repair of a pile becomes a function of its own, for monsters' zaps and the hero's zap upward as well; a boulder that a monster's zap makes over a pit or hole fills it, asked and answered before the plan. (2) RULED: a monster's polymorph of a boulder in Sokoban no longer costs the hero Luck and conduct, fixed now as its own commit (not taken: a row for later; leave it as in 0.9.3). (3) SESSION CALL, reported: a pet gets the credit for whoever such a boulder kills (reviewer). BUG-4047 to 4050; 494a7e1b6, 8456d6cba. | maintainer (1, 2, the plan); session, reported (3) |
 | 2026-12-31 | The fuzzer's fourth find, a hidden piercer in a web (session 450, "please examine the latest crash log"; one plan, approved with its test games; AskUserQuestion x1 with one question, as recommended). (0) START: tree unchanged since 044f788d3; CI and upstream not looked at. (1) IN THE PLAN: the strict sanity check stays and the monster is revealed (not taken: 0.9.3's looser check, 71ae2cd4b). (2) RULED: the plan's second change, digactualhole()'s hole arm, is taken out again: the test games showed that a broken wand of digging skips squares with a trap (not taken: the same with another round of games; keep it). (3) RIDER: restobj()'s comment on a trap's ammunition is true of older saves only. BUG-4051; cf5c03c12. | maintainer (1, 2, the plan); session (3) |
 | 2026-12-31 | The fuzzer's fifth find, a poison weakened to nothing (session 451, "please examine the newest crash log please"; one plan, approved with its test games; AskUserQuestion x1 with one question, as recommended). (0) START: tree clean and pushed at a50955330, CI green, upstream ab6f13546 (nothing new), GitHub #186 only. (1) IN THE PLAN: losestr() keeps its strict check and poison_strdmg() doesn't call it for a loss of 0; no message says so, as in 0.9.3. (2) RULED: potionbreathe()'s nap of 0 turns, which the plan had called harmless and the reviewer showed isn't, is fixed now as its own commit (not taken: the same commit; a row for later; leave it as in 0.9.3). (3) IN THE PLAN: no sanitizer legs. BUG-4052, 4053; 261acdda6, 030441d60. | maintainer (1, 2, 3, the plan) |
+| 2026-12-31 | Grimtooth's poison (session 451, second part, "how does grimtooth behave on branch right now?", then "yes please" to taking the poison out; one plan, approved with its test games). (0) START: tree clean and pushed at 4d2f4ee76. (1) RULED: Grimtooth has 0.9.3's disease attack and no poison of its own. This replaces the end of the ruling of 2026-08-23 (the permanently poisoned artifact keeps 5.0's limiters and never wears off). (2) IN THE PLAN: permapoisoned() goes with all its uses, so an upstream merge that brings one back stops the build (not taken: a function that always says no). (3) IN THE SAME CONVERSATION: poison's instant death below 35% resistance was looked at and is as in 0.9.3 (ratified 2026-10-18); the chest trap that makes a real gas cloud one time in three stays 5.0's. BUG-4054; 162cdd296. | maintainer (1, 3, the plan); session (2) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
