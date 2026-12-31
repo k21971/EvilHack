@@ -13,7 +13,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 
 ## Dashboard
 
-- Current phase: PHASE 6 (infra and server), one open row. PHASE 5
+- Current phase: PHASE 6 (infra and server), one open row, which waits for
+  an answer from nethackscoreboard.org's developer. PHASE 5
   (bugfix triage sweep) has no open row since session 447 (2026-12-31):
   33 closed; a find of the fuzzer or a player opens a new one. PHASE 4
   (display and UI) COMPLETE 2026-12-30 (session 443): 40 closed and none
@@ -24,7 +25,12 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 447: Phase 5 none, 6 one, 7 five
+- Open rows by phase after session 448: Phase 5 none, 6 one, 7 five
+- Session 448 (2026-12-31), THE LOG'S NUMBERS: the numbers in the xlogfile
+  were compared with 0.9.3's bit by bit and stay as they are (ruled). The
+  announcer bots are the maintainer's own, with a reminder in the cutover
+  row. Of Phase 6's last row only the web scoreboard is left; its developer
+  has been asked how it reads the log. No code
 - Session 447 (2026-12-31), 0.9.3'S LOST TEXTS, AND TRAP AMMUNITION: every
   file that isn't source and that 0.9.3 had changed was compared with the
   branch. Missing were the Windows splash picture (BUG-4042), the score
@@ -53556,6 +53562,24 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       (no getlock "Recover [r]"; master linked recover.o on every Unix
       build). Decide per platform with the Phase 4 parity row.
 - [ ] Deploy scripts; xlogfile field-set scoreboard check (plan §9.3)
+      LEFT (2026-12-31, session 448): only the web scoreboard,
+      nethackscoreboard.org. The maintainer has asked its developer for
+      the code and waits for the answer; the public repository is from
+      April 2023. To find out: does it read conduct=, achieve= and the
+      bones count in flags= as numbers, or go by the names, and does it
+      choose its tables by version=?
+      DONE: the announcer bots' new paths and dungeon list are the
+      maintainer's own work, named in the cutover row of Phase 7. The
+      scripts were read again against the code that day:
+      install-to-chroot.sh, hints/hardfought
+      and config.h agree on /evilhack-1.0.0, inprogress-evil100 and
+      extrainfo-evil, and none of NetHack50's paths is left. RULED: the
+      numbers in the xlogfile stay as they are. conduct= has all twelve of
+      0.9.3's conducts from bit 12 up, at other places; achieve= is 5.0's
+      list there, so 0.9.3's thirteen events (bits 12 to 24) are in
+      achieveX= only, each under its old name. An achieve2= field with
+      them comes up only if the web scoreboard reads the numbers and can't
+      be moved to the names.
       RIDER (2026-10-03, session 174): install-to-chroot.sh still
       deploys to NetHack50's server paths (NHSUBDIR "nh500.0-hdf",
       dgldir/inprogress-nh500.0-hdf, dgldir/extrainfo-nh500), and
@@ -53851,6 +53875,12 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       0.9.x binary offline, announce)
       RIDER (2026-12-27, session 434): GAME_DIR_NORMAL near the top of
       `/root/fuzz-evilhack.sh` goes to evilhackdir with HACKDIR.
+      RIDER (2026-12-31, session 448), THE MAINTAINER'S OWN, listed so that
+      the day doesn't come without them: the announcer bots get 1.0.0's
+      paths (var/xlogfile, var/livelog, whereis, inprogress) and the
+      Tutorial as the fifteenth name (number 14) in their list of dungeons;
+      the web scoreboard reads the new numbers or, better, the names. The
+      details are in the deploy scripts row of Phase 6.
 
 ## Upstream-reportable fixes (send as format-patch, never edit their tree)
 
@@ -55421,6 +55451,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-30 | Wishes, falls and Ogresmasher (Phase 5 session 445, "resume phase 5"; three plans, all approved with their test games; AskUserQuestion x1 with one question, as recommended). (0) START: tree clean and pushed at 1dbe32a1d, CI nine of ten (no runner for macOS, nor on a rerun), upstream feb94ba16, GitHub #186 only. (1) PLAN 1: an item's own name is looked up before a property is read; "gloves of fumbling" stay gloves with the property. (2) PLAN 2: a victim that falls takes the blow, as in 0.9.3, and keeps at least 1 HP; the "burning hands" wish, minted the same day, went along. (3) RULED: a killing Ogresmasher blow doesn't smash the monster back, as with force bolt, striking, giants and jousting (not taken: smash it back and let it survive a fall with 1 HP, 0.9.3's look). (4) SESSION CALLS, reported: "cone of cold spellbook" and the like, the cockatrice corpse's push, the thrown hammer, the late yelp and the return attack from another level, all found by the reviewers, went into the commits of their plans. BUG-4025 to 4033; 96baf0441, ed5106c91, 4de04449c, e23164522. | maintainer (1 to 3); session, reported (4) |
 | 2026-12-30 | Damaged saves, bones and level files (Phase 5 session 446, "resume phase 5"; the row "restore readers, what is left"; one plan, approved with its test games; AskUserQuestion x2, four questions, all as recommended). (0) START: tree clean and pushed at f53545851, CI ten of ten, upstream 0b912cedd (four small commits, held), GitHub #186 only. (1) RULED: a save that is cut off or damaged asks "Give it up?", y keeps it as .bak, n leaves it (not taken: ask for cut-off ones only; never ask). (2) RULED: bones under another name are discarded, not the end of the hero. (3) RULED TWICE: a panic while a level is read goes back to the last checkpoint. The question had put bones and the game's own level files into one, and a test showed that a checkpoint contains the damaged level file; asked again with that fact, a level file keeps the emergency save, bones the checkpoint. (4) SESSION CALLS, reported: a save shorter than its header, the menu of saved games, "bonesless", a level number seen twice, and the reviewer's list of further values, all in the same commit; bones made before this commit are discarded when met. (5) MINTED: trap ammunition that stays a tool. BUG-4034 to 4041; c35040867, ca6822bac. | maintainer (1 to 3); session, reported (4, 5) |
 | 2026-12-31 | 0.9.3's lost texts, and trap ammunition (Phase 5 session 447, "resume phase 5"; two plans, both approved with their test games; AskUserQuestion x1 with two questions, both as recommended). (0) START: tree clean and pushed at 1743aebc7, CI ten of ten, upstream 0b912cedd (nothing new), GitHub #186 only. (1) RULED: README.md and README come back with only the changed facts edited (not taken: README.md alone; word for word; wait for the cutover). (2) RULED: the Linux and macOS desktop builds have the score and the realtime clock, as in 0.9.3; Windows stays without them, as in 0.9.3 (not taken: the score alone; leave both off). (3) SESSION CALLS, reported: linux.501 installs into `playground`, not ~/nh/install as the plan said, and curses needs WANT_WIN_TTY=1 beside it; the wrong Windows folder in config.nh and NetHack.cnf, NewInstall.unx, the samples in three sysconf files and four source comments went along; a missile's enchantment is unknown after set_trap(). The bug address in the install texts follows the ruling of 2026-12-06 for the READMEs. BUG-4042 to 4046; af060970b, cc8f3d87f, b7e9ec157, cfa4e85d2, 35ca2dbfc. | maintainer (1, 2, the plans); session, reported (3) |
+| 2026-12-31 | The log's numbers, and the announcer bots (session 448, asked and answered in the conversation; no plan, no code). (0) START: tree clean and pushed at 27e56bc4e, CI ten of ten, upstream 0b912cedd (nothing new), GitHub #186 only. (1) RULED: the announcer bots' paths and dungeon list are the maintainer's own work, with a reminder in the cutover row; that part of the row "Deploy scripts; xlogfile field-set scoreboard check" is closed. (2) RULED: conduct=, achieve= and flags= keep their 1.0.0 bits; an achieve2= field with 0.9.3's thirteen events comes up only if the web scoreboard reads the numbers and can't be moved to the names. (3) The row stays open for the web scoreboard, nethackscoreboard.org, until its developer answers the maintainer. | maintainer (1, 2, 3) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
