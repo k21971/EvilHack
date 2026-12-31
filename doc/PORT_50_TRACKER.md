@@ -16,7 +16,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 - Current phase: PHASE 6 (infra and server), one open row, which waits for
   the update of nethackscoreboard.org's repository. PHASE 5
   (bugfix triage sweep) has no open row since session 447 (2026-12-31):
-  35 closed; a find of the fuzzer or a player opens a new one. PHASE 4
+  36 closed; a find of the fuzzer or a player opens a new one. PHASE 4
   (display and UI) COMPLETE 2026-12-30 (session 443): 40 closed and none
   open; what needs a machine that isn't here is a row of Phase 7. PHASE 2
   COMPLETE 2026-12-25 (started
@@ -25,7 +25,14 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 450: Phase 5 none, 6 one, 7 five
+- Open rows by phase after session 451: Phase 5 none, 6 one, 7 five
+- Session 451 (2026-12-31), THE FUZZER'S FIFTH FIND, A POISON WEAKENED TO
+  NOTHING: it stopped after 770,076 turns with "losestr: 16 - 0". A
+  strength loss that partial poison resistance cut to 0 put the "program
+  in disorder" (BUG-4052). The review found another one: after a potion's
+  vapors that cost no turn, a meal ended with "You can move again."
+  (4053). One Phase 5 row, minted and closed. One plan, one round of one
+  question, one reviewer in two passes, scripted games
 - Session 450 (2026-12-31), THE FUZZER'S FOURTH FIND, A HIDDEN PIERCER IN A
   WEB: it stopped after 304,784 turns with "hiding while trapped in a
   non-pit". A piercer, lurker above or trapper that a web or bear trap
@@ -53408,6 +53415,20 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       NOT CHANGED: digactualhole()'s hole arm doesn't free a monster from
       the trap that the hole replaces. It doesn't come up in play, a broken
       wand of digging skips squares with a trap.
+- [x] Poison and vapors that resistance cuts to nothing (minted and closed
+      2026-12-31, session 451; the fuzzer's fifth find, BUG-4052 and 4053;
+      261acdda6, 030441d60).
+      losestr(): "losestr: 16 - 0". resist_reduce() rounds down, and 5.0's
+      losestr() rejects a loss of 0, which 0.9.3's takes. poison_strdmg()
+      skips it now, for corpses, poisoned weapons and contaminated
+      fountains; sewage had its own check already. Only the branch had
+      this one: vanilla has no partial resistance.
+      RULED (Decisions log): potionbreathe() is fixed as well. A nap of 0
+      turns from the vapors of sleeping potion or drow poison left "You can
+      move again." behind, and the next longer meal ended with it. 0.9.3
+      has the same, by reading (frozen-unfixed).
+      Tests: nine scripted legs, the old build and the new one
+      (doc/claude/killkit/s451/).
 
 ## Phase 6 - Infra and server
 
@@ -53870,7 +53891,12 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       FOURTH RUN 2026-12-31, on the ASan install (044f788d3): 304,784
       turns, nothing from the sanitizers, stopped by the sanity check over
       a piercer that was hidden and held by a web (session 450, BUG-4051).
-      The install needs a rebuild with that fix before the next run.
+      The install was rebuilt with that fix (a50955330) the same day.
+      FIFTH RUN 2026-12-31, on the ASan install (a50955330): 770,076 turns,
+      the longest so far, nothing from the sanitizers, stopped by
+      losestr()'s own check over a strength loss of 0 (session 451,
+      BUG-4052). The install was rebuilt with that fix (030441d60) the same
+      day and is ready for the next run.
 - [ ] sfctool/sfexpasc save-format inspection pass
       BEGUN 2026-12-30 (session 446, BUG-4041): all arrays are converted
       now. There and back, four saves agree in the hero, the context,
@@ -55519,6 +55545,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-31 | The log's numbers, and the announcer bots (session 448, asked and answered in the conversation; no plan, no code). (0) START: tree clean and pushed at 27e56bc4e, CI ten of ten, upstream 0b912cedd (nothing new), GitHub #186 only. (1) RULED: the announcer bots' paths and dungeon list are the maintainer's own work, with a reminder in the cutover row; that part of the row "Deploy scripts; xlogfile field-set scoreboard check" is closed. (2) RULED: conduct=, achieve= and flags= keep their 1.0.0 bits; an achieve2= field with 0.9.3's thirteen events comes up only if the web scoreboard reads the numbers and can't be moved to the names. (3) The row stays open for the web scoreboard, nethackscoreboard.org, until its developer answers the maintainer. | maintainer (1, 2, 3) |
 | 2026-12-31 | The fuzzer's third find, a boulder under other items (session 449, "lets analyze the newest recovered crash log please"; one plan, approved with its test games; AskUserQuestion x1 with one question, as recommended). (0) START: tree clean and pushed at 1b879c1e7, CI ten of ten, upstream 0b912cedd (nothing new), GitHub #186 only. (1) IN THE PLAN: bhitpile()'s repair of a pile becomes a function of its own, for monsters' zaps and the hero's zap upward as well; a boulder that a monster's zap makes over a pit or hole fills it, asked and answered before the plan. (2) RULED: a monster's polymorph of a boulder in Sokoban no longer costs the hero Luck and conduct, fixed now as its own commit (not taken: a row for later; leave it as in 0.9.3). (3) SESSION CALL, reported: a pet gets the credit for whoever such a boulder kills (reviewer). BUG-4047 to 4050; 494a7e1b6, 8456d6cba. | maintainer (1, 2, the plan); session, reported (3) |
 | 2026-12-31 | The fuzzer's fourth find, a hidden piercer in a web (session 450, "please examine the latest crash log"; one plan, approved with its test games; AskUserQuestion x1 with one question, as recommended). (0) START: tree unchanged since 044f788d3; CI and upstream not looked at. (1) IN THE PLAN: the strict sanity check stays and the monster is revealed (not taken: 0.9.3's looser check, 71ae2cd4b). (2) RULED: the plan's second change, digactualhole()'s hole arm, is taken out again: the test games showed that a broken wand of digging skips squares with a trap (not taken: the same with another round of games; keep it). (3) RIDER: restobj()'s comment on a trap's ammunition is true of older saves only. BUG-4051; cf5c03c12. | maintainer (1, 2, the plan); session (3) |
+| 2026-12-31 | The fuzzer's fifth find, a poison weakened to nothing (session 451, "please examine the newest crash log please"; one plan, approved with its test games; AskUserQuestion x1 with one question, as recommended). (0) START: tree clean and pushed at a50955330, CI green, upstream ab6f13546 (nothing new), GitHub #186 only. (1) IN THE PLAN: losestr() keeps its strict check and poison_strdmg() doesn't call it for a loss of 0; no message says so, as in 0.9.3. (2) RULED: potionbreathe()'s nap of 0 turns, which the plan had called harmless and the reviewer showed isn't, is fixed now as its own commit (not taken: the same commit; a row for later; leave it as in 0.9.3). (3) IN THE PLAN: no sanitizer legs. BUG-4052, 4053; 261acdda6, 030441d60. | maintainer (1, 2, 3, the plan) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
