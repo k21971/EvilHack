@@ -169,12 +169,12 @@ burnarmor(struct monst *victim)
             break;
         case 3:
             item = hitting_u ? uarmg : which_armor(victim, W_ARMG);
-            if (!burn_dmg(item, "gloves"))
+            if (!burn_dmg(item, gloves_simple_name(item)))
                 continue;
             break;
         case 4:
             item = hitting_u ? uarmf : which_armor(victim, W_ARMF);
-            if (!burn_dmg(item, "boots"))
+            if (!burn_dmg(item, boots_simple_name(item)))
                 continue;
             break;
         }
@@ -1692,9 +1692,15 @@ trapeffect_rocktrap(
     boolean harmless = FALSE;
 
     if (mtmp == &gy.youmonst) {
+        const char *what_is_above = ceiling(u.ux, u.uy);
+
         if (!trap->ammo) {
-            pline("A trap door in %s opens, but nothing falls out!",
-                  the(ceiling(u.ux, u.uy)));
+            if (!strncmp(what_is_above, "expanse", 7)) {
+                pline("A geyser suddenly blasts upward, but you are not harmed!");
+            } else {
+                pline("A trap door in %s opens, but nothing falls out!",
+                      the(what_is_above));
+            }
             deltrap(trap);
             newsym(u.ux, u.uy);
         } else {
@@ -1707,8 +1713,14 @@ trapeffect_rocktrap(
             feeltrap(trap);
             place_object(otmp, u.ux, u.uy);
 
-            pline("A trap door in %s opens and %s falls on your %s!",
-                  the(ceiling(u.ux, u.uy)), an(xname(otmp)), body_part(HEAD));
+            if (!strncmp(what_is_above, "expanse", 7)) {
+                pline("A geyser suddenly blasts %s upward"
+                      " and it falls on your %s!",
+                      an(xname(otmp)), body_part(HEAD));
+            } else {
+                pline("A trap door in %s opens and %s falls on your %s!",
+                  the(what_is_above), an(xname(otmp)), body_part(HEAD));
+            }
             if (uarmh) {
                 /* normally passes_rocks() would protect against a falling
                    rock, but not when wearing a helmet */

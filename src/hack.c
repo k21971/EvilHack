@@ -4274,7 +4274,7 @@ pooleffects(
             if (verysmall(gy.youmonst.data))
                 water_damage_chain(gi.invent, FALSE, rnd(3), FALSE);
             if (!u.usteed && !rn2(3))
-                (void) water_damage(uarmf, "boots", TRUE);
+                (void) water_damage(uarmf, boots_simple_name(uarmf), TRUE);
         }
     }
     return FALSE;

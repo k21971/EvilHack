@@ -14,6 +14,7 @@ some non-Unix operating systems require UNIX to be defined for the majority
 	OS_HAS_NO_CREDENTIALS during the build
 #invoke of the Staff of Aesculapius was saying "You feel better." twice
 using #sit puts suit into water rather than intended boots
+the boots fix for #sit left the water damage description as affecting "armor"
 when slippery fingers transfers to worn gloves, they end up formatted
 	as "(being worn); slippery)" instead of getting inserted into
 	the existing parentheses
@@ -23,17 +24,34 @@ potion of polymorph called rn2() inside min() which evaluated it twice
 corpses placed in iron-bar niches were always for female monsters
 monsters in throne rooms, morgues, swamps, and treasure zoos weren't waking
 	up as intended due to bad room check
-the '*' commaad shows the intended "items in use' header but omitted the
+the '*' command shows the intended "items in use' header but omitted the
 	object class header if there was only 1 eligible item to display
 in wizard mode, during end-of-game disclosure the 'something_worth_saving'
 	state got re-enabled and that re-enabled status highlighting
 if slippery fingers was enabled as a status condition, it wasn't toggled on
 	and off properly when the actual condition changed
 accept 'q' response for #quit's "Really quit without saving?"
+revise the #quit change so that it only applies during wizard mode and ESC
+	response in normal play with be treated as 'n' (resume play instead
+	of quitting) rather than as 'q' (do quit without saving)
 #rub using a stack of lumps of royal jelly splits one off, then if the target
 	of #rub was ineligible or cancelled, attempting to merge it back into
 	the original stack failed and the lump became lost
 it was possible to panic in wizard mode by wishing for a wall at the map edge
+using the stash choice to store one item in a container which has been given
+	a very long name will overflow a prompt string buffer and cause an
+	arbitrary problem, likely a crash
+ensure program_state.in_self_recover gets set back to false in time for the
+        checkpoint that is expected to follow 'program_state.restoring = 0;'
+	(part 1 of pr #1934 by ptasz3k)
+the macro SoundeffectEvenIfDeaf() has the null check on sound_soundeffect()
+	the wrong way round; future-proofing as nothing uses this macro
+	yet (part2 of pr #1934 by ptasz3k)
+fix gender shown for a lone giant ant corpse (pr #1938 by SujailXD)
+panic save .e suffix was broken; dosave0() made the save file's name again
+	and dropped the .e that panic() had added. It now leaves the name alone
+	during a panic. panic() makes the name from the current player name
+	before adding .e, since that name may have changed (pr #1944 by SujailXD)
 
 
 Platform- and/or Interface-Specific Fixes
@@ -44,9 +62,10 @@ Platform- and/or Interface-Specific Fixes
 Qt: fix the 'about' dialog in qt_main.cpp when Qt is using wayland
 tty: due to an incorrect test, a build with TTY_PERM_INVENT was
 	calling docrt() everytime a pickup was done, even autopickup,
-	and that causing a lot of extra --more-- pauses, with no
-	beneficial results; now tests whether a pickup menu was
-	actually displayed first.
+	and that was causing a lot of extra --more-- pauses, with no
+	beneficial results; it now tests whether a pickup menu was
+	actually displayed first
+X11: fix switching between tiled and ascii map
 
 
 General New Features

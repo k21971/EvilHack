@@ -36,10 +36,13 @@
 #define DEBUG
 #endif
 
+#define COPYRIGHT_YEAR "2026"
 #define COPYRIGHT_BANNER_A \
-    "EvilHack, copyright 2018-2026 by Keith Simpson - a NetHack 5.0.x variant,"
+    "EvilHack, copyright 2018-" COPYRIGHT_YEAR                          \
+    " by Keith Simpson - a NetHack 5.0.x variant,"
 #define COPYRIGHT_BANNER_B \
-    "copyright 1985-2026 by Stichting Mathematisch Centrum and M. Stephenson."
+    "copyright 1985-" COPYRIGHT_YEAR                                    \
+    " by Stichting Mathematisch Centrum and M. Stephenson."
 /* nomakedefs.copyright_banner_c is generated at runtime */
 #define COPYRIGHT_BANNER_C nomakedefs.copyright_banner_c
 #define COPYRIGHT_BANNER_D "         See license for details."

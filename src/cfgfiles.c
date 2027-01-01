@@ -305,7 +305,7 @@ fopen_config_file(const char *filename, int src)
             named_configfile_opened = TRUE;
             return  fp;
 #if defined(UNIX) || defined(VMS)
-        } else {
+        } else if (!ignore_statement_errors) { /* only complain once */
             raw_printf("Couldn't open requested config file %s (%d).",
                        configfile, errno);
             wait_synch();
@@ -933,7 +933,7 @@ cnf_line_EXPLORERS(char *bufp)
 staticfn boolean
 cnf_line_DEBUGFILES(char *bufp)
 {
-    /* might already have a vaule from getenv("DEBUGFILES");
+    /* might already have a value from getenv("DEBUGFILES");
        if so, ignore this value from SYSCF */
     if (!sysopt.env_dbgfl) {
         if (sysopt.debugfiles)
@@ -1793,10 +1793,18 @@ config_error_done(void)
 #endif
     if (n) {
         boolean cmdline = !strcmp(config_error_data->source, "command line");
+        char sysconf_name_always[BUFSZ];
 
-        pline("\n%d error%s %s %s.\n", n, plur(n), cmdline ? "on" : "in",
+        sysconf_name_always[0] = '\0';
+        if (*config_error_data->source
+            && !strcmp(config_error_data->source, "sysconf")) {
+            Snprintf(sysconf_name_always, sizeof sysconf_name_always,
+                     " (\"%s\")", configfile);
+        }
+        pline("\n%d error%s %s %s%s.\n", n, plur(n), cmdline ? "on" : "in",
               *config_error_data->source ? config_error_data->source
-                                         : configfile);
+                                         : configfile,
+              sysconf_name_always[0] ? sysconf_name_always : "");
         wait_synch();
     }
     config_error_data = tmp->next;

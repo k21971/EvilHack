@@ -69,6 +69,11 @@ static NEARDATA const char *ends[] = {
 
 static boolean Schroedingers_cat = FALSE;
 
+/* ^C came while the game was waiting for something other than a command,
+   the answer to a prompt or a --More--; that is still open when the quit
+   question has been answered no */
+static boolean interrupted_prompt = FALSE;
+
 /* called as signal() handler, so sent at least one arg */
 /*ARGSUSED*/
 void
@@ -88,7 +93,13 @@ done1(int sig_unused UNUSED)
         if (gm.multi > 0)
             nomul(0);
     } else {
+        int save_input_state = program_state.input_state;
+
+        interrupted_prompt = (save_input_state != commandInp);
         (void) done2();
+        interrupted_prompt = FALSE;
+        /* reading the answer may have reset it */
+        program_state.input_state = save_input_state;
     }
 }
 
@@ -96,18 +107,22 @@ done1(int sig_unused UNUSED)
 int
 done2(void)
 {
-    boolean abandon_tutorial = FALSE;
+    boolean abandon_tutorial = FALSE, really_quit = FALSE;
 
     if (In_tutorial(&u.uz)
         && y_n("Switch from the tutorial back to regular play?") == 'y')
         abandon_tutorial = TRUE;
+    else if (paranoid_query(ParanoidQuit, "Really quit without saving?"))
+        really_quit = TRUE;
+    else if (!interrupted_prompt)
+        pline1(Never_mind);
 
-    if (abandon_tutorial || !paranoid_query(
-            ParanoidQuit, "Really quit without saving?")) {
+    if (!really_quit) {
 #ifndef NO_SIGNAL
         (void) signal(SIGINT, (SIG_RET_TYPE) done1);
 #endif
-        clear_nhwindow(WIN_MESSAGE);
+        if (abandon_tutorial || interrupted_prompt)
+            clear_nhwindow(WIN_MESSAGE);
         curs_on_u();
         wait_synch();
         if (gm.multi > 0)
@@ -707,6 +722,7 @@ panic VA_DECL(const char *, str)
             raw_printf("%s", sysopt.recover);
     } else if (program_state.something_worth_saving
                && !iflags.debug_fuzzer) {
+        set_savefile_name(TRUE); /* player name may have changed */
         set_error_savefile();
         if (dosave0()) {
             /* os/win port specific recover instructions */

@@ -2014,13 +2014,15 @@ slip_hits_leg(struct obj *obj)
 /* how far a thrown or fired object goes ('range') and, for a thrower who
    is levitating or on the Plane of Air, how far the throw pushes the hero
    back ('urange'); underwater it is 1 here, and throwit() rolls for the
-   turbulence that stops most throws there */
-void
+   turbulence that stops most throws there;
+   returns the throw units that it starts from, 20 for a boulder */
+int
 calc_othrow_ranges(struct obj *obj, enum toss_types toss_type,
                   const struct throw_and_return_weapon *arw,
                   boolean tethered_weapon,
                   int *range, int *urange)
 {
+    int throw_units;
     boolean crossbowing =
         (toss_type == launcher_fired_ammo && weapon_type(uwep) == P_CROSSBOW);
 
@@ -2089,6 +2091,7 @@ calc_othrow_ranges(struct obj *obj, enum toss_types toss_type,
         *range /= 2;
         *urange /= 2;
     }
+    throw_units = (obj->otyp == BOULDER) ? 20 : *urange;
 
     if (Is_airlevel(&u.uz) || Levitation) {
         /* action, reaction... */
@@ -2117,6 +2120,7 @@ calc_othrow_ranges(struct obj *obj, enum toss_types toss_type,
 
     if (Underwater)
         *range = 1;
+    return throw_units;
 }
 
 /* throw an object, NB: obj may be consumed in the process */
@@ -2271,9 +2275,9 @@ throwit(
                       body_part(HAND));
             }
         }
-        calc_othrow_ranges(obj, toss_type,
-                          arw, tethered_weapon,
-                          &range, &urange);
+        (void) calc_othrow_ranges(obj, toss_type,
+                                  arw, tethered_weapon,
+                                  &range, &urange);
         if (Underwater && rn2(5)) {
             pline("Water turbulence prevents the %s from %s.",
                   simpleonames(obj),

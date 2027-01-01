@@ -1285,7 +1285,7 @@ $(ONHW)/%.o: $(WCURSES)/%.c | $(ONHW)
 
 $(NHWRES): $(MSWIN)/EvilHackW.rc $(MSWIN)/EvilHackW.exe.manifest \
 		$(BMPS) $(WAV) $(MSWIN)/NetHack.ico | $(ONHW)
-	$(rc) --include-dir=$(MSWIN) $(RCFLAGS) -DVIA_MAKE --input=$< -o$@
+	$(rc) --include-dir=$(MSWIN) --include-dir=$(MSWSYS) --include-dir=$(INCL) $(RCFLAGS) -DVIA_MAKE --input=$< -o$@
 
 $(MSWIN)/tiles.bmp: $(U)tile2bmp.exe $(TILEFILES)
 	$< $@
@@ -1412,7 +1412,7 @@ $(ONH)/%.o: $(WCURSES)/%.c | $(ONH)
 	$(cc) $(CFLAGSNH) $(PDCINCL) $< -o$@
 
 $(NHRES): $(MSWIN)/evilhack.rc $(WAV) $(MSWIN)/NetHack.ico | $(ONH)
-	$(rc) --include-dir=$(MSWIN) $(RCFLAGS) --input=$< -o$@
+	$(rc) --include-dir=$(MSWIN) --include-dir=$(MSWSYS) --include-dir=$(INCL) $(RCFLAGS) --input=$< -o$@
 
 $(ONH):
 	@mkdir -p $@
