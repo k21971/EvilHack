@@ -2524,13 +2524,13 @@ CTAGDEP = $(INCL)align.h  $(INCL)artifact.h $(INCL)artilist.h \
 	  $(INCL)flag.h   $(INCL)func_tab.h $(INCL)global.h   \
 	  $(INCL)hack.h   $(INCL)mextra.h   $(INCL)mcastu.h   \
 	  $(INCL)mkroom.h $(INCL)monst.h    \
-	  $(INCL)obj.h    $(INCL)objclass.h $(INCL)prop.h     \
+	  $(INCL)obj.h    $(INCL)objclass.h $(INCL)permonst.h \
+	  $(INCL)prop.h   \
 	  $(INCL)quest.h  $(INCL)rect.h     $(INCL)region.h   \
 	  $(INCL)rm.h     $(INCL)skills.h   $(INCL)spell.h    \
 	  $(INCL)stairs.h $(INCL)sys.h    $(INCL)timeout.h  \
 	  $(INCL)trap.h   $(INCL)you.h    $(INCL)onames.h   \
 	  $(INCL)wintype.h
-#	  $(INCL)permonst.h
 CTAGSOPT = --language-force=c --sort=no -D"Bitfield(x,n)=unsigned x : n" --excmd=pattern
 #
 $(UTIL)sf.tags: $(CTAGSCMD) $(CTAGDEP)
@@ -2558,7 +2558,7 @@ $(UTIL)sf.tags: $(CTAGSCMD) $(CTAGDEP)
 	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)defsym.h
 	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)obj.h
 	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)objclass.h
-#	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)permonst.h
+	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)permonst.h
 	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)prop.h
 	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)quest.h
 	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)rect.h

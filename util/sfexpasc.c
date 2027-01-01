@@ -507,15 +507,15 @@ exportascii_sfo_xint16(NHFILE *nhfp, xint16 *d_xint16, const char *myname UNUSED
     d_xint16++;
 }
 
-static char strbuf[BUFSZ * 10];
-
 void
 exportascii_sfo_char(NHFILE *nhfp, char *d_char, const char *myname UNUSED, int cnt)
 {
     int i, j;
     uint uintval;
     char sval[QBUFSZ];
-    uchar *usrc = (uchar *) d_char, *udest = (uchar *)strbuf;
+    /* an escaped character takes four, and there is no limit on cnt */
+    char *strbuf = (char *) alloc((unsigned) cnt * 4U + 1U);
+    uchar *usrc = (uchar *) d_char, *udest = (uchar *) strbuf;
 
     /* cnt is the number of characters */
     for (i = 0; i < cnt; ++i) {
@@ -531,6 +531,7 @@ exportascii_sfo_char(NHFILE *nhfp, char *d_char, const char *myname UNUSED, int 
     }
     *udest = '\0';
     put_savefield(nhfp, strbuf, strlen(strbuf));
+    free((genericptr_t) strbuf);
 }
 
 static void
@@ -555,13 +556,12 @@ exportascii_sfi_any(NHFILE *nhfp, union any *d_any, const char *myname UNUSED)
     char *rstr;
     long long tmp;
 
+    /* a_void, the only one that is written in hex */
     rstr = get_savefield(nhfp, linebuf, BUFSZ);
-    tmp = atoll(rstr);
-    d_any->a_uint64 = (uint64) tmp;
+    d_any->a_uint64 = (uint64) strtoull(rstr, (char **) 0, 16);
 
     rstr = get_savefield(nhfp, linebuf, BUFSZ);
-    tmp = atoll(rstr);
-    d_any->a_ulong = (unsigned long) tmp;
+    d_any->a_ulong = (unsigned long) strtoull(rstr, (char **) 0, 10);
     rstr = get_savefield(nhfp, linebuf, BUFSZ);
     d_any->a_long = atol(rstr);
 
@@ -769,7 +769,7 @@ exportascii_sfi_int64(NHFILE *nhfp, int64 *d_int64, const char *myname UNUSED)
     char *rstr;
 
     rstr = get_savefield(nhfp, linebuf, BUFSZ);
-    tmp = (int64) atol(rstr);
+    tmp = (int64) atoll(rstr); /* a long can be shorter */
 #ifdef SAVEFILE_DEBUGGING
     if (nhfp->structlevel && tmp != *d_int64)
         report_problem_ascii(nhfp, myparent, myname, parent);
@@ -785,7 +785,7 @@ exportascii_sfi_size_t(NHFILE *nhfp, size_t *d_size_t, const char *myname UNUSED
     char *rstr;
 
     rstr = get_savefield(nhfp, linebuf, BUFSZ);
-    tmp = (size_t) atol(rstr);
+    tmp = (size_t) strtoull(rstr, (char **) 0, 10);
 #ifdef SAVEFILE_DEBUGGING
     if (nhfp->structlevel && tmp != *d_size_t)
         report_problem_ascii(nhfp, myparent, myname, parent);
@@ -1036,16 +1036,15 @@ void
 exportascii_sfi_char(NHFILE *nhfp, char *d_char, const char *myname UNUSED, int cnt)
 {
     int i, j, sval;
-    char n[4], *rstr;
+    char n[4];
     char *src, *dest;
+    /* what exportascii_sfo_char() can have written, and the field's number
+       in front of it */
+    size_t bufsz = (size_t) cnt * 4 + 32;
+    char *strbuf = (char *) alloc((unsigned) bufsz);
 
     /* cnt is the length of the string */
-    rstr = get_savefield(nhfp, strbuf, sizeof strbuf);
-    if (!rstr) {
-        nhfp->eof = TRUE;
-        return;
-    }
-    src = rstr;
+    src = get_savefield(nhfp, strbuf, bufsz);
     dest =
 #ifdef SAVEFILE_DEBUGGING
             testbuf;
@@ -1054,6 +1053,10 @@ exportascii_sfi_char(NHFILE *nhfp, char *d_char, const char *myname UNUSED, int 
 #endif
 
     for (i = 0; i < cnt; ++i) {
+        /* the string's own '\0' is in the text as \000 */
+        if (!*src || (*src == '\\' && (!src[1] || !src[2] || !src[3])))
+            error("Line %ld is too short; conversion stopped.\n",
+                  nhfp->rcount);
         if (*src == '\\') {
             src++;
             for (j = 0; j < 4; ++j) {
@@ -1067,6 +1070,9 @@ exportascii_sfi_char(NHFILE *nhfp, char *d_char, const char *myname UNUSED, int 
         } else
             *dest++ = *src++;
     }
+    if (*src)
+        error("Line %ld is too long; conversion stopped.\n", nhfp->rcount);
+    free((genericptr_t) strbuf);
 #ifdef SAVEFILE_DEBUGGING
     if (nhfp->structlevel) {
         src = testbuf;
@@ -1104,13 +1110,17 @@ get_savefield(NHFILE *nhfp, char *inbuf, size_t inbufsz)
                 ep = eos(inbuf);
             }
         }
-        if (ep)
-            *ep = '\0'; /* remove newline */
         sep = strchr(inbuf, '|');
-        if (sep)
-            sep++;
-
-        return sep;
+        /* going on would read the rest of a long line as the next field */
+        if (!ep || !sep)
+            error("Line %ld is damaged; conversion stopped.\n",
+                  nhfp->rcount);
+        /* an editor or a transfer may have changed the line ends; the '\r'
+           of a string is in the text as \013 */
+        if (ep > inbuf && *(ep - 1) == '\r')
+            --ep;
+        *ep = '\0'; /* remove newline */
+        return sep + 1;
     }
     /* the end of the file is expected only where the next level would start,
        which process_savefile() tells by this flag, as for mread() */

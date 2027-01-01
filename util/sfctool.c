@@ -167,15 +167,28 @@ static NHFILE *unfinished_nhfp = (NHFILE *) 0;
 static void
 remove_unfinished_file(void)
 {
-    if (!unfinished_filename)
+    const char *fnam = unfinished_filename;
+
+    if (!fnam)
         return;
+    unfinished_filename = (const char *) 0; /* once, whatever happens here */
     /* some systems don't delete a file that is open */
     if (unfinished_nhfp->fpdef)
         (void) fclose(unfinished_nhfp->fpdef);
     else if (unfinished_nhfp->fd >= 0)
         (void) close(unfinished_nhfp->fd);
-    (void) unlink(unfinished_filename);
+    (void) unlink(fnam);
 }
+
+#ifndef NO_SIGNAL
+/* panic() can end in abort(), which skips what atexit() was given; abort()
+   goes on when this returns */
+static void
+catch_abort(int sig UNUSED)
+{
+    remove_unfinished_file();
+}
+#endif
 
 /*********
  * main  *
@@ -378,6 +391,9 @@ process_savefile(const char *srcfnam, enum saveformats srcstyle,
     unfinished_filename = dstfnam;
     unfinished_nhfp = nhfp[dstidx];
     (void) atexit(remove_unfinished_file);
+#ifndef NO_SIGNAL
+    (void) signal(SIGABRT, (SIG_RET_TYPE) catch_abort);
+#endif
     if (unconvert) {
         nhfp[srcidx]->nhfpconvert = nhfp[UNCONVERTED];
     } else {
@@ -387,7 +403,7 @@ process_savefile(const char *srcfnam, enum saveformats srcstyle,
     if (unconvert)
         fprintf(stdout, "\n\nunconverting %s to %s savefile called %s.\n",
                 briefname((const char *) converted_filename),
-                dmfile,
+                thisdatamodel, /* not dmfile, where the text comes from */
                 briefname((const char *) unconverted_filename));
     else
         fprintf(stdout, "\n\nconverting %s %s format %s to %s format\n",

@@ -784,7 +784,7 @@ sfctool: $(SFCTARGETS)
 
 #$(info SFCTOOLOBJS=$(SFCTOOLOBJS))
 
-$(SFCTOOLBIN): $(HLHACKLIB) $(SFCTOOLOBJS)
+$(SFCTOOLBIN): $(HLHACKLIB) $(SFCTOOLOBJS) | $(GAMEDIR)
 	$(ld) $(LDFLAGS) $^ $(HLHACKLIB) $(LIBS) -o$@
 
 $(OSFC)/sfctool.o: $(U)sfctool.c $(HACK_H) $(INCL)/sfprocs.h | $(OSFC)
@@ -835,7 +835,7 @@ $(OSFC)/sf-region.o: $(SRC)/region.c $(HACK_H) | $(OSFC)
 	$(cc) $(CFLAGSU) $(SFFLAGS) -c $(SRC)/region.c -o$@
 $(OSFC)/sf-restore.o: $(SRC)/restore.c $(HACK_H) | $(OSFC)
 	$(cc) $(CFLAGSU) $(SFFLAGS) -c $(SRC)/restore.c -o$@
-$(OSFC)/sf-rumors.o: $(SRC)/\rumors.c $(HACK_H) | $(OSFC)
+$(OSFC)/sf-rumors.o: $(SRC)/rumors.c $(HACK_H) | $(OSFC)
 	$(cc) $(CFLAGSU) $(SFFLAGS) -c $(SRC)/rumors.c -o$@
 $(OSFC)/sfbase.o: $(SRC)/sfbase.c $(HACK_H) $(INCL)/sfprocs.h $(INCL)/sfmacros.h | $(OSFC)
 	$(cc) $(CFLAGSU) $(SFFLAGS) -c $(SRC)/sfbase.c -o$@
@@ -861,8 +861,10 @@ $(OSFC)/sf-windsys.o: $(MSWSYS)/windsys.c $(HACK_H) | $(OSFC)
 CTAGSCMD = ctags
 CTAGSOPT = --language-force=c --sort=no -D"Bitfield(x,n)=unsigned x : n" --excmd=pattern
 
-$(U)sftags.exe: $(HLHACKLIB) $(OSFC)/sftags.o
-	$(ld) $(LDFLAGS) -mwindows $(OSFC)/sftags.o $(HLHACKLIB) $(LIBS) -o$@
+SFTAGSOBJS = $(OSFC)/sftags.o $(OSFC)/sf-alloc.o $(OSFC)/panic.o
+
+$(U)sftags.exe: $(HLHACKLIB) $(SFTAGSOBJS)
+	$(ld) $(LDFLAGS) -mwindows $(SFTAGSOBJS) $(HLHACKLIB) $(LIBS) -o$@
 $(OSFC)/sftags.o: $(U)sftags.c $(HACK_H) | $(OSFC)
 	$(cc) $(CFLAGSU) -c $(U)sftags.c -o$@
 $(INCL)/sfproto.h: $(U)sf.tags $(U)sftags.exe
@@ -879,7 +881,8 @@ CTAGDEP = $(INCL)/align.h    $(INCL)/artifact.h $(SRC)/artifact.c  \
 	  $(SRC)/engrave.c   $(INCL)/flag.h     $(INCL)/func_tab.h \
 	  $(INCL)/global.h   $(INCL)/hack.h     $(INCL)/mextra.h   \
 	  $(INCL)/mkroom.h   $(INCL)/monst.h    $(INCL)/defsym.h   \
-	  $(INCL)/obj.h      $(INCL)/objclass.h $(INCL)/prop.h     \
+	  $(INCL)/obj.h      $(INCL)/objclass.h $(INCL)/permonst.h \
+	  $(INCL)/prop.h     \
 	  $(INCL)/quest.h    $(INCL)/rect.h     $(INCL)/region.h   \
 	  $(INCL)/rm.h       $(INCL)/skills.h   $(INCL)/spell.h    \
 	  $(INCL)/stairs.h   $(INCL)/sys.h      $(INCL)/timeout.h  \
@@ -909,7 +912,7 @@ $(U)sf.tags: $(CTAGDEP)
 	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)/defsym.h
 	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)/obj.h
 	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)/objclass.h
-#	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)/permonst.h
+	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)/permonst.h
 	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)/prop.h
 	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)/quest.h
 	$(CTAGSCMD) $(CTAGSOPT) -a -f $@ $(INCL)/rect.h
@@ -928,7 +931,7 @@ $(OSFC):
 	@mkdir -p $@
 
 CLEAN_DIR += $(OSFC)
-CLEAN_FILE += $(SFCTARGETS) $(SFCTOOLOBJS) $(U)sf.tags $(U)sfdata.c $(INCL)/sfproto.h
+CLEAN_FILE += $(SFCTARGETS) $(SFCTOOLOBJS) $(OSFC)/sftags.o $(U)sf.tags $(U)sfdata.c $(INCL)/sfproto.h
 
 
 #==========================================

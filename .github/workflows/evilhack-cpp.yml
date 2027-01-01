@@ -41,7 +41,7 @@ jobs:
         for try in 1 2 3; do
           sudo apt-get $APT_NET -qq -y update &&
           sudo apt-get $APT_NET -qq -y install libncurses-dev pkg-config \
-            groff && break
+            groff universal-ctags && break
           [ "$try" = 3 ] && exit 1
           sleep 20
         done
@@ -70,6 +70,12 @@ jobs:
         name: evilhack-linux
         path: ~/nh/install/games/lib/evilhack50dir/
         retention-days: 30
+    # turns a save into text and back; no other target builds it. It
+    # reads the installed sysconf.
+    - name: sfctool
+      run: |
+        make PREFIX=$HOME/nh/install sfctool
+        util/sfctool -d
 
   # The server's own hints file, built as a release. A released build
   # leaves code out that every other job compiles, so what is missing
@@ -556,6 +562,7 @@ jobs:
         install: >-
           make
           git
+          ctags
           mingw-w64-ucrt-x86_64-gcc
     - name: setup
       run: cp sys/windows/GNUmakefile* src
@@ -566,3 +573,13 @@ jobs:
       run: make GIT=1 CI_COMPILER=1
     - name: list the build
       run: ls -l binary package
+    # turns a save into text and back; no other target builds it
+    - name: sfctool
+      working-directory: src
+      run: |
+        make GIT=1 CI_COMPILER=1 sfctool
+        # it reads the sysconf that the game puts there at its first start
+        d="$(cygpath -F 35)/EvilHack/1.0"
+        mkdir -p "$d"
+        cp ../binary/sysconf.template "$d/sysconf"
+        ../binary/sfctool.exe -d

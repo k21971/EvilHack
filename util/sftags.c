@@ -95,6 +95,7 @@ static char *stripspecial(char *);
 #endif
 static char *deblank(char *);
 static char *deeol(char *);
+static void check_types(void);
 static void generate_c_files(void);
 static char *findtype(char *, char *);
 #if 0
@@ -368,6 +369,7 @@ int main(int argc, char *argv[])
 #if 0
         showthem();
 #endif
+        check_types();
         generate_c_files();
         printf("Created %s\n", SFDATA_NAME);
         printf("Created %s\n", SFPROTO_NAME);
@@ -1015,6 +1017,31 @@ static void output_types(FILE *fp1)
     Fprintf(fp1, "int nhdatatypes_size(void)\n{\n    return SIZE(nhdatatypes);\n}\n\n");
 }
 
+/* a struct whose header isn't among the files that the makefile hands to
+   ctags has no members here. Its functions would convert nothing, and that
+   would only be noticed by whoever needs the save */
+static void
+check_types(void)
+{
+    struct tagstruct *t;
+    int k, missing = 0;
+
+    for (k = 0; k < SIZE(readtagstypes); ++k) {
+        if (readtagstypes[k].dtclass != NHTYPE_COMPLEX)
+            continue;
+        for (t = first; t; t = t->next)
+            if (t->tagtype == 'm' && !strcmp(t->parent, readtagstypes[k].dtype))
+                break;
+        if (!t) {
+            fprintf(stderr, "sftags: %s has no members for %s\n", infilenm,
+                    readtagstypes[k].dtype);
+            ++missing;
+        }
+    }
+    if (missing)
+        quit();
+}
+
 static void generate_c_files(void)
 {
     struct tagstruct *t = first;
@@ -1574,9 +1601,7 @@ static void generate_c_files(void)
                             ? ""
                             : "&",
                         readtagstypes[k].dtype, t->tag,
-                        kludge_sbrooms ? "[0]"
-                        : insert_loop  ? "[i]"
-                                       : "",
+                        insert_loop ? "[i]" : "",
                         t->tag, strcmp(altbuf, "char") != 0 ? "" : ", ",
                         strcmp(altbuf, "char") != 0 ? "" : arrbuf);
                     Fprintf(SFI_DATA, "%s", lbuf);
