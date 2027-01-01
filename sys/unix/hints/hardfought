@@ -480,7 +480,12 @@ POSTINSTALL+= bdftopcf win/X11/nh10.bdf > $(INSTDIR)/nh10.pcf; \
 		( cd $(INSTDIR); mkfontdir -x .lev );
 VARDATND0 += nhtiles.bmp rip.xpm nhsplash.xpm
 else    # WANT_WIN_QT
+ifdef CPLUSPLUS_NEEDED
+# a C++ object without Qt, such as CPPREGEX=1 links
+LINK = $(CXX)
+else
 LINK = $(CC)
+endif
 endif	# !WANT_WIN_QT
 
 # prevent duplicate tile.o in WINOBJ

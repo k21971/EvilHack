@@ -336,7 +336,12 @@ $(error QTDIR not defined in the environment or Makefile)
 endif	# QTDIR
 # XXX make sure QTDIR points to something reasonable
 else	# !WANT_WIN_QT
+ifdef CPLUSPLUS_NEEDED
+# a C++ object without Qt, such as CPPREGEX=1 links
+LINK=$(CXX)
+else
 LINK=$(CC)
+endif
 endif	# !WANT_WIN_QT
 
 WINOBJ = $(WINOBJ0)

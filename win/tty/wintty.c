@@ -240,6 +240,7 @@ static void process_menu_window(winid, struct WinDesc *);
 static void process_text_window(winid, struct WinDesc *);
 static tty_menu_item *reverse(tty_menu_item *);
 static const char *compress_str(const char *);
+static void clear_menu_key_cmd_overrides(winid);
 #ifndef STATUS_HILITES
 static void tty_putsym(winid, int, int, char);
 #endif
@@ -256,7 +257,6 @@ static void set_condition_length(void);
 static int make_things_fit(boolean);
 static void shrink_enc(int);
 static void shrink_dlvl(int);
-static void clear_menu_key_cmd_overrides(winid);
 #if (NH_DEVEL_STATUS != NH_STATUS_RELEASED)
 static void status_sanity_check(void);
 #endif /* NH_DEVEL_STATUS */

@@ -423,7 +423,7 @@ Unplacebc_and_covet_placebc(const char *funcnm, int linenum)
 }
 
 void
-Lift_covet_and_placebc(int pin, char *funcnm, int linenum)
+Lift_covet_and_placebc(int pin, const char *funcnm, int linenum)
 {
     if (!check_restriction(pin)) {
 #if (NH_DEVEL_STATUS != NH_STATUS_RELEASED)
@@ -434,6 +434,9 @@ Lift_covet_and_placebc(int pin, char *funcnm, int linenum)
                 funcnm, linenum,
                 bcpbreadcrumbs.funcnm, bcpbreadcrumbs.linenum);
         paniclog("Lift_covet_and_placebc", panicbuf);
+#else
+        nhUse(funcnm);
+        nhUse(linenum);
 #endif
         return;
     }

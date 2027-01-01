@@ -725,11 +725,8 @@ debug_fields(char *opts)
     return;
 }
 
-#if !defined(NODUMPENUMS)
-/* monsdump[] and objdump[] are also used in utf8map.c */
-
+/* glyphs.c and makemon.c use these two with or without NODUMPENUMS */
 #define DUMP_ENUMS
-#define UNPREFIXED_COUNT (5)
 struct enum_dump monsdump[] = {
 #include "monsters.h"
     { NUMMONS, "NUMMONS", 0 },
@@ -742,6 +739,11 @@ struct enum_dump objdump[] = {
 #include "objects.h"
     { NUM_OBJECTS, "NUM_OBJECTS", 0 },
 };
+#undef DUMP_ENUMS
+
+#ifndef NODUMPENUMS
+
+#define UNPREFIXED_COUNT (5)
 
 #define DUMP_ENUMS_PCHAR
 static struct enum_dump defsym_cmap_dump[] = {
@@ -806,10 +808,6 @@ static struct enum_dump mcastu_enum_dump[] = {
 #include "mcastu.h"
 };
 #undef DUMP_MCASTU_ENUM2
-
-#undef DUMP_ENUMS
-
-#ifndef NODUMPENUMS
 
 staticfn void
 dump_enums(void)
@@ -985,6 +983,5 @@ dump_glyphnames(void)
 {
     dump_all_glyphnames(stdout);
 }
-#endif /* !NODUMPENUMS */
 
 /*earlyarg.c*/

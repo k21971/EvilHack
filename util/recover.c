@@ -7,14 +7,16 @@
  *  level files.  Requires that the `checkpoint' option be enabled at the
  *  time NetHack creates those level files.
  */
-#include <errno.h>
 #ifdef WIN32
+#include <errno.h>
 #include "win32api.h"
 #endif
 
 #define RECOVER_C
 
 #include "config.h"
+/* config.h decides what the system headers declare, so it comes first */
+#include <errno.h>
 #include "hacklib.h"
 
 #include "artifact.h"

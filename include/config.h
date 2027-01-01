@@ -347,14 +347,12 @@
 
 /*
  *      NODUMPENUMS
- *      If there are memory constraints and you don't want to store information
- *      about the internal enum values for monsters and objects, this can be
- *      uncommented to define NODUMPENUMS. Doing so will disable the
- *          nethack --dumpenums
+ *      If there are memory constraints, this can be uncommented to define
+ *      NODUMPENUMS. Doing so will disable the
+ *          evilhack --dumpenums
  *      command line option.
- *      Note:  the extra memory is also used when ENHANCED_SYMBOLS is
- *      defined, so defining both ENHANCED_SYMBOLS and NODUMPENUMS will limit
- *      the amount of memory and code reduction offered by the latter.
+ *      Note:  the names of the monsters and objects stay in the program,
+ *      because the names of glyphs are made from them.
  */
 /* #define NODUMPENUMS */
 
@@ -658,7 +656,7 @@ typedef unsigned char uchar;
 #endif
 
 /* BREADCRUMBS employs the use of predefined compiler macros
- * __FUNCTION__ and __LINE__ to store some caller breadcrumbs
+ * __func__ and __LINE__ to store some caller breadcrumbs
  * for use during heavy debugging sessions. Only define if your
  * compiler supports those predefined macros and you are debugging */
 /* #define BREADCRUMBS */

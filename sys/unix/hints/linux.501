@@ -454,7 +454,12 @@ POSTINSTALL+= bdftopcf win/X11/nh10.bdf > $(INSTDIR)/nh10.pcf; \
 		( cd $(INSTDIR); mkfontdir -x .lev );
 VARDATND0 += nhtiles.bmp rip.xpm nhsplash.xpm
 else    # WANT_WIN_QT
+ifdef CPLUSPLUS_NEEDED
+# a C++ object without Qt, such as CPPREGEX=1 links
+LINK = $(CXX)
+else
 LINK = $(CC)
+endif
 endif	# !WANT_WIN_QT
 
 # prevent duplicate tile.o in WINOBJ
@@ -594,8 +599,8 @@ endif
 endif
 
 ifdef WANT_LIBNH
-$(TARGETPFX)libnh.a: $(HOBJ) $(LIBNHSYSOBJ) ../lib/lua/liblua.a
-	$(AR) rcs $@ $(HOBJ) $(LIBNHSYSOBJ) ../lib/lua/liblua.a
+$(TARGETPFX)libnh.a: $(HOBJ) $(LIBNHSYSOBJ) $(LUALIB)
+	$(AR) rcs $@ $(HOBJ) $(LIBNHSYSOBJ) $(LUALIB)
 	@echo "$@ built."
 $(TARGETPFX)libnhmain.o : ../sys/libnh/libnhmain.c $(HACK_H)
 	$(CC) $(CFLAGS) -c -o$@ $<

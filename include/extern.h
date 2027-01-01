@@ -273,12 +273,16 @@ extern void unplacebc(void);
 extern int unplacebc_and_covet_placebc(void);
 extern void lift_covet_and_placebc(int);
 #else
-#define placebc() Placebc(__FUNCTION__, __LINE__)
-#define unplacebc() Unplacebc(__FUNCTION__, __LINE__)
+extern void Placebc(const char *, int);
+extern void Unplacebc(const char *, int);
+extern int Unplacebc_and_covet_placebc(const char *, int);
+extern void Lift_covet_and_placebc(int, const char *, int);
+#define placebc() Placebc(__func__, __LINE__)
+#define unplacebc() Unplacebc(__func__, __LINE__)
 #define unplacebc_and_covet_placebc() \
-            Unplacebc_and_covet_placebc(__FUNCTION__, __LINE__)
+            Unplacebc_and_covet_placebc(__func__, __LINE__)
 #define lift_covet_and_placebc(x) \
-            Lift_covet_and_placebc(x, __FUNCTION__, __LINE__)
+            Lift_covet_and_placebc(x, __func__, __LINE__)
 #endif
 extern void set_bc(int);
 extern void move_bc(int, int, coordxy, coordxy, coordxy, coordxy);

@@ -384,6 +384,7 @@ check_version(
 #endif
         complain = FALSE; /* 'complain' requires 'filename' for pline("%s") */
     }
+    nhUse(complain); /* sfctool prints nothing here */
     if ((version_data->feature_set & SFCTOOL_BIT) != 0) {
         gc.converted_savefile_loaded = TRUE;
         version_data->feature_set &= ~(SFCTOOL_BIT);
