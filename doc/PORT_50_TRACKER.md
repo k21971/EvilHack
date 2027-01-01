@@ -15,8 +15,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 
 - Current phase: PHASE 6 (infra and server), one open row, which waits for
   the update of nethackscoreboard.org's repository. PHASE 5
-  (bugfix triage sweep): 38 closed, three LOW rows open since session 452
-  (2026-12-31); a find of the fuzzer or a player opens a new one. PHASE 4
+  (bugfix triage sweep) has no open row since session 453 (2027-01-01):
+  42 closed; a find of the fuzzer or a player opens a new one. PHASE 4
   (display and UI) COMPLETE 2026-12-30 (session 443): 40 closed and none
   open; what needs a machine that isn't here is a row of Phase 7. PHASE 2
   COMPLETE 2026-12-25 (started
@@ -25,7 +25,17 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 452: Phase 5 three, 6 one, 7 five
+- Open rows by phase after session 453: Phase 5 none, 6 one, 7 five
+- Session 453 (2027-01-01), PHASE 5'S THREE LOW ROWS, staged on the old
+  build first; all of them happened. A dead giant's boulders no longer lie
+  on water or lava in bones (BUG-4058), and armor that a monster sheds
+  burns, rusts or falls (4059). A shop's glob could be had for free in
+  several ways, and the shop paid for globs that weren't yours; the bill
+  goes by who owns the two now (4060 to 4066). A weapon snatched from a pet
+  in a shop is charged (4067). Found while staging: telekinesis pushed a shop's
+  goods out of the door for free, or made a thief of you for pushing your
+  own (4068, 4069). Three rows closed, one minted and closed. One plan, two
+  rounds with five questions, one reviewer in three passes, scripted games
 - Session 452 (2026-12-31), THE FUZZER'S SIXTH FIND, A BOULDER ON THE WATER:
   it stopped after 282,773 turns with "boulder sanity ... on/in water". A
   flying balrog's whip had pulled the boulder out of a giant's hands and
@@ -53470,8 +53480,9 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       Tests: 39 scripted legs, the old build, the new one and ASan + UBSan
       (doc/claude/killkit/s452/). In natural play the old build gave the
       log's message in 4 of 4 games.
-- [ ] LOW: two more places that put things down without flooreffects()
-      (minted 2026-12-31, session 452, the reviewer; both by reading).
+- [x] LOW: two more places that put things down without flooreffects()
+      (minted 2026-12-31, session 452, the reviewer; closed 2027-01-01,
+      session 453; BUG-4058, 4059; a8c75dd10).
       (a) drop_upon_death() lays out a dead hero's pack: a giant who dies
       over water or lava leaves his boulders lying on it in the bones
       level, where sanity_check complains later (vanilla the same).
@@ -53479,8 +53490,19 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       over lava, water or open air lands there unharmed.
       RULED 2026-12-31: a plan of its own for both, right after the row
       above.
-- [ ] LOW: globs on a shop's floor (minted 2026-12-31, session 452, the
-      reviewer; by reading, but (a)'s mechanism was SEEN in the row above).
+      DONE: place_heros_item(): such a boulder is gone, without a message,
+      and so is one that was in the air when its thrower died.
+      m_lose_armor() asks flooreffects(). Both SEEN on the old build, the
+      boulders by real deaths and a second game on the bones level. 0.9.3
+      the same, by reading (frozen-unfixed).
+      Tests: doc/claude/killkit/s453/, the old build, the new one and ASan
+      + UBSan. Not played: a boulder pushed by telekinesis that is in the
+      air when the hero dies.
+      NOT CHANGED: other items on water or lava in bones, and a boulder
+      over a pit there; no check objects to them.
+- [x] LOW: globs on a shop's floor (minted 2026-12-31, session 452, the
+      reviewer; by reading, but (a)'s mechanism was SEEN in the row above;
+      closed 2027-01-01, session 453; BUG-4060 to 4066; fada36b17).
       (a) mdrop_obj() takes an unpaid glob off the bill before
       flooreffects() can meld it with the shop's own, and
       globby_bill_fixup() then pays the hero for it. pulled_obj_lands()
@@ -53491,12 +53513,46 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       has them already: a glob of five units earns 25 times the price of
       one, not five times (vanilla the same, upstream row). (d) The hero's
       own glob that melds into an unpaid one raises the bill.
-- [ ] LOW: a weapon or shield that the hero snatches out of a pet's hands
+      SEEN, all of them, and more: the shop's glob was free when it melded
+      with the hero's own in the pack, a sack, the doorway or a chest on
+      the shop's floor, and when he kicked it there. He could sell his own
+      into the chest and still have it. Two of his own earned credit, and
+      so did the shop's own, dropped by a pet, kicked, or left by an ooze
+      that died there.
+      RULED (Decisions log): an unpaid glob that melds into the hero's own
+      is owed for, and there is credit only for a glob that was his.
+      DONE: globby_bill_fixup() goes by who owns the two.
+      heros_flooreffects() and glob_melds_in() mark the hero's own. A glob
+      is unbilled only once it has landed.
+      Tests: about forty cases in doc/claude/killkit/s453/, the old build,
+      the new one and ASan + UBSan.
+      NOT CHANGED, all rare: an ooze killed on the free spot can take in a
+      small glob of the shop's; a declined glob can take one in at the edge
+      of a pit; one that is teleported melds before it's billed; with 200
+      entries on the bill a kicked one is free; a glob put down beside
+      stock while the keeper is out keeps its own price for both.
+- [x] LOW: a weapon or shield that the hero snatches out of a pet's hands
       in a shop isn't billed (minted 2026-12-31, session 452, the reviewer;
-      by reading; wants a ruling). use_whip() and use_axe(), "You snatch":
-      hold_another_object() has no billing, where the take order calls
-      bill_from_pet(). A pet picks an axe up off the floor and wields it,
-      the hero snatches it and leaves with it.
+      closed 2027-01-01, session 453; BUG-4067; 05db96744). use_whip() and
+      use_axe(), "You snatch": hold_another_object() has no billing, where
+      the take order calls bill_from_pet(). A pet picks an axe up off the
+      floor and wields it, the hero snatches it and leaves with it.
+      RULED (Decisions log): charged from pets only. What he snatches from
+      any other monster stays free, off the shop's floor or not.
+      Tests: pet, orc, the orc's own, the hero's own, one unpaid already,
+      and a shield by axe (doc/claude/killkit/s453/).
+- [x] LOW: telekinesis pushed a shop's goods out of the door for free
+      (minted and closed 2027-01-01, session 453, found while staging the
+      globs; BUG-4068, 4069; 05db96744).
+      tk_push_obj() never billed anything, and remote_burglary() does
+      nothing while the bill is empty. With something else unpaid, even the
+      hero's own club pushed out was a robbery, Kops and all. Both SEEN;
+      0.9.3 the same, by reading (frozen-unfixed).
+      RULED (Decisions log): charged like a kick out of the door.
+      goods_moved() and goods_stayed() in shk.c are the kick's own billing,
+      and the push uses them.
+      NOT CHANGED: a shop's boulder pulled out by a hero in the street
+      makes a debt, where anything else makes a robbery.
 
 ## Phase 6 - Infra and server
 
@@ -54771,7 +54827,10 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-31 | zap_updown(), zapping upward while hidden under a pile: bhito() changes the top item only and nothing puts the pile in order, so the upper of two boulders can become something else and stay above the other one: "boulder sanity ... not on top" from sanity_check (session 449, BUG-4048; SEEN on the branch; the same code at 63e670b40, where a hero in snake shape can cast stone to flesh, by reading). Fix: bhitpile()'s repair there too, and fill_pit() | fixed on the branch (494a7e1b6); not sent; triage pending; no patch cut |
 | 2026-12-31 | A trapper, lurker above or piercer that hides on a web's square, or a trapper on a bear trap's, stays hidden when locking is zapped at it and the trap closes: "hiding while trapped in a non-pit" from sanity_check. mintrap() reveals what it caught through maybe_unhide_at(), which knows only hides_under() monsters and eels (session 450, BUG-4051; SEEN on the branch, trapper on a bear trap and lurker above on a web; the same code at 63e670b40, by reading). Fix: one more condition in maybe_unhide_at() | fixed on the branch (cf5c03c12); not sent; triage pending; no patch cut |
 | 2026-12-31 | A monster's bullwhip that yanks your weapon onto its own square, and your own whip at both landing spots, put it there with place_object() alone: over water a boulder stays on top ("boulder sanity ... on/in water" from sanity_check; the hero has to be polymorphed into a giant), a wooden weapon lies unharmed on lava (session 452, BUG-4055, 4056; SEEN on the branch; the same code at 63e670b40, by reading). Fix: flooreffects() first | fixed on the branch (e211e87d5); not sent; triage pending; no patch cut |
-| 2026-12-31 | globby_bill_fixup(), your own glob melding into the shop's: `get_pricing_units(obj_absorbed) * per_unit_cost`, but per_unit_cost comes from set_cost(), which has multiplied by the units already, so a glob of five units earns 25 times the price of one; the line that raises an unpaid absorber's price does the same (session 452; by reading, on the branch and at 63e670b40). Fix: set_cost()'s value as it is | open on the branch (Phase 5 row); not sent; triage pending; no patch cut |
+| 2026-12-31 | globby_bill_fixup(), your own glob melding into the shop's: `get_pricing_units(obj_absorbed) * per_unit_cost`, but per_unit_cost comes from set_cost(), which has multiplied by the units already, so a glob of five units earns 25 times the price of one; the line that raises an unpaid absorber's price does the same (session 452; by reading, on the branch and at 63e670b40). Fix: set_cost()'s value as it is | fixed on the branch (fada36b17, with the row below); not sent; triage pending; no patch cut |
+| 2027-01-01 | globby_bill_fixup(), A SHOP'S GLOB FOR FREE: any absorber without no_charge counts as the shop's, so an unpaid glob that melts into the hero's own in his pack, in a sack or on the free spot leaves the bill ("For you ... 60 zorkmids", then an empty bill); two of his own earn credit; and with both on the bill the price is added after the last entry has been moved, so one of the two can be lost (session 453, BUG-4060 to 4063; SEEN on the branch; the same code at 63e670b40, by reading). In a box on the shop's floor sellobj() comes before the melt, so the shop's glob is free there and the hero can sell his own and keep it (BUG-4066); a stock glob kicked into his own is free as well (4064). Fix: go by where the absorber lies, settle after the melt | fixed on the branch (fada36b17); not sent; triage pending; no patch cut |
+| 2027-01-01 | A hero polymorphed into a giant who dies over water or lava: drop_upon_death() lays the boulders on top of it, and so does done_object_cleanup() with one that was thrown; the next game on that level gets "boulder sanity ... on/in water" from sanity_check (session 453, BUG-4058; SEEN on the branch; the same code at 63e670b40, by reading). Fix: such a boulder is gone | fixed on the branch (a8c75dd10); not sent; triage pending; no patch cut |
+| 2027-01-01 | m_lose_armor() puts shed armor down with place_object() alone: leather lies unharmed on lava, nothing gets wet in water (session 453, BUG-4059; SEEN on the branch; the same code at 63e670b40, by reading). Fix: flooreffects() first, and the messages about a saddle before it | fixed on the branch (a8c75dd10); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -55622,6 +55681,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-31 | The fuzzer's fifth find, a poison weakened to nothing (session 451, "please examine the newest crash log please"; one plan, approved with its test games; AskUserQuestion x1 with one question, as recommended). (0) START: tree clean and pushed at a50955330, CI green, upstream ab6f13546 (nothing new), GitHub #186 only. (1) IN THE PLAN: losestr() keeps its strict check and poison_strdmg() doesn't call it for a loss of 0; no message says so, as in 0.9.3. (2) RULED: potionbreathe()'s nap of 0 turns, which the plan had called harmless and the reviewer showed isn't, is fixed now as its own commit (not taken: the same commit; a row for later; leave it as in 0.9.3). (3) IN THE PLAN: no sanitizer legs. BUG-4052, 4053; 261acdda6, 030441d60. | maintainer (1, 2, 3, the plan) |
 | 2026-12-31 | Grimtooth's poison (session 451, second part, "how does grimtooth behave on branch right now?", then "yes please" to taking the poison out; one plan, approved with its test games). (0) START: tree clean and pushed at 4d2f4ee76. (1) RULED: Grimtooth has 0.9.3's disease attack and no poison of its own. This replaces the end of the ruling of 2026-08-23 (the permanently poisoned artifact keeps 5.0's limiters and never wears off). (2) IN THE PLAN: permapoisoned() goes with all its uses, so an upstream merge that brings one back stops the build (not taken: a function that always says no). (3) IN THE SAME CONVERSATION: poison's instant death below 35% resistance was looked at and is as in 0.9.3 (ratified 2026-10-18); the chest trap that makes a real gas cloud one time in three stays 5.0's. BUG-4054; 162cdd296. | maintainer (1, 3, the plan); session (2) |
 | 2026-12-31 | The fuzzer's sixth find, a boulder on the water (session 452, "please examine the latest crash log"; one plan, approved with its test games; AskUserQuestion x2 with four questions, all as recommended). (0) START: tree clean and pushed at 2fa3950eb, CI green, GitHub #186 only; upstream not looked at. (1) IN THE PLAN: the hero's own whip and axe follow the same rules as the monsters'. (2) RULED before the plan: an unpaid item that a monster pulls onto the shop's floor goes off the bill (not taken: it stays on, as in 0.9.3 and vanilla). (3) RULED after the first review: the hero's own item stays the hero's there (not taken: it becomes stock, as in 0.9.3 and vanilla), and an unpaid one that the hero pulls out of a pet's hands goes off the bill (not taken: only a monster's own act does that). (4) RULED: bones and shed armor get a plan of their own after this one (not taken: only tracker rows). (5) SESSION CALL, reported: a glob goes off the bill only after it had its chance to meld, or the shop pays the hero for its own glob (reviewer, SEEN). BUG-4055 to 4057; e211e87d5. | maintainer (1, 2, 3, 4, the plan); session, reported (5) |
+| 2027-01-01 | Phase 5's three LOW rows: landings, glob bills, goods snatched or pushed out of a shop (session 453, "resume phase 5"; one plan, approved with its test games; AskUserQuestion x2 with five questions, four as recommended). (0) START: tree clean and pushed at 342272b73, CI ten of ten, upstream 6f1b81536 (one spelling commit on), GitHub #186 only. (1) RULED before the plan: all three rows are staged on the old build first. (2) RULED: a weapon or shield snatched out of a PET's hands in a shop is charged as with the take order; from any other monster it stays free, even if it came off the shop's floor (recommended and not taken: charge that as well; not taken: leave it all free). (3) RULED: goods pushed out of a shop by telekinesis are charged like a kick, as a debt, in this plan (not taken: a robbery; a row of its own). (4) RULED: an unpaid glob that melts into the hero's own is owed for, "You owe me ..." (not taken: the two stay apart in the pack). (5) RULED: credit only for a glob that was the hero's own, at the normal price, none from an angry shopkeeper (not taken: also for an ooze killed in the shop). (6) SESSION CALLS, reported: a glob that is about to melt into one in a chest on the shop's floor isn't offered for first (reviewer, SEEN); while the keeper is out, a glob put down on his floor stays on his bill, which is the ruling of 2026-11-21 (reviewer, SEEN); a pet keeps an unpaid glob apart from one that it has picked up; a push that moves nothing charges nothing. BUG-4058 to 4069; fada36b17, a8c75dd10, 05db96744. | maintainer (1, 2, 3, 4, 5, the plan); session, reported (6) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
