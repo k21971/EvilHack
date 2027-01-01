@@ -14,7 +14,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 ## Dashboard
 
 - Current phase: PHASE 7 (validation and release) since session 454
-  (2027-01-01), four open rows. PHASE 6 (infra and server) has one, which
+  (2027-01-01), three open rows. PHASE 6 (infra and server) has one, which
   waits for the update of nethackscoreboard.org's repository. PHASE 5
   (bugfix triage sweep) has no open row since session 453 (2027-01-01):
   42 closed; a find of the fuzzer or a player opens a new one. PHASE 4
@@ -26,7 +26,17 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 454: Phase 5 none, 6 one, 7 four
+- Open rows by phase after session 455: Phase 5 none, 6 one, 7 three
+- Session 455 (2027-01-01), PHASE 7, THE SFCTOOL PASS: no saved field is
+  lost, in the game's save or on the way through sfctool's text and back.
+  All 78 converters agree with the compiler's layout; 53 saves, the same
+  with extreme values and with every optional record added, come back
+  equal; a full save was played in the Windows game, and in the Linux game
+  after Windows and back. Found in the tool: on Windows it had no converter
+  for the attacks of racial monsters (BUG-4077, ours), and four faults of
+  vanilla's (4078 to 4081). CI builds sfctool on Linux and with MinGW now.
+  The row is closed. One plan, two rounds with three questions, one
+  reviewer (CONDITIONAL PASS, its points taken), scripted games
 - Session 454 (2027-01-01), PHASE 7, THE BUILD MATRIX: a RELEASED build
   would have left no corpses. make_corpse() has its list of ordinary
   monsters in a development build only and a plain default: in a release;
@@ -54052,12 +54062,25 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       nothing from the sanitizers, stopped by the sanity check over a
       boulder on water (session 452, BUG-4055). The install needs a rebuild
       with that fix before the next run.
-- [ ] sfctool/sfexpasc save-format inspection pass
+- [x] sfctool/sfexpasc save-format inspection pass
       BEGUN 2026-12-30 (session 446, BUG-4041): all arrays are converted
       now. There and back, four saves agree in the hero, the context,
       spells, vitals, quest, the overview and the bubbles, 4,800 lines
-      each (doc/claude/killkit/s446/fields.py). Not compared yet: objects,
-      monsters, the shops, and what the four saves don't have.
+      each.
+      CLOSED 2027-01-01 (session 455, BUG-4077 to 4081, 71eb0a6d3). Every
+      record of a save is compared field by field now, by the compiler's
+      own layout (doc/claude/killkit/s455): 53 real saves, the same filled
+      with extreme values, and with every optional record added (pets,
+      guards, priests, shops with bills, ghosts, riders, bones records,
+      regions, bubbles, damage, exclusions, nested and migrating objects).
+      All equal, on ASan and UBSan too. Linux to Windows and back: equal
+      but for "no price seen yet", which is the largest unsigned long and
+      reads the same on both. Played: a Linux save in the Windows game
+      under Wine, and the one that came back in the Linux game. What the
+      branch adds and doesn't save is transient (session 333, looked at
+      again).
+      NOT TESTED: sfctool built by nmake or Visual Studio, and 32-bit.
+      `make -j sfctool` isn't safe, in vanilla either.
 - [x] Scripted wizmode walkthrough of every special level
       CLOSED 2026-12-29 (session 439). All 192 level files by the real way
       (^V, each variant), 3,792 visits on the normal build and 2,430 on
@@ -54869,6 +54892,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2027-01-01 | A hero polymorphed into a giant who dies over water or lava: drop_upon_death() lays the boulders on top of it, and so does done_object_cleanup() with one that was thrown; the next game on that level gets "boulder sanity ... on/in water" from sanity_check (session 453, BUG-4058; SEEN on the branch; the same code at 63e670b40, by reading). Fix: such a boulder is gone | fixed on the branch (a8c75dd10); not sent; triage pending; no patch cut |
 | 2027-01-01 | m_lose_armor() puts shed armor down with place_object() alone: leather lies unharmed on lava, nothing gets wet in water (session 453, BUG-4059; SEEN on the branch; the same code at 63e670b40, by reading). Fix: flooreffects() first, and the messages about a saddle before it | fixed on the branch (a8c75dd10); not sent; triage pending; no patch cut |
 | 2027-01-01 | Build options that fail, each built on unmodified 63e670b40 or read there: WANT_LIBNH=1 in hints/linux.501 names ../lib/lua/liblua.a, which has moved (BUG-4072, built; also in the row of 2026-10-29); CPPREGEX=1 is linked with $(CC), 276 undefined C++ symbols (4074, built); no STATUS_HILITES: clear_menu_key_cmd_overrides() has its prototype inside the #ifdef (4073, read); NODUMPENUMS: glyphs.c and makemon.c want monsdump[], and dump_glyphnames() is gone as well (4075, read); BREADCRUMBS: no prototypes for Placebc() and its sisters (4076, read). Not fixed here: trace_ctrl_nhwindow() in win/chain/wc_trace.c ends without its return, and prints a pointer with %p that isn't a void *; CROSS_TO_MIPS has its two link tools swapped in cross-pre2.501, g++ without CPLUSPLUS_NEEDED and gcc with it (reviewer, by reading, no MIPS compiler here) (session 454) | fixed on the branch (3c10bbff0) but for wc_trace.c and MIPS; not sent; triage pending; no patch cut |
+| 2027-01-01 | sfctool, each still at 40cea212b: exportascii_sfo_char() writes without a limit into strbuf[BUFSZ * 10], four bytes for an escaped character, and -u crashes on such a line (BUG-4078, ASan; only the Lua variables can be that long); `make sfctool` with sys/windows/GNUmakefile fails, sftags.exe is linked without alloc.o and panic.o (4079, built); a text line without '\|' sets eof and the rest of the save is left out with exit 0, a line too long or too short gets the reader out of step, and CRLF line ends turn every false boolean into true (4080, seen); size_t and int64 read with atol(), union any's hex value read as decimal, sbrooms[] read into element 0 only, -u names the wrong data model (4081). Worth telling them with it: sftags writes an empty converter when a struct's header isn't in the makefile's ctags list (our check_types() stops there), and `make -j sfctool` runs sftags twice at once (session 455) | fixed on the branch (71eb0a6d3) but for -j; not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -55721,6 +55745,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-31 | The fuzzer's sixth find, a boulder on the water (session 452, "please examine the latest crash log"; one plan, approved with its test games; AskUserQuestion x2 with four questions, all as recommended). (0) START: tree clean and pushed at 2fa3950eb, CI green, GitHub #186 only; upstream not looked at. (1) IN THE PLAN: the hero's own whip and axe follow the same rules as the monsters'. (2) RULED before the plan: an unpaid item that a monster pulls onto the shop's floor goes off the bill (not taken: it stays on, as in 0.9.3 and vanilla). (3) RULED after the first review: the hero's own item stays the hero's there (not taken: it becomes stock, as in 0.9.3 and vanilla), and an unpaid one that the hero pulls out of a pet's hands goes off the bill (not taken: only a monster's own act does that). (4) RULED: bones and shed armor get a plan of their own after this one (not taken: only tracker rows). (5) SESSION CALL, reported: a glob goes off the bill only after it had its chance to meld, or the shop pays the hero for its own glob (reviewer, SEEN). BUG-4055 to 4057; e211e87d5. | maintainer (1, 2, 3, 4, the plan); session, reported (5) |
 | 2027-01-01 | Phase 5's three LOW rows: landings, glob bills, goods snatched or pushed out of a shop (session 453, "resume phase 5"; one plan, approved with its test games; AskUserQuestion x2 with five questions, four as recommended). (0) START: tree clean and pushed at 342272b73, CI ten of ten, upstream 6f1b81536 (one spelling commit on), GitHub #186 only. (1) RULED before the plan: all three rows are staged on the old build first. (2) RULED: a weapon or shield snatched out of a PET's hands in a shop is charged as with the take order; from any other monster it stays free, even if it came off the shop's floor (recommended and not taken: charge that as well; not taken: leave it all free). (3) RULED: goods pushed out of a shop by telekinesis are charged like a kick, as a debt, in this plan (not taken: a robbery; a row of its own). (4) RULED: an unpaid glob that melts into the hero's own is owed for, "You owe me ..." (not taken: the two stay apart in the pack). (5) RULED: credit only for a glob that was the hero's own, at the normal price, none from an angry shopkeeper (not taken: also for an ooze killed in the shop). (6) SESSION CALLS, reported: a glob that is about to melt into one in a chest on the shop's floor isn't offered for first (reviewer, SEEN); while the keeper is out, a glob put down on his floor stays on his bill, which is the ruling of 2026-11-21 (reviewer, SEEN); a pet keeps an unpaid glob apart from one that it has picked up; a push that moves nothing charges nothing. BUG-4058 to 4069; fada36b17, a8c75dd10, 05db96744. | maintainer (1, 2, 3, 4, 5, the plan); session, reported (6) |
 | 2027-01-01 | The build matrix, a released build without corpses (Phase 7 session 454, "start phase 7"; one plan, approved with its test games; AskUserQuestion x1 with four questions, two as recommended). (0) START: tree clean and pushed at 6c338868e, CI ten of ten, upstream ef3084861 (two new, d218397e2 on the copyright year; held), GitHub #186 only. (1) RULED, against the recommendation: all five build options that fail in vanilla too are fixed here (recommended: the two one-liners; not taken: report only). (2) RULED: an eleventh CI job builds hints/hardfought as a release and fails on any warning (not taken: by hand only). (3) RULED: qtbase5-dev, qtmultimedia5-dev and musl-tools are installed on this host, and both builds join the matrix. (4) RULED, against the recommendation: the copyright year stays 2026 until the cutover, a rider there. BUG-4070 to 4076; 25fea6f90, 3c10bbff0. | maintainer (1, 2, 3, 4, the plan) |
+| 2027-01-01 | The sfctool pass (Phase 7 session 455, "resume phase 7"; one plan, approved with its test games; AskUserQuestion x2 with three questions, all as recommended). (0) START: tree clean and pushed at 79e6ce04e, CI green, upstream 40cea212b (unchanged), GitHub #186 only. (1) RULED: CI builds sfctool in the linux-build and windows-mingw jobs (not taken: Linux only; no change). (2) RULED: converted saves are loaded in real games in both directions, the Windows game under Wine (not taken: Linux only; no games). (3) RULED, for the find made after the plan (BUG-4077): permonst.h in the three Windows lists, sftags stops when a struct has no members, and sfctool deletes its half-written save after a panic() too (not taken: without the last; only the lists). BUG-4077 to 4081; 71eb0a6d3. | maintainer (1, 2, 3, the plan) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
