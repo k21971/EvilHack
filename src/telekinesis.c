@@ -129,9 +129,9 @@ tk_push_obj(struct obj *obj, int dx, int dy, int range)
 {
     int ox, oy, nx, ny, i;
     coordxy start_x, start_y;
-    boolean was_in_shop;
+    boolean costly;
     boolean stopped;
-    struct monst *mtmp;
+    struct monst *mtmp, *shkp;
     int weight, dmg;
 
     /* Split off one item from a stack */
@@ -142,7 +142,12 @@ tk_push_obj(struct obj *obj, int dx, int dy, int range)
     oy = obj->oy;
     start_x = ox;
     start_y = oy;
-    was_in_shop = costly_spot(ox, oy) && *u.ushops;
+    /* the same rules as for something that is kicked; the hero's ball is
+       nobody's goods */
+    shkp = find_objowner(obj, ox, oy);
+    costly = (shkp && obj != uball
+              && (costly_spot(ox, oy)
+                  || (costly_adjacent(shkp, ox, oy) && obj->unpaid)));
     weight = (int) obj->owt;
 
     remove_object(obj);
@@ -153,6 +158,9 @@ tk_push_obj(struct obj *obj, int dx, int dy, int range)
         u.bc_felt &= ~BC_BALL;
     }
     newsym(ox, oy);
+    /* in flight it's in no list; if it kills the shopkeeper whose bill it's
+       on, setpaid() has to find it */
+    gk.kickedobj = obj;
 
     stopped = FALSE;
     for (i = 0; i < range && !stopped; i++) {
@@ -232,9 +240,19 @@ tk_push_obj(struct obj *obj, int dx, int dy, int range)
         oy = ny;
     }
 
+    gk.kickedobj = (struct obj *) 0;
+
+    /* Shop theft, unless something stopped it where it was */
+    if (ox == start_x && oy == start_y)
+        costly = FALSE;
+    if (costly)
+        costly = goods_moved(obj, shkp, start_x, start_y, ox, oy);
+
     /* Place at final position; may be destroyed by terrain */
     if (flooreffects(obj, ox, oy, "fall"))
         return;
+    if (costly)
+        goods_stayed(obj, shkp);
     place_object(obj, ox, oy);
     newsym(ox, oy);
 
@@ -256,10 +274,6 @@ tk_push_obj(struct obj *obj, int dx, int dy, int range)
     /* Sokoban guilt for boulders only */
     if (obj->otyp == BOULDER && In_sokoban(&u.uz))
         sokoban_guilt();
-
-    /* Shop theft */
-    if (was_in_shop && !costly_spot(ox, oy))
-        remote_burglary(start_x, start_y);
 }
 
 /* Pull an object towards the player's inventory, or slide a boulder */

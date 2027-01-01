@@ -4201,6 +4201,9 @@ use_whip(struct obj **objp)
                         /* life-saved; free the corpse again */
                         obj_extract_self(otmp);
                     }
+                    /* in a shop, as when a pet hands it over */
+                    if (mtmp->mtame)
+                        bill_from_pet(otmp, mtmp);
                     (void) hold_another_object(otmp, "You drop %s!",
                                                doname(otmp), (const char *) 0);
                     break;
@@ -4505,6 +4508,9 @@ use_axe(struct obj **objp)
                         /* life-saved; free the corpse again */
                         obj_extract_self(otmp);
                     }
+                    /* in a shop, as when a pet hands it over */
+                    if (mtmp->mtame)
+                        bill_from_pet(otmp, mtmp);
                     (void) hold_another_object(otmp, "You drop %s!",
                                                doname(otmp), (const char *) 0);
                     break;
