@@ -34,6 +34,7 @@ staticfn boolean is_boh_item_gone(void);
 staticfn void do_boh_explosion(struct obj *, boolean);
 staticfn long boh_loss(struct obj *, boolean);
 staticfn boolean bag_devours_invent(struct obj *);
+staticfn boolean glob_melds_in(struct obj *, struct obj *) NONNULLARG12;
 staticfn int in_container(struct obj *);
 staticfn int out_container(struct obj *);
 staticfn long mbag_item_gone(boolean, struct obj *, boolean);
@@ -3077,6 +3078,26 @@ bag_devours_invent(struct obj *container)
     return (boolean) (devoured > 0);
 }
 
+/* obj, loose, is about to go into box on a shop's floor: if it's a glob that
+   is going to meld with one in there, nobody gets to ask about selling it;
+   globby_bill_fixup() settles that, and for it an unpaid one has to be on
+   the bill still and the hero's own one has to be marked */
+staticfn boolean
+glob_melds_in(struct obj *box, struct obj *obj)
+{
+    struct obj *otmp;
+
+    if (!obj->globby)
+        return FALSE;
+    for (otmp = box->cobj; otmp; otmp = otmp->nobj)
+        if (mergable(otmp, obj)) {
+            if (!obj->unpaid)
+                obj->no_charge = 1;
+            return TRUE;
+        }
+    return FALSE;
+}
+
 /* Returns: -1 to stop, 1 item was inserted, 0 item was not inserted. */
 staticfn int
 in_container(struct obj *obj)
@@ -3202,7 +3223,8 @@ in_container(struct obj *obj)
                               ? SELL_DONTSELL : SELL_DELIBERATE);
                 gs.sellobj_first = FALSE;
             }
-            sellobj(obj, u.ux, u.uy);
+            if (!glob_melds_in(gc.current_container, obj))
+                sellobj(obj, u.ux, u.uy);
         }
     }
     if (Icebox) {
@@ -4454,7 +4476,8 @@ dotip(void)
 void
 tip_floor_settle(struct obj *box, struct obj *obj)
 {
-    if (box->where != OBJ_FLOOR || !costly_spot(box->ox, box->oy))
+    if (box->where != OBJ_FLOOR || !costly_spot(box->ox, box->oy)
+        || glob_melds_in(box, obj))
         return;
     sellobj_state(box->no_charge ? SELL_DONTSELL : SELL_NORMAL);
     sellobj(obj, box->ox, box->oy);

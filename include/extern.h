@@ -292,6 +292,7 @@ extern void bc_sanity_check(void);
 /* ### bones.c ### */
 
 extern void sanitize_name(char *) NONNULLARG1;
+extern boolean place_heros_item(struct obj *, coordxy, coordxy) NONNULLARG1;
 extern void drop_upon_death(struct monst *, struct obj *, coordxy, coordxy);
 extern boolean can_make_bones(void);
 extern void savebones(int, time_t, struct obj *);
@@ -746,6 +747,8 @@ extern void trycall(struct obj *) NONNULLARG1;
 extern boolean canletgo(struct obj *, const char *) NONNULLPTRS;
 extern boolean dropx(struct obj *) NONNULLARG1;
 extern boolean dropy(struct obj *) NONNULLARG1;
+extern boolean heros_flooreffects(struct obj *, coordxy, coordxy,
+                                  const char *) NONNULLPTRS;
 extern boolean dropz(struct obj *, boolean) NONNULLARG1;
 extern void pulled_obj_lands(struct obj *, coordxy, coordxy,
                              boolean) NONNULLARG1;
@@ -3442,6 +3445,9 @@ extern boolean obj_held_by_mon(struct obj *) NONNULLARG1;
 extern void set_heros_goods(struct obj *, boolean) NONNULLARG1;
 extern void bill_from_pet(struct obj *, struct monst *) NONNULLARG12;
 extern void mon_drops_heros_gold(struct obj *, coordxy, coordxy) NONNULLARG1;
+extern boolean goods_moved(struct obj *, struct monst *, coordxy, coordxy,
+                           coordxy, coordxy) NONNULLARG12;
+extern void goods_stayed(struct obj *, struct monst *) NONNULLARG12;
 extern long stolen_unpaid_value(struct obj *, coordxy, coordxy, boolean,
                                 boolean) NONNULLARG1;
 extern long stolen_value(struct obj *, coordxy, coordxy,

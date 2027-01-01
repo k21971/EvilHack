@@ -2533,7 +2533,7 @@ throwit(
                       ? "Splash!" : "Plop!");
             }
         }
-        if (flooreffects(obj, gb.bhitpos.x, gb.bhitpos.y, "fall")) {
+        if (heros_flooreffects(obj, gb.bhitpos.x, gb.bhitpos.y, "fall")) {
             throwit_return(TRUE);
             return;
         }

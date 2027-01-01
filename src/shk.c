@@ -4659,6 +4659,59 @@ mon_drops_heros_gold(struct obj *obj, coordxy x, coordxy y)
         donate_gold(amount, shkp, TRUE);
 }
 
+/* the hero has kicked or pushed obj off <x,y>, among shkp's goods, and it's
+   about to come down at <nx,ny>: charge for what leaves the shop; returns
+   False if that settles it, True if obj is still in the shop, and then the
+   caller has to call goods_stayed(), unless the floor has used it up */
+boolean
+goods_moved(
+    struct obj *obj,
+    struct monst *shkp,
+    coordxy x, coordxy y,
+    coordxy nx, coordxy ny)
+{
+    char newroom = *in_rooms(nx, ny, SHOPBASE);
+
+    /* if obj is marked no_charge, stolen_value() won't blame hero for
+       theft but will clear that flag */
+    if (!costly_spot(nx, ny) || *in_rooms(x, y, SHOPBASE) != newroom) {
+        /* from inside shop to somewhere outside shop */
+        if (obj->oclass == COIN_CLASS)
+            costly_gold(x, y, obj->quan, FALSE);
+        else if (costly_spot(x, y))
+            (void) stolen_value(obj, x, y, (boolean) shkp->mpeaceful, FALSE);
+        else /* at the shop's edge the hero's things have no mark */
+            (void) stolen_unpaid_value(obj, x, y, (boolean) shkp->mpeaceful,
+                                       FALSE);
+        return FALSE; /* already billed */
+    }
+    /* the shop's glob can meld with the hero's own where it comes down, and
+       globby_bill_fixup() charges for it if it's on the bill then */
+    if (obj->globby && !obj->no_charge && !obj->unpaid
+        && ESHK(shkp)->billct < BILLSZ
+        && billable(&shkp, obj, ESHK(shkp)->shoproom, FALSE))
+        add_one_tobill(obj, FALSE, shkp);
+    return TRUE;
+}
+
+/* obj has landed in the shop that it was kicked or pushed about in */
+void
+goods_stayed(struct obj *obj, struct monst *shkp)
+{
+    long gtg = 0L;
+    boolean was_unpaid = obj->unpaid;
+
+    if (was_unpaid)
+        subfrombill(obj, shkp);
+
+    /* gold inside was charged for along with the container; get a refund
+       now that both are back, but not for merely moving one that isn't
+       on the bill about inside the shop */
+    if (was_unpaid && Has_contents(obj)
+        && (gtg = contained_gold(obj, TRUE)) > 0L)
+        donate_gold(gtg, shkp, FALSE);
+}
+
 staticfn long
 stolen_container(
     struct obj *obj,
@@ -7330,148 +7383,134 @@ sasc_bug(struct obj *op, unsigned x)
  * billing admin, player compensation, shopkeeper compensation
  * all need to be considered.
  *
- * Any original billed item is lost to the absorption so the
- * original billed amount for the object being absorbed must
- * get added to the cost owing for the absorber, and the
- * separate cost for the object being absorbed goes away.
- *
- * There are four scenarios to deal with:
- *     1. shop_owned glob merging into shop_owned glob
- *     2. player_owned glob merging into shop_owned glob
- *     3. shop_owned glob merging into player_owned glob
- *     4. player_owned glob merging into player_owned glob
+ * It goes by who owns the two. The absorber is the shop's stock if
+ * it lies on the shop's floor (or in a box there) without being on a
+ * bill or marked as the hero's; on the free spot, in a doorway or in
+ * the hero's pack it's not. A glob that is absorbed
+ *     1. and is on a bill:
+ *        a. by one on the same bill: one entry for the two prices;
+ *        b. by stock: it's back in the shop, off the bill, unless the
+ *           shopkeeper is out of his shop;
+ *        c. by any other: the hero can't give it back and owes for it;
+ *     2. and is the hero's own, by stock: sold, for credit; the mark
+ *        for a loose one comes from heros_flooreffects() or, on its
+ *        way into a box, from glob_melds_in();
+ *     3. any other: no business of the shopkeeper's.
  */
 void
 globby_bill_fixup(struct obj *obj_absorber, struct obj *obj_absorbed)
 {
-    int x = 0, y = 0;
-    struct bill_x *bp, *bp_absorber = (struct bill_x *) 0;
-    struct monst *shkp = 0;
+    struct obj *top = obj_absorber;
+    struct bill_x *bp, *bp_absorber;
+    struct monst *shkp;
     struct eshk *eshkp;
-    long amount, per_unit_cost;
-    boolean floor_absorber = (obj_absorber->where == OBJ_FLOOR);
+    long amount;
+    boolean stock;
 
     if (!obj_absorber->globby) {
         impossible("globby_bill_fixup called for non-globby object");
         return;
     }
 
-    if (floor_absorber) {
-        x = obj_absorber->ox, y = obj_absorber->oy;
-    }
-    if (obj_absorber->unpaid) {
-        /* look for a shopkeeper who owns this object */
-        for (shkp = next_shkp(fmon, TRUE); shkp;
-             shkp = next_shkp(shkp->nmon, TRUE))
-            if (onbill(obj_absorber, shkp, TRUE))
-                break;
-    } else if (obj_absorbed->unpaid) {
-        if (obj_absorbed->where == OBJ_FREE
-             && floor_absorber && costly_spot(x, y)) {
-            shkp = shop_keeper(*in_rooms(x, y, SHOPBASE));
-        }
-    }
-    /* sanity check, in case obj is on bill but not marked 'unpaid' */
-    if (!shkp)
-        shkp = shop_keeper(*u.ushops);
-    if (!shkp)
-        return;
-    bp_absorber = onbill(obj_absorber, shkp, FALSE);
-    bp = onbill(obj_absorbed, shkp, FALSE);
-    /* in a monster's pack only globs of the same owner merge, so unless
-       one is on a bill there is nothing to settle */
-    if (!bp && !bp_absorber
-        && (obj_held_by_mon(obj_absorber) || obj_held_by_mon(obj_absorbed)))
-        return;
-    eshkp = ESHK(shkp);
-    per_unit_cost = set_cost(obj_absorbed, shkp);
+    /* is the absorber stock, if it lies in a shop? */
+    while (top->where == OBJ_CONTAINED)
+        top = top->ocontainer;
+    stock = (top->where == OBJ_FLOOR && !obj_absorber->unpaid
+             && !obj_absorber->no_charge);
 
-    /**************************************************************
-     * Scenario 1. Shop-owned glob absorbing into shop-owned glob
-     **************************************************************/
-    if (bp && (!obj_absorber->no_charge
-               || billable(&shkp, obj_absorber, eshkp->shoproom, FALSE))) {
-        /* the glob being absorbed has a billing record */
+    if (obj_absorbed->unpaid) {
+        shkp = obj_billed_by(obj_absorbed, FALSE);
+        bp = onbill(obj_absorbed, shkp, FALSE);
+        if (!shkp || !bp)
+            return;
         amount = bp->price;
-        eshkp->billct--;
-        *bp = eshkp->bill_p[eshkp->billct];
-        clear_unpaid_obj(shkp, obj_absorbed);
-
-        if (bp_absorber) {
-            /* the absorber has a billing record */
+        if ((bp_absorber = onbill(obj_absorber, shkp, TRUE)) != 0) {
+            /* before the other entry goes: the last one takes its place,
+               and that can be this one */
             bp_absorber->price += amount;
-        } else {
-            /* the absorber has no billing record */
-            ;
-        }
-        return;
-    }
-    /**************************************************************
-     * Scenario 2. Player-owned glob absorbing into shop-owned glob
-     **************************************************************/
-    if (!bp_absorber && !bp && !obj_absorber->no_charge) {
-        /* there are no billing records */
-        amount = get_pricing_units(obj_absorbed) * per_unit_cost;
-        if (saleable(shkp, obj_absorbed)) {
-            if (eshkp->debit >= amount) {
-                if (eshkp->loan) { /* you carry shop's gold */
-                   if (eshkp->loan >= amount)
-                        eshkp->loan -= amount;
-                   else
-                        eshkp->loan = 0L;
-                }
-                eshkp->debit -= amount;
-                pline_The("donated %s %spays off your debt.",
-                          obj_typename(obj_absorbed->otyp),
-                          eshkp->debit ? "partially " : "");
+            sub_one_frombill(obj_absorbed, shkp);
+        } else if (stock && shk_owns_spot(shkp, top->ox, top->oy)) {
+            if (inhishop(shkp)) {
+                sub_one_frombill(obj_absorbed, shkp);
             } else {
-                long delta = amount - eshkp->debit;
+                /* while he is out of his shop, what comes down on its floor
+                   stays on his bill; what is left of the two takes over */
+                bp->bo_id = obj_absorber->o_id;
+                obj_absorber->unpaid = 1;
+                newomid(obj_absorber); /* the weight that was billed */
+                OMID(obj_absorber) = has_omid(obj_absorbed)
+                                         ? OMID(obj_absorbed)
+                                         : obj_absorbed->owt;
+                obj_absorbed->unpaid = 0;
+            }
+        } else if (!inhishop(shkp) || obj_absorbed->oeaten) {
+            /* he can't put a used up one on his bill while he is out, and
+               never does it with a partly eaten one, which an unpaid glob
+               is once it has taken one in */
+            owe_for_goods_lost(shkp, unbill_for_shk(obj_absorbed, shkp));
+        } else {
+            boolean mad = (ANGRY(shkp) || hostile_shk(shkp));
 
-                eshkp->credit += delta;
-                if (eshkp->debit) {
-                    eshkp->debit = 0L;
-                    eshkp->loan = 0L;
-                    Your("debt is paid off.");
-                }
-                if (eshkp->credit == delta)
-                    pline_The("%s established %ld %s credit.",
-                              obj_typename(obj_absorbed->otyp),
-                              delta, currency(delta));
-                else
-                    pline_The("%s added %ld %s %s %ld %s.",
-                              obj_typename(obj_absorbed->otyp),
-                              delta, currency(delta),
-                              "to your credit; total is now",
-                              eshkp->credit, currency(eshkp->credit));
+            bill_dummy_object(obj_absorbed);
+            if (!Deaf && !muteshk(shkp)) {
+                SetVoice(shkp, 0, 80, 0);
+                verbalize(
+                       "You owe me %ld %s for my %s that you %s with your%s",
+                          amount, currency(amount),
+                          obj_typename(obj_absorbed->otyp),
+                          mad ? "had the audacity to mix" : "just mixed",
+                          mad ? " stinking batch!" : "s.");
+            } else {
+                You("owe %s %ld %s for the %s that you mixed with yours.",
+                    shkname(shkp), amount, currency(amount),
+                    obj_typename(obj_absorbed->otyp));
             }
         }
         return;
-    } else if (bp_absorber) {
-        /* absorber has a billing record */
-        bp_absorber->price += per_unit_cost * get_pricing_units(obj_absorbed);
-        return;
     }
-    /**************************************************************
-     * Scenario 3. shop_owned glob merging into player_owned glob
-     **************************************************************/
-    if (bp && (obj_absorber->no_charge
-               || (floor_absorber && !costly_spot(x, y)))) {
-        amount = bp->price;
-        bill_dummy_object(obj_absorbed);
-        SetVoice(shkp, 0, 80, 0);
-        verbalize("You owe me %ld %s for my %s that you %s with your%s",
-                  amount, currency(amount), obj_typename(obj_absorbed->otyp),
-                  (ANGRY(shkp) || hostile_shk(shkp))
-                      ? "had the audacity to mix" : "just mixed",
-                  (ANGRY(shkp) || hostile_shk(shkp))
-                      ? " stinking batch!" : "s.");
-        return;
-    }
-    /**************************************************************
-     * Scenario 4. player_owned glob merging into player_owned glob
-     **************************************************************/
 
-    return;
+    /* an angry shopkeeper keeps it without a word about credit; so does
+       one whose shop the hero isn't in, as with anything thrown into it */
+    if (!stock || !obj_absorbed->no_charge || !costly_spot(top->ox, top->oy)
+        || (shkp = shop_keeper(*in_rooms(top->ox, top->oy, SHOPBASE))) == 0
+        || ANGRY(shkp) || !strchr(u.ushops, ESHK(shkp)->shoproom)
+        || !saleable(shkp, obj_absorbed))
+        return;
+    eshkp = ESHK(shkp);
+    amount = set_cost(obj_absorbed, shkp); /* for all of its units */
+    if (amount <= 0L) /* partly eaten */
+        return;
+    if (eshkp->debit >= amount) {
+        if (eshkp->loan) { /* you carry shop's gold */
+            if (eshkp->loan >= amount)
+                eshkp->loan -= amount;
+            else
+                eshkp->loan = 0L;
+        }
+        eshkp->debit -= amount;
+        pline_The("donated %s %spays off your debt.",
+                  obj_typename(obj_absorbed->otyp),
+                  eshkp->debit ? "partially " : "");
+    } else {
+        long delta = amount - eshkp->debit;
+
+        eshkp->credit += delta;
+        if (eshkp->debit) {
+            eshkp->debit = 0L;
+            eshkp->loan = 0L;
+            Your("debt is paid off.");
+        }
+        if (eshkp->credit == delta)
+            pline_The("%s established %ld %s credit.",
+                      obj_typename(obj_absorbed->otyp),
+                      delta, currency(delta));
+        else
+            pline_The("%s added %ld %s %s %ld %s.",
+                      obj_typename(obj_absorbed->otyp),
+                      delta, currency(delta),
+                      "to your credit; total is now",
+                      eshkp->credit, currency(eshkp->credit));
+    }
 }
 
 /* Shopkeeper bills for use of a land mine or bear trap they own */

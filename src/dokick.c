@@ -663,7 +663,6 @@ really_kick_object(coordxy x, coordxy y)
     int range;
     struct monst *mon, *shkp = 0;
     struct trap *trap;
-    char bhitroom;
     boolean costly, isgold, slide = FALSE;
 
     /* gk.kickedobj should always be set due to conditions of call */
@@ -932,40 +931,14 @@ really_kick_object(coordxy x, coordxy y)
     if (gk.kickedobj->where == OBJ_MIGRATING)
         return 1;
 
-    bhitroom = *in_rooms(gb.bhitpos.x, gb.bhitpos.y, SHOPBASE);
-    /* if obj is marked no_charge, stolen_value() won't blame hero for
-       theft but will clear that flag */
-    if (costly && (!costly_spot(gb.bhitpos.x, gb.bhitpos.y)
-                   || *in_rooms(x, y, SHOPBASE) != bhitroom)) {
-        /* kicked from inside shop to somewhere outside shop */
-        if (isgold)
-            costly_gold(x, y, gk.kickedobj->quan, FALSE);
-        else if (costly_spot(x, y))
-            (void) stolen_value(gk.kickedobj, x, y, (boolean) shkp->mpeaceful,
-                                FALSE);
-        else /* at the shop's edge the hero's things have no mark */
-            (void) stolen_unpaid_value(gk.kickedobj, x, y,
-                                       (boolean) shkp->mpeaceful, FALSE);
-        costly = FALSE; /* already billed */
-    }
+    if (costly)
+        costly = goods_moved(gk.kickedobj, shkp, x, y,
+                             gb.bhitpos.x, gb.bhitpos.y);
 
     if (flooreffects(gk.kickedobj, gb.bhitpos.x, gb.bhitpos.y, "fall"))
         return 1;
-    if (costly) {
-        long gtg = 0L;
-        boolean was_unpaid = gk.kickedobj->unpaid;
-
-        /* costly + landed outside shop handled above; must be inside shop */
-        if (was_unpaid)
-            subfrombill(gk.kickedobj, shkp);
-
-        /* gold inside was charged for along with the container; get a refund
-           now that both are back, but not for merely moving one that isn't
-           on the bill about inside the shop */
-        if (was_unpaid && Has_contents(gk.kickedobj)
-            && (gtg = contained_gold(gk.kickedobj, TRUE)) > 0L)
-            donate_gold(gtg, shkp, FALSE);
-    }
+    if (costly)
+        goods_stayed(gk.kickedobj, shkp);
     place_object(gk.kickedobj, gb.bhitpos.x, gb.bhitpos.y);
     impact_disturbs_zombies(gk.kickedobj, TRUE);
     stackobj(gk.kickedobj);

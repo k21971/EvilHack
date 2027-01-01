@@ -4855,7 +4855,8 @@ different_owners(struct obj *otmp, struct obj *obj)
 
     if (!top)
         return FALSE;
-    if (obj->no_charge != otmp->no_charge)
+    /* what the hero owes for isn't the same as what a pet has picked up */
+    if (obj->no_charge != otmp->no_charge || obj->unpaid != otmp->unpaid)
         return TRUE;
     while (top->where == OBJ_CONTAINED)
         top = top->ocontainer;

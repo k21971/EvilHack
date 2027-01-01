@@ -1059,7 +1059,7 @@ mdrop_obj(
     char saved_oclass = obj->oclass;
     long saved_oprops = obj->oprops;
     int saved_dragonscales = obj->dragonscales;
-    boolean was_billed = is_unpaid(obj);
+    boolean was_billed = is_unpaid(obj), hide_unpaid = FALSE;
     char *obj_name;
 
     /* a monster kept off the map (a vault guard parked at <0,0>) has no
@@ -1081,11 +1081,20 @@ mdrop_obj(
 
     /* an unpaid thing a pet carried, put down inside its shop, is off
        the hero's bill: first, so that the drop is not announced as
-       unpaid, and before flooreffects() can use the object up */
-    mon_returns_obj(obj, omx, omy);
+       unpaid, and before flooreffects() can use the object up; but a glob
+       can meld with one that lies there, and globby_bill_fixup() has to
+       find it on the bill then */
+    if (!obj->globby)
+        mon_returns_obj(obj, omx, omy);
+    else if (costly_spot(omx, omy))
+        hide_unpaid = TRUE;
     /* call distant_name() for its possible side-effects even if the result
        might not be printed, and do it before extracting obj from minvent */
+    if (hide_unpaid)
+        iflags.suppress_price++;
     obj_name = distant_name(obj, doname);
+    if (hide_unpaid)
+        iflags.suppress_price--;
 
     extract_from_minvent(mon, obj, FALSE, TRUE);
     /* don't charge for an owned saddle on dead steed (provided
@@ -1100,6 +1109,7 @@ mdrop_obj(
     if (verbosely && cansee(omx, omy))
         pline_mon(mon, "%s drops %s.", Monnam(mon), obj_name);
     if (!flooreffects(obj, omx, omy, "fall")) {
+        mon_returns_obj(obj, omx, omy); /* a glob that hasn't melded */
         mon_drops_heros_gold(obj, omx, omy);
         place_object(obj, omx, omy);
         stackobj(obj);

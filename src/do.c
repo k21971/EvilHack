@@ -985,6 +985,29 @@ dropy(struct obj *obj)
     return dropz(obj, FALSE);
 }
 
+/* flooreffects() for what the hero puts down, throws or loses; a loose glob
+   can meld with one that lies there, and globby_bill_fixup() knows one that
+   is the hero's own by its mark, which carried things don't have */
+boolean
+heros_flooreffects(
+    struct obj *obj,
+    coordxy x, coordxy y,
+    const char *verb)
+{
+    unsigned marked = obj->no_charge;
+    boolean gone;
+
+    if (!obj->globby)
+        return flooreffects(obj, x, y, verb);
+
+    if (!obj->unpaid)
+        obj->no_charge = 1;
+    gone = flooreffects(obj, x, y, verb);
+    if (!gone || obj->where == OBJ_MIGRATING)
+        obj->no_charge = marked;
+    return gone;
+}
+
 /* dropz - really put dropped object at its destination...
    returns TRUE if obj is gone: floor effects used it up or sent it
    elsewhere, or an engulfer ate it or merged it into a stack it carries;
@@ -1013,7 +1036,7 @@ dropz(struct obj *obj, boolean with_impact)
                 gone = TRUE;
         }
     } else {
-        if (flooreffects(obj, u.ux, u.uy, "drop"))
+        if (heros_flooreffects(obj, u.ux, u.uy, "drop"))
             return TRUE;
         place_object(obj, u.ux, u.uy);
         if (with_impact)
@@ -1042,13 +1065,17 @@ pulled_obj_lands(
     boolean heros) /* out of the hero's hands: what isn't on a bill stays
                       the hero's on a shop's floor */
 {
+    boolean gone;
+
     if (heros && costly_spot(x, y))
         set_heros_goods(obj, TRUE);
     /* a glob can meld with one that lies there, and globby_bill_fixup()
        has to find it on the bill then */
     if (!obj->globby)
         mon_returns_obj(obj, x, y);
-    if (!flooreffects(obj, x, y, "fall")) {
+    gone = heros ? heros_flooreffects(obj, x, y, "fall")
+                 : flooreffects(obj, x, y, "fall");
+    if (!gone) {
         mon_returns_obj(obj, x, y); /* a glob that hasn't melded */
         mon_drops_heros_gold(obj, x, y);
         place_object(obj, x, y);
