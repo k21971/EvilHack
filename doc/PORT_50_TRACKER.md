@@ -15,8 +15,8 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 
 - Current phase: PHASE 6 (infra and server), one open row, which waits for
   the update of nethackscoreboard.org's repository. PHASE 5
-  (bugfix triage sweep) has no open row since session 447 (2026-12-31):
-  37 closed; a find of the fuzzer or a player opens a new one. PHASE 4
+  (bugfix triage sweep): 38 closed, three LOW rows open since session 452
+  (2026-12-31); a find of the fuzzer or a player opens a new one. PHASE 4
   (display and UI) COMPLETE 2026-12-30 (session 443): 40 closed and none
   open; what needs a machine that isn't here is a row of Phase 7. PHASE 2
   COMPLETE 2026-12-25 (started
@@ -25,7 +25,16 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 451: Phase 5 none, 6 one, 7 five
+- Open rows by phase after session 452: Phase 5 three, 6 one, 7 five
+- Session 452 (2026-12-31), THE FUZZER'S SIXTH FIND, A BOULDER ON THE WATER:
+  it stopped after 282,773 turns with "boulder sanity ... on/in water". A
+  flying balrog's whip had pulled the boulder out of a giant's hands and
+  put it on the water below. What a whip or bearded axe pulls out of
+  somebody's hands now lands like anything else, the monsters' pulls
+  (BUG-4055) and the hero's (4056), and in a shop it costs the hero
+  nothing (4057). One Phase 5 row, minted and closed, and three new LOW
+  ones for what the review found beside it. One plan, two rounds with four
+  questions, one reviewer in three passes, scripted games
 - Session 451 (2026-12-31), THE FUZZER'S FIFTH FIND, A POISON WEAKENED TO
   NOTHING: it stopped after 770,076 turns with "losestr: 16 - 0". A
   strength loss that partial poison resistance cut to 0 put the "program
@@ -53446,6 +53455,48 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       poison resistance, throwing it, a prayer gift.
       NOT CHANGED: FLING_POISON and invoke_fling_poison(), vanilla's code
       that no artifact uses here.
+- [x] What a whip or bearded axe pulls out of somebody's hands (minted and
+      closed 2026-12-31, session 452; the fuzzer's sixth find, BUG-4055 to
+      4057; e211e87d5).
+      use_misc(), use_whip() and use_axe() put the item on the square with
+      place_object() alone. A giant's boulder stayed on the water under a
+      flying balrog ("boulder sanity ... on/in water"), a club lay
+      unharmed on lava or hung in open air. pulled_obj_lands() asks
+      flooreffects() first. Vanilla's whip has the same gap; 0.9.3 has it
+      for whip and axe, by reading (frozen-unfixed).
+      RULED (Decisions log): in a tended shop an unpaid item goes off the
+      bill, the hero's own stays the hero's when a monster pulled it, and
+      an unpaid one that the hero pulls from a pet goes off the bill, too.
+      Tests: 39 scripted legs, the old build, the new one and ASan + UBSan
+      (doc/claude/killkit/s452/). In natural play the old build gave the
+      log's message in 4 of 4 games.
+- [ ] LOW: two more places that put things down without flooreffects()
+      (minted 2026-12-31, session 452, the reviewer; both by reading).
+      (a) drop_upon_death() lays out a dead hero's pack: a giant who dies
+      over water or lava leaves his boulders lying on it in the bones
+      level, where sanity_check complains later (vanilla the same).
+      (b) m_lose_armor(): armor that a monster sheds as it changes shape
+      over lava, water or open air lands there unharmed.
+      RULED 2026-12-31: a plan of its own for both, right after the row
+      above.
+- [ ] LOW: globs on a shop's floor (minted 2026-12-31, session 452, the
+      reviewer; by reading, but (a)'s mechanism was SEEN in the row above).
+      (a) mdrop_obj() takes an unpaid glob off the bill before
+      flooreffects() can meld it with the shop's own, and
+      globby_bill_fixup() then pays the hero for it. pulled_obj_lands()
+      has the right order. (b) globby_bill_fixup(): a glob on the free
+      spot or in the doorway counts as stock, so an unpaid one that melds
+      into the hero's own there leaves the bill, and the hero walks off
+      with both. (c) The same function counts the units twice, set_cost()
+      has them already: a glob of five units earns 25 times the price of
+      one, not five times (vanilla the same, upstream row). (d) The hero's
+      own glob that melds into an unpaid one raises the bill.
+- [ ] LOW: a weapon or shield that the hero snatches out of a pet's hands
+      in a shop isn't billed (minted 2026-12-31, session 452, the reviewer;
+      by reading; wants a ruling). use_whip() and use_axe(), "You snatch":
+      hold_another_object() has no billing, where the take order calls
+      bill_from_pet(). A pet picks an axe up off the floor and wields it,
+      the hero snatches it and leaves with it.
 
 ## Phase 6 - Infra and server
 
@@ -53913,7 +53964,11 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       the longest so far, nothing from the sanitizers, stopped by
       losestr()'s own check over a strength loss of 0 (session 451,
       BUG-4052). The install was rebuilt with that fix and Grimtooth's
-      change (162cdd296) the same day and is ready for the next run.
+      change (162cdd296) the same day.
+      SIXTH RUN 2026-12-31, on the ASan install (162cdd296): 282,773 turns,
+      nothing from the sanitizers, stopped by the sanity check over a
+      boulder on water (session 452, BUG-4055). The install needs a rebuild
+      with that fix before the next run.
 - [ ] sfctool/sfexpasc save-format inspection pass
       BEGUN 2026-12-30 (session 446, BUG-4041): all arrays are converted
       now. There and back, four saves agree in the hero, the context,
@@ -54715,6 +54770,8 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2026-12-31 | bhitpile() puts boulders back on top of a pile after polymorph or stone to flesh, but bhito() has drawn the square before that: the map goes on showing the item that was on top (session 449, BUG-4049; SEEN on the branch, two turns later as well; the same code at 63e670b40). Fix: newsym() after recreate_pile_at() | fixed on the branch (494a7e1b6); not sent; triage pending; no patch cut |
 | 2026-12-31 | zap_updown(), zapping upward while hidden under a pile: bhito() changes the top item only and nothing puts the pile in order, so the upper of two boulders can become something else and stay above the other one: "boulder sanity ... not on top" from sanity_check (session 449, BUG-4048; SEEN on the branch; the same code at 63e670b40, where a hero in snake shape can cast stone to flesh, by reading). Fix: bhitpile()'s repair there too, and fill_pit() | fixed on the branch (494a7e1b6); not sent; triage pending; no patch cut |
 | 2026-12-31 | A trapper, lurker above or piercer that hides on a web's square, or a trapper on a bear trap's, stays hidden when locking is zapped at it and the trap closes: "hiding while trapped in a non-pit" from sanity_check. mintrap() reveals what it caught through maybe_unhide_at(), which knows only hides_under() monsters and eels (session 450, BUG-4051; SEEN on the branch, trapper on a bear trap and lurker above on a web; the same code at 63e670b40, by reading). Fix: one more condition in maybe_unhide_at() | fixed on the branch (cf5c03c12); not sent; triage pending; no patch cut |
+| 2026-12-31 | A monster's bullwhip that yanks your weapon onto its own square, and your own whip at both landing spots, put it there with place_object() alone: over water a boulder stays on top ("boulder sanity ... on/in water" from sanity_check; the hero has to be polymorphed into a giant), a wooden weapon lies unharmed on lava (session 452, BUG-4055, 4056; SEEN on the branch; the same code at 63e670b40, by reading). Fix: flooreffects() first | fixed on the branch (e211e87d5); not sent; triage pending; no patch cut |
+| 2026-12-31 | globby_bill_fixup(), your own glob melding into the shop's: `get_pricing_units(obj_absorbed) * per_unit_cost`, but per_unit_cost comes from set_cost(), which has multiplied by the units already, so a glob of five units earns 25 times the price of one; the line that raises an unpaid absorber's price does the same (session 452; by reading, on the branch and at 63e670b40). Fix: set_cost()'s value as it is | open on the branch (Phase 5 row); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -55564,6 +55621,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-31 | The fuzzer's fourth find, a hidden piercer in a web (session 450, "please examine the latest crash log"; one plan, approved with its test games; AskUserQuestion x1 with one question, as recommended). (0) START: tree unchanged since 044f788d3; CI and upstream not looked at. (1) IN THE PLAN: the strict sanity check stays and the monster is revealed (not taken: 0.9.3's looser check, 71ae2cd4b). (2) RULED: the plan's second change, digactualhole()'s hole arm, is taken out again: the test games showed that a broken wand of digging skips squares with a trap (not taken: the same with another round of games; keep it). (3) RIDER: restobj()'s comment on a trap's ammunition is true of older saves only. BUG-4051; cf5c03c12. | maintainer (1, 2, the plan); session (3) |
 | 2026-12-31 | The fuzzer's fifth find, a poison weakened to nothing (session 451, "please examine the newest crash log please"; one plan, approved with its test games; AskUserQuestion x1 with one question, as recommended). (0) START: tree clean and pushed at a50955330, CI green, upstream ab6f13546 (nothing new), GitHub #186 only. (1) IN THE PLAN: losestr() keeps its strict check and poison_strdmg() doesn't call it for a loss of 0; no message says so, as in 0.9.3. (2) RULED: potionbreathe()'s nap of 0 turns, which the plan had called harmless and the reviewer showed isn't, is fixed now as its own commit (not taken: the same commit; a row for later; leave it as in 0.9.3). (3) IN THE PLAN: no sanitizer legs. BUG-4052, 4053; 261acdda6, 030441d60. | maintainer (1, 2, 3, the plan) |
 | 2026-12-31 | Grimtooth's poison (session 451, second part, "how does grimtooth behave on branch right now?", then "yes please" to taking the poison out; one plan, approved with its test games). (0) START: tree clean and pushed at 4d2f4ee76. (1) RULED: Grimtooth has 0.9.3's disease attack and no poison of its own. This replaces the end of the ruling of 2026-08-23 (the permanently poisoned artifact keeps 5.0's limiters and never wears off). (2) IN THE PLAN: permapoisoned() goes with all its uses, so an upstream merge that brings one back stops the build (not taken: a function that always says no). (3) IN THE SAME CONVERSATION: poison's instant death below 35% resistance was looked at and is as in 0.9.3 (ratified 2026-10-18); the chest trap that makes a real gas cloud one time in three stays 5.0's. BUG-4054; 162cdd296. | maintainer (1, 3, the plan); session (2) |
+| 2026-12-31 | The fuzzer's sixth find, a boulder on the water (session 452, "please examine the latest crash log"; one plan, approved with its test games; AskUserQuestion x2 with four questions, all as recommended). (0) START: tree clean and pushed at 2fa3950eb, CI green, GitHub #186 only; upstream not looked at. (1) IN THE PLAN: the hero's own whip and axe follow the same rules as the monsters'. (2) RULED before the plan: an unpaid item that a monster pulls onto the shop's floor goes off the bill (not taken: it stays on, as in 0.9.3 and vanilla). (3) RULED after the first review: the hero's own item stays the hero's there (not taken: it becomes stock, as in 0.9.3 and vanilla), and an unpaid one that the hero pulls out of a pet's hands goes off the bill (not taken: only a monster's own act does that). (4) RULED: bones and shed armor get a plan of their own after this one (not taken: only tracker rows). (5) SESSION CALL, reported: a glob goes off the bill only after it had its chance to meld, or the shop pays the hero for its own glob (reviewer, SEEN). BUG-4055 to 4057; e211e87d5. | maintainer (1, 2, 3, 4, the plan); session, reported (5) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
