@@ -1217,7 +1217,7 @@ make_corpse(struct monst *mtmp, unsigned int corpseflags)
     case PM_ACOLYTE: case PM_HUNTER: case PM_THUG: case PM_NINJA: case PM_RONIN:
     case PM_ROSHI: case PM_GUIDE: case PM_WARRIOR: case PM_APPRENTICE:
     case PM_TEST_MONSTER:
-
+#else
     default:
 #endif
  default_1:

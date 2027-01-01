@@ -71,6 +71,53 @@ jobs:
         path: ~/nh/install/games/lib/evilhack50dir/
         retention-days: 30
 
+  # The server's own hints file, built as a release. A released build
+  # leaves code out that every other job compiles, so what is missing
+  # there shows up only here, and often only as a warning: any warning
+  # fails the job. A build check only.
+  linux-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v7
+    # the runner's package mirror sometimes stalls: give up on a dead
+    # connection and try again rather than wait it out
+    - name: install dependencies
+      timeout-minutes: 20
+      env:
+        APT_NET: >-
+          -o Acquire::Retries=3
+          -o Acquire::http::Timeout=30
+          -o Acquire::https::Timeout=30
+      # an update can come back with an empty package index and no
+      # error, and the install then finds no package: try again
+      run: |
+        for try in 1 2 3; do
+          sudo apt-get $APT_NET -qq -y update &&
+          sudo apt-get $APT_NET -qq -y install libncurses-dev pkg-config \
+            groff && break
+          [ "$try" = 3 ] && exit 1
+          sleep 20
+        done
+    # the second line also passes once the tree itself says released
+    - name: set the status to released
+      run: |
+        sed -i -E 's/^(#define NH_DEVEL_STATUS) .*/\1 NH_STATUS_RELEASED/' \
+          include/patchlevel.h
+        grep -x '#define NH_DEVEL_STATUS NH_STATUS_RELEASED' \
+          include/patchlevel.h
+    - name: setup
+      run: cd sys/unix && sh setup.sh hints/hardfought
+    - name: make all
+      run: |
+        set -o pipefail
+        make all 2>&1 | tee build.log
+    - name: no warnings
+      run: |
+        if grep -A3 'warning:' build.log; then
+          exit 1
+        fi
+
   # The desktop build: vanilla's hints file with every window port.
   linux-desktop:
     runs-on: ubuntu-24.04
