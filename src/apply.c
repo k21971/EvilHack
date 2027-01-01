@@ -4156,8 +4156,7 @@ use_whip(struct obj **objp)
                     /* to floor near you */
                     You("yank %s to the %s!", yname(otmp),
                         surface(u.ux, u.uy));
-                    place_object(otmp, u.ux, u.uy);
-                    stackobj(otmp);
+                    pulled_obj_lands(otmp, u.ux, u.uy, FALSE);
                     break;
                 case 3:
 #if 0
@@ -4210,8 +4209,7 @@ use_whip(struct obj **objp)
                     You("yank %s from %s %s!", the(onambuf),
                         s_suffix(mon_nam(mtmp)), mon_hand);
                     obj_no_longer_held(otmp);
-                    place_object(otmp, mtmp->mx, mtmp->my);
-                    stackobj(otmp);
+                    pulled_obj_lands(otmp, mtmp->mx, mtmp->my, FALSE);
                     break;
                 }
             } else {
@@ -4482,8 +4480,7 @@ use_axe(struct obj **objp)
                     /* to floor near you */
                     You("pull %s to the %s!", yname(otmp),
                         surface(u.ux, u.uy));
-                    place_object(otmp, u.ux, u.uy);
-                    stackobj(otmp);
+                    pulled_obj_lands(otmp, u.ux, u.uy, FALSE);
                     break;
                 case 3:
                     /* right into your inventory */
@@ -4516,8 +4513,7 @@ use_axe(struct obj **objp)
                     You("pull %s from %s %s!", the(onambuf),
                         s_suffix(mon_nam(mtmp)), mon_hand);
                     obj_no_longer_held(otmp);
-                    place_object(otmp, mtmp->mx, mtmp->my);
-                    stackobj(otmp);
+                    pulled_obj_lands(otmp, mtmp->mx, mtmp->my, FALSE);
                     break;
                 }
             } else {

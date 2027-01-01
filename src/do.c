@@ -1032,6 +1032,31 @@ dropz(struct obj *obj, boolean with_impact)
     return gone;
 }
 
+/* an item pulled out of somebody's hands lands on <x,y>, where water, lava,
+   a pit or open air may use it up; the caller must not use it again;
+   on a tended shop's floor it comes off the bill, as in mdrop_obj() */
+void
+pulled_obj_lands(
+    struct obj *obj,
+    coordxy x, coordxy y,
+    boolean heros) /* out of the hero's hands: what isn't on a bill stays
+                      the hero's on a shop's floor */
+{
+    if (heros && costly_spot(x, y))
+        set_heros_goods(obj, TRUE);
+    /* a glob can meld with one that lies there, and globby_bill_fixup()
+       has to find it on the bill then */
+    if (!obj->globby)
+        mon_returns_obj(obj, x, y);
+    if (!flooreffects(obj, x, y, "fall")) {
+        mon_returns_obj(obj, x, y); /* a glob that hasn't melded */
+        mon_drops_heros_gold(obj, x, y);
+        place_object(obj, x, y);
+        stackobj(obj);
+    }
+    newsym(x, y);
+}
+
 /* when swallowed, move dropped object from OBJ_FREE to u.ustuck's inventory;
    for purple worm, immediately eat any corpse, glob, or special meat item
    from object polymorph; return True if object is used up, False otherwise */

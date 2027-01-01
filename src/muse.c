@@ -4600,9 +4600,7 @@ use_misc(struct monst *mtmp)
             case 1: /* onto floor beneath mon */
                 pline_mon(mtmp, "%s yanks %s from your %s!", Monnam(mtmp),
                           the_weapon, hand_buf);
-                place_object(obj, mtmp->mx, mtmp->my);
-                stackobj(obj);
-                newsym(mtmp->mx, mtmp->my);
+                pulled_obj_lands(obj, mtmp->mx, mtmp->my, TRUE);
                 break;
             case 2: /* onto floor beneath you */
                 pline_mon(mtmp, "%s yanks %s to the %s!", Monnam(mtmp),
@@ -4676,9 +4674,7 @@ use_misc(struct monst *mtmp)
             case 1: /* onto floor beneath mon */
                 pline_mon(mtmp, "%s pulls %s from your %s!", Monnam(mtmp),
                           the_weapon, hand_buf);
-                place_object(obj, mtmp->mx, mtmp->my);
-                stackobj(obj);
-                newsym(mtmp->mx, mtmp->my);
+                pulled_obj_lands(obj, mtmp->mx, mtmp->my, TRUE);
                 break;
             case 2: /* onto floor beneath you */
                 pline_mon(mtmp, "%s pulls %s to the %s!", Monnam(mtmp),
@@ -4743,9 +4739,7 @@ use_misc(struct monst *mtmp)
             case 1: /* onto floor beneath mon */
                 pline_mon(mtmp, "%s pulls %s from your off%s!", Monnam(mtmp),
                           the_shield, hand);
-                place_object(obj, mtmp->mx, mtmp->my);
-                stackobj(obj);
-                newsym(mtmp->mx, mtmp->my);
+                pulled_obj_lands(obj, mtmp->mx, mtmp->my, TRUE);
                 break;
             case 2: /* onto floor beneath you */
                 pline_mon(mtmp, "%s pulls %s to the %s!", Monnam(mtmp),

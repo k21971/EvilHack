@@ -747,6 +747,8 @@ extern boolean canletgo(struct obj *, const char *) NONNULLPTRS;
 extern boolean dropx(struct obj *) NONNULLARG1;
 extern boolean dropy(struct obj *) NONNULLARG1;
 extern boolean dropz(struct obj *, boolean) NONNULLARG1;
+extern void pulled_obj_lands(struct obj *, coordxy, coordxy,
+                             boolean) NONNULLARG1;
 extern void obj_no_longer_held(struct obj *);
 extern int doddrop(void);
 extern int dodown(void);
