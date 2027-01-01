@@ -26,7 +26,10 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 455: Phase 5 none, 6 one, 7 three
+- Open rows by phase after session 456: Phase 5 none, 6 one, 7 three
+- Session 456 (2027-01-01), PHASE 7, THE CAMPAIGN'S FINISH LINE: the fuzzer
+  row closes after a clean run of 50 million turns in tty and one of 10
+  million in curses. No code; the install is ready for the seventh run
 - Session 455 (2027-01-01), PHASE 7, THE SFCTOOL PASS: no saved field is
   lost, in the game's save or on the way through sfctool's text and back.
   All 78 converters agree with the compiler's layout; 53 saves, the same
@@ -54060,8 +54063,14 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       change (162cdd296) the same day.
       SIXTH RUN 2026-12-31, on the ASan install (162cdd296): 282,773 turns,
       nothing from the sanitizers, stopped by the sanity check over a
-      boulder on water (session 452, BUG-4055). The install needs a rebuild
-      with that fix before the next run.
+      boulder on water (session 452, BUG-4055). The install was rebuilt with
+      that fix and session 453's (6c338868e) on 2027-01-01; what came after
+      changes nothing in a development build.
+      FINISH LINE, RULED 2027-01-01 (session 456): one clean run of 50
+      million turns in tty and one of 10 million in curses. A find is fixed
+      first, and the count starts again. All six runs were in tty; curses
+      hasn't had one yet. At the sixth run's speed, at least 375,000 turns
+      an hour, the two take about a week.
 - [x] sfctool/sfexpasc save-format inspection pass
       BEGUN 2026-12-30 (session 446, BUG-4041): all arrays are converted
       now. There and back, four saves agree in the hero, the context,
@@ -55746,6 +55755,7 @@ trees, different content - Phase 0 rename).
 | 2027-01-01 | Phase 5's three LOW rows: landings, glob bills, goods snatched or pushed out of a shop (session 453, "resume phase 5"; one plan, approved with its test games; AskUserQuestion x2 with five questions, four as recommended). (0) START: tree clean and pushed at 342272b73, CI ten of ten, upstream 6f1b81536 (one spelling commit on), GitHub #186 only. (1) RULED before the plan: all three rows are staged on the old build first. (2) RULED: a weapon or shield snatched out of a PET's hands in a shop is charged as with the take order; from any other monster it stays free, even if it came off the shop's floor (recommended and not taken: charge that as well; not taken: leave it all free). (3) RULED: goods pushed out of a shop by telekinesis are charged like a kick, as a debt, in this plan (not taken: a robbery; a row of its own). (4) RULED: an unpaid glob that melts into the hero's own is owed for, "You owe me ..." (not taken: the two stay apart in the pack). (5) RULED: credit only for a glob that was the hero's own, at the normal price, none from an angry shopkeeper (not taken: also for an ooze killed in the shop). (6) SESSION CALLS, reported: a glob that is about to melt into one in a chest on the shop's floor isn't offered for first (reviewer, SEEN); while the keeper is out, a glob put down on his floor stays on his bill, which is the ruling of 2026-11-21 (reviewer, SEEN); a pet keeps an unpaid glob apart from one that it has picked up; a push that moves nothing charges nothing. BUG-4058 to 4069; fada36b17, a8c75dd10, 05db96744. | maintainer (1, 2, 3, 4, 5, the plan); session, reported (6) |
 | 2027-01-01 | The build matrix, a released build without corpses (Phase 7 session 454, "start phase 7"; one plan, approved with its test games; AskUserQuestion x1 with four questions, two as recommended). (0) START: tree clean and pushed at 6c338868e, CI ten of ten, upstream ef3084861 (two new, d218397e2 on the copyright year; held), GitHub #186 only. (1) RULED, against the recommendation: all five build options that fail in vanilla too are fixed here (recommended: the two one-liners; not taken: report only). (2) RULED: an eleventh CI job builds hints/hardfought as a release and fails on any warning (not taken: by hand only). (3) RULED: qtbase5-dev, qtmultimedia5-dev and musl-tools are installed on this host, and both builds join the matrix. (4) RULED, against the recommendation: the copyright year stays 2026 until the cutover, a rider there. BUG-4070 to 4076; 25fea6f90, 3c10bbff0. | maintainer (1, 2, 3, 4, the plan) |
 | 2027-01-01 | The sfctool pass (Phase 7 session 455, "resume phase 7"; one plan, approved with its test games; AskUserQuestion x2 with three questions, all as recommended). (0) START: tree clean and pushed at 79e6ce04e, CI green, upstream 40cea212b (unchanged), GitHub #186 only. (1) RULED: CI builds sfctool in the linux-build and windows-mingw jobs (not taken: Linux only; no change). (2) RULED: converted saves are loaded in real games in both directions, the Windows game under Wine (not taken: Linux only; no games). (3) RULED, for the find made after the plan (BUG-4077): permonst.h in the three Windows lists, sftags stops when a struct has no members, and sfctool deletes its half-written save after a panic() too (not taken: without the last; only the lists). BUG-4077 to 4081; 71eb0a6d3. | maintainer (1, 2, 3, the plan) |
+| 2027-01-01 | The fuzzer campaign's finish line (Phase 7 session 456, "resume phase 7"; AskUserQuestion x1 with one question, as recommended; no plan, no code). (0) START: tree clean and pushed at 786583d7b, CI eleven of eleven, upstream 200031952 (one new fix, b0db3d947, the branch has it already; the others read, nothing urgent; held), GitHub #186 only, no new crash log. (1) RULED: the row closes after one clean run of 50 million turns in tty and one of 10 million in curses; a find is fixed first and the count starts again (not taken: 10 million in each; 500 million, as 0.9.3 had; no number). | maintainer (1) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
