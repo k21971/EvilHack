@@ -13,8 +13,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
 
 ## Dashboard
 
-- Current phase: PHASE 6 (infra and server), one open row, which waits for
-  the update of nethackscoreboard.org's repository. PHASE 5
+- Current phase: PHASE 7 (validation and release) since session 454
+  (2027-01-01), four open rows. PHASE 6 (infra and server) has one, which
+  waits for the update of nethackscoreboard.org's repository. PHASE 5
   (bugfix triage sweep) has no open row since session 453 (2027-01-01):
   42 closed; a find of the fuzzer or a player opens a new one. PHASE 4
   (display and UI) COMPLETE 2026-12-30 (session 443): 40 closed and none
@@ -25,7 +26,17 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 453: Phase 5 none, 6 one, 7 five
+- Open rows by phase after session 454: Phase 5 none, 6 one, 7 four
+- Session 454 (2027-01-01), PHASE 7, THE BUILD MATRIX: a RELEASED build
+  would have left no corpses. make_corpse() has its list of ordinary
+  monsters in a development build only and a plain default: in a release;
+  the #else between the two was lost in our conversion (BUG-4070). 502 of
+  561 kinds left nothing, 117 do now, as in a development build. Every
+  build so far was work in progress. CI builds a release on every push now,
+  and a warning fails it. 41 whole builds and 50 compile options, one at a
+  time: six options that didn't compile or link are fixed (BUG-4071 to
+  4076), five of them vanilla's. The row is closed. One plan, one round
+  with four questions, one reviewer (PASS), scripted games
 - Session 453 (2027-01-01), PHASE 5'S THREE LOW ROWS, staged on the old
   build first; all of them happened. A dead giant's boulders no longer lie
   on water or lava in bones (BUG-4058), and armor that a monster sheds
@@ -53986,14 +53997,30 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
 
 ## Phase 7 - Validation and release
 
-- [ ] Build matrix; Lua test harness (test/) wired in
+- [x] Build matrix; Lua test harness (test/) wired in
       HARNESS DONE 2026-12-29 (session 439, BUG-3994, 0cded2988): all
       nine scripts of test/ run to their end, on ASan + UBSan too, and
       test_lev.lua loads our 192 level files. It had failed on its first
       level, "air", since the Lua sandbox came in (no require()); the note
       of session 438, that it stops at "castle", was a reading. A new level
       file goes into its list. test/README.md has what to expect in the
-      paniclog. LEFT: the build matrix.
+      paniclog.
+      MATRIX DONE 2027-01-01 (session 454, 25fea6f90, 3c10bbff0).
+      doc/claude/killkit/s454: matrix.sh builds every leg of a table in a
+      copy of its own, toggles.sh one compile option at a time, reldiff.sh
+      shows what a release leaves out. Clean: the server's hints file and
+      linux-debug, linux-minimal and linux.501, as a release as well; each
+      window port alone and all together, Qt 5 and Qt 6; gcc 13 and 15,
+      clang 21, musl; C99 to C2Y; -O2 and LTO; libnh, CPPREGEX,
+      NOCRASHREPORT, NONOSTATICFN; released packages for MS-DOS, Amiga,
+      Atari, 3DS and both classic Macs, released Windows programs by MinGW;
+      50 options of config.h and unixconf.h. Not quite clean: -O2 and LTO
+      draw a few warnings, all read, no bug among them, and WINCHAIN links
+      only with its sources named in the hints file. Found: BUG-4070, no
+      corpses in a released build, and BUG-4071 to 4076. CI has an eleventh job,
+      linux-release. NOT BUILT: MIPS, WebAssembly, bsd.501 and VMS (no
+      compiler here), and the system's own Lua (Ubuntu has 5.5.0, the tree
+      5.5.1). Repeat it before the cutover.
 - [ ] Long ASan/UBSan fuzzer campaign
       READY 2026-12-27 (session 434): `/root/fuzz-evilhack.sh --asan`, tty
       as `~/.evilhackrc` stands, curses with OPTIONS=windowtype:curses in
@@ -54097,6 +54124,16 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       Tutorial as the fifteenth name (number 14) in their list of dungeons;
       the web scoreboard reads the new numbers or, better, the names. The
       details are in the deploy scripts row of Phase 6.
+      RIDER (2027-01-01, session 454), THE SWITCH TO RELEASED: set
+      NH_DEVEL_STATUS in include/patchlevel.h to NH_STATUS_RELEASED, as
+      0.9.3 did in its last commit. The version then reads "1.0.0", without
+      "-0", in the banner, on the status line and in %v of the dump file
+      names. Run killkit/s454 (matrix, options, corpses) right before it.
+      RIDER (2027-01-01, session 454), THE YEAR, ruled to wait for this day:
+      the two copyright lines in include/patchlevel.h, console.rc,
+      evilhack.rc and EvilHackW.rc, the bundle text in hints/macOS.501 and
+      sys/mac68k/nhvers.r still say 2026. Upstream's d218397e2 (2027-01-01)
+      takes the year from patchlevel.h in most of these places.
 
 ## Upstream-reportable fixes (send as format-patch, never edit their tree)
 
@@ -54831,6 +54868,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2027-01-01 | globby_bill_fixup(), A SHOP'S GLOB FOR FREE: any absorber without no_charge counts as the shop's, so an unpaid glob that melts into the hero's own in his pack, in a sack or on the free spot leaves the bill ("For you ... 60 zorkmids", then an empty bill); two of his own earn credit; and with both on the bill the price is added after the last entry has been moved, so one of the two can be lost (session 453, BUG-4060 to 4063; SEEN on the branch; the same code at 63e670b40, by reading). In a box on the shop's floor sellobj() comes before the melt, so the shop's glob is free there and the hero can sell his own and keep it (BUG-4066); a stock glob kicked into his own is free as well (4064). Fix: go by where the absorber lies, settle after the melt | fixed on the branch (fada36b17); not sent; triage pending; no patch cut |
 | 2027-01-01 | A hero polymorphed into a giant who dies over water or lava: drop_upon_death() lays the boulders on top of it, and so does done_object_cleanup() with one that was thrown; the next game on that level gets "boulder sanity ... on/in water" from sanity_check (session 453, BUG-4058; SEEN on the branch; the same code at 63e670b40, by reading). Fix: such a boulder is gone | fixed on the branch (a8c75dd10); not sent; triage pending; no patch cut |
 | 2027-01-01 | m_lose_armor() puts shed armor down with place_object() alone: leather lies unharmed on lava, nothing gets wet in water (session 453, BUG-4059; SEEN on the branch; the same code at 63e670b40, by reading). Fix: flooreffects() first, and the messages about a saddle before it | fixed on the branch (a8c75dd10); not sent; triage pending; no patch cut |
+| 2027-01-01 | Build options that fail, each built on unmodified 63e670b40 or read there: WANT_LIBNH=1 in hints/linux.501 names ../lib/lua/liblua.a, which has moved (BUG-4072, built; also in the row of 2026-10-29); CPPREGEX=1 is linked with $(CC), 276 undefined C++ symbols (4074, built); no STATUS_HILITES: clear_menu_key_cmd_overrides() has its prototype inside the #ifdef (4073, read); NODUMPENUMS: glyphs.c and makemon.c want monsdump[], and dump_glyphnames() is gone as well (4075, read); BREADCRUMBS: no prototypes for Placebc() and its sisters (4076, read). Not fixed here: trace_ctrl_nhwindow() in win/chain/wc_trace.c ends without its return, and prints a pointer with %p that isn't a void *; CROSS_TO_MIPS has its two link tools swapped in cross-pre2.501, g++ without CPLUSPLUS_NEEDED and gcc with it (reviewer, by reading, no MIPS compiler here) (session 454) | fixed on the branch (3c10bbff0) but for wc_trace.c and MIPS; not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -55682,6 +55720,7 @@ trees, different content - Phase 0 rename).
 | 2026-12-31 | Grimtooth's poison (session 451, second part, "how does grimtooth behave on branch right now?", then "yes please" to taking the poison out; one plan, approved with its test games). (0) START: tree clean and pushed at 4d2f4ee76. (1) RULED: Grimtooth has 0.9.3's disease attack and no poison of its own. This replaces the end of the ruling of 2026-08-23 (the permanently poisoned artifact keeps 5.0's limiters and never wears off). (2) IN THE PLAN: permapoisoned() goes with all its uses, so an upstream merge that brings one back stops the build (not taken: a function that always says no). (3) IN THE SAME CONVERSATION: poison's instant death below 35% resistance was looked at and is as in 0.9.3 (ratified 2026-10-18); the chest trap that makes a real gas cloud one time in three stays 5.0's. BUG-4054; 162cdd296. | maintainer (1, 3, the plan); session (2) |
 | 2026-12-31 | The fuzzer's sixth find, a boulder on the water (session 452, "please examine the latest crash log"; one plan, approved with its test games; AskUserQuestion x2 with four questions, all as recommended). (0) START: tree clean and pushed at 2fa3950eb, CI green, GitHub #186 only; upstream not looked at. (1) IN THE PLAN: the hero's own whip and axe follow the same rules as the monsters'. (2) RULED before the plan: an unpaid item that a monster pulls onto the shop's floor goes off the bill (not taken: it stays on, as in 0.9.3 and vanilla). (3) RULED after the first review: the hero's own item stays the hero's there (not taken: it becomes stock, as in 0.9.3 and vanilla), and an unpaid one that the hero pulls out of a pet's hands goes off the bill (not taken: only a monster's own act does that). (4) RULED: bones and shed armor get a plan of their own after this one (not taken: only tracker rows). (5) SESSION CALL, reported: a glob goes off the bill only after it had its chance to meld, or the shop pays the hero for its own glob (reviewer, SEEN). BUG-4055 to 4057; e211e87d5. | maintainer (1, 2, 3, 4, the plan); session, reported (5) |
 | 2027-01-01 | Phase 5's three LOW rows: landings, glob bills, goods snatched or pushed out of a shop (session 453, "resume phase 5"; one plan, approved with its test games; AskUserQuestion x2 with five questions, four as recommended). (0) START: tree clean and pushed at 342272b73, CI ten of ten, upstream 6f1b81536 (one spelling commit on), GitHub #186 only. (1) RULED before the plan: all three rows are staged on the old build first. (2) RULED: a weapon or shield snatched out of a PET's hands in a shop is charged as with the take order; from any other monster it stays free, even if it came off the shop's floor (recommended and not taken: charge that as well; not taken: leave it all free). (3) RULED: goods pushed out of a shop by telekinesis are charged like a kick, as a debt, in this plan (not taken: a robbery; a row of its own). (4) RULED: an unpaid glob that melts into the hero's own is owed for, "You owe me ..." (not taken: the two stay apart in the pack). (5) RULED: credit only for a glob that was the hero's own, at the normal price, none from an angry shopkeeper (not taken: also for an ooze killed in the shop). (6) SESSION CALLS, reported: a glob that is about to melt into one in a chest on the shop's floor isn't offered for first (reviewer, SEEN); while the keeper is out, a glob put down on his floor stays on his bill, which is the ruling of 2026-11-21 (reviewer, SEEN); a pet keeps an unpaid glob apart from one that it has picked up; a push that moves nothing charges nothing. BUG-4058 to 4069; fada36b17, a8c75dd10, 05db96744. | maintainer (1, 2, 3, 4, 5, the plan); session, reported (6) |
+| 2027-01-01 | The build matrix, a released build without corpses (Phase 7 session 454, "start phase 7"; one plan, approved with its test games; AskUserQuestion x1 with four questions, two as recommended). (0) START: tree clean and pushed at 6c338868e, CI ten of ten, upstream ef3084861 (two new, d218397e2 on the copyright year; held), GitHub #186 only. (1) RULED, against the recommendation: all five build options that fail in vanilla too are fixed here (recommended: the two one-liners; not taken: report only). (2) RULED: an eleventh CI job builds hints/hardfought as a release and fails on any warning (not taken: by hand only). (3) RULED: qtbase5-dev, qtmultimedia5-dev and musl-tools are installed on this host, and both builds join the matrix. (4) RULED, against the recommendation: the copyright year stays 2026 until the cutover, a rider there. BUG-4070 to 4076; 25fea6f90, 3c10bbff0. | maintainer (1, 2, 3, 4, the plan) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
