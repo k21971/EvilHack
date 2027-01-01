@@ -1299,12 +1299,16 @@ done_object_cleanup(void)
        a temple priest?) but this should be better than just vanishing
        (fragile stuff should be taken care of before getting here) */
     if (gt.thrownobj && gt.thrownobj->where == OBJ_FREE) {
-        place_object(gt.thrownobj, ox, oy);
-        stackobj(gt.thrownobj), gt.thrownobj = 0;
+        /* a giant's boulder doesn't stay on top of water or lava */
+        if (place_heros_item(gt.thrownobj, ox, oy))
+            stackobj(gt.thrownobj);
+        gt.thrownobj = 0;
     }
     if (gk.kickedobj && gk.kickedobj->where == OBJ_FREE) {
-        place_object(gk.kickedobj, ox, oy);
-        stackobj(gk.kickedobj), gk.kickedobj = 0;
+        /* nor does one that was pushed by telekinesis */
+        if (place_heros_item(gk.kickedobj, ox, oy))
+            stackobj(gk.kickedobj);
+        gk.kickedobj = 0;
     }
     /* if Punished hero dies during level change or dies or quits while
        swallowed, uball and uchain will be in limbo; put them on floor

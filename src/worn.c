@@ -1882,14 +1882,26 @@ m_lose_armor(
        standing where it landed, or by rloc_to when the hero could not be
        moved instead - so drop the armor where the wearer was */
     coordxy mx = mon->mx, my = mon->my;
+    long unwornmask = obj->owornmask;
+    boolean vis = cansee(mx, my);
 
     extract_from_minvent(mon, obj, TRUE, FALSE);
+    /* the caller has told about everything else; these two are mentioned
+       once they are off, when the steed is no longer called saddled, and
+       before water, lava or open air gets them; the dismount can have
+       killed the steed */
+    if (vis && (unwornmask & (W_SADDLE | W_BARDING)) != 0L
+        && !DEADMONSTER(mon))
+        pline_mon(mon, "%s %s falls off.", s_suffix(Monnam(mon)),
+                  (unwornmask & W_SADDLE) ? "saddle" : "barding");
     /* unpaid armor a pet carried, shed inside its shop */
     mon_returns_obj(obj, mx, my);
-    place_object(obj, mx, my);
-    if (polyspot)
-        bypass_obj(obj);
-    /* call stackobj() if we ever drop anything that can merge */
+    if (!flooreffects(obj, mx, my, "fall")) {
+        place_object(obj, mx, my);
+        if (polyspot)
+            bypass_obj(obj);
+        /* call stackobj() if we ever drop anything that can merge */
+    }
     newsym(mx, my);
 }
 
@@ -2175,11 +2187,8 @@ mon_break_armor(struct monst *mon, boolean polyspot)
         }
     }
     if (!can_wear_barding(mon)) {
-        if ((otmp = which_armor(mon, W_BARDING)) != 0) {
+        if ((otmp = which_armor(mon, W_BARDING)) != 0)
             m_lose_armor(mon, otmp, polyspot);
-            if (vis)
-                pline_mon(mon, "%s barding falls off.", s_suffix(Monnam(mon)));
-        }
     }
     if (!can_saddle(mon)) {
         if ((otmp = which_armor(mon, W_SADDLE)) != 0) {
@@ -2188,8 +2197,6 @@ mon_break_armor(struct monst *mon, boolean polyspot)
                former steed; nothing below may speak for it */
             if (DEADMONSTER(mon))
                 return;
-            if (vis)
-                pline_mon(mon, "%s saddle falls off.", s_suffix(Monnam(mon)));
         }
         if (mon == u.usteed)
             noride = TRUE;

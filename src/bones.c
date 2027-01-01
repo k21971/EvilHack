@@ -327,6 +327,20 @@ sanitize_name(char *namebuf)
     }
 }
 
+/* put something that was a dead hero's on the floor; a boulder can't lie on
+   water or lava: it's gone, without a message, and without filling the spot,
+   which would bury the hero's corpse; returns False if it's gone */
+boolean
+place_heros_item(struct obj *otmp, coordxy x, coordxy y)
+{
+    if (otmp->otyp == BOULDER && is_pool_or_lava(x, y)) {
+        obfree(otmp, (struct obj *) 0);
+        return FALSE;
+    }
+    place_object(otmp, x, y);
+    return TRUE;
+}
+
 /* Give object to a random object-liking monster on or adjacent to x,y
    but skipping hero's location.
    If no such monster, place object on floor at x,y. */
@@ -370,7 +384,7 @@ give_to_nearby_mon(struct obj *otmp, coordxy x, coordxy y)
     if (selected)
         add_to_minv(selected, otmp);
     else
-        place_object(otmp, x, y);
+        (void) place_heros_item(otmp, x, y);
 }
 
 /* called by savebones(); also by finish_paybill(shk.c) */
@@ -416,7 +430,7 @@ drop_upon_death(
         else if (!rn2(8))
             give_to_nearby_mon(otmp, x, y);
         else
-            place_object(otmp, x, y);
+            (void) place_heros_item(otmp, x, y);
     }
     if (cont)
         cont->owt = weight(cont);
