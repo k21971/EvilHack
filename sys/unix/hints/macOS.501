@@ -685,7 +685,7 @@ $(BUNDLE_INFOPLIST):
 	@echo '<key>CFBundleShortVersionString</key>' >>$@
 	@echo '<string>EvilHack 1.0.0</string>' >>$@
 	@echo '<key>NSHumanReadableCopyright</key>' >>$@
-	@echo '<string>Copyright (C) 2018 - 2026 by Keith Simpson - a NetHack 5.0.x variant, copyright (C) 1985 - 2026.  By Stichting Mathematisch Centrum and M. Stephenson.  See license for details.</string>' >>$@
+	@echo '<string>Copyright (C) 2018 - $(MAKEFILE_COPYRIGHT_YEAR) by Keith Simpson - a NetHack 5.0.x variant, copyright (C) 1985 - $(MAKEFILE_COPYRIGHT_YEAR).  By Stichting Mathematisch Centrum and M. Stephenson.  See license for details.</string>' >>$@
 	@echo '<key>LSApplicationCategoryType</key>' >>$@
 	@echo '<string>public.app-category.adventure-games</string>' >>$@
 	@echo '</dict>' >>$@

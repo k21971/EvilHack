@@ -36,7 +36,7 @@
 #define DEBUG
 #endif
 
-#define COPYRIGHT_YEAR "2026"
+#define COPYRIGHT_YEAR "2027"
 #define COPYRIGHT_BANNER_A \
     "EvilHack, copyright 2018-" COPYRIGHT_YEAR                          \
     " by Keith Simpson - a NetHack 5.0.x variant,"
