@@ -2499,11 +2499,12 @@ tty_putstr(winid window, int attr, const char *str)
                 }
             cw->maxrow = cw->cury = 0;
         }
-        /* always grows one at a time, but alloc 12 at a time */
+        /* always grows one at a time; start with 12 and double when full,
+           so that a long window isn't copied over and over */
         if (cw->cury >= cw->rows) {
             char **tmp;
 
-            cw->rows += 12;
+            cw->rows = (cw->rows > 0) ? cw->rows * 2 : 12;
             tmp = (char **) alloc(sizeof(char *) * (unsigned) cw->rows);
             for (i = 0; i < cw->maxrow; i++)
                 tmp[i] = cw->data[i];
