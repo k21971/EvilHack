@@ -2072,7 +2072,9 @@ create_monster(monster *m, struct mkroom *croom)
         mtmp = mk_roamer(pm, Amask2align(amask), x, y, m->peaceful,
                          genderflags);
     else if (PM_ARCHEOLOGIST <= m->id && m->id <= PM_WIZARD)
-        mtmp = mk_mplayer(pm, x, y, TRUE, genderflags);
+        /* a role that is extinct or genocided leaves its spot empty */
+        mtmp = pm ? mk_mplayer(pm, x, y, TRUE, genderflags)
+                  : (struct monst *) 0;
     else
         mtmp = makemon(pm, x, y, m->mm_flags | MM_MPLAYEROK | genderflags);
 
