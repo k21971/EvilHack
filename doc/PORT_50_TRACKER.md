@@ -17,7 +17,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2027-01-01), three open rows. PHASE 6 (infra and server) has one, which
   waits for the update of nethackscoreboard.org's repository. PHASE 5
   (bugfix triage sweep) has no open row since session 453 (2027-01-01):
-  44 closed; a find of the fuzzer or a player opens a new one. PHASE 4
+  46 closed; a find of the fuzzer or a player opens a new one. PHASE 4
   (display and UI) COMPLETE 2026-12-30 (session 443): 40 closed and none
   open; what needs a machine that isn't here is a row of Phase 7. PHASE 2
   COMPLETE 2026-12-25 (started
@@ -26,7 +26,15 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 458: Phase 5 none, 6 one, 7 three
+- Open rows by phase after session 459: Phase 5 none, 6 one, 7 three
+- Session 459 (2027-01-02), THE NINTH RUN FOUND NOTHING AND WAS TOO SLOW:
+  2.82 million turns in nine and a half hours, three times the longest run
+  before it, without a crash or a report. But it had slowed from 220 turns
+  a second to 46. The fuzzer's chronicle had 43,540 entries, and opening it
+  took 0.9 seconds, once a second. A tty window doubles its table now
+  (BUG-4087, vanilla's), and while the fuzzer runs the chronicle keeps its
+  first entry and the newest 1,000 (BUG-4088). Two Phase 5 rows, minted and
+  closed. One plan, one ruling, one reviewer (PASS), two testers
 - Session 458 (2027-01-02), THE FUZZER'S EIGHTH FIND, A NULL FOR A PLAYER
   MONSTER: 937,439 turns, the longest run so far, and the first stop that
   came from the sanitizers. A level that places a player monster by role
@@ -53632,6 +53640,28 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       before and none in 3 after on the ordinary build; a quest leader still
       comes with a wish (doc/claude/killkit/s458/). Not tested: 120 real
       births, the other six level files.
+- [x] A very long tty window took almost a second to open (minted and
+      closed 2027-01-02, session 459; seen in the fuzzer's ninth run,
+      BUG-4087; a02157a38).
+      tty_putstr() made room for 12 more lines at a time and copied the
+      whole table each time. For the fuzzer's chronicle of 43,540 entries
+      that was 79 million copies. The table doubles now. Vanilla's, and
+      harmless in a real game: a few hundred lines open at once either way.
+      Tests: the run's own log, 0.86 seconds before and 0.03 after; windows
+      of 11 to 97 rows and the long help texts at three screen heights, the
+      same pages on both builds (doc/claude/killkit/s459/).
+      NOT CHANGED: sys/amiga/winstr.c grows by 12 as well.
+- [x] The fuzzer's chronicle grew without end (minted and closed
+      2027-01-02, session 459; BUG-4088; 1cca64a9b).
+      Its hero dies and comes back, and every level lost and regained is an
+      entry. #chronicle, each checkpoint and, in curses, each line of the
+      window go through all of them. While the fuzzer runs, gamelog_add()
+      keeps the first entry and the newest 1,000 (RULED 2027-01-02). Real
+      games keep their whole chronicle. What is trimmed is gone: levels lost
+      and gained aren't in the livelog file.
+      Tests: nothing trimmed with the flag off, 1,001 left with it on, one
+      at a time across the limit, a save and restore, curses. Not tested: a
+      run of the fuzzer.
 
 ## Phase 6 - Infra and server
 
@@ -54130,11 +54160,19 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       stopped it over a null pointer for a player monster whose role was
       extinct (session 458, BUG-4086). The install was rebuilt with that
       fix (1839decfa) the same day.
+      NINTH RUN 2027-01-02, on the ASan install (1839decfa): 2,821,904
+      turns, the longest so far, and no find. The maintainer ended it after
+      nine and a half hours: it had slowed from 220 turns a second to 46,
+      because its chronicle had 43,540 entries (session 459, BUG-4087 and
+      4088). The install was rebuilt with both changes (1cca64a9b) the same
+      day.
       FINISH LINE, RULED 2027-01-01 (session 456): one clean run of 50
       million turns in tty and one of 10 million in curses. A find is fixed
-      first, and the count starts again. All eight runs were in tty; curses
-      hasn't had one yet. At the sixth run's speed, at least 375,000 turns
-      an hour, the two take about a week.
+      first, and the count starts again. All nine runs were in tty; curses
+      hasn't had one yet. Without session 459's two changes the 50 million
+      would have taken well over a year. With them the estimate is a day and
+      a half, if the speed stays level: check it after an hour and after a
+      million turns.
 - [x] sfctool/sfexpasc save-format inspection pass
       BEGUN 2026-12-30 (session 446, BUG-4041): all arrays are converted
       now. There and back, four saves agree in the hero, the context,
@@ -54970,6 +55008,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2027-01-01 | Small ones from catch-up 12, each in 200031952 (session 456): (1) burnarmor() names a monster's gloves after the hero's own: 28f6862b2 passes gloves_simple_name(uarmg), one word, `item` (by reading); (2) done2()'s new "Never mind." after ^C in the middle of a tty prompt with msg_window:single: tty_wait_synch() goes back two messages to show the interrupted prompt again, and now there are three, so "Really quit without saving?" stays on the top line over a prompt that is still open (SEEN on our trial merge, the same code there); (3) console.rc and NetHackW.rc name a sound se_squeak_G_share, the game asks for se_squeak_G_sharp (by reading) | (1) never on the branch; (2) and (3) fixed on the branch (1e27eb6e2); not sent; triage pending; no patch cut |
 | 2027-01-02 | walkfrom(), the recursive version (no MICRO): mz_move() changes x,y before the call, so the loop goes on from the next cell, every cell is looked at twice at most and a third exit is never tried; a cell with no other way in stays rock (session 457, BUG-4085; SEEN on the branch, where a level puts things on such a cell; the same code at 200031952, by reading). Theirs to see: minend-3, the same map as ours, where a cell of the maze stayed rock in 400 of 4,000 walks (the reviewer's model of the old function, not run in vanilla); nothing is placed on those cells, so it costs a dead end. A full maze left out no cell in 50,000. Fix: step with a copy, four lines; the mazes are then the MICRO version's, cell for cell | fixed on the branch (88c44ca54); not sent; triage pending; no patch cut |
 | 2027-01-02 | create_monster() hands mk_mplayer(), NONNULLARG1, a null pm when the role that a level file asks for is genocided (session 458, BUG-4086; by reading at 200031952, not run there). Player monsters are G_NOGEN in vanilla, so the one way in is a hero who genocides their own role and answers no to "Die?", in wizard or explore mode, and then goes to a level that names it (Wiz-goal for a Wizard). Harmless but for UBSan: is_mplayer() says no to the null and the spot stays empty. Fix: ask for pm before the call | fixed on the branch (1839decfa); not sent; triage pending; no patch cut |
+| 2027-01-02 | tty_putstr() grows the line table of an NHW_MENU or NHW_TEXT window by 12 rows at a time and copies the whole table each time (session 459, BUG-4087; the same lines at 200031952, not run there). N lines cost N*N/24 copies. Harmless in a real game; a long fuzzer run fills the chronicle, and with 43,540 entries #chronicle took 0.86 s in a sanitizer build, 0.03 s with the fix. Fix: start with 12 and double. sys/amiga/winstr.c has the same growth | fixed on the branch (a02157a38); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -55827,6 +55866,7 @@ trees, different content - Phase 0 rename).
 | 2027-01-01 | Upstream catch-up 12, 200031952 (Phase 7 session 456, "I'd like to merge the latest vanilla commits before starting another fuzzer run"; one plan, approved with the test games; AskUserQuestion x1 with one question, against the recommendation). (0) START: tree clean and pushed at dc3fb1ea7, CI green. The maintainer's pick ends the hold of 2026-12-27. From official upstream: 36 commits, 30 files changed, 19 conflicted. (1) RULED: the quit question stays the branch's for everybody, Esc is always no, and answering no says "Never mind." (recommended: nothing new; not taken: upstream's, with q and a quitting Esc in wizard mode). (2) RULED: a change to linux.501 goes into linux-debug and hardfought as well; this time it was one line. (3) OLDER RULINGS APPLIED: the year stays 2026 until the cutover, in COPYRIGHT_YEAR now; WIP in patchlevel.h; the branch's stash prompt, query_classes(), corpse sexes and first checkpoint. (4) CLEAN HUNKS THAT WERE WRONG HERE: prompt_fixup in getobj(), the size in query_classes(), a second free of cmdline_rcfile. (5) AFTER THE REVIEW (CONDITIONAL PASS, one MEDIUM, tested afterwards but not reviewed again): no "Never mind." when ^C interrupted another prompt or a --More--, by program_state.input_state; "shoes" in pooleffects(); se_squeak_G_sharp in two .rc files. (6) NOT PLAYED: the sysconf name in the error count, which shows only where SYSCF_FILE is the bare "sysconf". LESSONS: (a) counting colors said that the X11 fix worked, in games that had never left the hero selection; look at the picture. (b) The review named the right fault, and my first try to repeat it used another msg_window; try the setting that the finding names. (7) RULED after the merge: the copyright year is 2027 now, in place of session 454's ruling that it waits for the cutover; a commit of its own. CI on the merge: eleven of eleven, and the version text and the 61 sounds were read back out of Visual Studio's programs. BUG-4082 to 4084; 1e27eb6e2. | maintainer (the pick, 1, 2, 7, the plan); session (rest) |
 | 2027-01-02 | The fuzzer's seventh find, an engraving in solid rock (session 457, "please examine the latest crash log"; one plan, approved with its test games; no AskUserQuestion). (0) START: tree clean and pushed at 0bbe1c641, CI eleven of eleven, GitHub #186 only; upstream not looked at. (1) IN THE PLAN: walkfrom() is fixed for every maze, and minend-4's nine spots stay as they are (not taken: move the spot, which would hide the fault). (2) IN THE PLAN: the recursive and the MICRO version both stay (they make the same mazes now). (3) READ AND LEFT: miniwalk() of the Rogue level; the reviewer went through every possible walk, none loses a room. Reviewer: PASS, no findings. BUG-4085; 88c44ca54. | maintainer (the plan); session (rest) |
 | 2027-01-02 | The fuzzer's eighth find, a null for a player monster (session 458, "please analyze the newest crash log"; one plan, approved with its test games; AskUserQuestion x1, about the test games only, as recommended). (0) START: tree clean and pushed at 74c2c60be, CI green, GitHub #186 only; upstream not looked at. (1) IN THE PLAN: the spot stays empty, 0.9.3's behavior (not taken: an ordinary random monster, as the comment in create_monster() has it for other species). (2) IN THE PLAN: the guard is in the caller, mk_mplayer() keeps NONNULLARG1. (3) ASKED: auto mode's check had refused the tester's last start, two legs on the ordinary build; the maintainer had them run, and both passed. Reviewer: PASS, two LOW notes about records. BUG-4086; 1839decfa. | maintainer (the plan, 3); session (rest) |
+| 2027-01-02 | The fuzzer's ninth run slows down (session 459, "please investigate, see if anything is wrong"; one plan, approved with its test games; AskUserQuestion x1, as recommended). (0) START: tree clean at 20eec1384; upstream one commit past the base (14400d00c, build hints only), not taken. (1) RULED: both changes, the doubled table in tty_putstr() and a limit on the chronicle while the fuzzer runs (not taken: the limit alone; the table alone, which would have left the 50 million turns at several days and still slowing). (2) IN THE PLAN: the limit is the first entry and the newest 1,000; #chronicle stays open to the fuzzer; Amiga and curses stay as they are. (3) The maintainer ended the run at 2.82 million turns. Reviewer: PASS, three LOW notes about wording. Two testers instead of the plan's one, side by side. BUG-4087, 4088; a02157a38, 1cca64a9b. | maintainer (the plan, 1, 3); session (rest) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
