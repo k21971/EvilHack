@@ -17,7 +17,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2027-01-01), three open rows. PHASE 6 (infra and server) has one, which
   waits for the update of nethackscoreboard.org's repository. PHASE 5
   (bugfix triage sweep) has no open row since session 453 (2027-01-01):
-  43 closed; a find of the fuzzer or a player opens a new one. PHASE 4
+  44 closed; a find of the fuzzer or a player opens a new one. PHASE 4
   (display and UI) COMPLETE 2026-12-30 (session 443): 40 closed and none
   open; what needs a machine that isn't here is a row of Phase 7. PHASE 2
   COMPLETE 2026-12-25 (started
@@ -26,7 +26,14 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 457: Phase 5 none, 6 one, 7 three
+- Open rows by phase after session 458: Phase 5 none, 6 one, 7 three
+- Session 458 (2027-01-02), THE FUZZER'S EIGHTH FIND, A NULL FOR A PLAYER
+  MONSTER: 937,439 turns, the longest run so far, and the first stop that
+  came from the sanitizers. A level that places a player monster by role
+  got a random monster with a player's name and hit points once that role
+  was extinct or genocided; the spot stays empty now, as in 0.9.3
+  (BUG-4086). Our own regression of 2026-07-23. One Phase 5 row, minted and
+  closed. One plan, one reviewer, one tester
 - Session 457 (2027-01-02), THE FUZZER'S SEVENTH FIND, AN ENGRAVING IN SOLID
   ROCK: it stopped after 426,981 turns with "engraving sanity: illegal
   surface". The maze walk never tried a cell's third exit, so on the Orc
@@ -10248,7 +10255,9 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
       quest leaders summon; NONNULLARG1 contract makes a NULL
       guard dead+warning; rank_of falls back to gu.urole = safe,
       arm strips leader names via free_mgivenname; sp_lev caller
-      self-gated both trees). REVIEWER CONDITIONAL PASS 2B/4C/3N:
+      self-gated both trees - CORRECTED 2027-01-02: by the id only, and
+      the pointer could be null, BUG-4086). REVIEWER CONDITIONAL PASS
+      2B/4C/3N:
       B1 (leader summons dead vs branch is_mplayer guard) FIXED;
       B2 REFUTED (its "68 live artifacts" counted #if-0 entries;
       real census = 64 live, ALL case-covered, default:
@@ -44761,6 +44770,8 @@ BATTERY (2026-09-16, T6 on the branch): with a ring of polymorph
       moves in 121 turns, each an attack, the longest wait 15 turns.
       CLOSED 2026-12-25 (session 419, the close-out of Phase 2's notes):
       kept; launch_obj() refuses the read.
+      UPDATE 2027-01-02 (session 458): (h) is FIXED (BUG-4086). It was a
+      regression of ours and not a record: 0.9.3 makes no monster there.
 - [x] LOW, record: session 355 residue (minted 2026-11-22, the review-
       fix sweep's minor row: stress test, reviewer and battery; record
       unless a ruling wants a change). (a) ls_orphaned()'s object arm
@@ -53606,6 +53617,21 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       on both (doc/claude/killkit/s457/).
       NOT CHANGED: miniwalk(), the Rogue level's, has the same shape and
       can't lose a room (20 million grids).
+- [x] A role that is gone left a random monster with a player's name
+      (minted and closed 2027-01-02, session 458; the fuzzer's eighth find,
+      BUG-4086; 1839decfa).
+      Seven level files place player monsters by role. For a role that is
+      extinct (120 births) or genocided, create_monster() gave mk_mplayer()
+      a null pointer, and that made any monster and dressed it as a player:
+      level 30, some 200 hit points, "Veronica the Lady" the silver dragon.
+      20bb5912a had removed the test that caught it, for the quest leaders
+      of the artifact wishes. 0.9.3 leaves the spot empty, and so does the
+      branch now.
+      Tests: the log's report on the old sanitizer build, extinct and
+      genocided; 14 levels right on the new one; 3 of 3 dressed-up monsters
+      before and none in 3 after on the ordinary build; a quest leader still
+      comes with a wish (doc/claude/killkit/s458/). Not tested: 120 real
+      births, the other six level files.
 
 ## Phase 6 - Infra and server
 
@@ -54099,9 +54125,14 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       turns, nothing from the sanitizers, stopped by the sanity check over
       an engraving in solid rock (session 457, BUG-4085). The install was
       rebuilt with that fix (88c44ca54) the same day.
+      EIGHTH RUN 2027-01-02, on the ASan install (88c44ca54): 937,439
+      turns, the longest so far, and the sanitizers' first find: UBSan
+      stopped it over a null pointer for a player monster whose role was
+      extinct (session 458, BUG-4086). The install was rebuilt with that
+      fix (1839decfa) the same day.
       FINISH LINE, RULED 2027-01-01 (session 456): one clean run of 50
       million turns in tty and one of 10 million in curses. A find is fixed
-      first, and the count starts again. All seven runs were in tty; curses
+      first, and the count starts again. All eight runs were in tty; curses
       hasn't had one yet. At the sixth run's speed, at least 375,000 turns
       an hour, the two take about a week.
 - [x] sfctool/sfexpasc save-format inspection pass
@@ -54938,6 +54969,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2027-01-01 | sfctool, each still at 40cea212b: exportascii_sfo_char() writes without a limit into strbuf[BUFSZ * 10], four bytes for an escaped character, and -u crashes on such a line (BUG-4078, ASan; only the Lua variables can be that long); `make sfctool` with sys/windows/GNUmakefile fails, sftags.exe is linked without alloc.o and panic.o (4079, built); a text line without '\|' sets eof and the rest of the save is left out with exit 0, a line too long or too short gets the reader out of step, and CRLF line ends turn every false boolean into true (4080, seen); size_t and int64 read with atol(), union any's hex value read as decimal, sbrooms[] read into element 0 only, -u names the wrong data model (4081). Worth telling them with it: sftags writes an empty converter when a struct's header isn't in the makefile's ctags list (our check_types() stops there), and `make -j sfctool` runs sftags twice at once (session 455) | fixed on the branch (71eb0a6d3) but for -j; not sent; triage pending; no patch cut |
 | 2027-01-01 | Small ones from catch-up 12, each in 200031952 (session 456): (1) burnarmor() names a monster's gloves after the hero's own: 28f6862b2 passes gloves_simple_name(uarmg), one word, `item` (by reading); (2) done2()'s new "Never mind." after ^C in the middle of a tty prompt with msg_window:single: tty_wait_synch() goes back two messages to show the interrupted prompt again, and now there are three, so "Really quit without saving?" stays on the top line over a prompt that is still open (SEEN on our trial merge, the same code there); (3) console.rc and NetHackW.rc name a sound se_squeak_G_share, the game asks for se_squeak_G_sharp (by reading) | (1) never on the branch; (2) and (3) fixed on the branch (1e27eb6e2); not sent; triage pending; no patch cut |
 | 2027-01-02 | walkfrom(), the recursive version (no MICRO): mz_move() changes x,y before the call, so the loop goes on from the next cell, every cell is looked at twice at most and a third exit is never tried; a cell with no other way in stays rock (session 457, BUG-4085; SEEN on the branch, where a level puts things on such a cell; the same code at 200031952, by reading). Theirs to see: minend-3, the same map as ours, where a cell of the maze stayed rock in 400 of 4,000 walks (the reviewer's model of the old function, not run in vanilla); nothing is placed on those cells, so it costs a dead end. A full maze left out no cell in 50,000. Fix: step with a copy, four lines; the mazes are then the MICRO version's, cell for cell | fixed on the branch (88c44ca54); not sent; triage pending; no patch cut |
+| 2027-01-02 | create_monster() hands mk_mplayer(), NONNULLARG1, a null pm when the role that a level file asks for is genocided (session 458, BUG-4086; by reading at 200031952, not run there). Player monsters are G_NOGEN in vanilla, so the one way in is a hero who genocides their own role and answers no to "Die?", in wizard or explore mode, and then goes to a level that names it (Wiz-goal for a Wizard). Harmless but for UBSan: is_mplayer() says no to the null and the spot stays empty. Fix: ask for pm before the call | fixed on the branch (1839decfa); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -55794,6 +55826,7 @@ trees, different content - Phase 0 rename).
 | 2027-01-01 | The fuzzer campaign's finish line (Phase 7 session 456, "resume phase 7"; AskUserQuestion x1 with one question, as recommended; no plan, no code). (0) START: tree clean and pushed at 786583d7b, CI eleven of eleven, upstream 200031952 (one new fix, b0db3d947, the branch has it already; the others read, nothing urgent; held), GitHub #186 only, no new crash log. (1) RULED: the row closes after one clean run of 50 million turns in tty and one of 10 million in curses; a find is fixed first and the count starts again (not taken: 10 million in each; 500 million, as 0.9.3 had; no number). | maintainer (1) |
 | 2027-01-01 | Upstream catch-up 12, 200031952 (Phase 7 session 456, "I'd like to merge the latest vanilla commits before starting another fuzzer run"; one plan, approved with the test games; AskUserQuestion x1 with one question, against the recommendation). (0) START: tree clean and pushed at dc3fb1ea7, CI green. The maintainer's pick ends the hold of 2026-12-27. From official upstream: 36 commits, 30 files changed, 19 conflicted. (1) RULED: the quit question stays the branch's for everybody, Esc is always no, and answering no says "Never mind." (recommended: nothing new; not taken: upstream's, with q and a quitting Esc in wizard mode). (2) RULED: a change to linux.501 goes into linux-debug and hardfought as well; this time it was one line. (3) OLDER RULINGS APPLIED: the year stays 2026 until the cutover, in COPYRIGHT_YEAR now; WIP in patchlevel.h; the branch's stash prompt, query_classes(), corpse sexes and first checkpoint. (4) CLEAN HUNKS THAT WERE WRONG HERE: prompt_fixup in getobj(), the size in query_classes(), a second free of cmdline_rcfile. (5) AFTER THE REVIEW (CONDITIONAL PASS, one MEDIUM, tested afterwards but not reviewed again): no "Never mind." when ^C interrupted another prompt or a --More--, by program_state.input_state; "shoes" in pooleffects(); se_squeak_G_sharp in two .rc files. (6) NOT PLAYED: the sysconf name in the error count, which shows only where SYSCF_FILE is the bare "sysconf". LESSONS: (a) counting colors said that the X11 fix worked, in games that had never left the hero selection; look at the picture. (b) The review named the right fault, and my first try to repeat it used another msg_window; try the setting that the finding names. (7) RULED after the merge: the copyright year is 2027 now, in place of session 454's ruling that it waits for the cutover; a commit of its own. CI on the merge: eleven of eleven, and the version text and the 61 sounds were read back out of Visual Studio's programs. BUG-4082 to 4084; 1e27eb6e2. | maintainer (the pick, 1, 2, 7, the plan); session (rest) |
 | 2027-01-02 | The fuzzer's seventh find, an engraving in solid rock (session 457, "please examine the latest crash log"; one plan, approved with its test games; no AskUserQuestion). (0) START: tree clean and pushed at 0bbe1c641, CI eleven of eleven, GitHub #186 only; upstream not looked at. (1) IN THE PLAN: walkfrom() is fixed for every maze, and minend-4's nine spots stay as they are (not taken: move the spot, which would hide the fault). (2) IN THE PLAN: the recursive and the MICRO version both stay (they make the same mazes now). (3) READ AND LEFT: miniwalk() of the Rogue level; the reviewer went through every possible walk, none loses a room. Reviewer: PASS, no findings. BUG-4085; 88c44ca54. | maintainer (the plan); session (rest) |
+| 2027-01-02 | The fuzzer's eighth find, a null for a player monster (session 458, "please analyze the newest crash log"; one plan, approved with its test games; AskUserQuestion x1, about the test games only, as recommended). (0) START: tree clean and pushed at 74c2c60be, CI green, GitHub #186 only; upstream not looked at. (1) IN THE PLAN: the spot stays empty, 0.9.3's behavior (not taken: an ordinary random monster, as the comment in create_monster() has it for other species). (2) IN THE PLAN: the guard is in the caller, mk_mplayer() keeps NONNULLARG1. (3) ASKED: auto mode's check had refused the tester's last start, two legs on the ordinary build; the maintainer had them run, and both passed. Reviewer: PASS, two LOW notes about records. BUG-4086; 1839decfa. | maintainer (the plan, 3); session (rest) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
