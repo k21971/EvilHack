@@ -17,7 +17,7 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2027-01-01), three open rows. PHASE 6 (infra and server) has one, which
   waits for the update of nethackscoreboard.org's repository. PHASE 5
   (bugfix triage sweep) has no open row since session 453 (2027-01-01):
-  42 closed; a find of the fuzzer or a player opens a new one. PHASE 4
+  43 closed; a find of the fuzzer or a player opens a new one. PHASE 4
   (display and UI) COMPLETE 2026-12-30 (session 443): 40 closed and none
   open; what needs a machine that isn't here is a row of Phase 7. PHASE 2
   COMPLETE 2026-12-25 (started
@@ -26,7 +26,14 @@ delta, FEATURES_ARCHIVE.md, and the converter-tooling runs. Statuses:
   (2026-12-25) without an open row: 11 closed. Phase 1 COMPLETE
   2026-07-13 (gate PASSED) except roles-side follow-ups logged in its
   section
-- Open rows by phase after session 456: Phase 5 none, 6 one, 7 three
+- Open rows by phase after session 457: Phase 5 none, 6 one, 7 three
+- Session 457 (2027-01-02), THE FUZZER'S SEVENTH FIND, AN ENGRAVING IN SOLID
+  ROCK: it stopped after 426,981 turns with "engraving sanity: illegal
+  surface". The maze walk never tried a cell's third exit, so on the Orc
+  Temple of Mines' End one of the nine item spots could stay rock, in about
+  one level of 120, with the luckstone or the magic key in it now and then
+  (BUG-4085). One Phase 5 row, minted and closed. One plan, one reviewer,
+  scripted games
 - Session 456 (2027-01-01), PHASE 7, THE CAMPAIGN'S FINISH LINE: the fuzzer
   row closes after a clean run of 50 million turns in tty and one of 10
   million in curses. Then UPSTREAM CATCH-UP 12 (200031952, 1e27eb6e2), so
@@ -53584,6 +53591,21 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       and the push uses them.
       NOT CHANGED: a shop's boulder pulled out by a hero in the street
       makes a debt, where anything else makes a robbery.
+- [x] A maze could leave out a cell (minted and closed 2027-01-02, session
+      457; the fuzzer's seventh find, BUG-4085; 88c44ca54).
+      The recursive walkfrom() went on from the next cell and not from its
+      own, so a third exit was never tried. On minend-4 the spot (22,14)
+      stayed rock in 0.8% of the levels, with whatever had been put there:
+      an item, or the "Do not dig here" engraving over the magic key's
+      chest. The level can't be dug. It steps with a copy now and makes the
+      same mazes as the MICRO version. Vanilla has the same function, but no
+      level known to lose an item by it, only dead ends (minend-3); 0.9.3
+      has both, by reading (frozen-unfixed).
+      Tests: 98 of 12,000 levels before, 0 of 12,000 after, in the game;
+      the log's message on the old build only; every level with a maze walk
+      on both (doc/claude/killkit/s457/).
+      NOT CHANGED: miniwalk(), the Rogue level's, has the same shape and
+      can't lose a room (20 million grids).
 
 ## Phase 6 - Infra and server
 
@@ -54073,9 +54095,13 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       boulder on water (session 452, BUG-4055). The install was rebuilt with
       that fix on 2027-01-01, and again the same day with catch-up 12
       (1e27eb6e2): the maintainer wanted upstream's latest in first.
+      SEVENTH RUN 2027-01-02, on the ASan install (0bbe1c641): 426,981
+      turns, nothing from the sanitizers, stopped by the sanity check over
+      an engraving in solid rock (session 457, BUG-4085). The install was
+      rebuilt with that fix (88c44ca54) the same day.
       FINISH LINE, RULED 2027-01-01 (session 456): one clean run of 50
       million turns in tty and one of 10 million in curses. A find is fixed
-      first, and the count starts again. All six runs were in tty; curses
+      first, and the count starts again. All seven runs were in tty; curses
       hasn't had one yet. At the sixth run's speed, at least 375,000 turns
       an hour, the two take about a week.
 - [x] sfctool/sfexpasc save-format inspection pass
@@ -54911,6 +54937,7 @@ log). #1726 and #1729 had their commit messages amended that day
 | 2027-01-01 | Build options that fail, each built on unmodified 63e670b40 or read there: WANT_LIBNH=1 in hints/linux.501 names ../lib/lua/liblua.a, which has moved (BUG-4072, built; also in the row of 2026-10-29); CPPREGEX=1 is linked with $(CC), 276 undefined C++ symbols (4074, built); no STATUS_HILITES: clear_menu_key_cmd_overrides() has its prototype inside the #ifdef (4073, read); NODUMPENUMS: glyphs.c and makemon.c want monsdump[], and dump_glyphnames() is gone as well (4075, read); BREADCRUMBS: no prototypes for Placebc() and its sisters (4076, read). Not fixed here: trace_ctrl_nhwindow() in win/chain/wc_trace.c ends without its return, and prints a pointer with %p that isn't a void *; CROSS_TO_MIPS has its two link tools swapped in cross-pre2.501, g++ without CPLUSPLUS_NEEDED and gcc with it (reviewer, by reading, no MIPS compiler here) (session 454) | fixed on the branch (3c10bbff0) but for wc_trace.c and MIPS; not sent; triage pending; no patch cut |
 | 2027-01-01 | sfctool, each still at 40cea212b: exportascii_sfo_char() writes without a limit into strbuf[BUFSZ * 10], four bytes for an escaped character, and -u crashes on such a line (BUG-4078, ASan; only the Lua variables can be that long); `make sfctool` with sys/windows/GNUmakefile fails, sftags.exe is linked without alloc.o and panic.o (4079, built); a text line without '\|' sets eof and the rest of the save is left out with exit 0, a line too long or too short gets the reader out of step, and CRLF line ends turn every false boolean into true (4080, seen); size_t and int64 read with atol(), union any's hex value read as decimal, sbrooms[] read into element 0 only, -u names the wrong data model (4081). Worth telling them with it: sftags writes an empty converter when a struct's header isn't in the makefile's ctags list (our check_types() stops there), and `make -j sfctool` runs sftags twice at once (session 455) | fixed on the branch (71eb0a6d3) but for -j; not sent; triage pending; no patch cut |
 | 2027-01-01 | Small ones from catch-up 12, each in 200031952 (session 456): (1) burnarmor() names a monster's gloves after the hero's own: 28f6862b2 passes gloves_simple_name(uarmg), one word, `item` (by reading); (2) done2()'s new "Never mind." after ^C in the middle of a tty prompt with msg_window:single: tty_wait_synch() goes back two messages to show the interrupted prompt again, and now there are three, so "Really quit without saving?" stays on the top line over a prompt that is still open (SEEN on our trial merge, the same code there); (3) console.rc and NetHackW.rc name a sound se_squeak_G_share, the game asks for se_squeak_G_sharp (by reading) | (1) never on the branch; (2) and (3) fixed on the branch (1e27eb6e2); not sent; triage pending; no patch cut |
+| 2027-01-02 | walkfrom(), the recursive version (no MICRO): mz_move() changes x,y before the call, so the loop goes on from the next cell, every cell is looked at twice at most and a third exit is never tried; a cell with no other way in stays rock (session 457, BUG-4085; SEEN on the branch, where a level puts things on such a cell; the same code at 200031952, by reading). Theirs to see: minend-3, the same map as ours, where a cell of the maze stayed rock in 400 of 4,000 walks (the reviewer's model of the old function, not run in vanilla); nothing is placed on those cells, so it costs a dead end. A full maze left out no cell in 50,000. Fix: step with a copy, four lines; the mazes are then the MICRO version's, cell for cell | fixed on the branch (88c44ca54); not sent; triage pending; no patch cut |
 
 ### Send queue (triage 2026-10-26, upstream @60a39eb52)
 
@@ -55766,6 +55793,7 @@ trees, different content - Phase 0 rename).
 | 2027-01-01 | The sfctool pass (Phase 7 session 455, "resume phase 7"; one plan, approved with its test games; AskUserQuestion x2 with three questions, all as recommended). (0) START: tree clean and pushed at 79e6ce04e, CI green, upstream 40cea212b (unchanged), GitHub #186 only. (1) RULED: CI builds sfctool in the linux-build and windows-mingw jobs (not taken: Linux only; no change). (2) RULED: converted saves are loaded in real games in both directions, the Windows game under Wine (not taken: Linux only; no games). (3) RULED, for the find made after the plan (BUG-4077): permonst.h in the three Windows lists, sftags stops when a struct has no members, and sfctool deletes its half-written save after a panic() too (not taken: without the last; only the lists). BUG-4077 to 4081; 71eb0a6d3. | maintainer (1, 2, 3, the plan) |
 | 2027-01-01 | The fuzzer campaign's finish line (Phase 7 session 456, "resume phase 7"; AskUserQuestion x1 with one question, as recommended; no plan, no code). (0) START: tree clean and pushed at 786583d7b, CI eleven of eleven, upstream 200031952 (one new fix, b0db3d947, the branch has it already; the others read, nothing urgent; held), GitHub #186 only, no new crash log. (1) RULED: the row closes after one clean run of 50 million turns in tty and one of 10 million in curses; a find is fixed first and the count starts again (not taken: 10 million in each; 500 million, as 0.9.3 had; no number). | maintainer (1) |
 | 2027-01-01 | Upstream catch-up 12, 200031952 (Phase 7 session 456, "I'd like to merge the latest vanilla commits before starting another fuzzer run"; one plan, approved with the test games; AskUserQuestion x1 with one question, against the recommendation). (0) START: tree clean and pushed at dc3fb1ea7, CI green. The maintainer's pick ends the hold of 2026-12-27. From official upstream: 36 commits, 30 files changed, 19 conflicted. (1) RULED: the quit question stays the branch's for everybody, Esc is always no, and answering no says "Never mind." (recommended: nothing new; not taken: upstream's, with q and a quitting Esc in wizard mode). (2) RULED: a change to linux.501 goes into linux-debug and hardfought as well; this time it was one line. (3) OLDER RULINGS APPLIED: the year stays 2026 until the cutover, in COPYRIGHT_YEAR now; WIP in patchlevel.h; the branch's stash prompt, query_classes(), corpse sexes and first checkpoint. (4) CLEAN HUNKS THAT WERE WRONG HERE: prompt_fixup in getobj(), the size in query_classes(), a second free of cmdline_rcfile. (5) AFTER THE REVIEW (CONDITIONAL PASS, one MEDIUM, tested afterwards but not reviewed again): no "Never mind." when ^C interrupted another prompt or a --More--, by program_state.input_state; "shoes" in pooleffects(); se_squeak_G_sharp in two .rc files. (6) NOT PLAYED: the sysconf name in the error count, which shows only where SYSCF_FILE is the bare "sysconf". LESSONS: (a) counting colors said that the X11 fix worked, in games that had never left the hero selection; look at the picture. (b) The review named the right fault, and my first try to repeat it used another msg_window; try the setting that the finding names. (7) RULED after the merge: the copyright year is 2027 now, in place of session 454's ruling that it waits for the cutover; a commit of its own. CI on the merge: eleven of eleven, and the version text and the 61 sounds were read back out of Visual Studio's programs. BUG-4082 to 4084; 1e27eb6e2. | maintainer (the pick, 1, 2, 7, the plan); session (rest) |
+| 2027-01-02 | The fuzzer's seventh find, an engraving in solid rock (session 457, "please examine the latest crash log"; one plan, approved with its test games; no AskUserQuestion). (0) START: tree clean and pushed at 0bbe1c641, CI eleven of eleven, GitHub #186 only; upstream not looked at. (1) IN THE PLAN: walkfrom() is fixed for every maze, and minend-4's nine spots stay as they are (not taken: move the spot, which would hide the fault). (2) IN THE PLAN: the recursive and the MICRO version both stay (they make the same mazes now). (3) READ AND LEFT: miniwalk() of the Rogue level; the reviewer went through every possible walk, none loses a room. Reviewer: PASS, no findings. BUG-4085; 88c44ca54. | maintainer (the plan); session (rest) |
 
 ## Gotcha shortlist (full list: plan §7 + §11)
 
