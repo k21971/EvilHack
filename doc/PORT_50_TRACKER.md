@@ -54121,10 +54121,13 @@ Statuses per file: C=converted, P=polished, W=wizmode-walked.
       5.5.1). Repeat it before the cutover.
 - [ ] Long ASan/UBSan fuzzer campaign
       READY 2026-12-27 (session 434): `/root/fuzz-evilhack.sh --asan`, tty
-      as `~/.evilhackrc` stands, curses with OPTIONS=windowtype:curses in
-      it. Started by the maintainer only. Both sanitizers together: 20
-      minutes of ordinary play in curses and tty, some fifteen levels, no
-      report.
+      as `~/.evilhackrc-fuzz` stands, curses with its windowtype:curses line
+      on. That file is the fuzzer's own since 2027-01-02 (session 459), with
+      the bare minimum in it: 67 MSGTYPE and 40 MENUCOLOR rules in
+      `~/.evilhackrc` took a sixth of the time. The tenth run still began
+      with the old file. Started by the maintainer only. Both sanitizers
+      together: 20 minutes of ordinary play in curses and tty, some fifteen
+      levels, no report.
       FIRST RUN 2026-12-29, on the ASan install (0cded2988): 460,073 turns,
       nothing from the sanitizers, stopped by the sanity check over a dead
       monster's max HP (session 440, BUG-3996). The install needs a rebuild
