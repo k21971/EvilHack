@@ -1398,6 +1398,7 @@ walkfrom(coordxy x, coordxy y, schar typ)
 {
     int q, a, dir;
     int dirs[4];
+    coordxy nx, ny;
 
     if (!typ) {
         if (svl.level.flags.corrmaze)
@@ -1420,10 +1421,13 @@ walkfrom(coordxy x, coordxy y, schar typ)
         if (!q)
             return;
         dir = dirs[rn2(q)];
-        mz_move(x, y, dir);
-        levl[x][y].typ = typ;
-        mz_move(x, y, dir);
-        walkfrom(x, y, typ);
+        /* step with a copy: <x,y> has to stay until all of its exits
+           have been tried, or a cell can be left out of the maze */
+        nx = x, ny = y;
+        mz_move(nx, ny, dir);
+        levl[nx][ny].typ = typ;
+        mz_move(nx, ny, dir);
+        walkfrom(nx, ny, typ);
     }
 }
 #endif /* ?MICRO */
