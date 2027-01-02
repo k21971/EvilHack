@@ -550,23 +550,42 @@ verbalize(const char *line, ...)
 
 #ifdef CHRONICLE
 
+/* while the fuzzer runs, the chronicle keeps its first entry and this many
+   of the newest ones */
+#define FUZZER_GAMELOG_MAX 1000
+
 void
 gamelog_add(long glflags, long gltime, const char *str)
 {
     struct gamelog_line *tmp;
     struct gamelog_line *lst = gg.gamelog;
+    int count = 0; /* entries after the first */
 
     tmp = (struct gamelog_line *) alloc(sizeof (struct gamelog_line));
     tmp->turn = gltime;
     tmp->flags = glflags;
     tmp->text = dupstr(str);
     tmp->next = NULL;
-    while (lst && lst->next)
+    while (lst && lst->next) {
         lst = lst->next;
-    if (!lst)
+        count++;
+    }
+    if (!lst) {
         gg.gamelog = tmp;
-    else
+    } else {
         lst->next = tmp;
+        count++;
+    }
+
+    /* the fuzzer's hero loses and regains levels without end, and every
+       entry makes #chronicle and each checkpoint slower */
+    while (iflags.debug_fuzzer && count > FUZZER_GAMELOG_MAX) {
+        tmp = gg.gamelog->next;
+        gg.gamelog->next = tmp->next;
+        free((genericptr_t) tmp->text);
+        free((genericptr_t) tmp);
+        count--;
+    }
 }
 
 void
